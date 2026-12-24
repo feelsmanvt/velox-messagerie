@@ -1,0 +1,16 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Permissions de la fenêtre principale VELOX : le strict nécessaire. Ouverture de liens limitée aux pages web (https/http) ; jamais de fichier, de programme ou de protocole système (file:, ms-*, search-ms:…).",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "notification:default",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [{ "url": "https://*" }, { "url": "http://*" }]
+    },
+    "opener:deny-open-path",
+    "opener:deny-reveal-item-in-dir"
+  ]
+}

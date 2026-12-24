@@ -1,0 +1,15 @@
+{
+  "name": "velox-desktop",
+  "private": true,
+  "version": "0.1.44",
+  "description": "VELOX — application Windows (Tauri 2)",
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "icons": "tauri icon ../web/public/icon-1024.png"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.0.0"
+  }
+}

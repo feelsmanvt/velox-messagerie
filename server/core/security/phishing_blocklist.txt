@@ -1,0 +1,6 @@
+# Liste noire de domaines (un par ligne). Les sous-domaines sont aussi bloqués.
+discord-nitro-free.com
+steamcommunlty.com
+steamcommunity-trade.ru
+dlscord.gift
+discordgift.site

@@ -1,0 +1,110 @@
+# VELOX — déploiement de production (serveur + SFU vocal, PostgreSQL, Caddy HTTPS, TURN, sauvegardes).
+# Utilisation :  cd infrastructure/docker && cp .env.example .env  (puis compléter)  &&  docker compose up -d --build
+name: velox
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: velox
+      POSTGRES_USER: velox
+      POSTGRES_PASSWORD: ${VELOX_DB_PASSWORD:?VELOX_DB_PASSWORD manquant}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U velox -d velox"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [internal]
+
+  server:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://velox:${VELOX_DB_PASSWORD}@db:5432/velox
+    # SFU vocal (WebRTC) : un seul port UDP multiplexé pour tous les participants.
+    ports:
+      - "${SFU_UDP_PORT:-50000}:${SFU_UDP_PORT:-50000}/udp"
+    volumes:
+      - media:/app/data/media
+    networks: [internal]
+
+  # Relais TURN (coturn) pour les réseaux stricts (4G, entreprises). Identifiants temporaires
+  # générés par le serveur VELOX avec le secret partagé TURN_SECRET (aucun mot de passe fixe).
+  # Réseau de l'hôte : évite de publier des milliers de ports relais un par un.
+  turn:
+    image: coturn/coturn:4.6
+    restart: unless-stopped
+    network_mode: host
+    profiles: [turn]
+    command:
+      - -n
+      - --log-file=stdout
+      - --listening-port=3478
+      - --fingerprint
+      - --use-auth-secret
+      - --static-auth-secret=${TURN_SECRET:?TURN_SECRET manquant}
+      - --realm=${VELOX_DOMAIN}
+      - --external-ip=${SFU_PUBLIC_IP:-}
+      - --min-port=49160
+      - --max-port=49400
+      - --no-cli
+      - --no-tlsv1
+      - --no-tlsv1_1
+      - --no-multicast-peers
+      - --denied-peer-ip=10.0.0.0-10.255.255.255
+      - --denied-peer-ip=172.16.0.0-172.31.255.255
+      - --denied-peer-ip=192.168.0.0-192.168.255.255
+      - --denied-peer-ip=127.0.0.0-127.255.255.255
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [server]
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      VELOX_DOMAIN: ${VELOX_DOMAIN:?VELOX_DOMAIN manquant}
+      ACME_EMAIL: ${ACME_EMAIL:-}
+    volumes:
+      - ../caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [internal]
+
+  backup:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGUSER: velox
+      PGPASSWORD: ${VELOX_DB_PASSWORD}
+      PGDATABASE: velox
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+    volumes:
+      - ../backups:/backups
+      - ../backups/backup.sh:/usr/local/bin/velox-backup.sh:ro
+    entrypoint: ["/bin/sh", "-c", "while true; do sh /usr/local/bin/velox-backup.sh; sleep 86400; done"]
+    networks: [internal]
+
+volumes:
+  pgdata:
+  media:
+  caddy_data:
+  caddy_config:
+
+networks:
+  internal:

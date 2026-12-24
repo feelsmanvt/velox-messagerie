@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Créer et attribuer des rôles — Centre d'aide VELOX</title>
+<meta name="description" content="Créer un rôle, choisir sa couleur et ses permissions, l’afficher à part et le donner à des membres.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/aide/assets/aide.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/aide/"><span class="logo">V</span><span>VELOX <b>Centre d'aide</b></span></a>
+    <form class="search small" role="search" action="/aide/recherche.html" autocomplete="off">
+    <svg class="ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+    <input type="search" name="q" placeholder="Rechercher dans l'aide (ex. : rôles, 2FA, partage d'écran)" aria-label="Rechercher dans l'aide">
+    <div class="results" hidden></div>
+  </form>
+    <nav class="top-nav">
+      <a class="m-only" href="/aide/recherche.html" aria-label="Rechercher"><svg class="ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></a>
+      <a href="/aide/annonces.html"><svg class="ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><path d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14"/><path d="M8 6v8"/></svg><span>Annonces</span></a>
+      <a href="/docs/css.html"><svg class="ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg><span>Documentation</span></a>
+      <a class="btn" href="/"><svg class="ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/></svg><span>Ouvrir VELOX</span></a>
+    </nav>
+  </div>
+</header>
+<main>
+<div class="wrap">
+  <nav class="crumbs"><a href="/aide/">Centre d'aide</a><svg class="ico sep" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><a href="/aide/c/roles-permissions.html">Rôles, permissions et modération</a><svg class="ico sep" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><span>Créer et attribuer des rôles</span></nav>
+  <div class="article-layout">
+    <aside class="side"><b><svg class="ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg> Rôles, permissions et modération</b><a href="/aide/a/creer-des-roles.html" class="active" aria-current="page">Créer et attribuer des rôles</a><a href="/aide/a/liste-des-permissions.html">Comprendre chaque permission</a><a href="/aide/a/permissions-par-salon.html">Salons privés et permissions par salon</a><a href="/aide/a/journal-audit.html">Lire le journal d’audit</a><a href="/aide/a/moderation.html">Modérer votre serveur</a><a href="/aide/a/signaler.html">Signaler un message, un membre ou un serveur</a><a href="/aide/a/automod.html">AutoMod : bloquer les messages interdits</a><a href="/aide/a/verification-entree.html">Vérification à l’entrée</a><a href="/aide/a/dossier-moderation.html">Dossier de modération et avertissements</a></aside>
+    <article class="article">
+      <h1>Créer et attribuer des rôles</h1>
+      <p class="lead">Créer un rôle, choisir sa couleur et ses permissions, l’afficher à part et le donner à des membres.</p>
+      
+<h2>Créer un rôle</h2>
+<ol class="steps"><li>Ouvrez le menu du serveur → <svg class="ico inline" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg> <b>Paramètres du serveur</b> → <b>Rôles</b> (permission <b>Gérer les rôles</b>).</li><li>Cliquez sur <svg class="ico inline" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg> <b>Créer un rôle</b>, puis donnez-lui un nom, une couleur et éventuellement une icône.</li><li>Activez <b>Afficher séparément dans la liste des membres</b> pour regrouper ses membres sous le nom du rôle.</li><li>Cochez les <b>permissions</b> voulues (voir <a href="/aide/a/liste-des-permissions.html">la liste des permissions</a>) et enregistrez.</li></ol>
+<figure><img src="/aide/img/roles.jpg" alt="Paramètres du serveur → Rôles : liste des rôles à gauche, réglages et permissions à droite." loading="lazy"><figcaption>Paramètres du serveur → Rôles : liste des rôles à gauche, réglages et permissions à droite.</figcaption></figure>
+<h2>Donner un rôle à un membre</h2>
+<ul>
+  <li>Faites un <b>clic droit</b> sur le membre (dans la liste ou sur un message) et cochez le rôle ;</li>
+  <li>ou ouvrez son profil et cliquez sur <b>+</b> à côté de « Rôles sur … » ;</li>
+  <li>ou passez par <b>Paramètres du serveur → Membres</b>.</li>
+</ul>
+<h2>Hiérarchie</h2>
+<p>L’ordre des rôles compte : on ne peut gérer que les rôles placés <b>en dessous</b> de son propre rôle le plus haut, ni donner une permission que l’on n’a pas. Le rôle <b>@everyone</b> représente tous les membres : ses permissions servent de base à tout le monde.</p>
+<div class="note"><p>Pour que les membres choisissent eux-mêmes certains rôles (centres d’intérêt, notifications…), utilisez un <a href="/aide/a/bot-menus-de-roles.html">menu de rôles</a>.</p></div>
+      <h2>Articles liés</h2><ul class="list"><li><a href="/aide/a/liste-des-permissions.html"><span><b>Comprendre chaque permission</b><small>Ce que permet exactement chaque permission de rôle, de « Voir les salons » à « Administrateur ».</small></span><svg class="ico go" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></li><li><a href="/aide/a/permissions-par-salon.html"><span><b>Salons privés et permissions par salon</b><small>Réserver un salon à certains rôles ou membres, ou changer ce qu’un rôle peut faire dans un seul salon.</small></span><svg class="ico go" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></li><li><a href="/aide/a/bot-menus-de-roles.html"><span><b>Menus de rôles : les membres choisissent leurs rôles</b><small>Publier un menu où chacun réagit avec un emoji pour obtenir un rôle, et retire la réaction pour le perdre.</small></span><svg class="ico go" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></li></ul>
+      <nav class="pager">
+        <span></span>
+        <a class="next" href="/aide/a/liste-des-permissions.html"><span><small>Suivant</small>Comprendre chaque permission</span><svg class="ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+      </nav>
+    </article>
+  </div>
+</div>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span>VELOX — messagerie libre, rapide et confidentielle.</span>
+    <nav><a href="/aide/">Accueil de l'aide</a><a href="/aide/annonces.html">Notes de version</a><a href="/docs/css.html">Guide CSS</a><a href="/">Ouvrir VELOX</a></nav>
+  </div>
+</footer>
+<script src="/aide/assets/search-index.js"></script>
+<script src="/aide/assets/aide.js"></script>
+</body>
+</html>

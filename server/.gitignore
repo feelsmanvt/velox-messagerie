@@ -1,0 +1,2 @@
+# Secrets locaux (jeton du bot Discord…) : jamais dans Git
+.env.local

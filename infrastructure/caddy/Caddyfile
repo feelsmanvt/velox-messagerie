@@ -1,0 +1,40 @@
+# VELOX — reverse proxy HTTPS (certificats automatiques, HTTP/3).
+{
+	email {$ACME_EMAIL}
+}
+
+{$VELOX_DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(self), microphone=(self), display-capture=(self), geolocation=()"
+		Content-Security-Policy "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com https://www.youtube-nocookie.com https://www.tiktok.com; img-src 'self' data: blob: https://media.tenor.com https://*.giphy.com; media-src 'self' blob: data:; connect-src 'self' wss://{$VELOX_DOMAIN} https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+		-Server
+	}
+
+	# Fichiers envoyés : cache long (noms aléatoires immuables)
+	@media path /media/*
+	header @media Cache-Control "public, max-age=31536000, immutable"
+
+	# Service worker des notifications : toujours revalidé pour diffuser les mises à jour.
+	@sw path /sw.js
+	header @sw Cache-Control "no-cache"
+
+	reverse_proxy server:8080 {
+		header_up X-Real-IP {remote_host}
+		# Caddy est exposé directement : un CF-Connecting-IP reçu viendrait du client, on le retire.
+		header_up -CF-Connecting-IP
+	}
+
+	log {
+		output file /data/access.log {
+			roll_size 20mb
+			roll_keep 5
+		}
+		format json
+	}
+}

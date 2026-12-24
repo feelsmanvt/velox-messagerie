@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VELOX — Créer un thème CSS personnalisé</title>
+<style>
+  :root { --bg: #000; --bg2: #0a0a0a; --bg3: #161616; --text: #ededed; --muted: #8f8f8f; --border: #222; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 'Inter', 'Segoe UI', system-ui, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 48px 20px 96px; }
+  h1 { font-size: 34px; margin: 0 0 6px; letter-spacing: -.02em; }
+  h2 { font-size: 22px; margin: 48px 0 10px; padding-top: 12px; border-top: 1px solid var(--border); }
+  h3 { font-size: 17px; margin: 26px 0 6px; }
+  h4 { font-size: 15px; margin: 20px 0 6px; color: #fff; }
+  p, li { color: #cfcfcf; }
+  a { color: #fff; }
+  .lead { color: var(--muted); font-size: 18px; margin: 0 0 24px; }
+  code { font-family: 'Cascadia Code', 'JetBrains Mono', Consolas, monospace; font-size: 14px; background: var(--bg3); padding: 2px 6px; border-radius: 4px; }
+  pre { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 15px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; }
+  .note { border: 1px solid var(--border); border-left: 3px solid #fff; border-radius: 8px; padding: 10px 14px; background: var(--bg2); }
+  nav.toc { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; }
+  .back { display: inline-block; margin-bottom: 28px; color: var(--muted); text-decoration: none; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="/">← Retour à VELOX</a> <a class="back" href="/aide/" style="margin-left:14px">Centre d'aide</a>
+  <h1>Thèmes CSS personnalisés</h1>
+  <p class="lead">Changez l'apparence de VELOX avec quelques lignes de CSS : couleurs, arrondis, police, taille des messages… Tout reste sur votre compte et s'applique sur tous vos appareils.</p>
+  <nav class="toc">
+    <a href="#activer">Activer</a><a href="#variables">Variables</a><a href="#tout">Tout modifier</a><a href="#fond">Fond d'écran</a><a href="#classes">Classes utiles</a><a href="#reperes">Repères</a>
+    <a href="#exemples">Exemples</a><a href="#regles">Règles et limites</a><a href="#ia">Créer un thème avec une IA</a>
+  </nav>
+
+  <h2 id="activer">1. Activer le CSS personnalisé</h2>
+  <ol>
+    <li>Ouvrez <b>Paramètres → Mode Développeur</b> et activez-le.</li>
+    <li>Collez votre CSS dans le champ <b>CSS personnalisé</b>, puis cliquez sur <b>Appliquer</b>.</li>
+    <li>Un problème ? <b>Réinitialiser</b> efface tout et revient au thème de base.</li>
+  </ol>
+  <p class="note">Le CSS personnalisé n'est actif que lorsque le Mode Développeur est activé : le désactiver suffit pour retrouver l'apparence d'origine.</p>
+
+  <h2 id="variables">2. Les variables (le plus simple)</h2>
+  <p>VELOX tire presque toutes ses couleurs de quelques variables. Les redéfinir dans <code>:root</code> change toute l'application d'un coup.</p>
+  <table>
+    <tr><th>Variable</th><th>Rôle</th><th>Valeur de base</th></tr>
+    <tr><td><code>--bg</code></td><td>Fond principal (zone des messages)</td><td><code>#1a1a1d</code></td></tr>
+    <tr><td><code>--bg2</code></td><td>Fond des panneaux, fenêtres et menus</td><td><code>#212125</code></td></tr>
+    <tr><td><code>--bg3</code></td><td>Fond des champs, cartes et blocs de code</td><td><code>#2c2c31</code></td></tr>
+    <tr><td><code>--text</code></td><td>Texte principal</td><td><code>#ededed</code></td></tr>
+    <tr><td><code>--muted</code></td><td>Texte secondaire (heures, descriptions)</td><td><code>#a3a3ab</code></td></tr>
+    <tr><td><code>--accent</code></td><td>Boutons principaux, éléments actifs</td><td><code>#fafafa</code></td></tr>
+    <tr><td><code>--accent-fg</code></td><td>Texte posé sur la couleur d'accent</td><td><code>#000000</code></td></tr>
+    <tr><td><code>--danger</code> / <code>--ok</code> / <code>--warn</code></td><td>Rouge (suppression), vert (en ligne), orange (absent)</td><td><code>#ef4444</code> …</td></tr>
+    <tr><td><code>--border</code></td><td>Bordures fines (calculée à partir de <code>--text</code>)</td><td>9 % du texte</td></tr>
+    <tr><td><code>--hover</code> / <code>--active</code></td><td>Survol et élément sélectionné</td><td>6 % / 11 % du texte</td></tr>
+    <tr><td><code>--accent-soft</code></td><td>Fond léger teinté par l'accent (mentions, sélections). Calculée à partir de <code>--accent</code></td><td>12 % de l'accent</td></tr>
+    <tr><td><code>--scale</code></td><td>Taille du texte, réglée par Paramètres → Apparence. Mieux vaut ne pas la redéfinir</td><td><code>1</code></td></tr>
+    <tr><td><code>--radius</code></td><td>Arrondi des boutons et champs</td><td><code>6px</code></td></tr>
+    <tr><td><code>--font</code> / <code>--mono</code></td><td>Police du texte / du code</td><td>Inter / Cascadia Code</td></tr>
+    <tr><td><code>--sidebar-w</code></td><td>Largeur de la colonne des salons</td><td><code>248px</code></td></tr>
+    <tr><td><code>--shadow</code></td><td>Ombre des fenêtres et menus</td><td>—</td></tr>
+  </table>
+
+  <h3 id="studio">Identité « Studio » : coins coupés, onglets, bulles</h3>
+  <p>Depuis la version de décembre 2026, VELOX a sa propre identité : serveurs en onglets en haut (sur PC), sommaire des salons numéroté (A · 01, 02…), salon ouvert en bande claire, messages en bulles (les vôtres à droite), coins coupés et grille de points en fond. Tout se règle avec ces variables :</p>
+  <table>
+    <tr><th>Variable</th><th>Rôle</th><th>Valeur de base</th></tr>
+    <tr><td><code>--chamfer</code></td><td>Taille du coin coupé (onglets, salon ouvert, bulles). <code>0px</code> = coins droits</td><td><code>10px</code></td></tr>
+    <tr><td><code>--pattern</code> / <code>--pattern-size</code></td><td>Motif du fond de la conversation (<code>none</code> pour l'enlever) / taille d'un carreau</td><td>grille de points / <code>22px</code></td></tr>
+    <tr><td><code>--active-bg</code> / <code>--active-fg</code></td><td>Fond et texte de l'élément actif (onglet, salon ouvert, réaction à vous)</td><td><code>--text</code> / <code>--bg</code></td></tr>
+    <tr><td><code>--bubble-bg</code> / <code>--bubble-fg</code></td><td>Bulles des autres</td><td><code>--bg3</code> / <code>--text</code></td></tr>
+    <tr><td><code>--bubble-own-bg</code> / <code>--bubble-own-fg</code></td><td>Vos bulles</td><td><code>--text</code> / <code>--bg</code></td></tr>
+    <tr><td><code>--own-dir</code> / <code>--own-align</code></td><td>Place de vos messages. <code>row</code> / <code>flex-start</code> pour les garder à gauche</td><td><code>row-reverse</code> / <code>flex-end</code></td></tr>
+    <tr><td><code>--cat-prefix</code> / <code>--chan-prefix</code></td><td>Lettre des catégories et numéro des salons. <code>""</code> pour les masquer</td><td>« A · » / « 01 »</td></tr>
+    <tr><td><code>--chan-here</code></td><td>Mot affiché à droite du salon ouvert (<code>""</code> pour l'enlever)</td><td><code>"ICI"</code></td></tr>
+    <tr><td><code>--font-display</code> / <code>--display-tracking</code></td><td>Police des titres (nom du serveur, du salon) / leur espacement</td><td>Space Grotesk, sinon Inter / <code>-0.03em</code></td></tr>
+    <tr><td><code>--topbar-h</code></td><td>Hauteur de la barre des onglets (PC)</td><td><code>56px</code></td></tr>
+    <tr><td><code>--meta-tracking</code></td><td>Espacement des petites étiquettes en majuscules (catégories, heures, « ICI »)</td><td><code>0.1em</code></td></tr>
+    <tr><td><code>--cut</code> / <code>--cut-own</code></td><td>Forme du coin coupé (à utiliser dans <code>clip-path</code>), calculée à partir de <code>--chamfer</code> ; <code>--cut-own</code> coupe le coin opposé (vos bulles)</td><td>—</td></tr>
+  </table>
+  <p>Les <b>salons non lus</b> (<code>.chan.unread</code>) ont une barre à gauche, un fond éclairci, un nom en gras et un point à droite ; les <b>mentions non lues</b> affichent un badge rouge <code>.ping-badge</code> « @n » sur le salon, l'onglet du serveur et les messages privés. Ils prennent la couleur de <code>--text</code> et <code>--danger</code> : voir l'exemple « Non-lus et mentions à votre couleur » plus bas.</p>
+  <p class="note">Les bulles sont désactivées en <b>mode compact</b> (Paramètres → Apparence).</p>
+
+  <h3 id="tout">Tout modifier : zones, formes, couleurs fixes</h3>
+  <p>Chaque zone de l'interface a aussi sa propre variable. Elles sont <b>facultatives</b> : tant que vous ne les définissez pas, la zone suit les variables de base ci-dessus. Vos thèmes déjà créés continuent donc de fonctionner sans rien changer.</p>
+  <table>
+    <tr><th>Variable</th><th>Zone</th><th>Sans réglage</th></tr>
+    <tr><td><code>--vx-topbar-bg</code></td><td>Barre des serveurs (onglets en haut)</td><td><code>--bg</code></td></tr>
+    <tr><td><code>--vx-sidebar-bg</code></td><td>Colonne des salons</td><td><code>--bg2</code></td></tr>
+    <tr><td><code>--vx-userbar-bg</code></td><td>Votre barre en bas à gauche</td><td>mélange --bg / --bg2</td></tr>
+    <tr><td><code>--vx-head-bg</code></td><td>En-tête du salon</td><td><code>--bg</code></td></tr>
+    <tr><td><code>--vx-panel-bg</code></td><td>Panneau de droite</td><td><code>--bg2</code></td></tr>
+    <tr><td><code>--vx-dock-bg</code></td><td>Téléphone : panneau qui remplace le clavier</td><td><code>--bg2</code></td></tr>
+    <tr><td><code>--vx-code-bg</code></td><td>Blocs de code</td><td><code>--bg2</code></td></tr>
+    <tr><td><code>--vx-toast-bg</code></td><td>Notifications en bas de l’écran</td><td><code>--bg3</code></td></tr>
+    <tr><td><code>--vx-update-bg</code> / <code>--vx-update-screen-bg</code></td><td>Mise à jour : message en bas, écran « Mise à jour en cours »</td><td><code>--bg2</code> / <code>--bg</code></td></tr>
+    <tr><td><code>--vx-backdrop</code></td><td>Voile derrière les fenêtres</td><td>noir à 65 %</td></tr>
+    <tr><td><code>--vx-modal-foot-bg</code></td><td>Bas des fenêtres (boutons)</td><td><code>--bg</code></td></tr>
+    <tr><td><code>--vx-composer-bg</code> / <code>--vx-composer-border</code> / <code>--vx-composer-radius</code></td><td>Zone de saisie : fond, bordure, arrondi</td><td>—</td></tr>
+    <tr><td><code>--vx-button-bg</code> / <code>--vx-button-border</code> / <code>--vx-button-radius</code></td><td>Boutons : fond, bordure, arrondi</td><td>—</td></tr>
+    <tr><td><code>--vx-primary-bg</code> / <code>--vx-primary-fg</code></td><td>Bouton principal : fond, texte</td><td><code>--accent</code> / <code>--accent-fg</code></td></tr>
+    <tr><td><code>--vx-modal-bg</code> / <code>--vx-modal-radius</code></td><td>Fenêtres</td><td><code>--bg2</code> / <code>14px</code></td></tr>
+    <tr><td><code>--vx-menu-bg</code> / <code>--vx-menu-radius</code></td><td>Menus (clic droit, « … »)</td><td><code>--bg</code> / <code>10px</code></td></tr>
+    <tr><td><code>--vx-picker-bg</code> / <code>--vx-picker-radius</code></td><td>Emojis, GIF, autocollants</td><td><code>--bg2</code></td></tr>
+    <tr><td><code>--vx-card-bg</code> / <code>--vx-card-radius</code> / <code>--vx-poll-option-bg</code></td><td>Sondage : carte, réponse</td><td><code>--bg2</code> / <code>--bg</code></td></tr>
+    <tr><td><code>--vx-project-col-bg</code> / <code>--vx-project-col-radius</code></td><td>Projet : colonne</td><td>—</td></tr>
+    <tr><td><code>--vx-project-card-bg</code> / <code>--vx-project-card-radius</code></td><td>Projet : tâche</td><td><code>--bg3</code></td></tr>
+    <tr><td><code>--vx-inbox-row-bg</code> / <code>--vx-inbox-dot</code></td><td>Boîte de réception : ligne, point « non lu »</td><td>transparent / <code>--accent</code></td></tr>
+    <tr><td><code>--vx-voice-bg</code> / <code>--vx-voice-radius</code></td><td>Message vocal : fond, arrondi</td><td><code>--bg3</code> / <code>10px</code></td></tr>
+    <tr><td><code>--vx-translation-line</code></td><td>Trait à gauche d'une traduction</td><td><code>--accent</code></td></tr>
+    <tr><td><code>--vx-thread-link-bg</code> / <code>--vx-thread-w</code></td><td>Discussion : bouton sous le message, largeur du panneau sur PC</td><td><code>--bg3</code> / <code>440px</code></td></tr>
+    <tr><td><code>--vx-avatar-bg</code> / <code>--vx-avatar-radius</code></td><td>Photo de profil : fond des initiales, arrondi (<code>0</code> = carrée)</td><td>couleur propre à chacun / <code>50%</code></td></tr>
+  </table>
+  <h4>Arrondis et vitesse, partout d'un coup</h4>
+  <table>
+    <tr><th>Variable</th><th>Rôle</th><th>Base</th></tr>
+    <tr><td><code>--vx-radius-xs</code> / <code>--vx-radius-s</code> / <code>--vx-radius-m</code> / <code>--vx-radius-l</code> / <code>--vx-radius-xl</code></td><td>Arrondis, du plus petit au plus grand. Mettez-les tous à <code>0px</code> pour une interface carrée</td><td>4 / 6 / 8 / 10-12 / 14-16 px</td></tr>
+    <tr><td><code>--vx-radius-pill</code></td><td>Étiquettes et badges en pilule</td><td><code>999px</code></td></tr>
+    <tr><td><code>--vx-speed</code></td><td>Durée des transitions courtes. <code>0</code> = instantané, <code>2</code> = deux fois plus lent</td><td><code>1</code></td></tr>
+  </table>
+  <h4>Couleurs fixes</h4>
+  <p>Quelques éléments (badges, boutons d'appel, étiquettes, graphiques) utilisent des couleurs qui ne suivent pas le thème. Une variable remplace toute la famille : <code>--vx-white</code>, <code>--vx-black</code>, <code>--vx-surface</code>, <code>--vx-gray</code>, <code>--vx-red</code>, <code>--vx-orange</code>, <code>--vx-yellow</code>, <code>--vx-green</code>, <code>--vx-cyan</code>, <code>--vx-blue</code>, <code>--vx-purple</code>. Attention, elle donne la <b>même</b> couleur à toutes les nuances de la famille.</p>
+<pre><code>/* Interface carrée, sans transition, avatars arrondis */
+:root {
+  --vx-radius-xs: 0px; --vx-radius-s: 0px; --vx-radius-m: 0px; --vx-radius-l: 0px; --vx-radius-xl: 0px;
+  --vx-button-radius: 0px; --vx-modal-radius: 0px; --vx-menu-radius: 0px;
+  --vx-avatar-radius: 8px;
+  --vx-speed: 0;
+  --vx-sidebar-bg: linear-gradient(#111827, #000);
+}</code></pre>
+  <p class="note">Les cadres et effets de profil gardent leurs propres couleurs : pour les changer, ciblez leur classe (<code>.avatar.frame-…</code>, <code>.pfx</code>).</p>
+
+  <h3 id="fond">Fond d'écran : image, GIF ou vidéo</h3>
+  <p>Mettez une image, un GIF animé ou une vidéo (fond animé, anime, paysage…) derrière toute l'interface. Les colonnes et les messages deviennent translucides pour laisser voir le fond, et le texte reste lisible grâce à un voile réglable.</p>
+
+  <h4>Méthode simple : depuis un fichier</h4>
+  <ol>
+    <li>Activez le <b>Mode Développeur</b> (Paramètres → Mode Développeur).</li>
+    <li>Dans <b>Fond d'écran</b>, cliquez sur <b>Choisir un fichier</b> et prenez une image (PNG, JPG, WebP), un GIF ou une vidéo (MP4, WebM), jusqu'à <b>50 Mo</b>.</li>
+    <li>C'est tout : le fichier est envoyé sur VELOX et la ligne <code>--wallpaper</code> est ajoutée en tête de votre CSS personnalisé. Le fond s'affiche tout de suite, sur tous vos appareils.</li>
+  </ol>
+  <p><b>Depuis une adresse</b> colle un lien <code>https://…</code> vers une image ou une vidéo déjà en ligne. <b>Retirer</b> enlève le fond sans toucher au reste de votre thème.</p>
+
+  <h4>Méthode CSS : les réglages</h4>
+<pre><code>:root {
+  --wallpaper: url("https://exemple.com/fond.mp4");
+  --wallpaper-dim: 0.45;        /* voile par-dessus le fond (0 à 1) */
+  --wallpaper-blur: 0px;        /* flou du fond */
+  --wallpaper-position: center; /* cadrage : top, bottom, 30% 50%… */
+  --wallpaper-zoom: 1;          /* agrandissement : 1.1 = 10 % plus grand */
+  --panel-opacity: 0.55;        /* opacité des panneaux (0 = transparents, 1 = opaques) */
+  --panel-blur: 8px;            /* flou derrière les panneaux (verre dépoli) */
+}</code></pre>
+  <table>
+    <tr><th>Variable</th><th>Rôle</th><th>Par défaut</th></tr>
+    <tr><td><code>--wallpaper</code></td><td>Adresse du fond : <code>url("…")</code>. Une adresse en <code>.mp4</code>, <code>.webm</code>, <code>.mov</code> ou <code>.m4v</code> est jouée en vidéo, en boucle et sans le son ; le reste est affiché comme une image (les GIF restent animés).</td><td>aucun</td></tr>
+    <tr><td><code>--wallpaper-dim</code></td><td>Voile sombre par-dessus le fond (blanc en thème clair). Montez-le si le texte se lit mal.</td><td><code>0.45</code></td></tr>
+    <tr><td><code>--wallpaper-blur</code></td><td>Flou du fond, pour un effet discret.</td><td><code>0px</code></td></tr>
+    <tr><td><code>--wallpaper-position</code></td><td>Partie du fond gardée quand l'écran ne fait pas le même format (le fond remplit toujours tout l'écran).</td><td><code>center</code></td></tr>
+    <tr><td><code>--wallpaper-zoom</code></td><td>Agrandit le fond (utile avec un flou, pour cacher les bords).</td><td><code>1</code></td></tr>
+    <tr><td><code>--panel-opacity</code></td><td>Opacité des colonnes et de la zone des messages. Entre 0.4 et 0.8, le texte reste lisible.</td><td><code>0.55</code></td></tr>
+    <tr><td><code>--panel-blur</code></td><td>Flou derrière la colonne des salons, le panneau de droite et l'en-tête.</td><td><code>8px</code></td></tr>
+  </table>
+
+  <h4>Exemples</h4>
+  <p><b>Vidéo animée, ambiance turquoise</b> (remplacez l'adresse par celle de votre fichier) :</p>
+<pre><code>:root {
+  --wallpaper: url("https://chat.velox-panel.org/media/…/fond.mp4");
+  --wallpaper-dim: 0.35;
+  --panel-opacity: 0.5;
+  --panel-blur: 12px;
+  --accent: #39c5bb; --accent-fg: #00201d;
+  --radius: 12px;
+}
+.mention { background: rgb(57 197 187 / .2); color: #8ff3ea; }</code></pre>
+  <p><b>Image floutée et discrète</b>, pour garder une interface sobre :</p>
+<pre><code>:root {
+  --wallpaper: url("https://exemple.com/paysage.jpg");
+  --wallpaper-blur: 14px;
+  --wallpaper-zoom: 1.08;
+  --wallpaper-dim: 0.55;
+  --panel-opacity: 0.7;
+}</code></pre>
+
+  <h4>Bon à savoir</h4>
+  <ul>
+    <li><b>Qualité</b> : prenez une image au moins aussi grande que votre écran (1920 × 1080 sur PC). Une miniature (par exemple un lien <code>encrypted-tbn…</code> de Google Images) sera floue.</li>
+    <li><b>Vidéo</b> : MP4 ou WebM, idéalement moins de 20 Mo. Elle est jouée sans le son et consomme un peu plus de batterie sur téléphone et portable. Les fichiers <code>.mov</code> ne sont pas lus partout : préférez le MP4.</li>
+    <li><b>Confidentialité</b> : avec une adresse externe, le site qui héberge l'image voit votre adresse IP. Avec <b>Choisir un fichier</b>, le fond est hébergé sur VELOX (toute personne ayant le lien du fichier peut l'ouvrir).</li>
+    <li><b>Désactiver</b> : bouton <b>Retirer</b>, <b>Réinitialiser</b> le CSS, ou désactivez le Mode Développeur pour tout retrouver comme avant.</li>
+    <li><b>Aller plus loin</b> : le fond est dans <code>#velox-wallpaper</code> (avec un <code>img</code> ou un <code>video</code> dedans) et la page porte la classe <code>body.has-wallpaper</code> tant qu'un fond est actif.</li>
+  </ul>
+
+  <h4>Le fond ne s'affiche pas ?</h4>
+  <ul>
+    <li>Le <b>Mode Développeur</b> doit être activé : sinon tout le CSS personnalisé est ignoré.</li>
+    <li>L'adresse doit commencer par <code>https://</code> et pointer directement vers le fichier (un clic droit → <b>Copier l'adresse de l'image</b>), pas vers une page web.</li>
+    <li>Certains sites bloquent l'affichage de leurs images ailleurs : téléchargez le fichier puis utilisez <b>Choisir un fichier</b>.</li>
+    <li>Une vidéo sans extension dans son adresse est prise pour une image : préférez <b>Choisir un fichier</b>.</li>
+  </ul>
+
+  <h2 id="classes">3. Classes utiles</h2>
+  <p>Pour aller plus loin, ciblez directement les éléments. Activez le Mode Développeur puis faites un clic droit → <b>Inspecter</b> (sur PC) pour trouver n'importe quelle classe.</p>
+  <table>
+    <tr><th>Classe</th><th>Élément</th></tr>
+    <tr><td><code>.server-rail</code></td><td>Barre des serveurs : onglets en haut sur PC, colonne dans le menu sur téléphone</td></tr>
+    <tr><td><code>.rail-btn</code>, <code>.rail-btn.active</code>, <code>.rail-name</code></td><td>Un onglet (serveur, messages privés), l'onglet ouvert, son nom</td></tr>
+    <tr><td><code>.rail-folder</code>, <code>.rail-folder-count</code></td><td>Onglet d'un dossier de serveurs, le nombre de serveurs qu'il contient ; <code>.rail-folder.active</code> = dossier ouvert ou qui contient le serveur ouvert</td></tr>
+    <tr><td><code>.folder-drop</code>, <code>.folder-drop-title</code>, <code>.folder-item</code></td><td>Liste déroulante d'un dossier ouvert, son titre, un serveur dedans (<code>.folder-item.active</code> = serveur ouvert)</td></tr>
+    <tr><td><code>.sort-dragging</code></td><td>Élément en train d'être déplacé (appui long sur un serveur, un salon ou un rôle)</td></tr>
+    <tr><td><code>.sort-over-before</code> / <code>.sort-over-after</code> / <code>.sort-over-into</code></td><td>Repère de dépôt : avant, après, ou dans l'élément (ranger un serveur dans un dossier)</td></tr>
+    <tr><td><code>.rail-brand</code>, <code>.rail-go</code></td><td>Logo VELOX en haut à gauche, bouton « Aller à… » (Ctrl K)</td></tr>
+    <tr><td><code>.chan-category</code>, <code>.cat-name</code></td><td>Une catégorie de salons, son titre (« A · BIENVENUE »)</td></tr>
+    <tr><td><code>.sidebar</code></td><td>Colonne des salons ou des conversations</td></tr>
+    <tr><td><code>.server-head</code>, <code>.server-head-banner</code></td><td>En-tête du serveur et sa bannière</td></tr>
+    <tr><td><code>.chan</code></td><td>Un salon dans la liste (<code>.chan.active</code> = salon ouvert)</td></tr>
+    <tr><td><code>.chat-head</code></td><td>Barre du haut d'une conversation</td></tr>
+    <tr><td><code>.messages</code></td><td>Zone de défilement des messages</td></tr>
+    <tr><td><code>.msg</code>, <code>.msg-head</code>, <code>.msg-content</code></td><td>Un message, son en-tête (nom, heure), son texte</td></tr>
+    <tr><td><code>.msg.own</code></td><td>Vos propres messages (bulles à droite)</td></tr>
+    <tr><td><code>.msg.system</code></td><td>Messages système (bienvenue, bots)</td></tr>
+    <tr><td><code>.mention</code>, <code>.mention.me</code></td><td>Mentions @, et celles qui vous visent</td></tr>
+    <tr><td><code>.reactions</code></td><td>Réactions sous un message</td></tr>
+    <tr><td><code>.codeblock</code>, <code>.spoiler</code></td><td>Blocs de code, texte masqué</td></tr>
+    <tr><td><code>.composer</code></td><td>Zone de saisie</td></tr>
+    <tr><td><code>.right-panel</code></td><td>Panneau de droite (membres, épinglés…)</td></tr>
+    <tr><td><code>.user-bar</code></td><td>Votre barre en bas à gauche (micro, casque, paramètres)</td></tr>
+    <tr><td><code>.modal</code>, <code>.modal-backdrop</code></td><td>Fenêtres et fond assombri</td></tr>
+    <tr><td><code>.profile-card</code></td><td>Carte de profil</td></tr>
+    <tr><td><code>.avatar</code></td><td>Photos de profil</td></tr>
+    <tr><td><code>.voice-room</code>, <code>.call-stage</code></td><td>Salon vocal et écran d'appel</td></tr>
+    <tr><td><code>.goto-item</code>, <code>.goto-item.sel</code></td><td>Résultats de la fenêtre « Aller à », le résultat choisi</td></tr>
+    <tr><td><code>.update-bar</code>, <code>.update-screen</code>, <code>.update-track</code></td><td>Mise à jour : message en bas, plein écran, barre de progression</td></tr>
+    <tr><td><code>.toast</code></td><td>Notifications en bas de l'écran</td></tr>
+    <tr><td><code>.chan.unread</code></td><td>Salon avec des messages non lus (barre à gauche, nom en gras, point à droite)</td></tr>
+    <tr><td><code>.ping-badge</code></td><td>Badge rouge « @n » des mentions non lues (salons, onglets des serveurs, messages privés)</td></tr>
+    <tr><td><code>.rp-filters</code> / <code>.rp-chip</code></td><td>Filtres de la recherche d'un salon (Médias, GIF, Liens…) ; <code>.rp-chip.on</code> = filtre actif</td></tr>
+    <tr><td><code>.rp-grid</code> / <code>.rp-thumb</code></td><td>Grille des médias trouvés par la recherche</td></tr>
+    <tr><td><code>.gallery-sheet</code> / <code>.gallery-cell</code></td><td>Galerie du téléphone (bouton + sur Android) ; <code>.gallery-cell.on</code> = photo sélectionnée</td></tr>
+    <tr><td><code>.notif-prefs</code>, <code>.notif-reset</code></td><td>Fenêtre « Notifications… » d'un serveur, d'un salon ou d'un message privé, et son lien « Revenir au réglage par défaut »</td></tr>
+    <tr><td><code>.chan-muted</code>, <code>.dm-muted</code></td><td>Cloche barrée à côté d'un salon ou d'une conversation dont les notifications sont coupées</td></tr>
+    <tr><td><code>.muted-bell</code></td><td>Bouton cloche en haut d'une conversation, quand ses notifications sont coupées</td></tr>
+    <tr><td><code>body.light</code></td><td>Présent quand le thème clair est choisi</td></tr>
+  <tr><td><code>.composer-dock</code></td><td>Téléphone : panneau à la place du clavier. <code>[data-panel="emoji"]</code>, <code>gif</code>, <code>sticker</code> ou <code>more</code></td></tr>
+    <tr><td><code>.picker-servers</code>, <code>.server-tab</code></td><td>Barre des serveurs en bas du sélecteur d'emojis (fond : <code>--vx-picker-servers-bg</code> ; fond des initiales : <code>--vx-server-tab-bg</code>), un serveur (<code>.active</code> = choisi)</td></tr>
+    <tr><td><code>.dock-tabs</code></td><td>Onglets Emojis / GIF / Autocollants du téléphone (<code>.active</code> = ouvert)</td></tr>
+    <tr><td><code>.tool-mic</code>, <code>.tool-gif</code>, <code>.tool-sticker</code>, <code>.tool-emoji</code>, <code>.tool-more</code>, <code>.tool-keyboard</code></td><td>Boutons de la zone de saisie</td></tr>
+    <tr><td><code>.mobile-menu</code></td><td>Bouton « trois traits » du téléphone</td></tr>
+    <tr><td><code>.more-menu</code>, <code>.picker</code></td><td>Menu « … » et fenêtre des emojis</td></tr>
+    <tr><td><code>.poll</code>, <code>.poll-opt</code></td><td>Sondage, une réponse</td></tr>
+    <tr><td><code>.project-col</code>, <code>.project-card</code></td><td>Projet : une colonne, une tâche</td></tr>
+    <tr><td><code>.inbox-row</code>, <code>.inbox-dot</code>, <code>.inbox-filters</code></td><td>Boîte de réception : une ligne (<code>.unread</code> = non lue ; <code>[data-kind="mention"]</code>, <code>reply</code>, <code>server_invite</code>, <code>friend_request</code>…), son point, les filtres</td></tr>
+    <tr><td><code>.sched-card</code></td><td>Message programmé (<code>.editing</code> = en cours de modification). Suit aussi <code>--vx-card-bg</code> et <code>--vx-card-radius</code></td></tr>
+    <tr><td><code>.translation</code>, <code>.translation-text</code></td><td>Traduction sous un message, son texte</td></tr>
+    <tr><td><code>.thread-link</code>, <code>.thread-panel</code>, <code>.disc-bar</code></td><td>Discussion : bouton sous le message (<code>.closed</code> = fermée), panneau de droite sur PC, barre de durée</td></tr>
+    <tr><td><code>.voice-player</code>, <code>.vp-wave span</code>, <code>.vp-transcript</code>, <code>.vp-phrase</code></td><td>Message vocal : cadre, barres de l'onde (<code>.done</code> = déjà lu), texte, une phrase (<code>.on</code> = en cours de lecture)</td></tr>
+    <tr><td><code>.avatar-fallback</code></td><td>Initiales quand il n’y a pas de photo</td></tr>
+  </table>
+
+  <h3 id="reperes">Cibler un serveur, un salon, une fenêtre ou une icône précise</h3>
+  <p>L'application pose des repères stables que vous pouvez utiliser dans vos sélecteurs :</p>
+  <table>
+    <tr><th>Repère</th><th>Exemple</th></tr>
+    <tr><td><code>.app</code> : <code>data-view</code>, <code>data-screen</code> (<code>phone</code> ou <code>desktop</code>), <code>data-server</code>, <code>data-channel</code>, <code>data-kind</code></td><td><code>.app[data-server="12"] { --accent: #f472b6; }</code> : une couleur pour un seul serveur</td></tr>
+    <tr><td><code>.chan</code> : <code>data-channel</code>, <code>data-kind</code></td><td><code>.chan[data-kind="voice"] { opacity: .8; }</code></td></tr>
+    <tr><td><code>.rail-btn</code> : <code>data-server</code></td><td><code>.rail-btn[data-server="12"] { order: -1; }</code></td></tr>
+    <tr><td><code>.dm-item</code> : <code>data-channel</code></td><td><code>.dm-item[data-channel="34"] { font-weight: 700; }</code></td></tr>
+    <tr><td><code>.msg</code> : <code>data-author</code>, <code>data-type</code></td><td><code>.msg[data-author="5"] .msg-content { border-left: 3px solid gold; }</code></td></tr>
+    <tr><td><code>.modal-backdrop</code> : <code>data-modal</code></td><td><code>.modal-backdrop[data-modal="settings"] .modal { max-width: 1200px; }</code></td></tr>
+    <tr><td><code>.ico</code> : <code>data-icon</code></td><td><code>.ico[data-icon="settings"] { color: var(--accent); }</code></td></tr>
+  </table>
+
+
+  <h2 id="exemples">4. Exemples prêts à coller</h2>
+  <h3>Thème « nuit bleue »</h3>
+<pre><code>:root {
+  --bg: #0b1020;
+  --bg2: #0f1630;
+  --bg3: #18213f;
+  --text: #e6ebff;
+  --muted: #8a94b8;
+  --accent: #7aa2ff;
+  --accent-fg: #0b1020;
+}</code></pre>
+  <h3>Coins arrondis au lieu des coins coupés</h3>
+<pre><code>:root { --chamfer: 0px; --radius: 12px; }
+.msg-content, .chan.active, .rail-btn { border-radius: 12px; }</code></pre>
+  <h3>Tous les messages à gauche, sans bulles ni numéros</h3>
+<pre><code>:root {
+  --own-dir: row; --own-align: flex-start;
+  --bubble-bg: transparent; --bubble-own-bg: transparent; --bubble-own-fg: var(--text);
+  --chan-prefix: ""; --cat-prefix: ""; --chan-here: "";
+  --pattern: none;
+}
+.msg-content { padding-left: 0 !important; padding-right: 0 !important; }</code></pre>
+  <h3>Accent coloré pour l'élément actif</h3>
+<pre><code>:root { --active-bg: #ff5c35; --active-fg: #ffffff; --bubble-own-bg: #ff5c35; --bubble-own-fg: #ffffff; }</code></pre>
+  <h3>Interface plus compacte</h3>
+<pre><code>:root { --sidebar-w: 210px; }
+.msg { padding-top: 1px; padding-bottom: 1px; }</code></pre>
+  <h3>Avatars carrés et police personnalisée</h3>
+<pre><code>:root { --font: 'Georgia', serif; --radius: 0; }
+.avatar, .avatar img { border-radius: 8px !important; }</code></pre>
+  <h3>Mentions qui vous visent bien visibles</h3>
+<pre><code>.msg:has(.mention.me) {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  box-shadow: inset 3px 0 0 var(--accent);
+}</code></pre>
+
+  <h3>Non-lus et mentions à votre couleur</h3>
+<pre><code>/* Barre, point et nom des salons non lus */
+.sidebar .chan.unread:not(.active) { box-shadow: inset 3px 0 0 #ff7ab6; color: #ffd1e6; }
+.sidebar .chan.unread:not(.active)::after { background: #ff7ab6; }
+/* Badge « @n » des mentions */
+.ping-badge { background: #ff3d8b; color: #fff; }
+/* Filtre actif de la recherche (Médias, Liens…) */
+.rp-filters .rp-chip.on { background: #ff7ab6; border-color: #ff7ab6; color: #1a0610; }</code></pre>
+
+  <h3>Dossiers de serveurs et notifications coupées à votre couleur</h3>
+<pre><code>/* Onglet d'un dossier et sa liste déroulante */
+.server-rail .rail-btn.rail-folder { color: #9fd3ff; }
+.folder-drop { background: #0f1a24; border-color: #2c4a63; }
+.folder-drop .rail-btn.folder-item.active { background: #9fd3ff; color: #06121c; }
+/* Repères quand on déplace un serveur */
+.server-rail .sort-over-before { box-shadow: inset 3px 0 0 #9fd3ff; }
+.server-rail .sort-over-after { box-shadow: inset -3px 0 0 #9fd3ff; }
+.sort-over-into { outline-color: #9fd3ff; }
+/* Cloche barrée des salons et conversations en sourdine */
+.chan-muted, .dm-muted, .chat-tools .muted-bell { color: #ff9f6b; opacity: 1; }</code></pre>
+
+  <h2 id="regles">5. Règles et limites</h2>
+  <ul>
+    <li>Le CSS ne change que <b>votre</b> affichage : les autres ne le voient pas.</li>
+    <li>Les images externes (<code>url(https://…)</code>, <code>--wallpaper</code>) fonctionnent, mais le site qui les héberge voit votre adresse IP : pour un fond, préférez <b>Choisir un fichier</b>, qui l'héberge sur VELOX. Une vidéo en fond consomme un peu plus de batterie.</li>
+    <li>Gardez un contraste suffisant entre <code>--text</code> et <code>--bg</code> pour rester lisible.</li>
+    <li>Évitez <code>display: none</code> sur les boutons de réglage : si vous vous bloquez, désactivez le Mode Développeur pour tout retrouver.</li>
+    <li>Les noms de classes peuvent évoluer entre deux versions ; les variables, elles, restent stables.</li>
+  </ul>
+
+  <h2 id="ia">6. Créer un thème avec une IA</h2>
+  <p>Vous pouvez demander à Claude (ou à un autre assistant IA) de vous écrire un thème. Copiez ce message et complétez la dernière ligne :</p>
+<pre><code>Écris un thème CSS pour la messagerie VELOX.
+Règles : redéfinis d'abord les variables dans :root (--bg, --bg2, --bg3, --text, --muted,
+--accent, --accent-fg, --danger, --ok, --warn, --radius, --font, --sidebar-w, et pour la forme :
+--chamfer, --pattern, --active-bg, --active-fg, --bubble-bg, --bubble-own-bg, --bubble-own-fg,
+--own-dir, --own-align, --chan-prefix, --font-display, et par zone si besoin : --vx-topbar-bg,
+--vx-sidebar-bg, --vx-head-bg, --vx-composer-bg, --vx-button-bg, --vx-modal-bg, --vx-radius-xs à --vx-radius-xl,
+--vx-avatar-radius, --vx-speed),
+puis n'ajoute des règles que sur ces classes si besoin : .server-rail, .rail-btn, .sidebar, .chan,
+.chat-head, .messages, .msg, .msg.own, .msg-head, .msg-content, .mention, .mention.me, .reactions,
+.codeblock, .composer, .right-panel, .user-bar, .modal, .profile-card, .avatar.
+Fond d'écran (image, GIF, vidéo) uniquement via --wallpaper, contraste lisible, aucun display:none.
+Réponds uniquement avec le CSS.
+Le thème que je veux : …</code></pre>
+  <p>Collez ensuite la réponse dans <b>Paramètres → Mode Développeur → CSS personnalisé</b>.</p>
+  <p class="note">Skills prêts à l'emploi pour Claude, Claude Code, ChatGPT, Gemini et les autres IA (versions gratuites et payantes) : <a href="/docs/ia.html">Créer un thème avec une IA</a>.</p>
+</main>
+</body>
+</html>

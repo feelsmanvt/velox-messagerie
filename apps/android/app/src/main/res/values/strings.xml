@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">VELOX</string>
+    <string name="channel_messages">Messages</string>
+    <string name="channel_messages_desc">Messages privés et mentions</string>
+    <string name="channel_messages_silent">Messages sans son</string>
+    <string name="channel_messages_silent_desc">Salons et conversations réglés « sans son »</string>
+    <string name="new_message">Nouveau message</string>
+    <string name="offline">Connexion impossible. Vérifiez votre réseau puis tirez vers le bas pour réessayer.</string>
+    <string name="channel_service">Connexion en arrière-plan</string>
+    <string name="channel_service_desc">Notification discrète tant que VELOX reste connecté pour recevoir vos messages</string>
+    <string name="channel_calls">Appels</string>
+    <string name="channel_calls_desc">Appels entrants</string>
+    <string name="service_title">VELOX connecté</string>
+    <string name="service_text">Réception des messages et des appels</string>
+    <string name="new_private_message">Nouveau message privé</string>
+    <string name="call_open">Ouvrir</string>
+    <string name="channel_call_ongoing">Appel en cours</string>
+    <string name="call_ongoing_title">Appel en cours</string>
+    <string name="call_ongoing_text">Touchez pour revenir à l\'appel</string>
+    <string name="call_hangup">Raccrocher</string>
+    <string name="widget_description">Messages non lus, mentions et flammes du jour</string>
+    <string name="update_failed">La mise à jour a échoué. Réessayez plus tard.</string>
+</resources>

@@ -1,0 +1,123 @@
+# Design VELOX : la planche de référence
+
+Planche unique pour tous les designs de VELOX : https://claude.ai/artifact/ScBw5tYduYoXYAKeDDMm4L
+
+Elle est publique : toute personne qui a le lien peut la voir. N'y mettre ni secret ni donnée réelle.
+
+## Comment l'utiliser
+
+1. Une nouvelle fonctionnalité s'ajoute sur cette planche, dans une nouvelle rangée. On ne crée pas d'autre planche.
+   La planche a sept pages (menu en haut à gauche) : Nouveautés, Mise à jour, Compte et messages, Serveurs, Vocal et modération, Paramètres, Téléphone. Rester sous une quinzaine d'écrans par page : au-delà, la vue d'ensemble affiche des hachures.
+2. On dessine d'abord, on recueille les avis, puis on code.
+3. Un écran qui existe déjà se copie depuis la vraie application (structure et CSS réels, 1280 × 800 sur PC, 390 × 844 sur téléphone), avec un serveur de test et des personnes inventées. On ne le redessine pas à la main.
+4. Quand le code s'écarte du dessin, on met l'écran à jour.
+5. Les fichiers sources des écrans sont copiés dans [design/](design/). La planche en ligne fait foi : la relire avant de la modifier.
+
+## Écrans
+
+| Rangée | Écran | Fichier | État |
+|---|---|---|---|
+| 1. Sondages | Sondage dans un salon | `design/Main.dc.html` | codé (`Polls.tsx`) |
+| 1. Sondages | Créer un sondage | `design/SondageCreer.dc.html` | codé (`Polls.tsx`) |
+| 1. Sondages | Résultats cachés et sondage fermé | `design/SondageEtats.dc.html` | codé (`Polls.tsx`) |
+| 2. Projets | Kanban | `design/ProjetKanban.dc.html` | codé (`Project.tsx`) |
+| 2. Projets | Détail d'une tâche | `design/ProjetTache.dc.html` | codé (`Project.tsx`) |
+| 2. Projets | Projet sur téléphone | `design/ProjetTelephone.dc.html` | codé (`Project.tsx`) |
+| 3. Communication | Boîte de réception | `design/BoiteReception.dc.html` | codé (`Inbox.tsx`) |
+| 3. Communication | Messages programmés, modifiables | `design/MessagesDifferes.dc.html` | codé (`Scheduled.tsx`) |
+| 3. Communication | Traduction à la demande | `design/Traduction.dc.html` | codé (`Translate.tsx`, `lib/ai.ts`) |
+| 3. Communication | Discussion temporaire | `design/DiscussionTemporaire.dc.html` | codé (`Discussion.tsx`) |
+| 3. Communication | Message vocal en texte | `design/TranscriptionVocale.dc.html` | codé (`VoicePlayer.tsx`, `lib/ai.ts`) |
+| 3. Communication | Emojis à la place du clavier (téléphone) | `design/ClavierEmojis.dc.html` | codé (`Chat.tsx`, `lib/keyboard.ts`) |
+| 4. Compte et accueil | Connexion | `design/Connexion.dc.html` | copie de l'application |
+| 4. Compte et accueil | Inscription | `design/Inscription.dc.html` | copie de l'application |
+| 4. Compte et accueil | Choisir son apparence à l'inscription | `design/ChoixApparence.dc.html` | codé (`Welcome.tsx`) |
+| 4. Compte et accueil | Code reçu par e-mail | `design/CodeEmail.dc.html` | copie de l'application |
+| 4. Compte et accueil | Déverrouiller ses conversations | `design/Deverrouiller.dc.html` | copie de l'application |
+| 4. Compte et accueil | Accueil et amis | `design/AccueilAmis.dc.html` | copie de l'application |
+| 4. Compte et accueil | Aller à un salon ou une personne | `design/AllerA.dc.html` | copie de l'application |
+| 4. Compte et accueil | Nouvelle conversation | `design/NouveauGroupe.dc.html` | copie de l'application |
+| 5. Messagerie | Salon textuel | `design/SalonTextuel.dc.html` | copie de l'application |
+| 5. Messagerie | Message privé et flamme | `design/MessagePrive.dc.html` | copie de l'application |
+| 5. Messagerie | Menu d'un message | `design/MenuMessage.dc.html` | copie de l'application |
+| 5. Messagerie | Rechercher partout | `design/RechercheGlobale.dc.html` | copie de l'application |
+| 5. Messagerie | Transférer un message | `design/Transferer.dc.html` | copie de l'application |
+| 5. Messagerie | Me le rappeler | `design/Rappel.dc.html` | copie de l'application |
+| 5. Messagerie | Alerte sur un lien | `design/LienDangereux.dc.html` | copie de l'application |
+| 6. Serveurs et salons | Créer ou rejoindre un serveur | `design/CreerServeur.dc.html` | copie de l'application |
+| 6. Serveurs et salons | Découvrir des serveurs | `design/Decouvrir.dc.html` | copie de l'application |
+| 6. Serveurs et salons | Créer un salon | `design/CreerSalon.dc.html` | copie de l'application |
+| 6. Serveurs et salons | Permissions du salon | `design/PermissionsSalon.dc.html` | copie de l'application |
+| 6. Serveurs et salons | Salon de notes | `design/NotesEditeur.dc.html` | copie de l'application |
+| 6. Serveurs et salons | Inviter des amis | `design/Inviter.dc.html` | copie de l'application |
+| 7. Paramètres du serveur | Vue d'ensemble | `design/ServeurGeneral.dc.html` | copie de l'application |
+| 7. Paramètres du serveur | Statistiques | `design/ServeurStats.dc.html` | copie de l'application |
+| 7. Paramètres du serveur | Boost du serveur | `design/ServeurBoost.dc.html` | copie de l'application |
+| 7. Paramètres du serveur | Rôles | `design/ServeurRoles.dc.html` | copie de l'application |
+| 7. Paramètres du serveur | Membres et sanctions | `design/ServeurMembres.dc.html` | copie de l'application |
+| 7. Paramètres du serveur | Emojis, autocollants et sons | `design/ServeurEmojis.dc.html` | copie de l'application |
+| 7. Paramètres du serveur | Webhooks et flux | `design/ServeurIntegrations.dc.html` | copie de l'application |
+| 7. Paramètres du serveur | Bots intégrés et AutoMod | `design/ServeurAutoMod.dc.html` | copie de l'application |
+| 7. Paramètres du serveur | Journal d'audit | `design/ServeurAudit.dc.html` | copie de l'application |
+| 7. Paramètres du serveur | Importer un serveur Discord | `design/ImportDiscord.dc.html` | copie de l'application |
+| 8. Vocal et vidéo | Salon vocal | `design/SalonVocal.dc.html` | copie de l'application |
+| 8. Vocal et vidéo | Partager son écran | `design/PartageEcran.dc.html` | copie de l'application |
+| 8. Vocal et vidéo | Scène de conférence | `design/Scene.dc.html` | copie de l'application |
+| 8. Vocal et vidéo | Soundboard | `design/Soundboard.dc.html` | copie de l'application |
+| 8. Vocal et vidéo | Appel privé entrant | `design/AppelEntrant.dc.html` | copie de l'application |
+| 9. Modération, bots et jeux | Ticket de support | `design/Ticket.dc.html` | copie de l'application |
+| 9. Modération, bots et jeux | Giveaway | `design/Giveaway.dc.html` | copie de l'application |
+| 9. Modération, bots et jeux | Classement des niveaux | `design/NiveauxServeur.dc.html` | copie de l'application |
+| 9. Modération, bots et jeux | Signaler | `design/Signaler.dc.html` | copie de l'application |
+| 9. Modération, bots et jeux | Planifier un événement | `design/Evenement.dc.html` | copie de l'application |
+| 9. Modération, bots et jeux | Créer son bot | `design/MesBots.dc.html` | copie de l'application |
+| 10. Paramètres et personnalisation | Mon profil | `design/MonProfil.dc.html` | copie de l'application |
+| 10. Paramètres et personnalisation | Profil d'une personne | `design/CarteProfil.dc.html` | copie de l'application |
+| 10. Paramètres et personnalisation | VELOX+ | `design/VeloxPlus.dc.html` | copie de l'application |
+| 10. Paramètres et personnalisation | Compte et sécurité | `design/CompteSecurite.dc.html` | copie de l'application |
+| 10. Paramètres et personnalisation | Appareils et connexions | `design/Appareils.dc.html` | copie de l'application |
+| 10. Paramètres et personnalisation | Confidentialité | `design/Confidentialite.dc.html` | copie de l'application |
+| 10. Paramètres et personnalisation | Apparence | `design/Apparence.dc.html` | copie de l'application |
+| 10. Paramètres et personnalisation | Galerie de thèmes | `design/GalerieThemes.dc.html` | copie de l'application |
+| 10. Paramètres et personnalisation | Accessibilité | `design/Accessibilite.dc.html` | copie de l'application |
+| 10. Paramètres et personnalisation | Voix et vidéo | `design/VoixVideo.dc.html` | copie de l'application |
+| 10. Paramètres et personnalisation | Notifications | `design/Notifications.dc.html` | copie de l'application |
+| 10. Paramètres et personnalisation | Niveaux et succès | `design/Succes.dc.html` | copie de l'application |
+| 10. Paramètres et personnalisation | Mode Développeur et CSS | `design/ModeDeveloppeur.dc.html` | copie de l'application |
+| 10. Paramètres et personnalisation | Boutique | `design/Boutique.dc.html` | copie de l'application |
+| 10. Paramètres et personnalisation | Mes données | `design/MesDonnees.dc.html` | copie de l'application |
+| 10. Paramètres et personnalisation | Mises à jour | `design/MisesAJour.dc.html` | copie de l'application |
+| 11. Téléphone | Menu latéral | `design/TelMenu.dc.html` | copie de l'application |
+| 11. Téléphone | Conversation | `design/TelSalon.dc.html` | copie de l'application |
+| 11. Téléphone | Options à la place du clavier | `design/TelOptions.dc.html` | copie de l'application |
+| 11. Téléphone | Messages privés | `design/TelMessages.dc.html` | copie de l'application |
+| 11. Téléphone | Salon vocal | `design/TelVocal.dc.html` | copie de l'application |
+| 11. Téléphone | Paramètres | `design/TelProfil.dc.html` | copie de l'application |
+| 12. Mise à jour sur PC | 1. Mise à jour prête | `design/MajPcPrete.dc.html` | codé |
+| 12. Mise à jour sur PC | 2. Mise à jour en cours | `design/MajPcEnCours.dc.html` | codé |
+| 12. Mise à jour sur PC | 3. VELOX est à jour | `design/MajPcFaite.dc.html` | codé |
+| 12. Mise à jour sur PC | Pendant un appel : on attend la fin | `design/MajPcAppel.dc.html` | codé |
+| 13. Mise à jour sur téléphone | 1. Mise à jour prête | `design/MajTelPrete.dc.html` | codé |
+| 13. Mise à jour sur téléphone | 2. Mise à jour en cours | `design/MajTelEnCours.dc.html` | codé |
+| 13. Mise à jour sur téléphone | 3. VELOX est à jour | `design/MajTelFaite.dc.html` | codé |
+| 13. Mise à jour sur téléphone | Cas rare : l'application elle-même change | `design/MajTelApk.dc.html` | codé |
+
+Les rangées 4 à 11 montrent l'application telle qu'elle existe, pour recueillir des avis. Les noms et les chiffres sont inventés. Le panneau d'administration n'y figure pas : la planche est publique.
+
+## Style
+
+| Élément | Valeur |
+|---|---|
+| Fonds (Velox Sombre, par défaut) | `#1a1a1d`, panneaux `#212125`, champs et cartes `#2c2c31` |
+| Fonds (Velox Nuit) | `#000000`, panneaux `#0a0a0a`, champs et cartes `#161616` |
+| Texte | `#ededed`, secondaire `#a3a3ab` |
+| Accent | blanc `#fafafa` sur texte noir : bouton principal et élément choisi |
+| Couleurs d'état | danger `#ef4444`, réussite `#22c55e`, attention `#f59e0b` |
+| Polices | Inter pour le texte, Space Grotesk pour les titres |
+| Arrondis | 6 px boutons et champs, 10 px cartes, 14 px fenêtres |
+| Zones à toucher | 44 px de haut au minimum sur téléphone |
+| Icônes | au trait (Lucide), jamais d'emoji dans l'interface |
+
+Dans le code, ces valeurs sont les variables de `apps/web/src/styles.css` (`--bg`, `--bg2`, `--bg3`, `--accent`…) : utiliser les variables, pour que les thèmes personnalisés continuent de marcher.
+
+Ne pas écrire de couleur, d'arrondi ou de durée en dur : passer par une variable `--vx-…` avec la valeur de base en repli (`var(--vx-card-bg, var(--bg2))`), et l'ajouter au guide CSS (`apps/web/public/docs/css.html`, recopié dans `.claude/skills/velox-theme/docs-css.html`).

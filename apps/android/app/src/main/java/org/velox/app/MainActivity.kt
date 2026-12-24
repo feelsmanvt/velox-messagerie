@@ -1,0 +1,321 @@
+package org.velox.app
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.graphics.Color
+import android.os.Bundle
+import android.app.PictureInPictureParams
+import android.content.res.Configuration
+import android.util.Rational
+import android.view.ViewGroup
+import android.webkit.*
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+
+/**
+ * VELOX pour Android : le client Web dans une WebView durcie.
+ * - Seule l'origine VELOX est chargée dans l'application ; les autres liens s'ouvrent dans le navigateur.
+ * - Caméra / micro accordés uniquement à l'origine VELOX, après autorisation Android.
+ * - Pont `VeloxAndroid` : notifications natives et session du service d'arrière-plan
+ *   (aucun accès aux fichiers ni aux données de l'appareil).
+ */
+class MainActivity : AppCompatActivity() {
+
+    companion object {
+        private var current: java.lang.ref.WeakReference<MainActivity>? = null
+
+        /** Bouton « Raccrocher » de la notification d'appel. */
+        fun hangup() {
+            val a = current?.get() ?: return
+            a.runOnUiThread { a.web.evaluateJavascript("window.__veloxHangup && window.__veloxHangup()", null) }
+        }
+    }
+
+
+    private lateinit var web: WebView
+    private lateinit var refresh: SwipeRefreshLayout
+    private var fileCallback: ValueCallback<Array<Uri>>? = null
+    private var pendingPermission: PermissionRequest? = null
+    private val origin: Uri by lazy { Uri.parse(BuildConfig.VELOX_URL) }
+
+    private val fileChooser = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
+        // Sélection multiple : les fichiers arrivent dans clipData (parseResult n'en garde qu'un).
+        val clip = res.data?.clipData
+        val uris = if (res.resultCode == RESULT_OK && clip != null && clip.itemCount > 0) Array(clip.itemCount) { clip.getItemAt(it).uri }
+        else WebChromeClient.FileChooserParams.parseResult(res.resultCode, res.data)
+        fileCallback?.onReceiveValue(uris)
+        fileCallback = null
+    }
+
+    // Galerie intégrée : autorisation demandée une fois, résultat renvoyé au client Web.
+    private val galleryPermissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        val st = Gallery.status(this)
+        web.evaluateJavascript("window.__veloxGallery && window.__veloxGallery('$st')", null)
+    }
+
+    fun requestGallery() = runOnUiThread { galleryPermissions.launch(Gallery.permissions()) }
+
+    private val mediaPermissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
+        val req = pendingPermission ?: return@registerForActivityResult
+        pendingPermission = null
+        val allowed = req.resources.filter { r ->
+            when (r) {
+                PermissionRequest.RESOURCE_VIDEO_CAPTURE -> granted[Manifest.permission.CAMERA] ?: hasPerm(Manifest.permission.CAMERA)
+                PermissionRequest.RESOURCE_AUDIO_CAPTURE -> granted[Manifest.permission.RECORD_AUDIO] ?: hasPerm(Manifest.permission.RECORD_AUDIO)
+                else -> false
+            }
+        }
+        if (allowed.isEmpty()) req.deny() else req.grant(allowed.toTypedArray())
+    }
+
+    private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
+    private fun hasPerm(p: String) = ContextCompat.checkSelfPermission(this, p) == PackageManager.PERMISSION_GRANTED
+
+    private fun isVelox(uri: Uri?) = uri != null && uri.scheme == origin.scheme && uri.host == origin.host && uri.port == origin.port
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        Notifications.createChannel(this)
+        PushService.createChannels(this)
+        PushService.start(this)
+
+        web = WebView(this)
+        refresh = SwipeRefreshLayout(this).apply {
+            // Plein écran obligatoire : en WRAP_CONTENT, la WebView donne à la page une hauteur
+            // égale à son contenu et l'interface (height: 100 %) s'écrase → écran noir.
+            addView(web, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            setOnRefreshListener { web.reload() }
+            // VELOX fait défiler ses propres listes (messages, salons) : le « tirer pour
+            // rafraîchir » se déclencherait à chaque remontée dans une discussion.
+            isEnabled = false
+        }
+        setContentView(refresh)
+
+        // Android 15+ affiche l'application bord à bord : on réserve la place de la barre d'état,
+        // de la barre de navigation, de l'encoche et du clavier, sinon la page passe dessous.
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = false
+        }
+        refresh.setBackgroundColor(Color.BLACK)
+        ViewCompat.setOnApplyWindowInsetsListener(refresh) { v, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+            v.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, ime.bottom))
+            WindowInsetsCompat.CONSUMED
+        }
+
+        with(web.settings) {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            databaseEnabled = true
+            mediaPlaybackRequiresUserGesture = false
+            allowFileAccess = false
+            allowContentAccess = false
+            setGeolocationEnabled(false)
+            javaScriptCanOpenWindowsAutomatically = false
+            setSupportMultipleWindows(false)
+            mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+            userAgentString = "$userAgentString VeloxAndroid/${BuildConfig.VERSION_NAME}"
+            // Pas de zoom à deux doigts : la taille se règle dans Paramètres → Accessibilité.
+            setSupportZoom(false)
+            builtInZoomControls = false
+            displayZoomControls = false
+            textZoom = 100
+        }
+        // Page jamais tuée en priorité quand elle n'est plus visible (appel en arrière-plan).
+        web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false)
+        current = java.lang.ref.WeakReference(this)
+        WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
+        web.addJavascriptInterface(VeloxBridge(this), "VeloxAndroid")
+
+        web.setDownloadListener { url, _, _, _, _ ->
+            openOutside(Uri.parse(url))
+        }
+
+        web.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                // Les fichiers à télécharger (mise à jour de l'appli) partent vers le navigateur.
+                if (isVelox(request.url) && request.url.path?.startsWith("/media/download/") != true) return false
+                // Lien externe : ouverture dans le navigateur du téléphone.
+                openOutside(request.url)
+                return true
+            }
+
+            // Build « preview » : pages et scripts servis depuis l'APK, API et médias depuis le serveur.
+            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
+                if (request.method != "GET" || !isVelox(request.url)) return null
+                val path = request.url.path ?: "/"
+                Gallery.serve(this@MainActivity, path)?.let { return it }
+                if (!BuildConfig.BUNDLED_WEB) return null
+                if (path.startsWith("/api/") || path.startsWith("/media/")) return null
+                return bundled(path)
+            }
+
+            override fun onPageFinished(view: WebView, url: String?) {
+                refresh.isRefreshing = false
+                handleNotificationIntent(intent)
+            }
+
+            override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
+                if (request.isForMainFrame) {
+                    refresh.isRefreshing = false
+                    view.loadDataWithBaseURL(
+                        null,
+                        "<html><body style='background:#000;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:90vh;text-align:center;padding:24px'>" +
+                            "<div><h2>VELOX</h2><p>${getString(R.string.offline)}</p></div></body></html>",
+                        "text/html", "utf-8", null,
+                    )
+                }
+            }
+        }
+
+        web.webChromeClient = object : WebChromeClient() {
+            override fun onPermissionRequest(request: PermissionRequest) {
+                runOnUiThread {
+                    if (!isVelox(request.origin)) return@runOnUiThread request.deny()
+                    val needed = mutableListOf<String>()
+                    if (PermissionRequest.RESOURCE_VIDEO_CAPTURE in request.resources && !hasPerm(Manifest.permission.CAMERA)) needed += Manifest.permission.CAMERA
+                    if (PermissionRequest.RESOURCE_AUDIO_CAPTURE in request.resources && !hasPerm(Manifest.permission.RECORD_AUDIO)) needed += Manifest.permission.RECORD_AUDIO
+                    pendingPermission = request
+                    if (needed.isEmpty()) mediaPermissions.launch(emptyArray()) else mediaPermissions.launch(needed.toTypedArray())
+                }
+            }
+
+            override fun onShowFileChooser(view: WebView, callback: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
+                fileCallback?.onReceiveValue(null)
+                fileCallback = callback
+                val intent = params.createIntent().apply {
+                    if (params.mode == FileChooserParams.MODE_OPEN_MULTIPLE) putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+                }
+                return runCatching { fileChooser.launch(intent); true }.getOrElse {
+                    fileCallback = null
+                    false
+                }
+            }
+        }
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (web.canGoBack()) web.goBack() else moveTaskToBack(true)
+            }
+        })
+
+        if (Build.VERSION.SDK_INT >= 33 && !hasPerm(Manifest.permission.POST_NOTIFICATIONS)) {
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+
+        if (savedInstanceState != null) web.restoreState(savedInstanceState)
+        else web.loadUrl(startUrl(intent))
+    }
+
+    /** Ouvre un lien hors de l'application : pages web et e-mail seulement, jamais le schéma d'une autre application. */
+    private fun openOutside(uri: Uri) {
+        if (uri.scheme?.lowercase() !in setOf("https", "http", "mailto")) return
+        runCatching { startActivity(Intent(Intent.ACTION_VIEW, uri)) }
+    }
+
+    private fun bundled(path: String): WebResourceResponse? {
+        val clean = path.trimStart('/').ifEmpty { "index.html" }
+        val name = if (clean.substringAfterLast('/').contains('.')) clean else "index.html"
+        val stream = runCatching { assets.open("web/$name") }.getOrElse {
+            // Route de l'appli sans fichier (ex. /invite/CODE) : la page principale.
+            if (name == "index.html") return null
+            runCatching { assets.open("web/${clean.trimEnd('/')}/index.html") }.getOrNull() ?: return null
+        }
+        val ext = name.substringAfterLast('.', "html").lowercase()
+        val mime = when (ext) {
+            "html" -> "text/html"; "js", "mjs" -> "text/javascript"; "css" -> "text/css"; "json" -> "application/json"
+            "svg" -> "image/svg+xml"; "png" -> "image/png"; "jpg", "jpeg" -> "image/jpeg"; "webp" -> "image/webp"
+            "woff2" -> "font/woff2"; "woff" -> "font/woff"; "wasm" -> "application/wasm"; "md" -> "text/markdown"
+            else -> "application/octet-stream"
+        }
+        val text = mime.startsWith("text/") || mime == "application/json" || mime == "image/svg+xml"
+        return WebResourceResponse(mime, if (text) "utf-8" else null, stream).apply {
+            responseHeaders = mapOf("Cache-Control" to "no-store")
+        }
+    }
+
+    private fun startUrl(i: Intent?): String {
+        val data = i?.data
+        return if (data != null && data.host == origin.host && data.path?.startsWith("/invite/") == true) {
+            origin.buildUpon().path(data.path).build().toString()
+        } else BuildConfig.VELOX_URL
+    }
+
+    private fun handleNotificationIntent(i: Intent?) {
+        val channel = i?.getLongExtra(Notifications.EXTRA_CHANNEL, 0L) ?: 0L
+        if (channel == 0L) return
+        val server = i?.getLongExtra(Notifications.EXTRA_SERVER, 0L) ?: 0L
+        i?.removeExtra(Notifications.EXTRA_CHANNEL)
+        web.evaluateJavascript("window.__veloxOpen && window.__veloxOpen($channel, $server)", null)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val data = intent.data
+        if (data != null && data.path?.startsWith("/invite/") == true) web.loadUrl(startUrl(intent))
+        else handleNotificationIntent(intent)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        web.saveState(outState)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        web.onResume()
+        VeloxBridge.foreground = true
+        Notifications.clearMessages(this)
+    }
+
+    override fun onPause() {
+        VeloxBridge.foreground = false
+        // Pendant un appel (fenêtre flottante ou autre application au premier plan), la WebView
+        // continue : on s'entend et on entend les autres. Le service CallService garde le micro.
+        if (!isInPictureInPictureMode && !VeloxBridge.inCall) web.onPause()
+        super.onPause()
+    }
+
+    private fun pipParams(): PictureInPictureParams {
+        val b = PictureInPictureParams.Builder().setAspectRatio(Rational(9, 16))
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) b.setSeamlessResizeEnabled(true)
+        return b.build()
+    }
+
+    /** Bouton Accueil pendant un appel : l'appel continue dans une fenêtre flottante, comme Discord. */
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        if (VeloxBridge.inCall && !isInPictureInPictureMode &&
+            packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
+        ) {
+            runCatching { enterPictureInPictureMode(pipParams()) }
+        }
+    }
+
+    override fun onPictureInPictureModeChanged(inPip: Boolean, newConfig: Configuration) {
+        super.onPictureInPictureModeChanged(inPip, newConfig)
+        web.evaluateJavascript("document.documentElement.classList.toggle('pip', $inPip)", null)
+        if (!inPip) web.onResume()
+    }
+
+    override fun onDestroy() {
+        if (VeloxBridge.inCall) CallService.stop(this)
+        web.destroy()
+        super.onDestroy()
+    }
+}

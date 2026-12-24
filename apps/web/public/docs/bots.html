@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VELOX — API des bots</title>
+<style>
+  :root { --bg: #000; --bg2: #0a0a0a; --bg3: #161616; --text: #ededed; --muted: #8f8f8f; --border: #222; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 'Inter', 'Segoe UI', system-ui, sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 48px 20px 96px; }
+  h1 { font-size: 34px; margin: 0 0 6px; letter-spacing: -.02em; }
+  h2 { font-size: 22px; margin: 48px 0 10px; padding-top: 12px; border-top: 1px solid var(--border); }
+  h3 { font-size: 17px; margin: 26px 0 6px; }
+  p, li { color: #cfcfcf; }
+  a { color: #fff; }
+  .lead { color: var(--muted); font-size: 18px; margin: 0 0 24px; }
+  code { font-family: 'Cascadia Code', 'JetBrains Mono', Consolas, monospace; font-size: 14px; background: var(--bg3); padding: 2px 6px; border-radius: 4px; }
+  pre { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; overflow-x: auto; white-space: pre-wrap; }
+  pre code { background: none; padding: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 15px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; }
+  .note { border: 1px solid var(--border); border-left: 3px solid #fff; border-radius: 8px; padding: 10px 14px; background: var(--bg2); }
+  nav.toc { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; }
+  .back { display: inline-block; margin-bottom: 28px; color: var(--muted); text-decoration: none; }
+  .files { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; margin: 14px 0; }
+  .file { display: block; border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; background: var(--bg2); text-decoration: none; }
+  .file:hover { border-color: #555; }
+  .file b { display: block; color: #fff; }
+  .file small { color: var(--muted); }
+  .tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 99px; border: 1px solid var(--border); color: var(--muted); }
+  .tag.free { color: #000; background: #fff; border-color: #fff; }
+  .copy { margin: 6px 0 0; font: inherit; font-size: 14px; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg3); color: #fff; cursor: pointer; }
+  .copy:hover { border-color: #555; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="/aide/a/bots-developpeurs.html">← Centre d'aide : créer un bot</a> <a class="back" href="/aide/" style="margin-left:14px">Centre d'aide</a>
+  <h1>API des bots</h1>
+  <p class="lead">Créez vos propres bots VELOX : ils lisent et envoient des messages, déclarent des commandes <code>/slash</code> avec autocomplétion, et affichent des boutons et des menus.</p>
+  <nav class="toc"><a href="#creer">Créer un bot</a><a href="#auth">Authentification</a><a href="#passerelle">Passerelle temps réel</a><a href="#messages">Messages</a><a href="#autres">Réactions, fichiers, fils…</a><a href="#commandes">Commandes</a><a href="#interactions">Interactions</a><a href="#composants">Boutons et menus</a><a href="#fenetres">Fenêtres de saisie</a><a href="#cartes">Cartes (embeds)</a><a href="#prives">Messages privés</a><a href="#vocal">Bots en vocal</a><a href="#url">Adresse d'interactions</a><a href="#limites">Limites</a><a href="#erreurs">Erreurs</a><a href="#sdk">Bibliothèques</a><a href="#annuaire">Annuaire et statistiques</a><a href="#exemple">Exemple complet</a></nav>
+
+  <h2 id="creer">1. Créer un bot</h2>
+  <ol>
+    <li>Dans VELOX : <b>Paramètres → Mes bots (développeurs)</b>, donnez un nom au bot puis <b>Créer un bot</b>.</li>
+    <li>Copiez le <b>jeton</b> affiché : il ne sera plus montré. En cas de fuite, cliquez sur <b>Nouveau jeton</b> (l'ancien cesse aussitôt de fonctionner).</li>
+    <li>Notez l'<b>ID du bot</b>. Pour l'ajouter à un serveur : <b>Paramètres du serveur → Bots → Applications</b>, collez l'ID, puis <b>Ajouter</b>. Il faut la permission « Gérer le serveur ».</li>
+    <li>Cochez <b>Bot public</b> si d'autres administrateurs doivent pouvoir l'ajouter à leur serveur avec son ID.</li>
+  </ol>
+  <p class="note">10 bots par compte, 25 bots par serveur. Un bot est un compte à part, marqué <span class="tag">BOT</span> à côté de son nom.</p>
+
+  <h2 id="auth">2. Authentification</h2>
+  <p>Toutes les requêtes vont vers <code>https://chat.velox-panel.org/api</code>, avec l'en-tête :</p>
+  <pre><code>Authorization: Bot VOTRE_JETON</code></pre>
+  <p>Le bot utilise la même API que l'application. Il ne voit que les serveurs où il a été ajouté, et ses permissions sont celles de ses rôles.</p>
+
+  <h2 id="passerelle">3. Passerelle temps réel (WebSocket)</h2>
+  <p>Connectez-vous à <code>wss://chat.velox-panel.org/api/ws</code>, puis envoyez dans les 10 secondes :</p>
+  <pre><code>{ "op": "IDENTIFY", "d": { "token": "VOTRE_JETON", "server_messages": true } }</code></pre>
+  <p>Le serveur répond <code>{"t":"READY","d":{…}}</code>. Pour un bot, <code>READY</code> contient <code>user</code> (le bot lui-même) et <code>servers</code> : la liste des serveurs où il se trouve (<code>id</code>, <code>name</code>, <code>owner_id</code>). Pour le détail d'un serveur (salons, rôles) : <code>GET /api/servers/{id}</code>.</p>
+  <p>Ensuite, chaque événement arrive sous la forme <code>{"t": "NOM", "d": {…}}</code>. Envoyez <code>{"op":"PING","d":{}}</code> toutes les 30 secondes pour garder la connexion, et reconnectez-vous automatiquement si elle se ferme (redémarrage du serveur, coupure réseau).</p>
+  <table>
+    <tr><th>Événement</th><th>Quand</th></tr>
+    <tr><td><code>MESSAGE_CREATE</code></td><td>Nouveau message dans un salon visible par le bot (avec <code>server_messages: true</code>)</td></tr>
+    <tr><td><code>MESSAGE_UPDATE</code> / <code>MESSAGE_DELETE</code></td><td>Message modifié ou supprimé</td></tr>
+    <tr><td><code>REACTION_ADD</code> / <code>REACTION_REMOVE</code></td><td>Réaction ajoutée ou retirée</td></tr>
+    <tr><td><code>THREAD_CREATE</code></td><td>Nouveau fil de discussion</td></tr>
+    <tr><td><code>MEMBER_JOIN</code> / <code>MEMBER_LEAVE</code></td><td>Arrivée ou départ d'un membre</td></tr>
+    <tr><td><code>PRESENCE_UPDATE</code> / <code>USER_UPDATE</code></td><td>Statut ou profil d'un membre modifié</td></tr>
+    <tr><td><code>INTERACTION_CREATE</code></td><td>Commande /slash ou clic sur un bouton ou un menu du bot</td></tr>
+    <tr><td><code>SERVER_CREATE</code> / <code>SERVER_DELETE</code></td><td>Le bot a été ajouté à un serveur ou retiré</td></tr>
+  </table>
+  <p class="note">Le bot ne reçoit pas ses propres messages en <code>MESSAGE_CREATE</code> : inutile de filtrer pour éviter qu'il se réponde à lui-même. Il doit en revanche ignorer les messages des autres bots (<code>d.author.bot === true</code>) pour ne pas créer de boucle.</p>
+
+  <h2 id="messages">4. Envoyer, modifier et supprimer des messages</h2>
+  <pre><code>POST /api/channels/{salon}/messages
+{ "content": "Bonjour !" }
+
+// Répondre en citant un message :
+{ "content": "pong 🏓", "reply_to_id": 2961 }
+
+// Message qui se supprime tout seul après 60 secondes :
+{ "content": "Code : 4821", "expires_in": 60 }
+
+PATCH /api/channels/{salon}/messages/{message}
+{ "content": "Bonjour à tous !" }
+
+DELETE /api/channels/{salon}/messages/{message}
+
+GET /api/channels/{salon}/messages?limit=50&amp;before={message}   // historique, du plus récent au plus ancien</code></pre>
+  <p>Mentions : <code>&lt;@ID&gt;</code> pour une personne (elle reçoit une notification), <code>&lt;@&amp;ID&gt;</code> pour un rôle, <code>&lt;#ID&gt;</code> pour un salon. Le texte accepte le Markdown de VELOX (gras, italique, code, citations, spoilers), jusqu'à 4 000 caractères.</p>
+
+  <h2 id="autres">5. Réactions, fichiers, sondages, fils, épingles, statut</h2>
+  <pre><code>// Réaction (emoji encodé dans l'adresse)
+PUT    /api/channels/{salon}/messages/{message}/reactions/%F0%9F%91%8D
+DELETE /api/channels/{salon}/messages/{message}/reactions/%F0%9F%91%8D
+
+// Fichier : 1) envoi (multipart, champ « file »), 2) message avec la pièce jointe
+POST /api/media                       → { "url": "/media/…", "name": "rapport.txt", "size": 28, "mime": "text/plain" }
+POST /api/channels/{salon}/messages   { "content": "Voici le rapport", "attachments": [ {réponse de /media} ] }
+
+// Sondage
+POST /api/channels/{salon}/polls      { "question": "On joue ce soir ?", "options": ["Oui", "Non"] }
+
+// Fil de discussion à partir d'un message
+POST /api/channels/{salon}/messages/{message}/thread   { "name": "Fil du tournoi" }
+
+// Épingler (permission « Épingler des messages » nécessaire)
+PUT /api/channels/{salon}/pins/{message}
+
+// « Le bot écrit… » pendant un traitement long
+POST /api/channels/{salon}/typing
+
+// Activité affichée sur le profil du bot : playing, listening, watching
+PUT /api/me/activity   { "activity": { "type": "playing", "name": "aider le serveur" } }</code></pre>
+  <p>Modération (expulser, bannir, rôles, salons) : mêmes routes que l'application, avec les permissions des rôles du bot. Donnez-lui un rôle dans <b>Paramètres du serveur → Rôles</b> ; sans permission, la requête répond <code>403</code>.</p>
+
+  <h2 id="commandes">6. Commandes (/slash et menus)</h2>
+  <p>Le bot déclare sa liste de commandes (elle remplace la précédente). Elles apparaissent dans l'autocomplétion de tous les serveurs où il se trouve.</p>
+  <pre><code>PUT /api/bots/@me/commands
+[
+  { "name": "meteo", "description": "Météo d'une ville",
+    "options": [ { "name": "ville", "type": "string", "required": true, "description": "Nom de la ville" } ] },
+  { "name": "sondage", "description": "Créer un sondage rapide",
+    "options": [ { "name": "question", "type": "string", "required": true },
+                 { "name": "duree", "type": "string", "choices": ["1h", "1j", "1sem"] } ] }
+]</code></pre>
+  <table>
+    <tr><th>Champ</th><th>Règle</th></tr>
+    <tr><td><code>name</code></td><td>32 caractères max, lettres, chiffres, <code>-</code> et <code>_</code> ; 50 commandes max</td></tr>
+    <tr><td><code>options[].type</code></td><td><code>string</code>, <code>number</code>, <code>boolean</code>, <code>user</code>, <code>channel</code> ou <code>role</code> ; 10 options max</td></tr>
+    <tr><td><code>options[].choices</code></td><td>Liste de valeurs proposées (25 max)</td></tr>
+  </table>
+  <h3>Commandes de menu (clic droit)</h3>
+  <p>Avec <code>"type": "message"</code> ou <code>"type": "user"</code>, la commande apparaît dans le clic droit d'un message (rubrique « Applications ») ou d'un membre. Son nom est un libellé lisible (espaces et accents permis, 32 caractères) et elle n'a pas d'options : le bot reçoit le message ou le membre visé dans <code>target</code>.</p>
+  <pre><code>PUT /api/bots/@me/commands
+[
+  { "name": "aide", "description": "Liste des commandes" },
+  { "type": "message", "name": "Traduire en anglais" },
+  { "type": "user", "name": "Voir les avertissements", "permission": "kick_members" }
+]</code></pre>
+  <h3>Permission requise</h3>
+  <p><code>permission</code> cache la commande aux membres qui n'ont pas cette permission sur le serveur, et le serveur refuse l'appel (<code>403</code>) s'ils la tapent quand même. Valeurs : <code>manage_messages</code>, <code>manage_channels</code>, <code>manage_roles</code>, <code>kick_members</code>, <code>ban_members</code>, <code>administrator</code>, <code>manage_server</code>, <code>manage_events</code>, <code>manage_emojis</code>, <code>manage_nicknames</code>, <code>view_audit_log</code>, <code>mention_everyone</code>. Les administrateurs voient tout.</p>
+  <h3>Commandes propres à un serveur</h3>
+  <p>Un bot peut ajouter des commandes à un seul serveur (où il se trouve). Une commande de même nom et de même type remplace la commande globale sur ce serveur.</p>
+  <pre><code>PUT /api/bots/@me/servers/{server_id}/commands   [ { "name": "tournoi", "description": "Inscription au tournoi de ce serveur" } ]
+GET /api/bots/@me/servers/{server_id}/commands</code></pre>
+  <p>Dans l'application, les arguments se tapent dans l'ordre : <code>/meteo Paris</code>. Le dernier argument texte prend le reste de la ligne. Une mention <code>@pseudo</code> devient l'ID de la personne pour une option <code>user</code>.</p>
+
+  <h2 id="interactions">7. Recevoir et répondre aux interactions</h2>
+  <p>Quand quelqu'un utilise une commande ou clique sur un composant, le bot reçoit :</p>
+  <pre><code>{ "t": "INTERACTION_CREATE", "d": {
+    "type": "command",            // "command", "component", "modal" ou "reaction"
+    "token": "8f2c…",             // valable 15 minutes, utilisable plusieurs fois
+    "server_id": 12, "channel_id": 345,
+    "user": { "id": 7, "username": "lea", … },
+    "command_type": "slash",      // "slash", "message" ou "user"
+    "command": "meteo", "options": { "ville": "Paris" },
+    // commande de menu : "target" = le message ou le membre visé
+    // composant : "message_id" (ou "ephemeral_id"), "custom_id", "values"
+    // fenêtre de saisie : "custom_id" (id de la fenêtre), "values": { "champ": "texte" }
+    // réaction sur un message du bot : "message_id", "emoji", "added" (true / false)
+} }</code></pre>
+  <table>
+    <tr><th>type</th><th>Quand</th></tr>
+    <tr><td><code>command</code></td><td>Commande /slash, ou commande de menu sur un message ou un membre (<code>target</code>)</td></tr>
+    <tr><td><code>component</code></td><td>Clic sur un bouton ou choix dans un menu, sur un message ou un message éphémère</td></tr>
+    <tr><td><code>modal</code></td><td>Envoi d'une fenêtre de saisie ouverte par le bot</td></tr>
+    <tr><td><code>reaction</code></td><td>Quelqu'un ajoute ou retire une réaction sur un message du bot (rôles par réaction, votes…)</td></tr>
+  </table>
+  <p>Répondez avec le jeton de l'interaction :</p>
+  <pre><code>POST /api/interactions/{token}/reply
+{ "content": "☀️ 21 °C à Paris" }
+
+// Mentionner la personne qui a utilisé la commande :
+{ "content": "☀️ 21 °C à Paris", "mention_user": true }
+
+// Visible seulement par la personne (les boutons restent utilisables) :
+{ "content": "Commande enregistrée", "ephemeral": true, "components": [ … ] }
+
+// Ouvrir une fenêtre de saisie (voir plus bas) :
+{ "modal": { "id": "ticket", "title": "Nouveau ticket", "fields": [ … ] } }
+
+// Après un clic : modifier le message qui portait le bouton au lieu d'en envoyer un nouveau
+{ "update": true, "content": "Vote enregistré ✅", "components": [ … boutons désactivés … ] }</code></pre>
+  <table>
+    <tr><th>Champ</th><th>Effet</th></tr>
+    <tr><td><code>content</code></td><td>Texte de la réponse (Markdown, mentions)</td></tr>
+    <tr><td><code>components</code></td><td>Boutons, menus et cartes, comme pour un message</td></tr>
+    <tr><td><code>ephemeral</code></td><td>Message visible par la seule personne concernée, non enregistré ; peut porter des boutons et menus (gardés 15 minutes). Répond <code>{"ephemeral_id": …}</code></td></tr>
+    <tr><td><code>modal</code></td><td>Ouvre une fenêtre de saisie chez la personne (le reste de la requête est ignoré)</td></tr>
+    <tr><td><code>mention_user</code></td><td>Ajoute <code>&lt;@personne&gt;</code> au début de la réponse</td></tr>
+    <tr><td><code>update</code></td><td>Après un clic, une réaction ou une fenêtre ouverte depuis un message : modifie ce message (ou le message éphémère) ; <code>400</code> pour une commande</td></tr>
+  </table>
+
+  <h2 id="composants">8. Boutons et menus</h2>
+  <p>Ajoutez <code>components</code> à un message envoyé par le bot (ou à sa réponse). 5 rangées de boutons ou de menus maximum, 5 boutons par rangée, 25 options par menu.</p>
+  <pre><code>{ "content": "Choisissez votre équipe :",
+  "components": [
+    { "type": "buttons", "buttons": [
+      { "id": "rouge", "label": "Rouge", "style": "danger", "emoji": "🔴" },
+      { "id": "bleu",  "label": "Bleu",  "style": "primary", "emoji": "🔵" },
+      { "label": "Règles", "style": "link", "url": "https://example.org/regles" } ] },
+    { "type": "select", "id": "postes", "placeholder": "Vos postes…", "min": 1, "max": 2,
+      "options": [ { "label": "Attaque", "value": "att" }, { "label": "Défense", "value": "def" }, { "label": "Soin", "value": "soin" } ] }
+  ] }</code></pre>
+  <table>
+    <tr><th>Style de bouton</th><th>Rendu</th></tr>
+    <tr><td><code>primary</code></td><td>Bleu, action principale</td></tr>
+    <tr><td><code>secondary</code></td><td>Gris</td></tr>
+    <tr><td><code>success</code> / <code>danger</code></td><td>Vert / rouge</td></tr>
+    <tr><td><code>link</code></td><td>Ouvre une adresse <code>https://</code> (pas d'interaction)</td></tr>
+  </table>
+  <p>Un menu avec <code>max</code> = 1 est une liste déroulante : le choix est envoyé aussitôt. Avec <code>max</code> &gt; 1, les options s'affichent en pastilles à cocher et un bouton <b>Valider</b> envoie la sélection (entre <code>min</code> et <code>max</code> choix) dans <code>values</code>.</p>
+  <p>Pour mettre à jour les composants (par exemple désactiver les boutons après un vote), répondez au clic avec <code>"update": true</code>, ou modifiez le message avec <code>PATCH</code> et un nouveau champ <code>components</code> ; <code>"components": null</code> les retire.</p>
+
+  <h2 id="fenetres">9. Fenêtres de saisie</h2>
+  <p>En réponse à une commande ou à un clic, le bot peut ouvrir un formulaire de 1 à 5 champs. La personne remplit et valide ; le bot reçoit une interaction <code>"type": "modal"</code> avec les valeurs.</p>
+  <pre><code>POST /api/interactions/{token}/reply
+{ "modal": {
+    "id": "ticket", "title": "Nouveau ticket",
+    "fields": [
+      { "id": "sujet", "label": "Sujet", "placeholder": "En quelques mots", "max_length": 80 },
+      { "id": "details", "label": "Détails", "style": "paragraph", "required": false, "min_length": 10 } ] } }
+
+// Reçu par le bot :
+{ "type": "modal", "token": "…", "custom_id": "ticket",
+  "values": { "sujet": "Accès refusé", "details": "Je ne vois plus le salon #annonces…" }, … }</code></pre>
+  <table>
+    <tr><th>Champ</th><th>Règle</th></tr>
+    <tr><td><code>id</code> / <code>title</code></td><td>100 / 45 caractères</td></tr>
+    <tr><td><code>fields[].style</code></td><td><code>short</code> (une ligne, 400 caractères) ou <code>paragraph</code> (4 000)</td></tr>
+    <tr><td><code>required</code></td><td><code>true</code> par défaut ; le serveur vérifie aussi <code>min_length</code> et <code>max_length</code></td></tr>
+    <tr><td><code>value</code> / <code>placeholder</code></td><td>Texte prérempli / texte d'aide</td></tr>
+  </table>
+  <p>Une fenêtre reste ouverte 15 minutes et ne sert qu'une fois. Le jeton reçu permet de répondre (message, message éphémère ou <code>update</code>).</p>
+
+  <h2 id="cartes">10. Cartes (embeds)</h2>
+  <p>Une carte est une rangée de type <code>embed</code> dans <code>components</code> : jusqu'à 3 cartes par message, en plus des 5 rangées de boutons et de menus. Le message peut n'avoir que des cartes (<code>"content": ""</code>).</p>
+  <pre><code>{ "content": "",
+  "components": [
+    { "type": "embed",
+      "title": "Tournoi du samedi", "url": "https://example.org/tournoi",
+      "description": "Inscriptions ouvertes jusqu'à **vendredi 20 h**.",
+      "color": "#7c5cff",
+      "author": { "name": "Bot Tournois", "icon": "https://example.org/logo.png" },
+      "fields": [ { "name": "Équipes", "value": "12 / 16", "inline": true },
+                  { "name": "Récompense", "value": "1 mois de VELOX+", "inline": true } ],
+      "thumbnail": "https://example.org/coupe.png",
+      "image": "/media/affiche.png",
+      "footer": "Organisé par l'équipe", "timestamp": "2026-12-12T18:00:00Z" },
+    { "type": "buttons", "buttons": [ { "id": "inscription", "label": "S'inscrire", "style": "success" } ] }
+  ] }</code></pre>
+  <table>
+    <tr><th>Champ</th><th>Règle</th></tr>
+    <tr><td><code>title</code> / <code>url</code></td><td>256 caractères ; le titre devient un lien si <code>url</code> est en <code>https://</code></td></tr>
+    <tr><td><code>description</code></td><td>4 000 caractères, Markdown</td></tr>
+    <tr><td><code>color</code></td><td>Couleur de la bordure, au format <code>#rrggbb</code></td></tr>
+    <tr><td><code>fields</code></td><td>25 champs max (<code>name</code> 256, <code>value</code> 1 024, <code>inline</code> pour les mettre côte à côte)</td></tr>
+    <tr><td><code>image</code> / <code>thumbnail</code> / <code>author.icon</code></td><td>Adresse <code>https://</code> ou fichier envoyé sur VELOX (<code>/media/…</code>) ; toute autre adresse est retirée</td></tr>
+    <tr><td><code>footer</code> / <code>timestamp</code></td><td>200 caractères ; date ISO 8601 affichée à l'heure locale</td></tr>
+  </table>
+  <p>Une carte doit avoir au moins un titre, une description, une image, des champs ou un auteur, sinon la requête répond <code>400</code>.</p>
+
+  <h2 id="prives">11. Messages privés</h2>
+  <pre><code>POST /api/channels/dm   { "user_id": 7 }          → { "id": 422, "e2ee": false, … }
+POST /api/channels/422/messages   { "content": "Votre ticket a été pris en charge." }</code></pre>
+  <p>Une conversation privée avec un bot n'est <b>pas chiffrée de bout en bout</b> (un bot n'a pas de clés) : l'application l'indique en haut de la conversation. Un bot ne peut écrire en privé qu'aux membres d'un serveur qu'il partage avec eux. Les conversations privées entre personnes restent chiffrées et illisibles pour les bots.</p>
+
+  <h2 id="vocal">12. Bots en vocal</h2>
+  <p>Un bot peut diffuser un son, une musique ou une radio dans un salon vocal où il a les permissions <b>Se connecter</b> et <b>Parler</b>. Chaque personne présente l'entend (calé sur l'heure de départ, même en arrivant en cours de route), peut baisser ou couper ce son pour elle seule, et un modérateur (Gérer les salons) peut l'arrêter pour tout le monde.</p>
+  <pre><code>POST   /api/channels/{voice_id}/audio
+{ "url": "https://example.org/musique.mp3", "title": "Lofi du soir", "volume": 0.6, "loop": false, "live": false }
+GET    /api/channels/{voice_id}/audio    → son en cours ou null
+DELETE /api/channels/{voice_id}/audio    → arrêt</code></pre>
+  <p><code>url</code> : adresse <code>https://</code> (fichier ou flux en direct avec <code>"live": true</code>) ou fichier envoyé sur VELOX (<code>/media/…</code>). Un nouveau son remplace le précédent. Le bot reçoit <code>VOICE_AUDIO_STOP</code> (<code>reason</code> : <code>stopped</code>, <code>moderator</code> ou <code>empty</code> quand le salon se vide).</p>
+
+  <h2 id="url">13. Adresse d'interactions (facultatif)</h2>
+  <p>Sans connexion WebSocket permanente, indiquez dans la fiche du bot une adresse <code>https://</code> : chaque interaction y est envoyée en <code>POST</code> JSON, signée comme les webhooks sortants. Le <b>secret de signature</b> se copie dans <b>Paramètres → Mes bots</b>, sous l'adresse (bouton « Copier le secret »).</p>
+  <table>
+    <tr><th>En-tête</th><th>Contenu</th></tr>
+    <tr><td><code>X-Velox-Event</code></td><td><code>interaction</code></td></tr>
+    <tr><td><code>X-Velox-Timestamp</code></td><td>Horodatage Unix (secondes)</td></tr>
+    <tr><td><code>X-Velox-Signature</code></td><td><code>sha256=</code> + HMAC-SHA256 (clé : le secret) de <code>timestamp + "." + corps</code></td></tr>
+  </table>
+  <pre><code>// Vérification (Node.js)
+import { createHmac, timingSafeEqual } from 'node:crypto';
+const attendu = 'sha256=' + createHmac('sha256', SECRET).update(ts + '.' + corps).digest('hex');
+const valide = timingSafeEqual(Buffer.from(attendu), Buffer.from(signature)) &amp;&amp; Math.abs(Date.now() / 1000 - ts) &lt; 300;</code></pre>
+  <p class="note">Les adresses internes (localhost, réseau local) sont refusées. Répondez ensuite avec <code>POST /api/interactions/{token}/reply</code> et le jeton du bot.</p>
+  <h3>Événements par webhook</h3>
+  <p>Un bot sans connexion permanente peut aussi recevoir des événements des serveurs où il se trouve, en <code>POST</code> signé sur la même adresse. Cochez-les dans <b>Mes bots</b> ou envoyez :</p>
+  <pre><code>PATCH /api/me/bots/{id}   { "event_types": ["MESSAGE_CREATE", "MEMBER_JOIN"] }
+
+// Reçu (X-Velox-Event: MESSAGE_CREATE) :
+{ "type": "event", "event": "MESSAGE_CREATE", "server_id": 12, "data": { … comme sur la passerelle … } }</code></pre>
+  <p>Événements possibles : <code>MESSAGE_CREATE</code>, <code>MESSAGE_UPDATE</code>, <code>MESSAGE_DELETE</code>, <code>REACTION_ADD</code>, <code>REACTION_REMOVE</code>, <code>MEMBER_JOIN</code>, <code>MEMBER_LEAVE</code>, <code>THREAD_CREATE</code>. Le bot ne reçoit que ce qu'il pourrait voir (salons privés compris), jamais ses propres messages, ni les messages chiffrés.</p>
+
+  <h2 id="limites">14. Limites et règles</h2>
+  <table>
+    <tr><th>Quoi</th><th>Limite</th></tr>
+    <tr><td>Bots par compte / par serveur</td><td>10 / 25</td></tr>
+    <tr><td>Messages d'un bot</td><td>10 en 5 secondes (les messages identiques sont permis, contrairement aux comptes normaux)</td></tr>
+    <tr><td>Interactions</td><td>20 toutes les 10 secondes et 600 par heure, par personne</td></tr>
+    <tr><td>Commandes</td><td>50 par bot, 10 options chacune, 25 choix par option</td></tr>
+    <tr><td>Jeton d'interaction</td><td>15 minutes</td></tr>
+    <tr><td>Message</td><td>4 000 caractères ; 5 rangées de boutons ou menus ; 3 cartes</td></tr>
+    <tr><td>API (par adresse IP)</td><td>250 requêtes d'un coup, puis 25 par seconde</td></tr>
+  </table>
+  <p>Chaque réponse de l'API porte les en-têtes de débit, pour ralentir avant d'être refusé :</p>
+  <table>
+    <tr><th>En-tête</th><th>Contenu</th></tr>
+    <tr><td><code>X-RateLimit-Limit</code></td><td>Taille de la réserve de requêtes</td></tr>
+    <tr><td><code>X-RateLimit-Remaining</code></td><td>Requêtes encore possibles tout de suite</td></tr>
+    <tr><td><code>X-RateLimit-Reset-After</code></td><td>Secondes avant que la réserve soit pleine (ou avant de pouvoir réessayer après un 429)</td></tr>
+    <tr><td><code>X-RateLimit-Scope</code></td><td><code>global</code>, <code>messages</code>, <code>messages:repeat</code> ou <code>action:…</code> (limite touchée)</td></tr>
+    <tr><td><code>Retry-After</code></td><td>Sur un 429 seulement : secondes à attendre</td></tr>
+  </table>
+  <ul>
+    <li>Un bot ne peut pas créer d'autres bots, ni contourner l'AutoMod, la vérification à l'entrée ou les permissions du serveur.</li>
+    <li>Un bot dont le nom imite VELOX ou son équipe est refusé.</li>
+    <li>Seuls les bots peuvent envoyer des boutons, des menus et des cartes.</li>
+  </ul>
+
+  <h2 id="erreurs">15. Erreurs</h2>
+  <p>Les erreurs répondent en JSON : <code>{"error": "bad_request", "message": "…"}</code>.</p>
+  <table>
+    <tr><th>Code</th><th>Signification</th></tr>
+    <tr><td><code>400</code></td><td>Requête invalide (le message explique quoi : nom de commande, composant, carte vide…)</td></tr>
+    <tr><td><code>401</code></td><td>Jeton absent ou révoqué (après « Nouveau jeton »)</td></tr>
+    <tr><td><code>403</code></td><td>Permission manquante dans ce serveur ou ce salon</td></tr>
+    <tr><td><code>404</code></td><td>Salon, message ou interaction introuvable (jeton d'interaction expiré)</td></tr>
+    <tr><td><code>429</code></td><td>Trop rapide : attendez <code>Retry-After</code> secondes (aussi dans <code>retry_after</code> du corps, avec <code>scope</code>) avant de réessayer</td></tr>
+  </table>
+
+  <h2 id="sdk">16. Bibliothèques officielles</h2>
+  <p>Deux bibliothèques d'un seul fichier, sans configuration : elles gèrent la connexion, la reconnexion, le ping, la déclaration des commandes, l'attente sur les 429 et le routage des interactions.</p>
+  <p><a href="/sdk/velox.js" download>velox.js</a> (Node 22+, Deno, Bun, aucune dépendance) · <a href="/sdk/velox.py" download>velox.py</a> (Python 3.9+, <code>pip install websockets</code>)</p>
+  <pre><code>// JavaScript
+import { Bot } from './velox.js';
+const bot = new Bot(process.env.VELOX_BOT_TOKEN);
+bot.command({ name: 'ping', description: 'Répond pong' }, (i) =&gt; i.reply('pong 🏓'));
+bot.command({ name: 'ticket', description: 'Ouvrir un ticket' }, (i) =&gt;
+  i.modal({ id: 'ticket', title: 'Nouveau ticket', fields: [{ id: 'sujet', label: 'Sujet' }] }));
+bot.modalSubmit('ticket', (i) =&gt; i.ephemeral(`Ticket « ${i.values.sujet} » créé ✅`));
+bot.command({ type: 'message', name: 'Signaler au staff', permission: 'manage_messages' }, (i) =&gt; i.ephemeral('Signalé'));
+bot.on('reaction', (i) =&gt; console.log(i.user.username, i.added ? 'ajoute' : 'retire', i.emoji));
+bot.start();</code></pre>
+  <pre><code># Python
+import os
+from velox import Bot
+
+bot = Bot(os.environ["VELOX_BOT_TOKEN"])
+
+@bot.command("ping", "Répond pong")
+async def ping(i):
+    await i.reply("pong 🏓")
+
+@bot.component("valider")
+async def valider(i):
+    await i.update("Validé ✅", components=[])
+
+bot.run()</code></pre>
+
+  <h2 id="annuaire">17. Annuaire, badge, statistiques et bac à sable</h2>
+  <ul>
+    <li><b>Annuaire</b> : un bot <b>public</b> apparaît dans <b>Découvrir → Bots</b>, avec un bouton « Ajouter » pour les serveurs que l'on gère. API : <code>GET /api/bots/public?q=…</code>.</li>
+    <li><b>Bot vérifié</b> : après relecture par l'équipe VELOX, le badge <b>BOT</b> devient vert avec une coche (<code>bot_verified</code> dans les profils, <code>verified</code> dans l'annuaire).</li>
+    <li><b>Statistiques</b> : bouton « Statistiques » dans <b>Mes bots</b> (serveurs, membres touchés, commandes, clics, formulaires, réactions, interactions non reçues, événements envoyés et échoués sur 30 jours). API : <code>GET /api/me/bots/{id}/stats</code>.</li>
+    <li><b>Tester mon bot</b> : crée (ou rouvre) un serveur privé « Bac à sable · nom du bot » avec le bot déjà installé, pour essayer ses commandes sans déranger personne.</li>
+  </ul>
+
+  <h2 id="exemple">18. Exemple complet (Node.js 22, sans dépendance)</h2>
+  <p>Un bot qui répond à <code>/pile</code>, à <code>/sondage</code> (carte + boutons, mise à jour au clic) et à <code>!ping</code>, et qui se reconnecte tout seul. Lancez-le avec <code>VELOX_BOT_TOKEN=… node bot.mjs</code>.</p>
+  <pre><code>const TOKEN = process.env.VELOX_BOT_TOKEN;
+const API = 'https://chat.velox-panel.org/api';
+const call = async (path, body, method = 'POST') =&gt; {
+  const r = await fetch(API + path, { method, headers: { Authorization: 'Bot ' + TOKEN, 'Content-Type': 'application/json' }, body: body &amp;&amp; JSON.stringify(body) });
+  if (r.status === 429) { await new Promise((ok) =&gt; setTimeout(ok, 2000)); return call(path, body, method); }
+  return r.json();
+};
+
+await call('/bots/@me/commands', [
+  { name: 'pile', description: 'Pile ou face' },
+  { name: 'sondage', description: 'Sondage Oui / Non', options: [{ name: 'question', type: 'string', required: true }] },
+], 'PUT');
+
+const votes = new Map(); // message → { oui: Set, non: Set }
+const carte = (q, v) =&gt; [
+  { type: 'embed', title: q, color: '#7c5cff', fields: [
+    { name: '✅ Oui', value: String(v.oui.size), inline: true }, { name: '❌ Non', value: String(v.non.size), inline: true }] },
+  { type: 'buttons', buttons: [{ id: 'oui', label: 'Oui', style: 'success' }, { id: 'non', label: 'Non', style: 'danger' }] },
+];
+
+function connecter() {
+  const ws = new WebSocket('wss://chat.velox-panel.org/api/ws');
+  let ping;
+  ws.onopen = () =&gt; {
+    ws.send(JSON.stringify({ op: 'IDENTIFY', d: { token: TOKEN, server_messages: true } }));
+    ping = setInterval(() =&gt; ws.send(JSON.stringify({ op: 'PING', d: {} })), 30_000);
+  };
+  ws.onclose = () =&gt; { clearInterval(ping); setTimeout(connecter, 3000); }; // reconnexion
+  ws.onmessage = async (e) =&gt; {
+    const { t, d } = JSON.parse(e.data);
+    if (t === 'READY') console.log('Connecté sur', d.servers.map((s) =&gt; s.name).join(', '));
+    if (t === 'INTERACTION_CREATE' &amp;&amp; d.command === 'pile')
+      await call(`/interactions/${d.token}/reply`, { content: Math.random() &lt; 0.5 ? '🪙 Pile !' : '🪙 Face !', mention_user: true });
+    if (t === 'INTERACTION_CREATE' &amp;&amp; d.command === 'sondage') {
+      const v = { q: d.options.question, oui: new Set(), non: new Set() };
+      const m = await call(`/interactions/${d.token}/reply`, { content: '', components: carte(v.q, v) });
+      votes.set(m.id, v);
+    }
+    if (t === 'INTERACTION_CREATE' &amp;&amp; d.type === 'component' &amp;&amp; votes.has(d.message_id)) {
+      const v = votes.get(d.message_id);
+      v.oui.delete(d.user.id); v.non.delete(d.user.id); v[d.custom_id].add(d.user.id);
+      await call(`/interactions/${d.token}/reply`, { update: true, content: '', components: carte(v.q, v) });
+    }
+    if (t === 'MESSAGE_CREATE' &amp;&amp; !d.author?.bot &amp;&amp; d.content === '!ping')
+      await call(`/channels/${d.channel_id}/messages`, { content: 'pong 🏓', reply_to_id: d.id });
+  };
+}
+connecter();</code></pre>
+</main>
+</body>
+</html>

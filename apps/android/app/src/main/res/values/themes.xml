@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Velox" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/velox_bg</item>
+        <item name="android:statusBarColor">@color/velox_bg</item>
+        <item name="android:navigationBarColor">@color/velox_bg</item>
+        <item name="colorPrimary">@color/velox_accent</item>
+        <item name="colorAccent">@color/velox_accent</item>
+    </style>
+    <color name="velox_bg">#000000</color>
+    <color name="velox_accent">#FFFFFF</color>
+</resources>

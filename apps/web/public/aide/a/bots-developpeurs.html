@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Créer son propre bot (développeurs) — Centre d'aide VELOX</title>
+<meta name="description" content="Un compte robot avec un jeton, des commandes /slash, des boutons, des menus et des cartes.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/aide/assets/aide.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/aide/"><span class="logo">V</span><span>VELOX <b>Centre d'aide</b></span></a>
+    <form class="search small" role="search" action="/aide/recherche.html" autocomplete="off">
+    <svg class="ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+    <input type="search" name="q" placeholder="Rechercher dans l'aide (ex. : rôles, 2FA, partage d'écran)" aria-label="Rechercher dans l'aide">
+    <div class="results" hidden></div>
+  </form>
+    <nav class="top-nav">
+      <a class="m-only" href="/aide/recherche.html" aria-label="Rechercher"><svg class="ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></a>
+      <a href="/aide/annonces.html"><svg class="ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><path d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14"/><path d="M8 6v8"/></svg><span>Annonces</span></a>
+      <a href="/docs/css.html"><svg class="ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg><span>Documentation</span></a>
+      <a class="btn" href="/"><svg class="ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/></svg><span>Ouvrir VELOX</span></a>
+    </nav>
+  </div>
+</header>
+<main>
+<div class="wrap">
+  <nav class="crumbs"><a href="/aide/">Centre d'aide</a><svg class="ico sep" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><a href="/aide/c/bots.html">Bots intégrés</a><svg class="ico sep" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><span>Créer son propre bot (développeurs)</span></nav>
+  <div class="article-layout">
+    <aside class="side"><b><svg class="ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg> Bots intégrés</b><a href="/aide/a/bots-presentation.html">Activer les bots intégrés</a><a href="/aide/a/bot-niveaux.html">Bot Niveaux : XP, classement et récompenses</a><a href="/aide/a/bot-tickets.html">Bot Tickets : support privé avec la modération</a><a href="/aide/a/bot-giveaway.html">Bot Giveaway : organiser un concours</a><a href="/aide/a/bot-menus-de-roles.html">Menus de rôles : les membres choisissent leurs rôles</a><a href="/aide/a/bot-grades.html">Bot Grades : /rankup et /derank</a><a href="/aide/a/bot-role-arrivee.html">Rôle d’arrivée : un rôle pour chaque nouveau membre</a><a href="/aide/a/bot-remerciements-boost.html">Remerciements de boost</a><a href="/aide/a/fils-automatiques.html">Fils automatiques</a><a href="/aide/a/import-discord.html">Importer un serveur Discord</a><a href="/aide/a/bots-developpeurs.html" class="active" aria-current="page">Créer son propre bot (développeurs)</a></aside>
+    <article class="article">
+      <h1>Créer son propre bot (développeurs)</h1>
+      <p class="lead">Un compte robot avec un jeton, des commandes /slash, des boutons, des menus et des cartes.</p>
+      
+<ol class="steps"><li><b>Paramètres → Mes bots (développeurs)</b> : donnez un nom et cliquez sur <b>Créer un bot</b>. Copiez le jeton affiché.</li><li>Essayez-le tout de suite avec <b>Tester mon bot</b> (serveur privé de test créé pour vous), ou ajoutez-le à votre serveur : <b>Paramètres du serveur → Bots → Applications</b>, collez son ID.</li><li>Programmez-le avec l’API VELOX, ou avec les bibliothèques officielles <b>velox.js</b> et <b>velox.py</b> : commandes /slash et commandes de clic droit, boutons, menus, formulaires, cartes (embeds), réactions, son en vocal, fichiers, sondages et messages privés.</li></ol>
+<h2>Ce que voient les membres</h2>
+<ul>
+  <li><b>Clic droit → Applications</b> sur un message ou un membre : les actions proposées par les bots du serveur.</li>
+  <li><b>Formulaires</b> ouverts par un bot (ticket, candidature…), et messages « Seul vous pouvez voir ce message » avec boutons, que l’on peut <b>Ignorer</b>.</li>
+  <li><b>Son d’un bot en vocal</b> : une barre au-dessus de « Connecté en vocal » permet de baisser ou couper ce son pour soi ; un modérateur peut l’arrêter pour tous.</li>
+  <li>Les commandes réservées (par exemple aux modérateurs) n’apparaissent qu’aux membres qui ont la permission.</li>
+</ul>
+<h2>Faire connaître son bot</h2>
+<p>Cochez <b>Bot public</b> : il apparaît dans <b>Découvrir → Bots</b>, où les administrateurs l’ajoutent en un clic. Les bots relus par l’équipe ont un badge <b>BOT ✓</b> vert. Le bouton <b>Statistiques</b> de « Mes bots » montre l’utilisation sur 30 jours.</p>
+<p>Une conversation privée avec un bot n’est pas chiffrée de bout en bout : l’application l’indique en haut de la conversation. Les menus à choix multiples s’affichent en pastilles à cocher, avec un bouton <b>Valider</b>.</p>
+<div class="dl"><a class="btn" href="/docs/bots.html"><svg class="ico inline" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg> Documentation de l’API des bots</a></div>
+      <h2>Articles liés</h2><ul class="list"><li><a href="/aide/a/automod.html"><span><b>AutoMod : bloquer les messages interdits</b><small>Mots interdits, liens, invitations, mentions en masse et majuscules, bloqués avant publication.</small></span><svg class="ico go" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></li></ul>
+      <nav class="pager">
+        <a href="/aide/a/import-discord.html"><svg class="ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg><span><small>Précédent</small>Importer un serveur Discord</span></a>
+        <span></span>
+      </nav>
+    </article>
+  </div>
+</div>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span>VELOX — messagerie libre, rapide et confidentielle.</span>
+    <nav><a href="/aide/">Accueil de l'aide</a><a href="/aide/annonces.html">Notes de version</a><a href="/docs/css.html">Guide CSS</a><a href="/">Ouvrir VELOX</a></nav>
+  </div>
+</footer>
+<script src="/aide/assets/search-index.js"></script>
+<script src="/aide/assets/aide.js"></script>
+</body>
+</html>

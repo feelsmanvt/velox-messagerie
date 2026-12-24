@@ -1,0 +1,36 @@
+# Secrets : ne jamais versionner
+.env
+*.env
+!*.env.example
+apps/android/keystore.properties
+apps/android/local.properties
+*.jks
+*.keystore
+*.p12
+*.pem
+
+# Fichiers envoyés par les utilisateurs et binaires publiés
+server/data/
+apps/android/release/
+*.apk
+*.aab
+*.exe
+*.msi
+
+# Sauvegardes de base de données
+infrastructure/backups/dumps/
+*.dump
+
+# Résultats de compilation et fichiers temporaires
+.gtmp/
+apps/web/dist/
+apps/web/dist-desktop/
+*.tsbuildinfo
+node_modules/
+target/
+apps/android/.gradle/
+apps/android/app/build/
+apps/android/build/
+
+# Notes locales
+documentation/.obsidian/

@@ -1,0 +1,11 @@
+Écris un thème CSS pour la messagerie VELOX (il se colle dans Paramètres → Mode Développeur → CSS personnalisé).
+Règles :
+- Commence par les variables dans :root : --bg (fond), --bg2 (panneaux), --bg3 (champs, code), --text, --muted, --accent, --accent-fg (texte sur l'accent), --danger, --ok, --warn, --radius, --font, --sidebar-w. Pour la forme : --chamfer (coins coupés, 0px = droits), --pattern (motif de fond, none), --active-bg / --active-fg (élément actif), --bubble-bg, --bubble-own-bg / --bubble-own-fg (bulles), --own-dir: row et --own-align: flex-start (ses messages à gauche), --chan-prefix (numéros des salons, "" pour masquer), --font-display (titres).
+- Ensuite seulement, si besoin, des règles sur ces classes : .server-rail (onglets des serveurs en haut sur PC), .rail-btn, .rail-btn.active, .sidebar, .chan, .chan.active, .chat-head, .messages, .msg, .msg.own, .msg-head, .msg-content, .mention, .mention.me, .reactions, .codeblock, .composer, .right-panel, .rp-head, .rp-body, .side-title, .member, .member.offline, .member-info, .user-bar, .modal, .profile-card, .avatar.
+- Écrans récents, facultatif : --vx-card-bg / --vx-card-radius (sondages, messages programmés), --vx-inbox-row-bg / --vx-inbox-dot (boîte de réception), --vx-project-col-bg / --vx-project-card-bg (tableau de projet), --vx-voice-bg (message vocal), --vx-translation-line (traduction), --vx-dock-bg (emojis sur téléphone), --vx-thread-w (largeur des discussions). Sans réglage, ils suivent les couleurs de base.
+- Effets au survol de la souris : dans @media (min-width: 901px) and (hover: hover) { … } (PC uniquement).
+- Si tu espaces les messages, garde serrés les messages groupés (.msg.grouped = même personne à la suite).
+- Fond d'écran (image, GIF, vidéo) : uniquement avec :root { --wallpaper: url("…"); --wallpaper-dim: 0.45; --panel-opacity: 0.55; } (sans adresse, me dire d'utiliser Paramètres → Mode Développeur → Fond d'écran).
+- Pas de polices externes, contraste lisible, aucun display:none sur les boutons ou la navigation.
+- Réponds avec un seul bloc css commenté, puis une phrase qui décrit le thème.
+Le thème que je veux : 

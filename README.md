@@ -1,0 +1,87 @@
+# VELOX
+
+Messagerie instantanée **Rust First** : rapide, sécurisée, chiffrée de bout en bout pour les conversations privées.
+Clients **Web**, **Windows** (Tauri 2) et **Android**.
+
+> Cahier des charges complet : [documentation/VELOX_-_Cahier_des_charges_complet.md](documentation/VELOX_-_Cahier_des_charges_complet.md)
+
+## Arborescence
+
+| Dossier | Contenu |
+|---|---|
+| `server/` | Serveur Rust (Axum 0.8, Tokio, SQLx, PostgreSQL) — API REST + passerelle WebSocket |
+| `server/migrations/` | Schéma PostgreSQL (appliqué automatiquement au démarrage) |
+| `apps/web/` | Client Web React 19 + TypeScript + Vite |
+| `apps/desktop/` | Application Windows Tauri 2 (rich presence native, zone de notification) |
+| `apps/android/` | Application Android Kotlin (WebView durcie, notifications natives) |
+| `infrastructure/` | Docker, Caddy (HTTPS), sauvegardes, script de création de la base locale |
+| `shared/protocol/` | Documentation du protocole temps réel et du chiffrement |
+
+## Démarrage en développement (Windows)
+
+Prérequis : Rust stable, Node.js 20+, PostgreSQL (installé dans `C:\Program Files\PostgreSQL\19`).
+
+1. **Créer la base** (une seule fois — le mot de passe du superutilisateur `postgres` est demandé) :
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File infrastructure\setup-db.ps1
+   ```
+2. **Lancer le serveur** (les migrations s'appliquent automatiquement) :
+   ```powershell
+   cd server; cargo run
+   ```
+3. **Lancer le client Web** dans un second terminal :
+   ```powershell
+   cd apps\web; npm install; npm run dev
+   ```
+4. Ouvrir <http://localhost:5173> et **créer le compte fondateur `feelsman`** : tant que la base est vide, seul ce pseudo est accepté. Il reçoit l'ID 1 et le rôle **Owner** (tableau de bord d'administration, badge 👑, immunité au gel des flammes — sans aucun accès aux conversations privées).
+
+Le fichier `server/.env` (non versionné) contient la configuration locale : clés **de test** Cloudflare Turnstile, clé maîtresse `SERVER_SECRET_KEY`, URL de la base, etc.
+
+### Application Windows
+
+```powershell
+cd apps\desktop; npm install; npm run dev     # développement (utilise le serveur Vite)
+cd apps\desktop; npm run build                 # installateurs NSIS + MSI
+```
+Pour une version distribuée, construire le client Web avec `VITE_API_URL=https://votre-domaine` afin qu'il joigne le serveur.
+
+### Application Android
+
+Ouvrir `apps/android` dans Android Studio (JDK 17). En `debug`, l'application charge `http://10.0.2.2:8080` (le serveur lancé avec `WEB_DIST=../apps/web/dist` sur la machine hôte). En `release`, elle charge `https://chat.velox-panel.org` (modifiable dans `app/build.gradle.kts`).
+
+## Production (Docker)
+
+```bash
+cd infrastructure/docker
+cp .env.example .env        # compléter : domaine, mots de passe, clés Turnstile, SERVER_SECRET_KEY
+docker compose up -d --build
+```
+Caddy obtient automatiquement le certificat HTTPS. Ports à ouvrir : 80/443 (tcp) et 443/udp, **50000/udp** (SFU vocal). Pour le relais TURN : `docker compose --profile turn up -d` (ports 3478 tcp/udp et 49160-49400/udp), avec `TURN_SECRET`, `TURN_URLS` et `SFU_PUBLIC_IP` renseignés dans `.env`. Une sauvegarde PostgreSQL est faite chaque jour dans `infrastructure/backups/dumps` (rotation 14 jours) ; restauration avec `infrastructure/backups/restore.sh`.
+
+## Fonctionnalités principales
+
+* **Comptes** : inscription avec **vérification de l'adresse e-mail par code** + Turnstile (les comptes créés avant restent utilisables et vérifient leur adresse dans Paramètres → Compte & sécurité), Argon2id, 2FA TOTP gratuite avec codes de secours, **code de connexion par e-mail** activable, sessions/appareils révocables, historique de connexion.
+* **E-mails** (envoi par Resend depuis `noreply@velox-panel.org`) : codes de vérification et de connexion (valables 15 min, 5 essais), e-mails d'information de VELOX activés par défaut mais envoyés seulement aux adresses vérifiées, option « Recevoir les e-mails de VELOX » dans les paramètres et lien de désinscription dans chaque e-mail.
+* **Messagerie** : serveurs, catégories, salons texte / vocaux / annonces, DM et groupes **chiffrés de bout en bout** (ECDH P-256 + AES-256-GCM), fils, réponses, réactions, mentions `@pseudo` / `<@ID>` / `@everyone`, Markdown (gras, italique, souligné, barré, spoilers, code, citations, titres, listes), épinglés, signets, recherche, messages programmés, suppression programmée, **sondages** (vote public ou anonyme, date de fermeture, fermeture anticipée, résultats cachés jusqu'au vote, résultat publié automatiquement, contenu chiffré en message privé), messages vocaux (vitesse ×1 / ×1,5 / ×2, transcription), GIFs, emojis et autocollants personnalisés, accusés de lecture.
+* **Vocal / vidéo** : WebRTC (micro, caméra, partage d'écran), appels privés avec sonnerie, **bouton pour retourner la caméra** (avant ↔ arrière, sans couper l'appel) sur les appareils qui en ont deux. Salons vocaux de serveurs via le **SFU intégré** (Rust, webrtc-rs, un seul port UDP) : pas de limite pratique de participants. DM et groupes en pair-à-pair, le média ne passe jamais par le serveur. Relais **TURN** (coturn) avec identifiants temporaires pour les réseaux stricts.
+* **Notifications hors application** : **Web Push** chiffré (VAPID, sans service tiers à configurer) quand aucun onglet n'est ouvert ; **Android** : service d'arrière-plan connecté au seul serveur VELOX (messages privés, mentions, appels entrants, sans Firebase) ; **Windows** : l'application reste dans la zone de notification. Le contenu chiffré n'apparaît jamais dans une notification envoyée par le serveur. Les messages chiffrés s'affichent en clair dans la notification Android (0.1.15+) : le téléphone les déchiffre lui-même, avec des clés de lecture par contact rangées dans le coffre Android ; le serveur n'en voit jamais le contenu.
+* **Flammes** 🔥 : défi quotidien photo (caméra intégrée uniquement, horodatage serveur, jeton à usage unique), échéance 23h59 dans le fuseau choisi, perte = conversation gelée 24 h (l'Owner en est immunisé).
+* **Boosts de serveur** : niveaux 1 à 3 (2, 7 et 14 boosts) attribués par l'Owner depuis le menu du serveur ; ils débloquent la **flamme du serveur** (série de jours où assez de membres différents postent, boucliers mensuels, onglet « Communautés actives » de Découvrir), les effets animés sur l'icône et la bannière, les rôles en dégradé ou à icône animée et le **lien court** `chat.velox-panel.org/<identifiant>`.
+* **Salons de projet** : tableau Kanban par salon (colonnes modifiables, tâches à déplacer, description, sous-tâches, responsables, priorité, date limite), notification à l'attribution et rappel la veille, trois permissions (créer, modifier, gérer). Module : `server/core/features/projects.rs`.
+* **Intégrations** : webhooks entrants (URL secrète par salon, JSON générique ou GitHub), webhooks sortants signés HMAC-SHA256 et flux RSS / Atom suivis dans un salon. Documentation : `/docs/webhooks.html`.
+* **Social** : amis, blocage, profils (bannière, bio, cadres d'avatar, effets de profil animés posés au-dessus de la carte), profils multiples, statuts personnalisés, rich presence, niveaux, XP et succès. Cadres et effets se choisissent dans une grille d'aperçus (seulement ceux que l'on possède) ; pour rester fluides, ils ne s'animent que sur la carte de profil, l'élément choisi et au survol dans les listes.
+* **Serveurs** : rôles et 22 permissions, bienvenue, règles à accepter, invitations, bannissements, événements avec rappels, journal d'audit **infalsifiable** (chaîne de hachage + trigger PostgreSQL), découverte des serveurs publics. Serveur officiel rejoint automatiquement à l'inscription.
+* **Sécurité** : **limite de requêtes par adresse IP** (connexion, temps réel, envois de fichiers, API, fichiers du site) avec **bannissement de 15 min** en cas d'inondation (300 refus en une minute), **verrou par compte** contre le brute force réparti (30 erreurs), verrous sur le mot de passe et la 2FA une fois connecté, anti-spam, détection d'hameçonnage des liens, validation stricte des fichiers (type + signature binaire), signalements, RGPD (export / suppression du compte).
+* **Owner** : statistiques, utilisateurs, bannissements, serveurs, performances (CPU, RAM, PostgreSQL), signalements, maintenance, annonces globales, **envoi groupé d'e-mails** (éditeur : gras, italique, taille, alignement, listes, liens, images avec lien facultatif), versions des clients (version proposée et version minimale : en dessous, la mise à jour est obligatoire), journal de sécurité.
+* **Personnalisation** : 6 thèmes + thème personnalisé, polices, taille du texte, mode compact, sons (dont sons importés), mode confidentialité (Ctrl+Maj+P), **Mode Développeur** (console réseau/WebSocket, inspection JSON, overlay de performances, CSS personnalisé) — les secrets n'y apparaissent jamais.
+* **Boîte de réception** : mentions, réponses, invitations de serveur, demandes d'ami et autres notifications au même endroit, avec filtres, réponse directe (Accepter / Refuser) et lecture une par une.
+* **Messages programmés** : texte et date modifiables jusqu'à l'envoi, ou « Envoyer maintenant ». En conversation privée, le message reste chiffré.
+* **Discussions** ouvertes depuis un message : à droite du salon sur PC, fermeture automatique après 1 h, 1 jour, 3 jours ou 1 semaine sans message ; une discussion fermée reste lisible et peut être rouverte.
+* **Traduction et texte des messages vocaux** (facultatif, gratuit, sans service extérieur) : LibreTranslate et whisper.cpp installés à côté de VELOX, via `TRANSLATE_URL` / `TRANSCRIBE_URL`. Installation : `documentation/traduction-et-transcription.md`. Dans une conversation chiffrée, l'accord est demandé avant d'envoyer le contenu au serveur.
+
+## Limites connues / évolutions prévues
+
+* Appels privés (DM / groupes) en pair-à-pair pour préserver la confidentialité : confortables jusqu'à ~8 participants ; les grands groupes ont les salons vocaux de serveurs (SFU).
+* Web Push : nécessite HTTPS (ou `localhost`) ; sur iPhone, uniquement après « Ajouter à l'écran d'accueil ».
+* Android : la connexion d'arrière-plan affiche une notification discrète permanente (exigence d'Android) ; désactivable dans Paramètres → Notifications.
+* Localisation des connexions : approximative (réseau local / Internet), pas de base GeoIP embarquée.

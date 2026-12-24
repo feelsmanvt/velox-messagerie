@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Importer un serveur Discord — Centre d'aide VELOX</title>
+<meta name="description" content="Le bot VELOX recopie votre serveur Discord : rôles, catégories, salons, permissions, emojis et stickers.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/aide/assets/aide.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/aide/"><span class="logo">V</span><span>VELOX <b>Centre d'aide</b></span></a>
+    <form class="search small" role="search" action="/aide/recherche.html" autocomplete="off">
+    <svg class="ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+    <input type="search" name="q" placeholder="Rechercher dans l'aide (ex. : rôles, 2FA, partage d'écran)" aria-label="Rechercher dans l'aide">
+    <div class="results" hidden></div>
+  </form>
+    <nav class="top-nav">
+      <a class="m-only" href="/aide/recherche.html" aria-label="Rechercher"><svg class="ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></a>
+      <a href="/aide/annonces.html"><svg class="ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><path d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14"/><path d="M8 6v8"/></svg><span>Annonces</span></a>
+      <a href="/docs/css.html"><svg class="ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg><span>Documentation</span></a>
+      <a class="btn" href="/"><svg class="ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/></svg><span>Ouvrir VELOX</span></a>
+    </nav>
+  </div>
+</header>
+<main>
+<div class="wrap">
+  <nav class="crumbs"><a href="/aide/">Centre d'aide</a><svg class="ico sep" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><a href="/aide/c/bots.html">Bots intégrés</a><svg class="ico sep" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><span>Importer un serveur Discord</span></nav>
+  <div class="article-layout">
+    <aside class="side"><b><svg class="ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg> Bots intégrés</b><a href="/aide/a/bots-presentation.html">Activer les bots intégrés</a><a href="/aide/a/bot-niveaux.html">Bot Niveaux : XP, classement et récompenses</a><a href="/aide/a/bot-tickets.html">Bot Tickets : support privé avec la modération</a><a href="/aide/a/bot-giveaway.html">Bot Giveaway : organiser un concours</a><a href="/aide/a/bot-menus-de-roles.html">Menus de rôles : les membres choisissent leurs rôles</a><a href="/aide/a/bot-grades.html">Bot Grades : /rankup et /derank</a><a href="/aide/a/bot-role-arrivee.html">Rôle d’arrivée : un rôle pour chaque nouveau membre</a><a href="/aide/a/bot-remerciements-boost.html">Remerciements de boost</a><a href="/aide/a/fils-automatiques.html">Fils automatiques</a><a href="/aide/a/import-discord.html" class="active" aria-current="page">Importer un serveur Discord</a><a href="/aide/a/bots-developpeurs.html">Créer son propre bot (développeurs)</a></aside>
+    <article class="article">
+      <h1>Importer un serveur Discord</h1>
+      <p class="lead">Le bot VELOX recopie votre serveur Discord : rôles, catégories, salons, permissions, emojis et stickers.</p>
+      
+<p>Vous quittez Discord ? VELOX recopie votre serveur en une minute : rôles, catégories, salons, permissions, emojis et stickers. <b>Aucun message ni aucun membre</b> n’est copié.</p>
+<h2>Avant de commencer</h2>
+<ul>
+  <li>Sur Discord, il faut être <b>propriétaire</b> du serveur ou y avoir la permission <b>Administrateur</b> : l’import lit aussi les salons masqués.</li>
+  <li>Sur VELOX, il suffit d’un compte : l’import peut créer un nouveau serveur. Pour importer dans un serveur existant, il faut en être propriétaire ou administrateur.</li>
+  <li>Comptez une à deux minutes. Rien n’est modifié sur Discord : le bot lit seulement la structure.</li>
+</ul>
+<h2>1. Copier l’identifiant du serveur Discord</h2>
+<ol class="steps"><li>Dans Discord, ouvrez <svg class="ico inline" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg> <b>Paramètres utilisateur → Avancés</b> et activez le <b>Mode développeur</b>.</li><li>Faites un clic droit sur l’icône de votre serveur (dans la colonne de gauche) → <b>Copier l’identifiant du serveur</b>. C’est un nombre de 17 à 20 chiffres.</li></ol>
+<h2>2. Ouvrir l’import dans VELOX</h2>
+<p>Deux façons de faire :</p>
+<ul>
+  <li><b>Nouveau serveur</b> : dans la colonne de gauche, <svg class="ico inline" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg> <b>Créer un serveur</b> → <svg class="ico inline" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg> <b>Importer depuis Discord</b>. Le serveur VELOX sera créé directement avec la structure de Discord.</li>
+  <li><b>Serveur existant</b> (propriétaire ou administrateur) : Paramètres du serveur → <b>Bots</b> → <b>Import depuis Discord</b> → <b>Importer</b>, ou tapez <code>/importdiscord</code> suivi de l’identifiant dans un salon du serveur.</li>
+</ul>
+<figure><img src="/aide/img/import-discord-creer.jpg" alt="La fenêtre « Créer un serveur » : le bouton « Importer depuis Discord » se trouve sous « Créer »." loading="lazy"><figcaption>La fenêtre « Créer un serveur » : le bouton « Importer depuis Discord » se trouve sous « Créer ».</figcaption></figure>
+<p>Collez l’identifiant copié à l’étape 1, puis cliquez sur <svg class="ico inline" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg> <b>Vérifier</b>.</p>
+<h2>3. Ajouter le bot VELOX sur Discord</h2>
+<p>Si le bot n’est pas encore sur votre serveur Discord, VELOX vous le propose. Le plus simple est <svg class="ico inline" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></svg> <b>Se connecter avec Discord</b> : en une seule autorisation, le bot est ajouté <b>et</b> la propriété du serveur est vérifiée (il reste à recopier un code, étape 4). Sinon :</p>
+<figure><img src="/aide/img/import-discord-bot.jpg" alt="Le bot VELOX n’est pas encore sur le serveur Discord : cliquez sur « Ajouter le bot sur Discord »." loading="lazy"><figcaption>Le bot VELOX n’est pas encore sur le serveur Discord : cliquez sur « Ajouter le bot sur Discord ».</figcaption></figure>
+<ol class="steps"><li>Cliquez sur <svg class="ico inline" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg> <b>Ajouter le bot sur Discord</b> : la page d’autorisation de Discord s’ouvre, avec votre serveur déjà choisi.</li><li>Cliquez sur <b>Continuer</b> puis <b>Autoriser</b>. Le bot ne demande qu’une permission, <b>Voir les salons</b> : il n’écrit rien et ne lit aucun message.</li><li>Revenez dans VELOX et cliquez sur <svg class="ico inline" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg> <b>C’est fait, vérifier</b>.</li></ol>
+<h2>4. Prouver que le serveur Discord est à vous</h2>
+<p>Pour que personne ne puisse copier le serveur d’un autre, VELOX vous demande de vous connecter avec Discord, puis de recopier un code.</p>
+<ol class="steps"><li>Cliquez sur <svg class="ico inline" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></svg> <b>Se connecter avec Discord</b> : la page d’autorisation de Discord s’ouvre dans votre navigateur.</li><li>Vérifiez que c’est bien votre serveur, puis cliquez sur <b>Autoriser</b>. Discord confirme à VELOX que vous êtes propriétaire ou administrateur du serveur.</li><li>La page affiche un <b>code à 8 caractères</b> : recopiez-le dans VELOX et cliquez sur <b>Valider</b>. Ne donnez ce code à personne : il permet de copier la structure de votre serveur.</li></ol>
+<p>VELOX ne lit que votre nom Discord et la liste de vos serveurs, une seule fois, pour cette vérification. Elle reste valable une heure.</p>
+<h3>Si la connexion Discord n’est pas proposée</h3>
+<p>Quand elle n’est pas activée sur votre serveur VELOX, VELOX affiche à la place un <b>code de vérification</b> propre à votre compte, par exemple <code>velox-1a2b3c4d</code> :</p>
+<figure><img src="/aide/img/import-discord-code.jpg" alt="Le code de vérification à donner comme nom de rôle sur Discord." loading="lazy"><figcaption>Le code de vérification à donner comme nom de rôle sur Discord.</figcaption></figure>
+<ol class="steps"><li>Cliquez sur <svg class="ico inline" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg> <b>Copier</b>.</li><li>Sur Discord : menu du serveur → <b>Paramètres du serveur → Rôles → Créer un rôle</b>. Collez le code comme <b>nom du rôle</b> et enregistrez. Inutile de donner ce rôle à qui que ce soit.</li><li>Revenez dans VELOX et cliquez sur <svg class="ico inline" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg> <b>C’est fait, vérifier</b>.</li></ol>
+<h2>5. Vérifier l’aperçu et lancer l’import</h2>
+<p>VELOX affiche ce qui va être recopié : nombre de rôles, catégories, salons, forums et permissions, ainsi que ce qui sera ignoré. <b>Voir les rôles et salons</b> déplie la liste complète.</p>
+<figure><img src="/aide/img/import-discord-apercu.jpg" alt="L’aperçu avant l’import : ici 48 rôles, 6 catégories et 27 salons." loading="lazy"><figcaption>L’aperçu avant l’import : ici 48 rôles, 6 catégories et 27 salons.</figcaption></figure>
+<ol class="steps"><li>Pour un nouveau serveur : choisissez son <b>nom</b> (celui de Discord par défaut) et s’il est <b>public</b>, puis cliquez sur <svg class="ico inline" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg> <b>Créer le serveur</b>.</li><li>Pour un serveur existant : cochez éventuellement <b>Remplacer la structure actuelle</b> (voir plus bas), puis cliquez sur <svg class="ico inline" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg> <b>Importer dans ce serveur</b>.</li></ol>
+<p>La progression s’affiche, puis un <b>rapport</b> récapitule ce qui a été recopié, converti ou ignoré.</p>
+<figure><img src="/aide/img/import-discord-rapport.jpg" alt="Le rapport de fin d’import." loading="lazy"><figcaption>Le rapport de fin d’import.</figcaption></figure>
+<figure><img src="/aide/img/import-discord-resultat.jpg" alt="Le résultat : catégories et salons dans le même ordre que sur Discord, salons privés compris." loading="lazy"><figcaption>Le résultat : catégories et salons dans le même ordre que sur Discord, salons privés compris.</figcaption></figure>
+<h2>6. Après l’import</h2>
+<ul>
+  <li>Supprimez le rôle de vérification sur Discord si vous en avez créé un, et retirez le bot VELOX si vous n’en avez plus besoin.</li>
+  <li>Vérifiez les rôles et les permissions dans les paramètres du serveur, ajoutez une icône et une bannière. Vos emojis et stickers sont déjà dans <b>Emojis &amp; autocollants</b>.</li>
+  <li>Les anciens forums utilisent le bot <svg class="ico inline" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/><path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1"/></svg> <b>Fils automatiques</b>, déjà activé : vous le retrouvez dans Paramètres du serveur → <b>Bots</b>.</li>
+  <li><a href="/aide/a/inviter-rejoindre.html">Invitez vos membres</a> : ils doivent créer un compte VELOX, les membres Discord ne sont pas transférés.</li>
+</ul>
+<figure><img src="/aide/img/import-discord-bots.jpg" alt="Paramètres du serveur → Bots : l’import depuis Discord et les fils automatiques activés pour l’ancien forum." loading="lazy"><figcaption>Paramètres du serveur → Bots : l’import depuis Discord et les fils automatiques activés pour l’ancien forum.</figcaption></figure>
+<h2>Ce qui est recopié</h2>
+<table>
+  <tr><th>Discord</th><th>Sur VELOX</th></tr>
+  <tr><td>Rôles</td><td>Même ordre, nom, couleur, affichage séparé et permissions (voir la correspondance ci-dessous). Le rôle <b>@everyone</b> reprend ses permissions.</td></tr>
+  <tr><td>Catégories et salons</td><td>Même ordre ; salons textuels, d’annonces et vocaux, avec leur sujet et leur mode lent.</td></tr>
+  <tr><td>Permissions des salons</td><td>Les autorisations et refus pour @everyone et pour chaque rôle (salons privés compris).</td></tr>
+  <tr><td>Forums et salons média</td><td>Un salon textuel avec le bot <svg class="ico inline" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/><path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1"/></svg> <a href="/aide/a/fils-automatiques.html">Fils automatiques</a> activé : chaque message ouvre son fil, comme un post de forum.</td></tr>
+  <tr><td>Salons de conférence (scène)</td><td>Un salon vocal.</td></tr>
+  <tr><td>Salon des messages système</td><td>Salon de bienvenue du serveur VELOX.</td></tr>
+  <tr><td>Emojis et stickers</td><td>Copiés avec leur nom et leur image (animés compris), dans la limite de 200 emojis et 200 stickers ; un nom déjà utilisé sur le serveur VELOX n’est pas recopié en double.</td></tr>
+</table>
+<h2>Ce qui n’est pas recopié</h2>
+<ul>
+  <li>Les messages, les membres, les invitations, les webhooks et les fils existants ;</li>
+  <li>les rôles gérés par Discord ou par un bot (rôles de bots, rôle Booster) ;</li>
+  <li>les permissions propres à un membre (les comptes Discord ne sont pas des comptes VELOX) ;</li>
+  <li>les icônes de rôles et les stickers animés au format Lottie (à ajouter à la main dans les paramètres) ;</li>
+  <li>les salons que le bot VELOX ne peut pas voir sur Discord (par exemple le salon réservé à la modération des serveurs Communauté) : pour les inclure, donnez au rôle <b>VELOX</b> l’accès à ces salons, puis relancez l’import.</li>
+</ul>
+<h2>Correspondance des permissions</h2>
+<table>
+  <tr><th>Discord</th><th>VELOX</th></tr>
+  <tr><td>Voir les salons</td><td>Voir les salons</td></tr>
+  <tr><td>Envoyer des messages</td><td>Envoyer des messages</td></tr>
+  <tr><td>Gérer les messages</td><td>Gérer les messages et Épingler</td></tr>
+  <tr><td>Épingler des messages</td><td>Épingler des messages</td></tr>
+  <tr><td>Joindre des fichiers</td><td>Joindre des fichiers</td></tr>
+  <tr><td>Ajouter des réactions</td><td>Ajouter des réactions</td></tr>
+  <tr><td>Mentionner @everyone</td><td>Mentionner tout le monde</td></tr>
+  <tr><td>Créer des fils publics</td><td>Créer des fils</td></tr>
+  <tr><td>Se connecter, Parler, Vidéo</td><td>Se connecter, Parler, Vidéo</td></tr>
+  <tr><td>Créer une invitation</td><td>Créer des invitations</td></tr>
+  <tr><td>Expulser, Bannir</td><td>Expulser, Bannir</td></tr>
+  <tr><td>Gérer les salons, les rôles, le serveur</td><td>Mêmes permissions</td></tr>
+  <tr><td>Voir les logs du serveur</td><td>Voir le journal d’audit</td></tr>
+  <tr><td>Gérer les événements, Créer des événements</td><td>Gérer les événements</td></tr>
+  <tr><td>Gérer et créer des expressions</td><td>Gérer les emojis</td></tr>
+  <tr><td>Gérer les pseudos</td><td>Gérer les pseudos</td></tr>
+  <tr><td>Administrateur</td><td>Administrateur</td></tr>
+</table>
+<p>Les permissions Discord sans équivalent (messages TTS, liens intégrés, historique, emojis externes, applications…) sont ignorées. Une fois l’import fait, tout se règle comme d’habitude : voir <a href="/aide/a/liste-des-permissions.html">la liste des permissions</a> et <a href="/aide/a/permissions-par-salon.html">les permissions par salon</a>.</p>
+<h2>Importer dans un serveur existant</h2>
+<p>Par défaut, les rôles, catégories et salons importés sont <b>ajoutés à la suite</b> de l’existant. Le propriétaire peut cocher <b>Remplacer la structure actuelle</b> : les salons (avec leurs messages), catégories et rôles du serveur VELOX sont alors supprimés avant l’import. Un administrateur qui n’est pas propriétaire voit les rôles importés placés juste sous son rôle le plus haut.</p>
+<h2>Problèmes fréquents</h2>
+<table>
+  <tr><th>Message</th><th>Solution</th></tr>
+  <tr><td>« Le bot VELOX n’est pas sur ce serveur Discord »</td><td>Ajoutez le bot avec le bouton prévu, vérifiez sur Discord qu’il apparaît dans la liste des membres, puis cliquez sur <b>C’est fait, vérifier</b>. Vérifiez aussi l’identifiant : c’est celui du <b>serveur</b>, pas d’un salon ni d’un utilisateur.</td></tr>
+  <tr><td>« Vérification manquante »</td><td>Avec la méthode du rôle, le rôle doit porter <b>exactement</b> le code affiché (copiez-le avec le bouton) et être enregistré sur Discord. Avec la connexion Discord, cliquez sur <b>Autoriser</b> jusqu’au bout, puis recopiez dans VELOX le code affiché (valable 10 minutes).</td></tr>
+  <tr><td>« Il faut être propriétaire… » après la connexion Discord</td><td>Votre compte Discord n’est pas <b>Administrateur</b> de ce serveur : demandez au propriétaire de faire l’import.</td></tr>
+  <tr><td>Un salon manque</td><td>Le bot ne voit pas ce salon (salon privé ou salon réservé à la modération). Sur Discord, donnez au rôle <b>VELOX</b> la permission <b>Voir le salon</b>, puis relancez l’import.</td></tr>
+  <tr><td>« Trop d’imports »</td><td>Pour éviter les abus, le nombre d’imports est limité : réessayez un peu plus tard.</td></tr>
+</table>
+<div class="note"><p>L’import n’est possible que si vous êtes propriétaire ou administrateur du serveur VELOX, et seulement pour un serveur Discord que vous gérez (propriétaire ou « Administrateur » sur Discord).</p></div>
+      <h2>Articles liés</h2><ul class="list"><li><a href="/aide/a/creer-un-serveur.html"><span><b>Créer un serveur</b><small>Créer votre espace en quelques secondes, le rendre public ou privé, puis le personnaliser.</small></span><svg class="ico go" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></li><li><a href="/aide/a/fils-automatiques.html"><span><b>Fils automatiques</b><small>Chaque message des salons choisis ouvre son propre fil, pour garder les discussions rangées.</small></span><svg class="ico go" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></li><li><a href="/aide/a/permissions-par-salon.html"><span><b>Salons privés et permissions par salon</b><small>Réserver un salon à certains rôles ou membres, ou changer ce qu’un rôle peut faire dans un seul salon.</small></span><svg class="ico go" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></li><li><a href="/aide/a/liste-des-permissions.html"><span><b>Comprendre chaque permission</b><small>Ce que permet exactement chaque permission de rôle, de « Voir les salons » à « Administrateur ».</small></span><svg class="ico go" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></li></ul>
+      <nav class="pager">
+        <a href="/aide/a/fils-automatiques.html"><svg class="ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg><span><small>Précédent</small>Fils automatiques</span></a>
+        <a class="next" href="/aide/a/bots-developpeurs.html"><span><small>Suivant</small>Créer son propre bot (développeurs)</span><svg class="ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+      </nav>
+    </article>
+  </div>
+</div>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span>VELOX — messagerie libre, rapide et confidentielle.</span>
+    <nav><a href="/aide/">Accueil de l'aide</a><a href="/aide/annonces.html">Notes de version</a><a href="/docs/css.html">Guide CSS</a><a href="/">Ouvrir VELOX</a></nav>
+  </div>
+</footer>
+<script src="/aide/assets/search-index.js"></script>
+<script src="/aide/assets/aide.js"></script>
+</body>
+</html>

@@ -1,0 +1,1685 @@
+// Contenu du centre d'aide VELOX. Chaque article : slug, cat, title, summary, keywords, body (HTML), related.
+// {{i:nom-lucide}} insère une icône Lucide. Les captures viennent d'une instance locale de démonstration
+// (comptes fictifs « testeur », « camille », « noah ») : aucune donnée d'utilisateur réel.
+const fig = (file, caption, phone = false) =>
+  `<figure${phone ? ' class="phone"' : ''}><img src="/aide/img/${file}.jpg" alt="${caption.replace(/"/g, '&quot;')}" loading="lazy"><figcaption>${caption}</figcaption></figure>`;
+const note = (html, warn = false) => `<div class="note${warn ? ' warn' : ''}"><p>${html}</p></div>`;
+const steps = (...items) => `<ol class="steps">${items.map((s) => `<li>${s}</li>`).join('')}</ol>`;
+
+export const CATEGORIES = [
+  { id: 'premiers-pas', icon: 'sparkles', title: 'Premiers pas', desc: "Créer un compte, se repérer dans l'interface, personnaliser son profil et ajouter des amis." },
+  { id: 'serveurs-salons', icon: 'hash', title: 'Serveurs et salons', desc: 'Créer un serveur, inviter du monde, organiser les salons et utiliser les messages.' },
+  { id: 'roles-permissions', icon: 'shield', title: 'Rôles, permissions et modération', desc: 'Donner des droits, rendre un salon privé et modérer votre communauté.' },
+  { id: 'bots', icon: 'bot', title: 'Bots intégrés', desc: 'Niveaux et XP, tickets, giveaways, menus de rôles et fils automatiques.' },
+  { id: 'appels', icon: 'phone', title: 'Appels, voix et vidéo', desc: 'Salons vocaux, appels privés, caméra, partage d’écran et réglages du micro.' },
+  { id: 'mp-flammes', icon: 'flame', title: 'Messages privés et flammes', desc: 'Conversations chiffrées de bout en bout, groupes et défis photo quotidiens.' },
+  { id: 'securite', icon: 'lock', title: 'Sécurité et compte', desc: 'Double authentification, appareils connectés, confidentialité et données personnelles.' },
+  { id: 'personnalisation', icon: 'palette', title: 'Apparence et thèmes', desc: "Thèmes, police, notifications, sons et CSS personnalisé." },
+  { id: 'applications', icon: 'monitor-smartphone', title: 'Applications PC et Android', desc: "Installer VELOX sur Windows ou Android et le garder à jour." },
+];
+
+export const DOCS = [
+  { icon: 'code', title: 'Guide CSS : créer un thème personnalisé', desc: 'Variables, classes utiles, fond d’écran, exemples complets et règles du CSS personnalisé.', href: '/docs/css.html', keywords: 'css thème variables classes fond écran wallpaper documentation' },
+  { icon: 'webhook', title: 'Webhooks et intégrations', desc: 'Poster dans un salon depuis GitHub ou un script, recevoir les événements d’un serveur (signés HMAC), suivre des flux RSS.', href: '/docs/webhooks.html', keywords: 'webhook webhooks github rss atom hmac signature api intégration json documentation' },
+  { icon: 'bot', title: 'API des bots', desc: 'Créer un bot : jeton, passerelle temps réel, commandes /slash, boutons et menus, interactions signées.', href: '/docs/bots.html', keywords: 'bot bots api développeur jeton token slash commande bouton menu interaction websocket documentation' },
+  { icon: 'wand-sparkles', title: 'Créer un thème avec une IA', desc: 'Faire écrire un thème VELOX par Claude, ChatGPT ou Gemini, avec les fichiers d’instructions prêts à l’emploi.', href: '/docs/ia.html', keywords: 'ia claude chatgpt gemini skill thème documentation' },
+];
+
+export const POPULAR = ['creer-un-serveur', 'creer-des-roles', 'double-authentification', 'salons-vocaux', 'flammes', 'themes-css', 'application-pc', 'bot-niveaux'];
+
+export const ARTICLES = [
+  // ================================================================== Premiers pas
+  {
+    slug: 'creer-un-compte', cat: 'premiers-pas', title: 'Créer un compte et se connecter',
+    summary: 'Inscription en quelques secondes, connexion par pseudo ou e-mail, et déverrouillage de vos conversations sur un nouvel appareil.',
+    keywords: ['inscription', 'connexion', 'mot de passe', 'pseudo', 'login', 'clé', 'déverrouiller'],
+    related: ['decouvrir-interface', 'double-authentification', 'mp-chiffres'],
+    body: `
+<h2>S'inscrire</h2>
+${steps(
+  'Ouvrez <a href="/">chat.velox-panel.org</a> (ou l’application PC / Android) et choisissez l’onglet <b>Inscription</b>.',
+  'Choisissez un <b>pseudo</b> : 3 à 32 caractères, lettres et chiffres uniquement (pas d’espace, d’accent ni de caractère spécial). C’est votre @, unique sur VELOX.',
+  'Indiquez une <b>adresse e-mail</b> et un <b>mot de passe</b> (8 caractères minimum, avec des lettres et des chiffres ou symboles), puis confirmez-le.',
+  'Validez la vérification anti-robot si elle s’affiche, puis cliquez sur <b>Créer mon compte</b>.',
+)}
+<p>Un <b>code à 6 chiffres</b> vous est envoyé par e-mail pour confirmer votre adresse : saisissez-le pour activer le compte. Il expire dans 15 minutes ; pensez à regarder dans les spams. Au même moment, votre appareil crée votre <b>clé de chiffrement</b>, protégée par votre mot de passe. Elle sert à chiffrer vos messages privés de bout en bout.</p>
+${note('Choisissez un mot de passe que vous n’utilisez nulle part ailleurs. Il protège à la fois votre compte et votre clé de chiffrement.')}
+
+<h2>Se connecter</h2>
+<p>Dans l’onglet <b>Connexion</b>, saisissez votre pseudo <b>ou</b> votre adresse e-mail, puis votre mot de passe. Si la double authentification est active, VELOX vous demande ensuite le code à 6 chiffres de votre application d’authentification (ou un code de secours).</p>
+
+<h2>Déverrouiller vos conversations sur un nouvel appareil</h2>
+<p>La première fois que vous vous connectez sur un nouvel appareil, VELOX peut afficher <b>Déverrouiller vos conversations</b> : votre clé de chiffrement n’est pas encore sur cet appareil. Saisissez votre mot de passe : la clé est déchiffrée <b>localement</b>, sans jamais quitter votre appareil en clair.</p>
+${fig('mobile-deverrouiller', 'La fenêtre « Déverrouiller vos conversations » sur un nouvel appareil.', true)}
+<p><b>Plus tard</b> ferme la fenêtre : vous pouvez utiliser les serveurs, mais vos messages privés restent illisibles tant que la clé n’est pas déverrouillée.</p>`,
+  },
+  {
+    slug: 'decouvrir-interface', cat: 'premiers-pas', title: "Se repérer dans l'interface",
+    summary: 'La barre des serveurs, la liste des salons, la zone de discussion, le panneau de droite et votre profil en bas à gauche.',
+    keywords: ['interface', 'barre', 'menu', 'navigation', 'accueil', 'panneau'],
+    related: ['creer-un-serveur', 'dossiers-serveurs', 'ecrire-des-messages', 'profil-et-statut'],
+    body: `
+${fig('serveur-salons', "L'interface de VELOX sur ordinateur, ici dans un serveur.")}
+<h2>Les zones de l'écran</h2>
+<table>
+  <tr><th>Zone</th><th>À quoi elle sert</th></tr>
+  <tr><td>Colonne de gauche</td><td>Le logo <b>V</b> ramène à l’accueil (amis et messages privés). En dessous : vos serveurs, puis {{i:plus}} <b>Créer un serveur</b> et {{i:compass}} <b>Découvrir des serveurs</b>.</td></tr>
+  <tr><td>Liste des salons</td><td>Dans un serveur : le nom du serveur (cliquez dessus pour ouvrir son menu), puis les catégories et leurs salons textuels {{i:hash}} et vocaux {{i:volume-2}}. À l’accueil : Amis, Messages enregistrés, Mes flammes, Messages programmés et vos conversations privées.</td></tr>
+  <tr><td>Zone centrale</td><td>Les messages du salon ouvert et la barre de saisie. En haut à droite : fils de discussion, messages épinglés, recherche, événements et liste des membres.</td></tr>
+  <tr><td>Panneau de droite</td><td>Membres du serveur, profil de votre correspondant, flamme, fils… selon le bouton choisi.</td></tr>
+  <tr><td>En bas à gauche</td><td>Votre avatar (statut, profil, changement de compte), micro {{i:mic}}, sourdine {{i:headphones}}, notifications {{i:bell}} et paramètres {{i:settings}}.</td></tr>
+</table>
+<p>Vous pouvez changer l’ordre de vos serveurs et les ranger dans des dossiers : voir <a href="/aide/a/dossiers-serveurs.html">Ranger ses serveurs</a>.</p>
+<h2>Sur téléphone</h2>
+<p>Sur mobile, l’écran affiche une seule zone à la fois. Touchez {{i:menu}} en haut à gauche (ou balayez vers la droite) pour ouvrir la liste des serveurs et des salons, et balayez vers la gauche pour revenir à la discussion. Voir <a href="/aide/a/application-android.html">L'application Android</a>.</p>`,
+  },
+  {
+    slug: 'dossiers-serveurs', cat: 'premiers-pas', title: 'Ranger ses serveurs : ordre et dossiers',
+    summary: 'Déplacer un serveur par appui long et regrouper vos serveurs dans des dossiers déroulants.',
+    keywords: ['dossier', 'dossiers', 'ranger', 'trier', 'ordre', 'déplacer', 'glisser', 'serveurs', 'barre', 'appui long'],
+    related: ['decouvrir-interface', 'notifications-sons', 'inviter-rejoindre'],
+    body: `
+<h2>Changer l’ordre des serveurs</h2>
+${steps(
+  'Restez appuyé environ une demi-seconde sur un serveur de la barre (souris ou doigt).',
+  'Sans relâcher, glissez-le : un trait indique où il va se poser.',
+  'Relâchez à l’endroit voulu. L’ordre est enregistré sur votre compte et vous suit sur tous vos appareils.',
+)}
+<h2>Créer un dossier</h2>
+<ul>
+  <li><b>En glissant</b> : posez un serveur <b>au centre</b> d’un autre serveur. Un dossier « Dossier » est créé avec les deux.</li>
+  <li><b>Par le menu</b> : clic droit (ou appui long sans bouger) sur un serveur → <b>Nouveau dossier avec ce serveur</b>, puis donnez-lui un nom.</li>
+  <li>Pour ajouter un serveur à un dossier existant : posez-le au centre du dossier, ou clic droit → <b>Ranger dans « … »</b>.</li>
+</ul>
+<h2>Utiliser un dossier</h2>
+<p>Un dossier {{i:folder}} affiche son nom et le nombre de serveurs qu’il contient, ainsi que les mentions et non-lus de ses serveurs. Cliquez dessus pour le dérouler, comme un dossier de favoris dans un navigateur : il se referme tout seul dès que vous choisissez un serveur, ou si vous cliquez à côté (ou <kbd>Échap</kbd>).</p>
+<h2>Sortir un serveur d’un dossier</h2>
+<ul>
+  <li>Ouvrez le dossier, restez appuyé sur le serveur et <b>glissez-le dans la barre</b>, à côté des autres serveurs ou dossiers ;</li>
+  <li>ou clic droit sur le serveur → <b>Sortir du dossier</b>.</li>
+</ul>
+<p>Dans un dossier ouvert, vous pouvez aussi glisser les serveurs vers le haut ou le bas pour changer leur ordre. Un dossier vidé disparaît tout seul.</p>
+<h2>Renommer ou supprimer un dossier</h2>
+<p>Clic droit sur le dossier : <b>Renommer le dossier</b>, <b>Tout marquer comme lu</b> ou <b>Supprimer le dossier (garder les serveurs)</b>. La suppression ne fait quitter aucun serveur : ils reviennent simplement dans la barre.</p>`,
+  },
+  {
+    slug: 'profil-et-statut', cat: 'premiers-pas', title: 'Personnaliser son profil et son statut',
+    summary: 'Nom affiché, biographie, avatar, bannière, couleur d’accent, statut et activité.',
+    keywords: ['profil', 'avatar', 'bannière', 'biographie', 'statut', 'activité', 'ne pas déranger', 'invisible', 'pseudo'],
+    related: ['profils-multiples', 'amis', 'apparence'],
+    body: `
+<h2>Modifier son profil</h2>
+${steps(
+  'Cliquez sur {{i:settings}} <b>Paramètres</b> en bas à gauche, puis sur <b>Mon profil</b>.',
+  'Renseignez votre <b>nom affiché</b> (il peut être différent de votre @) et votre <b>biographie</b> (le Markdown est accepté : <code>**gras**</code>, <code>*italique*</code>…).',
+  'Sous <b>Avatar</b> et <b>Bannière</b>, cliquez sur <b>Choisir</b> pour envoyer une image.',
+  'Choisissez une <b>couleur d’accent</b> : elle colore votre nom, le contour de votre carte et la bannière si vous n’avez pas d’image.',
+  'Enregistrez. L’aperçu à droite montre votre carte de profil telle que les autres la verront.',
+)}
+${fig('parametres-profil', 'Paramètres → Mon profil, avec l’aperçu de la carte de profil.')}
+<h2>Changer de statut</h2>
+<p>Cliquez sur votre avatar en bas à gauche et choisissez <b>En ligne</b>, <b>Absent</b>, <b>Ne pas déranger</b> ou <b>Invisible</b>. Le même menu propose :</p>
+<ul>
+  <li><b>Statut personnalisé…</b> : un court texte (et un emoji) affiché sous votre nom ;</li>
+  <li><b>Activité…</b> : ce que vous faites en ce moment (jeu, musique…). La détection automatique se règle dans <b>Paramètres → Confidentialité</b>.</li>
+</ul>
+<h2>Changer de @</h2>
+<p>Dans <b>Paramètres → Compte &amp; sécurité</b>, la section <b>Changer de @</b> vérifie que le pseudo est libre avant de l’appliquer. Votre nom affiché, lui, n’a pas besoin d’être unique.</p>
+<h2>Voir le profil d'un membre</h2>
+<p>Cliquez sur le nom ou l’avatar d’un membre : sa carte montre son activité, son niveau, ses rôles sur le serveur et les serveurs en commun. Les boutons permettent d’écrire un <b>Message</b>, de retirer l’ami, de <b>Bloquer</b> ou de <b>Signaler</b>.</p>
+${fig('profil-membre', 'La carte de profil d’un membre.')}`,
+  },
+  {
+    slug: 'amis', cat: 'premiers-pas', title: 'Ajouter et gérer des amis',
+    summary: 'Envoyer une demande d’ami, accepter ou refuser une demande, bloquer quelqu’un.',
+    keywords: ['ami', 'amis', 'demande', 'bloquer', 'ajouter'],
+    related: ['mp-chiffres', 'profil-et-statut', 'signaler'],
+    body: `
+${steps(
+  'Cliquez sur le logo <b>V</b> en haut à gauche pour revenir à l’accueil, puis sur <b>Amis</b>.',
+  'Cliquez sur <b>Ajouter un ami</b> et saisissez le @ de la personne. Vous pouvez aussi ouvrir son profil depuis un serveur.',
+  'La demande apparaît chez elle dans l’onglet <b>En attente</b>. Quand elle l’accepte, vous voyez son statut dans <b>En ligne</b> et <b>Tous</b>.',
+)}
+${fig('amis', 'Onglet « En attente » : accepter, refuser ou bloquer une demande reçue.')}
+<p>Pour une demande reçue, les boutons à droite permettent d’<b>accepter</b>, de <b>refuser</b> ou de <b>bloquer</b>. L’onglet <b>Bloqués</b> liste les personnes bloquées : elles ne peuvent plus vous écrire ni vous appeler.</p>`,
+  },
+  {
+    slug: 'profils-multiples', cat: 'premiers-pas', title: 'Profils multiples et changement de compte',
+    summary: 'Préparer plusieurs identités visuelles, ou passer d’un compte VELOX à un autre en un clic.',
+    keywords: ['profils', 'compte', 'plusieurs comptes', 'basculer', 'changer de compte', 'ajouter un compte'],
+    related: ['profil-et-statut', 'creer-un-compte'],
+    body: `
+<h2>Profils multiples (un seul compte)</h2>
+<p>Dans <b>Paramètres → Profils multiples</b>, préparez plusieurs apparences (travail, jeux, amis…) avec chacune leur avatar, cadre et nom affiché. Cliquez sur <b>Activer</b> pour basculer. Votre @ et vos conversations restent les mêmes.</p>
+<h2>Plusieurs comptes sur le même appareil</h2>
+${steps(
+  'Cliquez sur votre avatar en bas à gauche.',
+  'Sous <b>Changer de compte</b>, cliquez sur <b>Ajouter un compte</b> et connectez-vous avec l’autre compte.',
+  'Ensuite, le même menu liste vos comptes : un clic suffit pour passer de l’un à l’autre, sans retaper le mot de passe.',
+)}`,
+  },
+
+  // ================================================================== Serveurs et salons
+  {
+    slug: 'creer-un-serveur', cat: 'serveurs-salons', title: 'Créer un serveur',
+    summary: 'Créer votre espace en quelques secondes, le rendre public ou privé, puis le personnaliser.',
+    keywords: ['serveur', 'créer', 'communauté', 'public', 'privé'],
+    related: ['inviter-rejoindre', 'import-discord', 'creer-des-salons', 'parametres-serveur', 'creer-des-roles'],
+    body: `
+${steps(
+  'Dans la colonne de gauche, cliquez sur {{i:plus}} <b>Créer un serveur</b>.',
+  'Donnez-lui un <b>nom</b>. Activez <b>Serveur public</b> si vous voulez qu’il apparaisse dans <b>Découvrir</b> (n’importe qui pourra le rejoindre sans invitation).',
+  'Cliquez sur <b>Créer</b>. Le serveur s’ouvre avec un salon textuel <b>#général</b> et un salon vocal <b>Général</b>.',
+)}
+${fig('creer-serveur', 'La fenêtre « Créer un serveur ». En bas, vous pouvez aussi rejoindre un serveur avec un code d’invitation.')}
+${note('Vous avez déjà un serveur Discord ? Dans la même fenêtre, {{i:download}} <b>Importer depuis Discord</b> crée un serveur VELOX avec les mêmes rôles, catégories et salons : voir <a href="/aide/a/import-discord.html">Importer un serveur Discord</a>.')}
+<h2>Et ensuite ?</h2>
+<ul>
+  <li>Ouvrez le menu du serveur (cliquez sur son nom en haut de la liste des salons) pour <a href="/aide/a/creer-des-salons.html">créer des salons</a> et des catégories ;</li>
+  <li>définissez des <a href="/aide/a/creer-des-roles.html">rôles</a> pour votre équipe de modération ;</li>
+  <li>ajoutez une icône, une bannière, un message de bienvenue et des règles dans les <a href="/aide/a/parametres-serveur.html">paramètres du serveur</a> ;</li>
+  <li>activez les <a href="/aide/c/bots.html">bots intégrés</a> (niveaux, tickets, giveaways…) ;</li>
+  <li>et <a href="/aide/a/inviter-rejoindre.html">invitez vos amis</a>.</li>
+</ul>`,
+  },
+  {
+    slug: 'inviter-rejoindre', cat: 'serveurs-salons', title: 'Inviter des membres et rejoindre un serveur',
+    summary: 'Créer un lien d’invitation, découvrir les serveurs publics et rejoindre avec un code.',
+    keywords: ['invitation', 'inviter', 'lien', 'code', 'rejoindre', 'découvrir', 'public', 'règles'],
+    related: ['creer-un-serveur', 'parametres-serveur'],
+    body: `
+<h2>Inviter quelqu'un</h2>
+${steps(
+  'Ouvrez le menu du serveur (son nom, en haut de la liste des salons).',
+  'Cliquez sur {{i:user-plus}} <b>Inviter des membres</b>. VELOX génère un code et un lien à copier.',
+  'Envoyez le lien. En collant un lien d’invitation dans une conversation VELOX, il s’affiche sous forme de carte avec un bouton pour rejoindre.',
+)}
+${fig('menu-serveur', 'Le menu du serveur : invitations, événements, paramètres, salons, tickets, niveaux, giveaway…')}
+<p>Les invitations existantes se gèrent dans <b>Paramètres du serveur → Invitations</b> (nombre d’utilisations, date d’expiration, suppression). Il faut la permission <b>Créer des invitations</b>.</p>
+<h2>Rejoindre un serveur</h2>
+<ul>
+  <li><b>Avec une invitation</b> : cliquez sur le lien, ou collez le code dans {{i:compass}} <b>Découvrir</b> (champ « Code ou lien d’invitation ») ou dans la fenêtre <b>Créer un serveur</b>.</li>
+  <li><b>Serveur public</b> : ouvrez {{i:compass}} <b>Découvrir</b>, filtrez par thème (#jeux, #musique, #tech…) ou cherchez par nom, puis cliquez sur <b>Ouvrir</b>.</li>
+</ul>
+${fig('decouvrir', 'La page Découvrir : recherche, thèmes et code d’invitation.')}
+${note('Si le serveur a des <b>règles</b>, elles s’affichent à votre arrivée : il faut les accepter avant de pouvoir écrire.')}`,
+  },
+  {
+    slug: 'creer-des-salons', cat: 'serveurs-salons', title: 'Créer et organiser les salons',
+    summary: 'Salons textuels, vocaux et d’annonces, catégories, mode lent, emoji de salon et salons privés.',
+    keywords: ['salon', 'canal', 'catégorie', 'textuel', 'vocal', 'annonces', 'mode lent', 'slowmode', 'privé', 'réorganiser', 'projet', 'note'],
+    related: ['salons-projet', 'salons-notes', 'permissions-par-salon', 'salons-vocaux'],
+    body: `
+<h2>Créer un salon</h2>
+${steps(
+  'Ouvrez le menu du serveur puis <b>Créer un salon</b>, ou cliquez sur {{i:plus}} à côté du nom d’une catégorie.',
+  'Choisissez le type : <b>Textuel</b> (messages, images, GIF, sondages), <b>Vocal</b> (voix, vidéo et partage d’écran) ou <b>Annonces</b> (seuls les modérateurs publient). <b>Scène</b> sert aux conférences, <b>Note</b> à écrire un document à plusieurs et <b>Projet</b> à suivre des tâches.',
+  'Donnez un nom (les espaces deviennent des tirets pour les salons textuels), un <b>sujet</b> et éventuellement un <b>emoji</b> de salon.',
+  'Réglez le <b>mode lent</b> si besoin : délai minimal entre deux messages d’un même membre (l’équipe de modération n’est pas concernée).',
+  'Dans <b>Permissions du salon</b>, cochez <b>Salon privé</b> pour le réserver à certains rôles ou membres, puis validez.',
+)}
+${fig('creer-salon', 'La fenêtre « Créer un salon » et ses trois types.')}
+<p>Deux types ont leur propre guide : <a href="/aide/a/salons-projet.html">salons de projet</a> et <a href="/aide/a/salons-notes.html">salons de notes</a>.</p>
+<h2>Catégories et ordre</h2>
+<p>Le menu du serveur propose aussi <b>Créer une catégorie</b>. Pour réordonner salons et catégories, faites-les glisser (appui long sur mobile). Un clic droit sur un salon → <b>Modifier le salon</b> donne accès à ses réglages, à ses permissions et à sa suppression.</p>
+<p>Il faut la permission <b>Gérer les salons</b> pour créer, modifier ou supprimer des salons.</p>`,
+  },
+  {
+    slug: 'parametres-serveur', cat: 'serveurs-salons', title: 'Paramètres du serveur',
+    summary: 'Icône, bannière, description, visibilité, message de bienvenue, règles, emojis, journal d’audit et suppression.',
+    keywords: ['paramètres', 'serveur', 'icône', 'bannière', 'bienvenue', 'règles', 'emojis', 'autocollants', 'audit', 'supprimer', 'quitter'],
+    related: ['creer-des-roles', 'bots-presentation', 'moderation'],
+    body: `
+<p>Ouvrez le menu du serveur puis {{i:settings}} <b>Paramètres du serveur</b>. Les onglets affichés dépendent de vos permissions.</p>
+${fig('parametres-serveur', 'Paramètres du serveur → Vue d’ensemble.')}
+<table>
+  <tr><th>Onglet</th><th>Contenu</th></tr>
+  <tr><td>Vue d’ensemble</td><td>Nom, icône, bannière, description, <b>Serveur public</b> et tags (5 maximum), <b>message de bienvenue</b> (<code>{user}</code> mentionne le nouveau membre) et son salon, <b>règles</b> en Markdown que les nouveaux doivent accepter.</td></tr>
+  <tr><td>Rôles</td><td>Créer et régler les rôles : voir <a href="/aide/a/creer-des-roles.html">Créer et attribuer des rôles</a>.</td></tr>
+  <tr><td>Bots</td><td>Niveaux, tickets, giveaway, fils automatiques, rôles par réaction : voir <a href="/aide/c/bots.html">Bots intégrés</a>.</td></tr>
+  <tr><td>Membres</td><td>La liste des membres, leurs rôles et pseudos sur le serveur.</td></tr>
+  <tr><td>Bannissements</td><td>Les personnes bannies, avec la possibilité de lever le bannissement.</td></tr>
+  <tr><td>Invitations</td><td>Les codes actifs, leurs utilisations et leur expiration.</td></tr>
+  <tr><td>Emojis &amp; autocollants</td><td>Ajouter les emojis et autocollants propres au serveur.</td></tr>
+  <tr><td>Journal d’audit</td><td>Qui a fait quoi : créations, suppressions, changements de rôles, sanctions…</td></tr>
+  <tr><td>Supprimer / Quitter</td><td>Le propriétaire peut supprimer le serveur ; les autres membres peuvent le quitter.</td></tr>
+</table>`,
+  },
+  {
+    slug: 'ecrire-des-messages', cat: 'serveurs-salons', title: 'Écrire, répondre et réagir',
+    summary: 'Mise en forme, mentions, réponses, réactions, fils, épingles, messages enregistrés, transfert et suppression programmée.',
+    keywords: ['message', 'répondre', 'réaction', 'emoji', 'fil', 'thread', 'épingler', 'markdown', 'mention', 'modifier', 'supprimer', 'transférer', 'enregistrer', 'gif', 'vocal', 'fichier'],
+    related: ['discussions', 'traduction-vocaux', 'sondages-programmes', 'commandes'],
+    body: `
+<h2>Écrire</h2>
+<p>Tapez dans la barre en bas et appuyez sur <kbd>Entrée</kbd> (<kbd>Maj</kbd> + <kbd>Entrée</kbd> pour aller à la ligne). La barre propose aussi {{i:plus}} pour joindre des fichiers, {{i:mic}} pour un message vocal, <b>GIF</b>, les autocollants, les emojis et {{i:ellipsis}} pour d’autres options.</p>
+<table>
+  <tr><th>Vous tapez</th><th>Résultat</th></tr>
+  <tr><td><code>**gras**</code> · <code>*italique*</code> · <code>__souligné__</code> · <code>~~barré~~</code></td><td>Mise en forme du texte</td></tr>
+  <tr><td><code>&#96;code&#96;</code> · <code>||spoiler||</code> · <code>&gt; citation</code></td><td>Code, texte caché à révéler, citation</td></tr>
+  <tr><td><code>@pseudo</code> · <code>@rôle</code> · <code>@everyone</code></td><td>Mentionne une personne, tous les membres d’un rôle, ou tout le serveur (si vous en avez le droit)</td></tr>
+  <tr><td><code>/</code></td><td>Ouvre la liste des <a href="/aide/a/commandes.html">commandes</a></td></tr>
+</table>
+<h2>Agir sur un message</h2>
+<p>Survolez un message (ou faites un appui long sur mobile) : une barre apparaît avec des réactions rapides, {{i:reply}} répondre, {{i:forward}} transférer et {{i:ellipsis}} plus d’options. Le clic droit ouvre le menu complet.</p>
+${fig('menu-message', 'Le menu d’un message : répondre, réagir, transférer, ouvrir une discussion, épingler, enregistrer, signaler…')}
+<ul>
+  <li><b>Répondre</b> : votre message cite l’original ; sur mobile, glissez le message vers la gauche.</li>
+  <li><b>Réagir</b> : ajoutez un emoji ; un clic droit (ou appui long) sur une réaction montre qui a réagi.</li>
+  <li><b>Ouvrir une discussion</b> : répondez à part, dans une <a href="/aide/a/discussions.html">discussion</a> rattachée au message ({{i:messages-square}} en haut liste celles du salon).</li>
+  <li><b>Traduire</b> : affiche la <a href="/aide/a/traduction-vocaux.html">traduction</a> sous le message.</li>
+  <li><b>Épingler</b> : garde le message dans {{i:pin}} Messages épinglés (permission <b>Épingler des messages</b>).</li>
+  <li><b>Enregistrer le message</b> : le retrouve dans <b>Messages enregistrés</b> à l’accueil.</li>
+  <li><b>Modifier</b> / <b>Supprimer</b> : sur vos propres messages (ou ceux des autres avec <b>Gérer les messages</b>).</li>
+</ul>
+<h2>Suppression programmée</h2>
+<p>Dans {{i:ellipsis}} de la barre de saisie, <b>Suppression programmée</b> fait disparaître vos prochains messages après 1 min, 5 min, 1 h, 24 h ou 7 jours.</p>`,
+  },
+  {
+    slug: 'sondages-programmes', cat: 'serveurs-salons', title: 'Sondages, messages programmés et événements',
+    summary: 'Poser une question au salon, envoyer un message plus tard et organiser des événements.',
+    keywords: ['sondage', 'vote', 'programmer', 'plus tard', 'événement', 'rappel', 'agenda'],
+    related: ['ecrire-des-messages', 'bot-giveaway'],
+    body: `
+<h2>Créer un sondage</h2>
+${steps(
+  'Dans la barre de saisie, cliquez sur {{i:ellipsis}} puis {{i:chart-column}} <b>Créer un sondage</b>.',
+  'Écrivez la question et 2 à 10 réponses. Choisissez un vote <b>public</b> (chacun voit qui a voté quoi) ou <b>anonyme</b>, et la fermeture : une durée, une date précise ou sans limite.',
+  'Si besoin, autorisez plusieurs réponses ou cachez les résultats jusqu’au vote.',
+  'Publiez : chacun vote d’un clic, les pourcentages se mettent à jour en direct.',
+)}
+<p>L’auteur du sondage et les modérateurs peuvent le <b>fermer</b> avant la fin ou le <b>rouvrir</b>. À la fermeture, le résultat est publié dans le salon. En message privé, la question et les réponses sont chiffrées.</p>
+${fig('serveur-salons', 'Un sondage publié dans un salon.')}
+<h2>Programmer un message</h2>
+<p>Écrivez votre message, puis {{i:ellipsis}} → {{i:alarm-clock}} <b>Programmer l’envoi</b> et choisissez la date et l’heure. Vos envois prévus se trouvent dans <b>Messages programmés</b> à l’accueil. Jusqu’à l’envoi, vous pouvez <b>modifier</b> le texte et la date, choisir <b>Envoyer maintenant</b> ou supprimer le message. Cela fonctionne aussi en message privé (le texte reste chiffré).</p>
+<h2>Événements</h2>
+<p>Le menu du serveur → {{i:calendar}} <b>Événements</b> (ou l’icône calendrier en haut d’un salon) liste les événements à venir. Avec la permission <b>Gérer les événements</b>, créez-en un avec un titre, une date, une description et éventuellement un salon vocal : les membres intéressés reçoivent un rappel.</p>`,
+  },
+  {
+    slug: 'commandes', cat: 'serveurs-salons', title: 'Liste des commandes « / »',
+    summary: 'Les commandes à taper dans la barre de message : actions animées, dés, bots et modération.',
+    keywords: ['commande', 'slash', '/', 'calin', 'roll', 'flip', 'rank', 'top', 'ticket', 'giveaway', 'ban', 'kick', 'timeout', 'purge', 'rankup', 'derank'],
+    related: ['moderation', 'bot-niveaux', 'bot-tickets'],
+    body: `
+<p>Tapez <code>/</code> dans la barre de message : la liste des commandes disponibles s’affiche avec leur description. Continuez à taper pour filtrer, puis <kbd>Tab</kbd> ou un clic pour compléter.</p>
+<h2>Partout (serveurs, messages privés, groupes)</h2>
+<table>
+  <tr><th>Commande</th><th>Effet</th></tr>
+  <tr><td><code>/calin @pseudo</code>, <code>/bisou</code>, <code>/caresse</code>, <code>/gifle</code>, <code>/poke</code>, <code>/tape5</code>, <code>/blottir</code>, <code>/mord</code></td><td>Action envers un membre, avec un GIF animé. La personne peut vous la rendre d’un clic.</td></tr>
+  <tr><td><code>/coucou</code>, <code>/pleure</code>, <code>/danse</code>, <code>/content</code></td><td>Action sans cible, avec un GIF.</td></tr>
+  <tr><td><code>/roll 20</code></td><td>Lance un dé (à 20 faces ici).</td></tr>
+  <tr><td><code>/flip</code></td><td>Pile ou face.</td></tr>
+</table>
+<h2>Dans un serveur (bots)</h2>
+<table>
+  <tr><th>Commande</th><th>Effet</th></tr>
+  <tr><td><code>/rank</code> · <code>/top</code></td><td>Votre niveau sur le serveur · le classement (bot <a href="/aide/a/bot-niveaux.html">Niveaux</a>).</td></tr>
+  <tr><td><code>/ticket</code></td><td>Ouvre un ticket privé avec l’équipe du serveur (bot <a href="/aide/a/bot-tickets.html">Tickets</a>).</td></tr>
+  <tr><td><code>/giveaway</code></td><td>Lance un giveaway (bot <a href="/aide/a/bot-giveaway.html">Giveaway</a>).</td></tr>
+  <tr><td><code>/importdiscord ID</code></td><td>Recopie la structure d’un serveur Discord dans ce serveur (<a href="/aide/a/import-discord.html">Import depuis Discord</a>, administrateurs).</td></tr>
+</table>
+<h2>Modération</h2>
+<table>
+  <tr><th>Commande</th><th>Effet</th></tr>
+  <tr><td><code>/ban @pseudo [raison]</code> · <code>/unban @pseudo</code></td><td>Bannir · débannir (permission <b>Bannir des membres</b>).</td></tr>
+  <tr><td><code>/kick @pseudo [raison]</code></td><td>Expulser (permission <b>Expulser des membres</b>).</td></tr>
+  <tr><td><code>/timeout @pseudo 10m [raison]</code> · <code>/untimeout @pseudo</code></td><td>Exclure temporairement (<code>30s</code>, <code>10m</code>, <code>2h</code>, <code>1j</code>, <code>1w</code>) · lever l’exclusion.</td></tr>
+  <tr><td><code>/purge 20 [@pseudo]</code></td><td>Supprime les 20 derniers messages du salon (éventuellement d’un seul membre).</td></tr>
+  <tr><td><code>/rankup @pseudo [1j] [raison]</code> · <code>/derank @pseudo [1j] [raison]</code></td><td>Monter · descendre d’un grade, éventuellement pour une durée (bot <a href="/aide/a/bot-grades.html">Grades</a>, permission <b>Gérer les rôles</b>).</td></tr>
+</table>`,
+  },
+
+  // ================================================================== Rôles et permissions
+  {
+    slug: 'creer-des-roles', cat: 'roles-permissions', title: 'Créer et attribuer des rôles',
+    summary: 'Créer un rôle, choisir sa couleur et ses permissions, l’afficher à part et le donner à des membres.',
+    keywords: ['rôle', 'roles', 'couleur', 'attribuer', 'donner', 'hiérarchie', 'modérateur', 'admin'],
+    related: ['liste-des-permissions', 'permissions-par-salon', 'bot-menus-de-roles'],
+    body: `
+<h2>Créer un rôle</h2>
+${steps(
+  'Ouvrez le menu du serveur → {{i:settings}} <b>Paramètres du serveur</b> → <b>Rôles</b> (permission <b>Gérer les rôles</b>).',
+  'Cliquez sur {{i:plus}} <b>Créer un rôle</b>, puis donnez-lui un nom, une couleur et éventuellement une icône.',
+  'Activez <b>Afficher séparément dans la liste des membres</b> pour regrouper ses membres sous le nom du rôle.',
+  'Cochez les <b>permissions</b> voulues (voir <a href="/aide/a/liste-des-permissions.html">la liste des permissions</a>) et enregistrez.',
+)}
+${fig('roles', 'Paramètres du serveur → Rôles : liste des rôles à gauche, réglages et permissions à droite.')}
+<h2>Donner un rôle à un membre</h2>
+<ul>
+  <li>Faites un <b>clic droit</b> sur le membre (dans la liste ou sur un message) et cochez le rôle ;</li>
+  <li>ou ouvrez son profil et cliquez sur <b>+</b> à côté de « Rôles sur … » ;</li>
+  <li>ou passez par <b>Paramètres du serveur → Membres</b>.</li>
+</ul>
+<h2>Hiérarchie</h2>
+<p>L’ordre des rôles compte : on ne peut gérer que les rôles placés <b>en dessous</b> de son propre rôle le plus haut, ni donner une permission que l’on n’a pas. Le rôle <b>@everyone</b> représente tous les membres : ses permissions servent de base à tout le monde.</p>
+${note('Pour que les membres choisissent eux-mêmes certains rôles (centres d’intérêt, notifications…), utilisez un <a href="/aide/a/bot-menus-de-roles.html">menu de rôles</a>.')}`,
+  },
+  {
+    slug: 'liste-des-permissions', cat: 'roles-permissions', title: 'Comprendre chaque permission',
+    summary: 'Ce que permet exactement chaque permission de rôle, de « Voir les salons » à « Administrateur ».',
+    keywords: ['permission', 'droits', 'administrateur', 'gérer', 'bannir', 'expulser', 'voir', 'envoyer', 'parler', 'vidéo'],
+    related: ['creer-des-roles', 'permissions-par-salon', 'moderation'],
+    body: `
+<table>
+  <tr><th>Permission</th><th>Ce qu’elle permet</th></tr>
+  <tr><td>Administrateur</td><td>Toutes les permissions, partout, sans exception. À réserver aux personnes de confiance.</td></tr>
+  <tr><td>Voir les salons</td><td>Voir les salons et lire leurs messages.</td></tr>
+  <tr><td>Envoyer des messages</td><td>Écrire dans les salons textuels.</td></tr>
+  <tr><td>Joindre des fichiers</td><td>Envoyer images, vidéos et fichiers.</td></tr>
+  <tr><td>Ajouter des réactions</td><td>Réagir aux messages avec des emojis.</td></tr>
+  <tr><td>Créer des fils</td><td>Ouvrir des fils de discussion à partir d’un message.</td></tr>
+  <tr><td>Mentionner @everyone</td><td>Notifier tout le serveur avec <code>@everyone</code>.</td></tr>
+  <tr><td>Se connecter aux salons vocaux</td><td>Rejoindre un salon vocal.</td></tr>
+  <tr><td>Parler</td><td>Être entendu dans un salon vocal.</td></tr>
+  <tr><td>Caméra et partage d’écran</td><td>Activer sa caméra ou partager son écran en vocal.</td></tr>
+  <tr><td>Créer des invitations</td><td>Générer des liens d’invitation.</td></tr>
+  <tr><td>Gérer les messages</td><td>Supprimer les messages des autres, gérer les tickets.</td></tr>
+  <tr><td>Épingler des messages</td><td>Épingler et désépingler.</td></tr>
+  <tr><td>Gérer les pseudos</td><td>Changer le pseudo d’un membre sur le serveur.</td></tr>
+  <tr><td>Expulser des membres</td><td>Expulser (le membre peut revenir avec une invitation) et exclure temporairement.</td></tr>
+  <tr><td>Bannir des membres</td><td>Bannir et débannir.</td></tr>
+  <tr><td>Gérer les salons</td><td>Créer, modifier, supprimer et réordonner salons et catégories.</td></tr>
+  <tr><td>Gérer les rôles</td><td>Créer et modifier les rôles placés sous le sien, et les attribuer.</td></tr>
+  <tr><td>Gérer emojis et autocollants</td><td>Ajouter ou retirer les emojis et autocollants du serveur.</td></tr>
+  <tr><td>Gérer les événements</td><td>Créer et modifier les événements.</td></tr>
+  <tr><td>Notes : créer, modifier, commenter, supprimer</td><td>Écrire et discuter dans les <a href="/aide/a/salons-notes.html">salons de notes</a>.</td></tr>
+  <tr><td>Notes : gérer</td><td>Organiser les tags, les dossiers et les commentaires des notes.</td></tr>
+  <tr><td>Projets : créer des tâches</td><td>Ajouter des tâches dans un <a href="/aide/a/salons-projet.html">salon de projet</a>.</td></tr>
+  <tr><td>Projets : modifier toutes les tâches</td><td>Modifier et déplacer les tâches des autres.</td></tr>
+  <tr><td>Projets : gérer</td><td>Modifier les colonnes et supprimer des tâches.</td></tr>
+  <tr><td>Voir le journal d’audit</td><td>Consulter l’historique des actions de modération et d’administration.</td></tr>
+  <tr><td>Gérer le serveur</td><td>Modifier les paramètres généraux et les bots.</td></tr>
+</table>`,
+  },
+  {
+    slug: 'permissions-par-salon', cat: 'roles-permissions', title: 'Salons privés et permissions par salon',
+    summary: 'Réserver un salon à certains rôles ou membres, ou changer ce qu’un rôle peut faire dans un seul salon.',
+    keywords: ['salon privé', 'permissions', 'dérogation', 'accès', 'cacher', 'restreindre', 'lecture seule'],
+    related: ['creer-des-salons', 'liste-des-permissions', 'creer-des-roles'],
+    body: `
+<p>Les permissions d’un rôle valent pour tout le serveur. Chaque salon peut ensuite les <b>ajuster</b> (dérogations) : autoriser ou refuser une permission pour un rôle ou un membre précis, uniquement dans ce salon.</p>
+<h2>Rendre un salon privé</h2>
+${steps(
+  'Faites un clic droit sur le salon → <b>Modifier le salon</b>, section <b>Permissions du salon</b> (ou réglez-les à la création du salon).',
+  'Activez <b>Salon privé</b> : plus personne ne voit le salon par défaut.',
+  'Ajoutez les rôles ou membres qui doivent y accéder, avec <b>Voir le salon</b> autorisé.',
+)}
+<h2>Exemples utiles</h2>
+<ul>
+  <li><b>Salon en lecture seule</b> : pour <code>@everyone</code>, refusez « Envoyer des messages » ; autorisez-le pour le rôle Modération. (Le type <b>Annonces</b> fait déjà cela.)</li>
+  <li><b>Vocal réservé</b> : refusez « Se connecter » à <code>@everyone</code> et autorisez-le à un rôle.</li>
+  <li><b>Pas de fichiers</b> dans un salon : refusez « Joindre des fichiers ».</li>
+</ul>
+<p>Un petit cadenas à côté d’un salon indique des permissions personnalisées. Modifier ou supprimer un salon, ou changer ses permissions, demande la permission <b>Gérer les salons</b> dans ce salon.</p>`,
+  },
+  {
+    slug: 'journal-audit', cat: 'roles-permissions', title: 'Lire le journal d’audit',
+    summary: 'Qui a fait quoi sur le serveur : filtres par catégorie et par auteur, recherche, détails et sceau d’intégrité.',
+    keywords: ['audit', 'journal', 'historique', 'logs', 'qui a fait', 'sanction', 'modération', 'intégrité'],
+    related: ['moderation', 'bot-grades', 'creer-des-roles'],
+    body: `
+<p>Paramètres du serveur → <b>Journal d’audit</b> (permission <b>Voir le journal d’audit</b>). Chaque action d’administration et de modération y est enregistrée, de la plus récente à la plus ancienne, regroupée par jour.</p>
+${fig('journal-audit', 'Le journal d’audit : une phrase par action, avec les détails en dessous.')}
+<h2>Lire une entrée</h2>
+<ul>
+  <li>L’<b>icône colorée</b> à gauche donne la catégorie : Membres, Modération, Grades, Rôles, Salons, Serveur, Bots et intégrations, Messages.</li>
+  <li>La <b>phrase</b> dit qui a fait quoi, et sur qui : <i>testeur a modifié les rôles de Tom</i>. Les actions automatiques (fin d’un grade temporaire…) sont signées <b>VELOX</b>.</li>
+  <li>Les <b>pastilles</b> en dessous donnent le détail : <span style="color:#34d399"><b>+ rôle</b></span> ajouté, <span style="color:#f43f5e"><b>− rôle</b></span> retiré, ancien grade → nouveau grade, durée, raison, niveau de boost…</li>
+  <li>Cliquez sur une entrée pour voir la date exacte, le nom technique de l’action et son <b>sceau</b>.</li>
+</ul>
+<h2>Trouver une action</h2>
+<ul>
+  <li>Les <b>catégories</b> (avec leur nombre d’entrées) filtrent la liste ; cliquez de nouveau pour revenir à <b>Tout</b>.</li>
+  <li><b>Tous les auteurs</b> : ne garder que les actions d’une personne.</li>
+  <li>La <b>recherche</b> trouve un membre, un rôle, un salon ou une raison.</li>
+</ul>
+${fig('journal-audit-grades', 'Filtre « Grades » et détail d’une entrée ouverte.')}
+<h2>Un journal infalsifiable</h2>
+<p>Chaque entrée est scellée avec la précédente (chaîne de hachage). Le bandeau vert <b>Journal intact</b> confirme qu’aucune entrée n’a été modifiée ni supprimée, même par l’équipe du serveur. S’il devient rouge, une entrée a été altérée : contactez l’équipe VELOX.</p>`,
+  },
+  {
+    slug: 'moderation', cat: 'roles-permissions', title: 'Modérer votre serveur',
+    summary: 'Expulser, bannir, exclure temporairement, supprimer des messages et suivre le journal d’audit.',
+    keywords: ['modération', 'ban', 'bannir', 'kick', 'expulser', 'timeout', 'exclusion', 'purge', 'audit', 'sanction'],
+    related: ['commandes', 'signaler', 'bot-tickets'],
+    body: `
+<h2>Depuis l'interface</h2>
+<p>Faites un clic droit sur un membre (ou ouvrez son profil) : selon vos permissions, vous pouvez gérer ses rôles, changer son pseudo, l’<b>exclure temporairement</b>, l’<b>expulser</b> ou le <b>bannir</b>. Un membre exclu temporairement ne peut plus écrire, réagir ni parler en vocal jusqu’à la fin du délai, même s’il quitte puis rejoint le serveur.</p>
+<h2>Avec les commandes</h2>
+<p><code>/ban</code>, <code>/unban</code>, <code>/kick</code>, <code>/timeout</code>, <code>/untimeout</code> et <code>/purge</code> : voir <a href="/aide/a/commandes.html">la liste des commandes</a>.</p>
+<h2>Garder une trace</h2>
+<ul>
+  <li><b>Journal d’audit</b> (Paramètres du serveur) : chaque action de modération et d’administration y est enregistrée. Voir <a href="/aide/a/journal-audit.html">Lire le journal d’audit</a>.</li>
+  <li><b>Tickets</b> : pour échanger en privé avec un membre, activez le <a href="/aide/a/bot-tickets.html">bot Tickets</a> ; à la fermeture, une transcription est publiée dans le salon choisi.</li>
+  <li><b>Mode lent</b> sur un salon agité : voir <a href="/aide/a/creer-des-salons.html">Créer et organiser les salons</a>.</li>
+</ul>
+${note('Les messages privés sont chiffrés de bout en bout : personne, pas même l’administration de VELOX, ne peut les lire. En cas de problème dans une conversation privée, utilisez <b>Signaler</b> et décrivez précisément la situation.')}`,
+  },
+  {
+    slug: 'signaler', cat: 'roles-permissions', title: 'Signaler un message, un membre ou un serveur',
+    summary: 'Prévenir l’équipe de modération de VELOX d’un contenu ou d’un comportement problématique.',
+    keywords: ['signaler', 'signalement', 'abus', 'harcèlement', 'spam', 'bloquer'],
+    related: ['moderation', 'amis'],
+    body: `
+${steps(
+  'Sur un <b>message</b> : clic droit → <b>Signaler</b>. Sur un <b>membre</b> : ouvrez son profil → {{i:flag}} <b>Signaler</b>. Sur un <b>serveur</b> : menu du serveur → <b>Signaler le serveur</b>.',
+  'Choisissez le motif et décrivez ce qui s’est passé.',
+  'Envoyez. Le signalement est confidentiel : la personne signalée ne sait pas qui l’a signalée.',
+)}
+<p>Un message chiffré de bout en bout ne peut pas être lu par la modération : décrivez précisément le problème. Pour ne plus être contacté par quelqu’un, <b>bloquez</b>-le depuis son profil.</p>`,
+  },
+
+  // ================================================================== Bots
+  {
+    slug: 'bots-presentation', cat: 'bots', title: 'Activer les bots intégrés',
+    summary: 'VELOX inclut des bots prêts à l’emploi : il suffit de les activer dans les paramètres du serveur.',
+    keywords: ['bot', 'bots', 'activer', 'automatique'],
+    related: ['bot-niveaux', 'bot-tickets', 'bot-giveaway', 'bot-menus-de-roles', 'fils-automatiques'],
+    body: `
+${steps(
+  'Ouvrez le menu du serveur → {{i:settings}} <b>Paramètres du serveur</b> → <b>Bots</b> (permission <b>Gérer le serveur</b>).',
+  'Activez l’interrupteur du bot voulu, puis réglez ses options qui s’affichent juste en dessous.',
+)}
+<table>
+  <tr><th>Bot</th><th>Rôle</th></tr>
+  <tr><td>{{i:trophy}} <a href="/aide/a/bot-niveaux.html">Niveaux</a></td><td>XP en discutant, passages de niveau, rôles de récompense, <code>/rank</code> et <code>/top</code>.</td></tr>
+  <tr><td>{{i:ticket}} <a href="/aide/a/bot-tickets.html">Tickets</a></td><td>Salon privé entre un membre et la modération, avec transcription.</td></tr>
+  <tr><td>{{i:gift}} <a href="/aide/a/bot-giveaway.html">Giveaway</a></td><td>Concours avec tirage au sort automatique.</td></tr>
+  <tr><td>{{i:messages-square}} <a href="/aide/a/fils-automatiques.html">Fils automatiques</a></td><td>Chaque message d’un salon choisi ouvre son propre fil.</td></tr>
+  <tr><td>{{i:smile}} <a href="/aide/a/bot-menus-de-roles.html">Rôles par réaction</a></td><td>Menus où les membres choisissent leurs rôles avec un emoji.</td></tr>
+  <tr><td>{{i:rocket}} <a href="/aide/a/bot-remerciements-boost.html">Remerciements de boost</a></td><td>Un message de remerciement dans le salon choisi à chaque boost.</td></tr>
+  <tr><td>{{i:medal}} <a href="/aide/a/bot-grades.html">Grades</a></td><td>Échelle de rôles : <code>/rankup</code> et <code>/derank</code> font monter ou descendre un membre, pour toujours ou pour une durée.</td></tr>
+  <tr><td>{{i:user-plus}} <a href="/aide/a/bot-role-arrivee.html">Rôle d’arrivée</a></td><td>Un rôle donné automatiquement à chaque nouveau membre.</td></tr>
+  <tr><td>{{i:download}} <a href="/aide/a/import-discord.html">Import depuis Discord</a></td><td>Le bot VELOX recopie un serveur Discord (rôles, salons, permissions, emojis et stickers).</td></tr>
+</table>`,
+  },
+  {
+    slug: 'bot-niveaux', cat: 'bots', title: 'Bot Niveaux : XP, classement et récompenses',
+    summary: 'Les membres gagnent de l’XP en discutant, montent de niveau et débloquent des rôles.',
+    keywords: ['niveau', 'xp', 'rank', 'top', 'classement', 'récompense', 'level'],
+    related: ['bots-presentation', 'creer-des-roles', 'commandes'],
+    body: `
+<h2>Mise en place</h2>
+${steps(
+  'Paramètres du serveur → <b>Bots</b> → activez <b>Niveaux</b>.',
+  '<b>Annoncer les passages de niveau</b> : choisissez le salon des annonces, ou « Le salon où le membre a écrit ».',
+  '<b>Délai entre deux gains d’XP</b> : aucun, 30 secondes, 1 minute ou 5 minutes. Un délai évite que le spam rapporte.',
+  '<b>Rôles de récompense</b> : cliquez sur <b>Ajouter une récompense</b>, puis choisissez un niveau et le rôle donné automatiquement en l’atteignant.',
+)}
+${fig('bots-niveaux', 'Le bot Niveaux et ses réglages.')}
+${note('Les rôles de récompense doivent être placés sous votre propre rôle, et un rôle qui donne des permissions de modération ne peut pas servir de récompense.')}
+<h2>Pour les membres</h2>
+<p>Tapez <code>/rank</code> pour voir votre niveau et l’XP manquante, <code>/top</code> (ou menu du serveur → <b>Niveaux</b>) pour le classement.</p>
+${fig('niveaux', 'La fenêtre « Niveaux du serveur » : votre rang et le classement.')}
+<p>Indépendamment des serveurs, votre compte a aussi un niveau global et des <b>succès</b> : voir <b>Paramètres → Niveaux &amp; succès</b>.</p>`,
+  },
+  {
+    slug: 'bot-tickets', cat: 'bots', title: 'Bot Tickets : support privé avec la modération',
+    summary: 'Un membre ouvre un salon privé avec l’équipe ; à la fermeture, la conversation est archivée.',
+    keywords: ['ticket', 'support', 'aide', 'transcript', 'transcription', 'modération'],
+    related: ['bots-presentation', 'moderation'],
+    body: `
+<h2>Mise en place</h2>
+${steps(
+  'Paramètres du serveur → <b>Bots</b> → activez <b>Tickets</b>.',
+  '<b>Rôles qui voient les tickets</b> : ajoutez les rôles de votre équipe (10 au plus). Sans rôle choisi, seul le créateur du serveur voit les tickets.',
+  '<b>Catégorie des tickets</b> : où les salons de ticket sont créés.',
+  '<b>Salon des transcripts</b> : où la transcription de chaque ticket fermé est publiée (ou « Aucun »).',
+)}
+${fig('bots-tickets-giveaway', 'Les réglages des bots Tickets et Giveaway.')}
+<h2>Ouvrir et fermer un ticket</h2>
+<ul>
+  <li>Un membre ouvre un ticket avec <code>/ticket</code> ou via menu du serveur → {{i:ticket}} <b>Ouvrir un ticket</b>.</li>
+  <li>Un salon privé est créé : seuls <b>l’auteur du ticket</b>, <b>le créateur du serveur</b> et les membres des <b>rôles choisis</b> le voient. Les autres rôles, même administrateurs, n’y ont pas accès.</li>
+  <li>Quand c’est réglé, fermez le ticket : la conversation est enregistrée et publiée dans le salon des transcripts. Seules ces mêmes personnes peuvent l’ouvrir avec le bouton <b>Lire</b>.</li>
+</ul>`,
+  },
+  {
+    slug: 'bot-giveaway', cat: 'bots', title: 'Bot Giveaway : organiser un concours',
+    summary: 'Un lot, un nombre de gagnants, une durée : le tirage au sort est automatique.',
+    keywords: ['giveaway', 'concours', 'tirage', 'lot', 'gagnant', 'cadeau'],
+    related: ['bots-presentation', 'sondages-programmes'],
+    body: `
+${steps(
+  'Paramètres du serveur → <b>Bots</b> → activez <b>Giveaway</b>.',
+  'Cliquez sur {{i:gift}} <b>Lancer un giveaway</b> (ou tapez <code>/giveaway</code>, ou menu du serveur → <b>Lancer un giveaway</b>).',
+  'Choisissez le salon, le lot, le nombre de gagnants et la durée, puis publiez.',
+)}
+${fig('giveaway', 'Une carte de giveaway dans un salon d’annonces.')}
+<p>Les membres cliquent sur <b>Participer</b>. À la fin du délai, les gagnants sont tirés au sort et mentionnés sur la carte. L’organisateur peut <b>Terminer maintenant</b>, puis lancer un <b>Nouveau tirage</b> si un gagnant ne répond pas.</p>`,
+  },
+  {
+    slug: 'bot-menus-de-roles', cat: 'bots', title: 'Menus de rôles : les membres choisissent leurs rôles',
+    summary: 'Publier un menu où chacun réagit avec un emoji pour obtenir un rôle, et retire la réaction pour le perdre.',
+    keywords: ['menu de rôles', 'rôles par réaction', 'reaction roles', 'auto-rôle', 'emoji'],
+    related: ['creer-des-roles', 'bots-presentation'],
+    body: `
+${steps(
+  'Créez d’abord les rôles à proposer (onglet <b>Rôles</b>).',
+  'Paramètres du serveur → <b>Bots</b> → activez <b>Rôles par réaction</b>, puis cliquez sur {{i:plus}} <b>Créer un menu de rôles</b>.',
+  'Choisissez le salon et le titre, puis pour chaque ligne un <b>emoji</b> et le <b>rôle</b> associé. Ajoutez autant de lignes que nécessaire.',
+  'Cliquez sur <b>Publier le menu</b>.',
+)}
+${fig('menu-roles', 'Un menu de rôles publié : un emoji par rôle, avec le nombre de membres.')}
+<p>Les membres réagissent avec l’emoji pour recevoir le rôle, et retirent leur réaction pour le perdre. Seuls les rôles placés sous le vôtre peuvent être proposés, et jamais un rôle qui donne des permissions de modération.</p>`,
+  },
+  {
+    slug: 'bot-grades', cat: 'bots', title: 'Bot Grades : /rankup et /derank',
+    summary: 'Faire monter ou descendre un membre d’un grade (par exemple Modérateur test → Modérateur), pour toujours ou pour une durée.',
+    keywords: ['grade', 'rang', 'rank', 'rankup', 'derank', 'promotion', 'rétrograder', 'promouvoir', 'modérateur test', 'staff', 'durée'],
+    related: ['bots-presentation', 'creer-des-roles', 'commandes', 'journal-audit'],
+    body: `
+<h2>Mise en place</h2>
+${steps(
+  'Créez les rôles de votre équipe dans l’onglet <b>Rôles</b> et rangez-les du plus haut au plus bas (par exemple Administrateur, Modérateur, Modérateur test).',
+  'Paramètres du serveur → <b>Bots</b> → activez <b>Grades</b>.',
+  'Dans <b>Ajouter un grade…</b>, choisissez les rôles qui forment l’échelle (au moins deux). Ils se rangent tout seuls dans l’ordre des rôles du serveur.',
+)}
+${fig('grades-bot', 'L’échelle des grades : Modérateur test → Modérateur → Administrateur.')}
+<h2>Les commandes</h2>
+<table>
+  <tr><th>Commande</th><th>Effet</th></tr>
+  <tr><td><code>/rankup @pseudo</code></td><td>Monte d’un grade. Un membre sans grade reçoit le premier grade de l’échelle.</td></tr>
+  <tr><td><code>/derank @pseudo</code></td><td>Descend d’un grade. Au premier grade, le membre n’a plus de grade.</td></tr>
+  <tr><td><code>/rankup @pseudo 7j période d’essai</code></td><td>Promotion <b>temporaire</b> de 7 jours, avec une raison. À la fin, le membre retrouve son grade d’avant.</td></tr>
+  <tr><td><code>/derank @pseudo 2h</code></td><td>Rétrogradation temporaire de 2 heures, puis retour au grade d’avant.</td></tr>
+</table>
+<p>Le membre perd son ancien grade et reçoit le nouveau : un Modérateur test promu devient Modérateur (il n’a pas les deux rôles). Ses autres rôles (Membre, VIP…) ne changent pas.</p>
+<p><b>Durées</b> : un nombre suivi d’une unité, dans la langue de votre choix : <code>30m</code>, <code>12h</code>, <code>1j</code> ou <code>1d</code>, <code>1sem</code> ou <code>1w</code>, <code>1mois</code>, <code>3日</code>… Sans durée, le changement est définitif.</p>
+${fig('grades-commande', 'Les changements de grade sont annoncés dans le salon où la commande a été tapée.')}
+<h2>Qui peut utiliser les commandes ?</h2>
+<ul>
+  <li>Il faut la permission <b>Gérer les rôles</b>.</li>
+  <li>Le membre visé doit avoir un rôle inférieur au vôtre, et vous ne pouvez pas donner un grade égal ou supérieur au vôtre.</li>
+  <li>Personne ne peut changer son propre grade.</li>
+</ul>
+${note('Chaque changement de grade, et chaque fin de grade temporaire, est enregistré dans le <a href="/aide/a/journal-audit.html">journal d’audit</a> avec l’auteur, la durée et la raison.')}`,
+  },
+  {
+    slug: 'bot-role-arrivee', cat: 'bots', title: 'Rôle d’arrivée : un rôle pour chaque nouveau membre',
+    summary: 'Donner automatiquement un rôle (par exemple « Membre ») à toute personne qui rejoint le serveur.',
+    keywords: ['rôle', 'arrivée', 'autorole', 'auto-rôle', 'nouveau membre', 'défaut', 'membre', 'bienvenue'],
+    related: ['bots-presentation', 'creer-des-roles', 'bot-grades'],
+    body: `
+${steps(
+  'Paramètres du serveur → <b>Bots</b> → activez <b>Rôle d’arrivée</b>.',
+  'Choisissez le <b>rôle donné à l’arrivée</b>.',
+  'Facultatif : cliquez sur {{i:users}} <b>Donner aussi aux membres actuels</b> pour l’attribuer à ceux qui sont déjà là.',
+)}
+${fig('role-arrivee', 'Le rôle « Membre » est donné à chaque nouvel arrivant.')}
+<p>Dès qu’une personne rejoint le serveur (invitation ou bouton <b>Rejoindre</b>), elle reçoit ce rôle. Le rôle doit être placé sous le vôtre et ne donner aucune permission de modération : on ne distribue pas de pouvoirs automatiquement.</p>
+<h2>Avec un règlement</h2>
+<p>Si votre serveur a un <b>règlement</b> (Paramètres du serveur → Vue d’ensemble), le rôle n’est donné <b>qu’après l’acceptation du règlement</b> : le nouveau membre lit les règles, clique sur <b>Accepter</b>, puis reçoit le rôle. Le bouton <b>Donner aussi aux membres actuels</b> ne le donne de même qu’aux membres qui ont accepté le règlement.</p>
+${note('Pratique pour réserver les salons de discussion aux membres qui ont lu les règles : donnez au rôle d’arrivée l’accès à ces salons, et retirez-le à @everyone.')}
+<p>Sur le serveur officiel VELOX, ce rôle est <b>Membre</b>, donné après l’acceptation du règlement.</p>`,
+  },
+  {
+    slug: 'bot-remerciements-boost', cat: 'bots', title: 'Remerciements de boost',
+    summary: 'Remercier automatiquement, dans le salon de votre choix, chaque membre qui booste le serveur.',
+    keywords: ['boost', 'remerciement', 'merci', 'booster', 'bot'],
+    related: ['bots-presentation'],
+    body: `
+${steps(
+  'Paramètres du serveur → <b>Bots</b> → activez <b>Remerciements de boost</b>.',
+  'Choisissez le <b>salon des remerciements</b> (un salon texte ou d’annonces).',
+  'Personnalisez le <b>message</b> si vous le souhaitez : il est enregistré dès que vous quittez le champ.',
+)}
+<p>Variables du message : <code>{user}</code> mentionne le membre, <code>{server}</code> donne le nom du serveur, <code>{boosts}</code> le nombre de boosts et <code>{level}</code> le niveau atteint. Sans message personnalisé, VELOX publie : « 🚀 Merci @membre d’avoir boosté <b>le serveur</b> ! Le serveur compte maintenant <b>N boosts</b> (niveau X). »</p>
+<p>Un membre n’est remercié qu’une fois toutes les 10 minutes : retirer puis replacer un boost ne remplit pas le salon.</p>`,
+  },
+  {
+    slug: 'fils-automatiques', cat: 'bots', title: 'Fils automatiques',
+    summary: 'Chaque message des salons choisis ouvre son propre fil, pour garder les discussions rangées.',
+    keywords: ['fil', 'fils', 'thread', 'automatique', 'galerie', 'suggestions'],
+    related: ['bots-presentation', 'ecrire-des-messages'],
+    body: `
+${steps(
+  'Paramètres du serveur → <b>Bots</b> → activez <b>Fils automatiques</b>.',
+  'Dans <b>Ajouter un salon</b>, tapez le début du nom (ou de sa catégorie) puis cliquez sur le salon, ou appuyez sur Entrée pour prendre le premier résultat.',
+  'Les salons choisis s’affichent en dessous : cliquez sur {{i:x}} pour ne plus créer de fils dans l’un d’eux.',
+)}
+<p>Désormais, chaque nouveau message dans ces salons ouvre un fil nommé d’après le début du message. Idéal pour un salon de suggestions, de partage de créations ou de questions : les réponses restent groupées sous chaque message. Les fils se retrouvent avec {{i:messages-square}} en haut du salon.</p>`,
+  },
+  {
+    slug: 'import-discord', cat: 'bots', title: 'Importer un serveur Discord',
+    summary: 'Le bot VELOX recopie votre serveur Discord : rôles, catégories, salons, permissions, emojis et stickers.',
+    keywords: ['discord', 'import', 'importer', 'migrer', 'migration', 'copier', 'recopier', 'bot', 'forum', 'transférer', 'emoji', 'sticker', 'oauth', 'connexion discord'],
+    related: ['creer-un-serveur', 'fils-automatiques', 'permissions-par-salon', 'liste-des-permissions'],
+    body: `
+<p>Vous quittez Discord ? VELOX recopie votre serveur en une minute : rôles, catégories, salons, permissions, emojis et stickers. <b>Aucun message ni aucun membre</b> n’est copié.</p>
+<h2>Avant de commencer</h2>
+<ul>
+  <li>Sur Discord, il faut être <b>propriétaire</b> du serveur ou y avoir la permission <b>Administrateur</b> : l’import lit aussi les salons masqués.</li>
+  <li>Sur VELOX, il suffit d’un compte : l’import peut créer un nouveau serveur. Pour importer dans un serveur existant, il faut en être propriétaire ou administrateur.</li>
+  <li>Comptez une à deux minutes. Rien n’est modifié sur Discord : le bot lit seulement la structure.</li>
+</ul>
+<h2>1. Copier l’identifiant du serveur Discord</h2>
+${steps(
+  'Dans Discord, ouvrez {{i:settings}} <b>Paramètres utilisateur → Avancés</b> et activez le <b>Mode développeur</b>.',
+  'Faites un clic droit sur l’icône de votre serveur (dans la colonne de gauche) → <b>Copier l’identifiant du serveur</b>. C’est un nombre de 17 à 20 chiffres.',
+)}
+<h2>2. Ouvrir l’import dans VELOX</h2>
+<p>Deux façons de faire :</p>
+<ul>
+  <li><b>Nouveau serveur</b> : dans la colonne de gauche, {{i:plus}} <b>Créer un serveur</b> → {{i:download}} <b>Importer depuis Discord</b>. Le serveur VELOX sera créé directement avec la structure de Discord.</li>
+  <li><b>Serveur existant</b> (propriétaire ou administrateur) : Paramètres du serveur → <b>Bots</b> → <b>Import depuis Discord</b> → <b>Importer</b>, ou tapez <code>/importdiscord</code> suivi de l’identifiant dans un salon du serveur.</li>
+</ul>
+${fig('import-discord-creer', 'La fenêtre « Créer un serveur » : le bouton « Importer depuis Discord » se trouve sous « Créer ».')}
+<p>Collez l’identifiant copié à l’étape 1, puis cliquez sur {{i:search}} <b>Vérifier</b>.</p>
+<h2>3. Ajouter le bot VELOX sur Discord</h2>
+<p>Si le bot n’est pas encore sur votre serveur Discord, VELOX vous le propose. Le plus simple est {{i:key-round}} <b>Se connecter avec Discord</b> : en une seule autorisation, le bot est ajouté <b>et</b> la propriété du serveur est vérifiée (il reste à recopier un code, étape 4). Sinon :</p>
+${fig('import-discord-bot', 'Le bot VELOX n’est pas encore sur le serveur Discord : cliquez sur « Ajouter le bot sur Discord ».')}
+${steps(
+  'Cliquez sur {{i:bot}} <b>Ajouter le bot sur Discord</b> : la page d’autorisation de Discord s’ouvre, avec votre serveur déjà choisi.',
+  'Cliquez sur <b>Continuer</b> puis <b>Autoriser</b>. Le bot ne demande qu’une permission, <b>Voir les salons</b> : il n’écrit rien et ne lit aucun message.',
+  'Revenez dans VELOX et cliquez sur {{i:rotate-cw}} <b>C’est fait, vérifier</b>.',
+)}
+<h2>4. Prouver que le serveur Discord est à vous</h2>
+<p>Pour que personne ne puisse copier le serveur d’un autre, VELOX vous demande de vous connecter avec Discord, puis de recopier un code.</p>
+${steps(
+  'Cliquez sur {{i:key-round}} <b>Se connecter avec Discord</b> : la page d’autorisation de Discord s’ouvre dans votre navigateur.',
+  'Vérifiez que c’est bien votre serveur, puis cliquez sur <b>Autoriser</b>. Discord confirme à VELOX que vous êtes propriétaire ou administrateur du serveur.',
+  'La page affiche un <b>code à 8 caractères</b> : recopiez-le dans VELOX et cliquez sur <b>Valider</b>. Ne donnez ce code à personne : il permet de copier la structure de votre serveur.',
+)}
+<p>VELOX ne lit que votre nom Discord et la liste de vos serveurs, une seule fois, pour cette vérification. Elle reste valable une heure.</p>
+<h3>Si la connexion Discord n’est pas proposée</h3>
+<p>Quand elle n’est pas activée sur votre serveur VELOX, VELOX affiche à la place un <b>code de vérification</b> propre à votre compte, par exemple <code>velox-1a2b3c4d</code> :</p>
+${fig('import-discord-code', 'Le code de vérification à donner comme nom de rôle sur Discord.')}
+${steps(
+  'Cliquez sur {{i:copy}} <b>Copier</b>.',
+  'Sur Discord : menu du serveur → <b>Paramètres du serveur → Rôles → Créer un rôle</b>. Collez le code comme <b>nom du rôle</b> et enregistrez. Inutile de donner ce rôle à qui que ce soit.',
+  'Revenez dans VELOX et cliquez sur {{i:rotate-cw}} <b>C’est fait, vérifier</b>.',
+)}
+<h2>5. Vérifier l’aperçu et lancer l’import</h2>
+<p>VELOX affiche ce qui va être recopié : nombre de rôles, catégories, salons, forums et permissions, ainsi que ce qui sera ignoré. <b>Voir les rôles et salons</b> déplie la liste complète.</p>
+${fig('import-discord-apercu', 'L’aperçu avant l’import : ici 48 rôles, 6 catégories et 27 salons.')}
+${steps(
+  'Pour un nouveau serveur : choisissez son <b>nom</b> (celui de Discord par défaut) et s’il est <b>public</b>, puis cliquez sur {{i:download}} <b>Créer le serveur</b>.',
+  'Pour un serveur existant : cochez éventuellement <b>Remplacer la structure actuelle</b> (voir plus bas), puis cliquez sur {{i:download}} <b>Importer dans ce serveur</b>.',
+)}
+<p>La progression s’affiche, puis un <b>rapport</b> récapitule ce qui a été recopié, converti ou ignoré.</p>
+${fig('import-discord-rapport', 'Le rapport de fin d’import.')}
+${fig('import-discord-resultat', 'Le résultat : catégories et salons dans le même ordre que sur Discord, salons privés compris.')}
+<h2>6. Après l’import</h2>
+<ul>
+  <li>Supprimez le rôle de vérification sur Discord si vous en avez créé un, et retirez le bot VELOX si vous n’en avez plus besoin.</li>
+  <li>Vérifiez les rôles et les permissions dans les paramètres du serveur, ajoutez une icône et une bannière. Vos emojis et stickers sont déjà dans <b>Emojis &amp; autocollants</b>.</li>
+  <li>Les anciens forums utilisent le bot {{i:messages-square}} <b>Fils automatiques</b>, déjà activé : vous le retrouvez dans Paramètres du serveur → <b>Bots</b>.</li>
+  <li><a href="/aide/a/inviter-rejoindre.html">Invitez vos membres</a> : ils doivent créer un compte VELOX, les membres Discord ne sont pas transférés.</li>
+</ul>
+${fig('import-discord-bots', 'Paramètres du serveur → Bots : l’import depuis Discord et les fils automatiques activés pour l’ancien forum.')}
+<h2>Ce qui est recopié</h2>
+<table>
+  <tr><th>Discord</th><th>Sur VELOX</th></tr>
+  <tr><td>Rôles</td><td>Même ordre, nom, couleur, affichage séparé et permissions (voir la correspondance ci-dessous). Le rôle <b>@everyone</b> reprend ses permissions.</td></tr>
+  <tr><td>Catégories et salons</td><td>Même ordre ; salons textuels, d’annonces et vocaux, avec leur sujet et leur mode lent.</td></tr>
+  <tr><td>Permissions des salons</td><td>Les autorisations et refus pour @everyone et pour chaque rôle (salons privés compris).</td></tr>
+  <tr><td>Forums et salons média</td><td>Un salon textuel avec le bot {{i:messages-square}} <a href="/aide/a/fils-automatiques.html">Fils automatiques</a> activé : chaque message ouvre son fil, comme un post de forum.</td></tr>
+  <tr><td>Salons de conférence (scène)</td><td>Un salon vocal.</td></tr>
+  <tr><td>Salon des messages système</td><td>Salon de bienvenue du serveur VELOX.</td></tr>
+  <tr><td>Emojis et stickers</td><td>Copiés avec leur nom et leur image (animés compris), dans la limite de 200 emojis et 200 stickers ; un nom déjà utilisé sur le serveur VELOX n’est pas recopié en double.</td></tr>
+</table>
+<h2>Ce qui n’est pas recopié</h2>
+<ul>
+  <li>Les messages, les membres, les invitations, les webhooks et les fils existants ;</li>
+  <li>les rôles gérés par Discord ou par un bot (rôles de bots, rôle Booster) ;</li>
+  <li>les permissions propres à un membre (les comptes Discord ne sont pas des comptes VELOX) ;</li>
+  <li>les icônes de rôles et les stickers animés au format Lottie (à ajouter à la main dans les paramètres) ;</li>
+  <li>les salons que le bot VELOX ne peut pas voir sur Discord (par exemple le salon réservé à la modération des serveurs Communauté) : pour les inclure, donnez au rôle <b>VELOX</b> l’accès à ces salons, puis relancez l’import.</li>
+</ul>
+<h2>Correspondance des permissions</h2>
+<table>
+  <tr><th>Discord</th><th>VELOX</th></tr>
+  <tr><td>Voir les salons</td><td>Voir les salons</td></tr>
+  <tr><td>Envoyer des messages</td><td>Envoyer des messages</td></tr>
+  <tr><td>Gérer les messages</td><td>Gérer les messages et Épingler</td></tr>
+  <tr><td>Épingler des messages</td><td>Épingler des messages</td></tr>
+  <tr><td>Joindre des fichiers</td><td>Joindre des fichiers</td></tr>
+  <tr><td>Ajouter des réactions</td><td>Ajouter des réactions</td></tr>
+  <tr><td>Mentionner @everyone</td><td>Mentionner tout le monde</td></tr>
+  <tr><td>Créer des fils publics</td><td>Créer des fils</td></tr>
+  <tr><td>Se connecter, Parler, Vidéo</td><td>Se connecter, Parler, Vidéo</td></tr>
+  <tr><td>Créer une invitation</td><td>Créer des invitations</td></tr>
+  <tr><td>Expulser, Bannir</td><td>Expulser, Bannir</td></tr>
+  <tr><td>Gérer les salons, les rôles, le serveur</td><td>Mêmes permissions</td></tr>
+  <tr><td>Voir les logs du serveur</td><td>Voir le journal d’audit</td></tr>
+  <tr><td>Gérer les événements, Créer des événements</td><td>Gérer les événements</td></tr>
+  <tr><td>Gérer et créer des expressions</td><td>Gérer les emojis</td></tr>
+  <tr><td>Gérer les pseudos</td><td>Gérer les pseudos</td></tr>
+  <tr><td>Administrateur</td><td>Administrateur</td></tr>
+</table>
+<p>Les permissions Discord sans équivalent (messages TTS, liens intégrés, historique, emojis externes, applications…) sont ignorées. Une fois l’import fait, tout se règle comme d’habitude : voir <a href="/aide/a/liste-des-permissions.html">la liste des permissions</a> et <a href="/aide/a/permissions-par-salon.html">les permissions par salon</a>.</p>
+<h2>Importer dans un serveur existant</h2>
+<p>Par défaut, les rôles, catégories et salons importés sont <b>ajoutés à la suite</b> de l’existant. Le propriétaire peut cocher <b>Remplacer la structure actuelle</b> : les salons (avec leurs messages), catégories et rôles du serveur VELOX sont alors supprimés avant l’import. Un administrateur qui n’est pas propriétaire voit les rôles importés placés juste sous son rôle le plus haut.</p>
+<h2>Problèmes fréquents</h2>
+<table>
+  <tr><th>Message</th><th>Solution</th></tr>
+  <tr><td>« Le bot VELOX n’est pas sur ce serveur Discord »</td><td>Ajoutez le bot avec le bouton prévu, vérifiez sur Discord qu’il apparaît dans la liste des membres, puis cliquez sur <b>C’est fait, vérifier</b>. Vérifiez aussi l’identifiant : c’est celui du <b>serveur</b>, pas d’un salon ni d’un utilisateur.</td></tr>
+  <tr><td>« Vérification manquante »</td><td>Avec la méthode du rôle, le rôle doit porter <b>exactement</b> le code affiché (copiez-le avec le bouton) et être enregistré sur Discord. Avec la connexion Discord, cliquez sur <b>Autoriser</b> jusqu’au bout, puis recopiez dans VELOX le code affiché (valable 10 minutes).</td></tr>
+  <tr><td>« Il faut être propriétaire… » après la connexion Discord</td><td>Votre compte Discord n’est pas <b>Administrateur</b> de ce serveur : demandez au propriétaire de faire l’import.</td></tr>
+  <tr><td>Un salon manque</td><td>Le bot ne voit pas ce salon (salon privé ou salon réservé à la modération). Sur Discord, donnez au rôle <b>VELOX</b> la permission <b>Voir le salon</b>, puis relancez l’import.</td></tr>
+  <tr><td>« Trop d’imports »</td><td>Pour éviter les abus, le nombre d’imports est limité : réessayez un peu plus tard.</td></tr>
+</table>
+${note('L’import n’est possible que si vous êtes propriétaire ou administrateur du serveur VELOX, et seulement pour un serveur Discord que vous gérez (propriétaire ou « Administrateur » sur Discord).')}`,
+  },
+
+  // ================================================================== Appels
+  {
+    slug: 'salons-vocaux', cat: 'appels', title: 'Rejoindre un salon vocal',
+    summary: 'Parler, couper son micro, activer la caméra, régler le volume de chacun et raccrocher.',
+    keywords: ['vocal', 'voix', 'salon vocal', 'appel', 'micro', 'muet', 'sourdine', 'caméra', 'volume', 'raccrocher'],
+    related: ['partage-ecran', 'appels-prives', 'reglages-micro'],
+    body: `
+${steps(
+  'Cliquez sur un salon vocal {{i:volume-2}} dans la liste des salons : vous le rejoignez aussitôt. La première fois, autorisez l’accès au micro.',
+  'Les participants s’affichent en grand ; un contour indique qui parle.',
+  'Utilisez la barre d’appel pour {{i:mic}} couper / réactiver le micro, {{i:headphones}} vous mettre en sourdine, {{i:video}} activer la caméra, {{i:monitor}} partager l’écran ou {{i:phone-off}} raccrocher.',
+)}
+<h2>Pendant l'appel</h2>
+<ul>
+  <li><b>Volume de chacun</b> : sur la vignette d’un participant, le bouton {{i:volume-2}} <b>Volume de cette personne</b> règle son volume de 0 à 400 %, pour vous seul.</li>
+  <li><b>Plein écran</b> : double-cliquez sur une vidéo.</li>
+  <li><b>Fenêtre flottante</b> {{i:picture-in-picture-2}} : gardez l’appel visible en continuant à discuter ailleurs. {{i:minimize-2}} <b>Réduire l’appel</b> affiche la discussion du salon.</li>
+  <li>Si vous changez de salon, une mini-fenêtre garde l’appel ; <b>Revenir à l’appel</b> le remet en grand.</li>
+</ul>
+<p>Les permissions <b>Se connecter</b>, <b>Parler</b> et <b>Caméra et partage d’écran</b> déterminent ce que chaque rôle peut faire dans un salon vocal.</p>
+${note('Un salon vocal en cours affiche « EN DIRECT » dans la liste des salons, avec les avatars des personnes connectées.')}`,
+  },
+  {
+    slug: 'appels-prives', cat: 'appels', title: 'Appeler un ami ou un groupe',
+    summary: 'Appels vocaux et vidéo en message privé ou en groupe, avec sonnerie et réponse vidéo.',
+    keywords: ['appel', 'appeler', 'vidéo', 'privé', 'groupe', 'sonnerie', 'répondre', 'refuser'],
+    related: ['salons-vocaux', 'mp-chiffres', 'reglages-micro'],
+    body: `
+${steps(
+  'Ouvrez la conversation privée ou le groupe.',
+  'En haut à droite, cliquez sur {{i:phone}} <b>Appel vocal</b> ou {{i:video}} <b>Appel vidéo</b>.',
+  'Votre correspondant reçoit une sonnerie avec <b>Répondre</b>, <b>Répondre en vidéo</b> ou <b>Refuser</b>.',
+)}
+${fig('mp-chiffre', 'Les boutons d’appel vocal et vidéo en haut d’une conversation privée.')}
+<p>Un message « a commencé un appel » apparaît dans la conversation, avec un bouton <b>Rejoindre</b> tant que l’appel est en cours : pratique si vous avez manqué la sonnerie. La sonnerie se choisit dans <b>Paramètres → Sons</b>.</p>`,
+  },
+  {
+    slug: 'partage-ecran', cat: 'appels', title: "Partager son écran",
+    summary: 'Montrer une fenêtre, un onglet ou tout votre écran pendant un appel.',
+    keywords: ['partage d’écran', 'écran', 'stream', 'diffuser', 'montrer', 'fenêtre', 'son'],
+    related: ['salons-vocaux', 'appels-prives'],
+    body: `
+${steps(
+  'Rejoignez un salon vocal ou lancez un appel.',
+  'Cliquez sur {{i:monitor}} <b>Partage d’écran</b> dans la barre d’appel.',
+  'Choisissez la source (<b>Applications</b>, <b>Écran entier</b>, ou <b>Onglet</b> dans un navigateur), le mode (<b>Fluide</b> pour les jeux et vidéos, <b>Net</b> pour le texte, ou <b>Personnalisé</b>) et activez <b>Partager le son</b> si besoin.',
+  'Cliquez sur <b>Choisir la source</b>, sélectionnez la fenêtre ou l’écran, puis validez.',
+  'Cliquez de nouveau sur le bouton pour arrêter le partage.',
+)}
+<p>Le son se partage depuis l’écran entier ou un onglet. Le 1080p, le 1440p et les 60 images/s sont réservés à VELOX+. Les autres voient votre partage comme une vidéo ; un double-clic l’affiche en plein écran. Il faut la permission <b>Caméra et partage d’écran</b> dans un salon de serveur.</p>
+${note('Sur Android, le partage d’écran dépend de la prise en charge par le téléphone ; sur ordinateur, préférez l’application PC ou un navigateur récent (Chrome, Edge, Firefox).')}`,
+  },
+  {
+    slug: 'reglages-micro', cat: 'appels', title: 'Régler son micro et sa caméra',
+    summary: 'Choisir le micro, la suppression de bruit, l’annulation d’écho et tester son micro.',
+    keywords: ['micro', 'microphone', 'bruit', 'écho', 'caméra', 'test', 'son', 'grésille', 'on ne m’entend pas'],
+    related: ['salons-vocaux', 'notifications-sons'],
+    body: `
+<p>Ouvrez {{i:settings}} <b>Paramètres → Voix &amp; vidéo</b>.</p>
+${fig('voix-video', 'Paramètres → Voix & vidéo.')}
+<table>
+  <tr><th>Réglage</th><th>Conseil</th></tr>
+  <tr><td>Micro</td><td>Choisissez votre micro. Il est mémorisé, même si son identifiant change (casque rebranché…), et VELOX ne le remplace plus de lui-même.</td></tr>
+  <tr><td>Suppression de bruit</td><td><b>Standard</b> (recommandé, aucun délai) ; <b>Porte de bruit</b> coupe aussi le micro quand vous ne parlez pas ; <b>Désactivée</b> pour la musique ou un micro de qualité.</td></tr>
+  <tr><td>Annulation d’écho</td><td>À laisser activée : votre micro ne renvoie pas la voix des autres.</td></tr>
+  <tr><td>Anti-écho renforcé</td><td>Pour les haut-parleurs : baisse votre micro quand l’autre parle.</td></tr>
+  <tr><td>Réglage automatique du volume</td><td>Égalise votre niveau de voix.</td></tr>
+  <tr><td>Tester le micro</td><td>Écoutez-vous et regardez le niveau capté.</td></tr>
+</table>
+<h2>On ne m'entend pas ?</h2>
+<ul>
+  <li>Vérifiez que {{i:mic}} n’est pas barré en bas à gauche, et que le navigateur ou Windows autorise le micro pour VELOX.</li>
+  <li>Choisissez explicitement le bon micro au lieu de « Par défaut », puis utilisez <b>Tester le micro</b>.</li>
+  <li>Dans un serveur, vérifiez que votre rôle a la permission <b>Parler</b> et que vous n’êtes pas exclu temporairement.</li>
+</ul>`,
+  },
+
+  // ================================================================== Messages privés et flammes
+  {
+    slug: 'mp-chiffres', cat: 'mp-flammes', title: 'Messages privés chiffrés de bout en bout',
+    summary: 'Écrire en privé à un membre : vos messages et fichiers sont chiffrés sur votre appareil.',
+    keywords: ['message privé', 'mp', 'dm', 'chiffrement', 'chiffré', 'bout en bout', 'e2e', 'confidentialité', 'clé'],
+    related: ['groupes', 'flammes', 'creer-un-compte'],
+    body: `
+<h2>Écrire à quelqu'un</h2>
+${steps(
+  'Ouvrez le profil d’un membre (clic sur son nom) et cliquez sur {{i:message-square}} <b>Message</b>.',
+  'La conversation s’ouvre et apparaît à l’accueil, sous <b>Messages privés</b>.',
+)}
+${fig('mp-chiffre', 'Une conversation privée : la mention « Chiffré de bout en bout » apparaît en haut.')}
+<h2>Comment fonctionne le chiffrement</h2>
+<ul>
+  <li>Les messages et fichiers des conversations privées et des groupes sont <b>chiffrés sur votre appareil</b> avant l’envoi. Personne d’autre, pas même VELOX, ne peut les lire.</li>
+  <li>Votre clé privée est protégée par votre mot de passe. Changer de mot de passe la ré-chiffre automatiquement.</li>
+  <li>Sur un nouvel appareil, saisissez votre mot de passe pour <a href="/aide/a/creer-un-compte.html">déverrouiller vos conversations</a>.</li>
+  <li>Le petit cadenas {{i:lock}} à côté de l’heure d’un message indique qu’il est chiffré.</li>
+</ul>
+${note('Conséquence du chiffrement : si vous perdez votre mot de passe, l’historique de vos messages privés ne peut pas être récupéré. La modération ne peut pas non plus lire un message privé signalé.', true)}`,
+  },
+  {
+    slug: 'groupes', cat: 'mp-flammes', title: 'Créer un groupe privé',
+    summary: 'Discuter à plusieurs (jusqu’à 25 personnes) dans une conversation chiffrée.',
+    keywords: ['groupe', 'conversation de groupe', 'plusieurs', 'ajouter un membre'],
+    related: ['mp-chiffres', 'appels-prives', 'flammes'],
+    body: `
+${steps(
+  'À l’accueil, cliquez sur {{i:plus}} à côté de <b>Messages privés</b> (ou <b>Nouveau groupe</b> dans le panneau de droite).',
+  'Choisissez les participants parmi vos amis et donnez un nom au groupe.',
+  'Créez : le groupe apparaît dans vos messages privés.',
+)}
+<p>Les groupes sont chiffrés de bout en bout et comptent jusqu’à 25 membres. Les <b>Paramètres du groupe</b> permettent de le renommer, d’ajouter ou retirer des membres. Les nouveaux venus ne peuvent pas lire les messages chiffrés envoyés avant leur arrivée.</p>`,
+  },
+  {
+    slug: 'flammes', cat: 'mp-flammes', title: 'Les flammes : un défi photo quotidien',
+    summary: 'Chaque jour, chaque membre envoie une photo prise avec la caméra VELOX avant 23 h 59 pour garder la flamme allumée.',
+    keywords: ['flamme', 'flammes', 'streak', 'série', 'photo du jour', 'défi', 'caméra', 'gelée'],
+    related: ['mp-chiffres', 'groupes'],
+    body: `
+<h2>Lancer une flamme</h2>
+${steps(
+  'Ouvrez une conversation privée ou un groupe et cliquez sur {{i:flame}} <b>Flamme</b> en haut à droite.',
+  'Choisissez le <b>fuseau horaire</b> de la flamme (la journée se termine à 23 h 59 dans ce fuseau).',
+  'Cliquez sur <b>Proposer une flamme</b>. Chaque membre doit <b>Accepter</b> ; tant que tout le monde n’a pas répondu, vous pouvez annuler.',
+)}
+${fig('flamme', 'Le panneau Flamme d’une conversation : compteur de jours, record et proposition.')}
+<h2>Garder la flamme allumée</h2>
+<ul>
+  <li>Chaque jour, cliquez sur <b>Prendre ma photo du jour</b> et prenez une photo avec la caméra (<b>Changer de caméra</b> pour passer à l’avant ou à l’arrière, puis <b>Capturer</b>).</li>
+  <li>Seule la caméra intégrée est acceptée, pas l’import depuis la galerie. Chaque capture est horodatée par le serveur.</li>
+  <li>Quand tout le monde a envoyé sa photo, le compteur augmente d’un jour. Le record est conservé.</li>
+</ul>
+<h2>Oubli et fin</h2>
+<p>Si un membre oublie un jour, la flamme est perdue et la conversation est <b>gelée 24 h</b>. Ensuite, vous pouvez <b>Rallumer la flamme</b>. <b>Terminer la flamme ici</b> l’arrête volontairement. Toutes vos flammes se retrouvent dans <b>Mes flammes</b> à l’accueil, avec leur historique.</p>`,
+  },
+
+  {
+    slug: 'boosts-serveur', cat: 'serveurs-salons', title: 'Boosts de serveur : niveaux et avantages',
+    summary: 'Les trois niveaux de boost, la flamme du serveur, les effets animés, les rôles en dégradé et le lien court personnalisé.',
+    keywords: ['boost', 'boosts', 'niveau', 'flamme', 'serveur en feu', 'bouclier', 'lien court', 'vanity', 'effet', 'dégradé', 'icône animée', 'communautés actives'],
+    related: ['parametres-serveur', 'flammes', 'creer-des-roles', 'webhooks-integrations'],
+    body: `
+<h2>Les niveaux</h2>
+<p>Chaque membre peut booster un serveur : ouvrez le menu du serveur puis {{i:rocket}} <b>Booster le serveur</b>, et placez-y un de vos boosts. Les boosts de tous les membres s’additionnent et le niveau monte tout seul à 2, 7 puis 14 boosts. Vous pouvez retirer ou déplacer un boost à tout moment.</p>
+<p>Où trouver des boosts : <b>VELOX+</b> en inclut 2 tant que l’abonnement court, et l’équipe VELOX peut en offrir (valables 1 mois, sur le serveur de votre choix). L’achat coûtera <b>2 € par boost et par mois</b> une fois le paiement en place. Le niveau apparaît à côté du nom du serveur ({{i:rocket}}) et dans <b>Paramètres du serveur → Boost</b>.</p>
+<ul>
+  <li><b>Niveau 1 · Étincelle (2 boosts)</b> : flamme du serveur avec 1 bouclier par mois, effet animé sur l’icône, lien court personnalisé.</li>
+  <li><b>Niveau 2 · Brasier (7 boosts)</b> : 2 boucliers par mois, effet animé sur la bannière, rôles en dégradé et icônes de rôle animées.</li>
+  <li><b>Niveau 3 · Supernova (14 boosts)</b> : 4 boucliers par mois et effets premium (Pluie d’étoiles, Braises, Neige, Holographique, Orbite).</li>
+</ul>
+<h2>La flamme du serveur</h2>
+<p>Sous le nom du serveur, la barre {{i:flame}} <b>Serveur en feu : N jours</b> montre la série en cours. Un jour compte quand assez de membres <b>différents</b> postent un message ou une photo (heure de Paris) :</p>
+<ul>
+  <li>jusqu’à 5 membres : 2 participants ; jusqu’à 25 : 3 ; jusqu’à 100 : 5 ; jusqu’à 500 : 8 ; au-delà : 12.</li>
+  <li>Un jour creux consomme automatiquement un {{i:shield}} <b>bouclier</b> : la série continue. Sans bouclier, elle repart de zéro (le record est conservé).</li>
+  <li>Les boucliers se rechargent le 1er de chaque mois, selon le niveau.</li>
+</ul>
+<p>Dans {{i:compass}} <b>Découvrir</b>, l’onglet <b>Communautés actives</b> classe les serveurs publics boostés par série la plus longue.</p>
+<h2>Effets animés</h2>
+${steps(
+  'Ouvrez <b>Paramètres du serveur → Boost</b> (permission « Gérer le serveur »).',
+  'Choisissez un effet pour l’icône (niveau 1) et, dès le niveau 2, pour la bannière. Un aperçu est affiché pour chaque effet.',
+  'Cliquez sur <b>Enregistrer</b> : l’effet apparaît dans la barre des serveurs, en haut de la liste des salons et dans Découvrir.',
+)}
+<h2>Rôles en dégradé et icônes animées</h2>
+<p>Au niveau 2, l’éditeur de rôle propose <b>Nom en dégradé</b> (2 ou 3 couleurs) et une <b>animation de l’icône</b> (pulsation, rotation, rebond, éclat, flottement). Ils s’affichent dans la liste des membres et sur le pseudo dans les messages.</p>
+<h2>Lien court</h2>
+<p>Dans l’onglet <b>Boost</b>, choisissez un identifiant (3 à 32 caractères : lettres minuscules, chiffres et tirets). <code>chat.velox-panel.org/identifiant</code> fonctionne alors comme une invitation permanente. Écrit dans un message sous la forme <code>velox/identifiant</code>, il s’affiche aussi comme une carte d’invitation. Certains noms sont réservés (api, aide, docs…) et chaque identifiant est unique. Si le serveur perd son boost, le lien court est libéré.</p>`,
+  },
+  {
+    slug: 'webhooks-integrations', cat: 'serveurs-salons', title: 'Webhooks, intégrations et flux RSS',
+    summary: 'Publier dans un salon depuis GitHub ou un script, envoyer les événements du serveur vers une URL, suivre un flux RSS.',
+    keywords: ['webhook', 'webhooks', 'github', 'rss', 'atom', 'intégration', 'api', 'hmac', 'signature', 'json'],
+    related: ['boosts-serveur', 'parametres-serveur', 'bots-presentation'],
+    body: `
+<p>Tout se règle dans <b>Paramètres du serveur → Intégrations</b> (permission « Gérer le serveur »). La <a href="/docs/webhooks.html">documentation technique</a> détaille les formats et donne des exemples de code.</p>
+<h2>Webhook entrant</h2>
+${steps(
+  'Dans {{i:webhook}} <b>Webhooks entrants</b>, donnez un nom, choisissez le salon et cliquez sur <b>Créer</b>.',
+  'Copiez l’URL secrète affichée : elle n’est montrée qu’une fois. Quiconque la possède peut poster dans le salon.',
+  'Collez-la dans GitHub (<b>Settings → Webhooks</b>, type <code>application/json</code>) ou envoyez un <code>POST</code> JSON <code>{"content": "Bonjour"}</code>.',
+)}
+<p>Les messages portent le nom et l’avatar du webhook et l’étiquette <b>WEBHOOK</b>. Le bouton {{i:rotate-cw}} génère une nouvelle URL et désactive l’ancienne.</p>
+<h2>Webhook sortant</h2>
+<p>Dans {{i:plug}} <b>Webhooks sortants</b>, indiquez une URL <b>https://</b> et cochez les événements (nouveau message, arrivée ou départ d’un membre, salon créé ou supprimé, boost, flamme). Chaque envoi est signé avec un secret (HMAC-SHA256), affiché à la création. {{i:send}} envoie un test. Les messages des salons privés et des tickets ne sont jamais envoyés.</p>
+<h2>Flux RSS</h2>
+<p>Dans {{i:rss}} <b>Flux RSS</b>, collez l’adresse d’un flux RSS ou Atom et choisissez le salon. Le dernier article est publié tout de suite, puis les nouveaux toutes les 10 minutes environ.</p>`,
+  },
+
+  // ================================================================== Sécurité
+  {
+    slug: 'double-authentification', cat: 'securite', title: 'Activer la double authentification (2FA)',
+    summary: 'Protéger son compte avec un code à 6 chiffres en plus du mot de passe. Gratuit, avec codes de secours.',
+    keywords: ['2fa', 'double authentification', 'totp', 'authenticator', 'aegis', 'authy', 'code', 'codes de secours', 'sécurité'],
+    related: ['appareils-connexions', 'creer-un-compte'],
+    body: `
+<h2>Activer la 2FA</h2>
+${steps(
+  'Installez une application d’authentification : Google Authenticator, Aegis, Authy, 1Password…',
+  'Dans VELOX, ouvrez {{i:settings}} <b>Paramètres → Compte &amp; sécurité</b> et cliquez sur <b>Activer la 2FA (gratuite)</b>.',
+  'Scannez le QR code avec l’application (ou ouvrez <b>Saisie manuelle</b> pour taper la clé).',
+  'Entrez le code à 6 chiffres affiché par l’application et cliquez sur <b>Valider</b>.',
+  'VELOX affiche vos <b>codes de secours</b> : copiez-les et rangez-les en lieu sûr, ils ne seront plus affichés. Cliquez sur <b>J’ai noté mes codes</b>.',
+)}
+${fig('2fa', 'Activation de la 2FA : QR code à scanner puis code à 6 chiffres (QR code flouté sur cette capture).')}
+<h2>Se connecter avec la 2FA</h2>
+<p>Après votre mot de passe, VELOX demande le code à 6 chiffres de l’application. Sans votre téléphone, utilisez un <b>code de secours</b> (chacun ne sert qu’une fois). Par sécurité, les essais de codes sont limités.</p>
+<h2>Gérer la 2FA</h2>
+<ul>
+  <li><b>Régénérer les codes de secours</b> si vous les avez utilisés ou perdus.</li>
+  <li><b>Désactiver la 2FA</b> demande votre mot de passe et un code 2FA (ou de secours). Pour changer de téléphone, désactivez puis réactivez la 2FA avec le nouveau.</li>
+</ul>`,
+  },
+  {
+    slug: 'appareils-connexions', cat: 'securite', title: 'Mot de passe, appareils et historique des connexions',
+    summary: 'Changer de mot de passe, voir les appareils connectés, les déconnecter et vérifier les connexions récentes.',
+    keywords: ['mot de passe', 'appareils', 'sessions', 'déconnecter', 'historique', 'connexion', 'piratage', 'compromis'],
+    related: ['double-authentification', 'confidentialite-donnees'],
+    body: `
+<h2>Changer de mot de passe</h2>
+<p>Dans <b>Paramètres → Compte &amp; sécurité</b>, saisissez votre mot de passe actuel puis le nouveau (10 caractères minimum) deux fois. Votre clé de chiffrement de bout en bout est automatiquement ré-chiffrée avec le nouveau mot de passe.</p>
+<h2>Appareils connectés</h2>
+<p><b>Paramètres → Appareils &amp; connexions</b> liste chaque session ouverte (Web, PC, Android) avec sa dernière activité. <b>Déconnecter</b> ferme une session ; <b>Déconnecter tous les autres appareils</b> ne garde que celui que vous utilisez.</p>
+<h2>Historique des connexions</h2>
+<p>La même page montre les dernières tentatives de connexion : résultat, client, appareil et localisation approximative.</p>
+${note('Une connexion que vous ne reconnaissez pas ? Changez immédiatement votre mot de passe, déconnectez les autres appareils et activez la <a href="/aide/a/double-authentification.html">double authentification</a>.', true)}`,
+  },
+  {
+    slug: 'confidentialite-donnees', cat: 'securite', title: 'Confidentialité et données personnelles',
+    summary: 'Mode confidentialité, activité visible, contenu des notifications, export RGPD et suppression du compte.',
+    keywords: ['confidentialité', 'vie privée', 'rgpd', 'export', 'données', 'supprimer mon compte', 'activité', 'notifications'],
+    related: ['appareils-connexions', 'notifications-sons', 'mp-chiffres'],
+    body: `
+<h2>Confidentialité</h2>
+<p><b>Paramètres → Confidentialité</b> regroupe :</p>
+<ul>
+  <li><b>Afficher mon activité</b> et <b>Détecter automatiquement mon activité</b> : choisissez si les autres voient ce que vous faites ;</li>
+  <li><b>Mode confidentialité</b> : floute les messages et les aperçus jusqu’au survol, et rend les notifications anonymes (pratique en public). Raccourci : <kbd>Ctrl</kbd> + <kbd>Maj</kbd> + <kbd>P</kbd> ;</li>
+  <li><b>Masquer le contenu des notifications</b> : les notifications indiquent seulement qu’un message est arrivé, sans son texte.</li>
+</ul>
+<h2>Exporter ses données</h2>
+<p><b>Paramètres → Mes données</b> → <b>Exporter mes données</b> télécharge un fichier JSON : profil, paramètres, relations, serveurs, historique de connexion et messages publics. Les messages chiffrés sont exportés sous leur forme chiffrée.</p>
+<h2>Supprimer son compte</h2>
+<p>Dans la même page, <b>Supprimer mon compte</b> (mot de passe demandé) efface votre compte, vos sessions et vos données personnelles. Vos messages dans les serveurs sont anonymisés. Cette action est définitive.</p>`,
+  },
+
+  // ================================================================== Personnalisation
+  {
+    slug: 'apparence', cat: 'personnalisation', title: "Changer l'apparence",
+    summary: 'Langue, thème de couleurs, police, taille du texte, mode compact et disposition.',
+    keywords: ['apparence', 'thème', 'couleur', 'clair', 'sombre', 'police', 'taille', 'compact', 'langue', 'anglais'],
+    related: ['themes-css', 'notifications-sons', 'profil-et-statut'],
+    body: `
+<p>Ouvrez {{i:settings}} <b>Paramètres → Apparence</b>. Les changements s’appliquent tout de suite et suivent votre compte sur tous vos appareils.</p>
+<table>
+  <tr><th>Section</th><th>Options</th></tr>
+  <tr><td>Langue</td><td>Français, English, Español, 日本語.</td></tr>
+  <tr><td>Thème</td><td>Plusieurs thèmes prêts à l’emploi : <b>Velox Sombre</b> (par défaut, un gris foncé), <b>Velox Nuit</b> (noir), <b>Clair</b>… Le choix est aussi proposé à la création du compte. Ou <b>Personnalisé</b> pour choisir vous-même le fond, l’accent, le texte…</td></tr>
+  <tr><td>Texte</td><td>Police et taille du texte (de 80 à 140 %).</td></tr>
+  <tr><td>Disposition</td><td>Mode compact, liste des membres affichée par défaut, barre latérale masquée ou plus large, animations réduites.</td></tr>
+</table>
+<p><b>Réinitialiser l’apparence</b> revient aux réglages d’origine. Pour aller plus loin (arrondis, fond d’écran, mise en forme des messages), utilisez un <a href="/aide/a/themes-css.html">thème CSS</a>.</p>`,
+  },
+  {
+    slug: 'themes-css', cat: 'personnalisation', title: 'Créer un thème CSS personnalisé',
+    summary: 'Activer le Mode Développeur, coller du CSS, ajouter un fond d’écran et trouver la documentation complète.',
+    keywords: ['css', 'thème', 'skin', 'personnalisé', 'mode développeur', 'variables', 'fond d’écran', 'wallpaper'],
+    related: ['apparence', 'theme-avec-ia'],
+    body: `
+${steps(
+  'Ouvrez {{i:settings}} <b>Paramètres → Mode Développeur</b> et activez-le.',
+  'Collez votre CSS dans le champ <b>CSS personnalisé</b>, puis cliquez sur <b>Appliquer</b>.',
+  'Optionnel : sous <b>Fond d’écran</b>, choisissez une image, un GIF ou une vidéo (fichier ou adresse).',
+  'Un souci ? <b>Réinitialiser</b> efface tout ; désactiver le Mode Développeur suffit aussi à retrouver l’apparence d’origine.',
+)}
+${fig('css-personnalise', 'Paramètres → Mode Développeur : fond d’écran et CSS personnalisé.')}
+<h2>Exemple</h2>
+<pre><code>:root {
+  --accent: #e5e5e5;   /* boutons et éléments actifs */
+  --radius: 10px;      /* arrondi des boutons et champs */
+}
+.msg { border-radius: 12px; }</code></pre>
+<p>Toutes les variables, les classes utiles, les réglages du fond d’écran (<code>--wallpaper-dim</code>, <code>--wallpaper-blur</code>, <code>--panel-opacity</code>) et des thèmes complets sont dans le <a href="/docs/css.html">guide CSS</a>.</p>
+${note('Le Mode Développeur ajoute aussi des identifiants copiables, l’inspection JSON et une console réseau (<kbd>Ctrl</kbd> + <kbd>Maj</kbd> + <kbd>D</kbd>). Ces outils n’affichent jamais vos mots de passe, jetons, secrets 2FA ni clés privées.')}`,
+  },
+  {
+    slug: 'theme-avec-ia', cat: 'personnalisation', title: 'Faire créer un thème par une IA',
+    summary: 'Décrire le thème voulu à Claude, ChatGPT ou Gemini, avec les instructions VELOX prêtes à l’emploi.',
+    keywords: ['ia', 'claude', 'chatgpt', 'gemini', 'skill', 'thème', 'générer'],
+    related: ['themes-css', 'apparence'],
+    body: `
+<p>Vous n’écrivez pas de CSS ? Une IA peut le faire pour vous, à condition de lui donner les règles de VELOX.</p>
+${steps(
+  'Ouvrez la page <a href="/docs/ia.html">Créer un thème avec une IA</a> et récupérez le prompt rapide ou le fichier d’instructions adapté à votre outil (skill Claude, AGENTS.md, GEMINI.md…).',
+  'Donnez-le à l’IA, puis décrivez le thème voulu : couleurs, ambiance, arrondis, police, fond d’écran.',
+  'Copiez le CSS obtenu dans <b>Paramètres → Mode Développeur → CSS personnalisé</b> et cliquez sur <b>Appliquer</b>.',
+)}`,
+  },
+  {
+    slug: 'notifications-sons', cat: 'personnalisation', title: 'Notifications et sons',
+    summary: 'Recevoir les notifications même onglet fermé, choisir pour chaque serveur, salon ou message privé, régler les sons.',
+    keywords: ['notifications', 'notification', 'son', 'sonnerie', 'muet', 'push', 'mention', 'couper', 'sourdine', 'mentions uniquement', 'sans son'],
+    related: ['confidentialite-donnees', 'reglages-micro', 'application-android'],
+    body: `
+<h2>Activer les notifications</h2>
+${steps(
+  'Ouvrez {{i:settings}} <b>Paramètres → Notifications</b> et cliquez sur <b>Autoriser les notifications</b> (le navigateur ou le téléphone demande votre accord).',
+  'Activez <b>Rester connecté en arrière-plan</b> pour être prévenu même quand aucun onglet VELOX n’est ouvert.',
+  'Utilisez <b>Envoyer une notification de test</b> pour vérifier.',
+)}
+<p>La cloche {{i:bell}} en bas à gauche rassemble vos mentions, réponses et rappels.</p>
+<h2>Choisir pour un serveur, un salon ou un message privé</h2>
+${steps(
+  'Faites un clic droit (ou un appui long sur téléphone) sur un <b>serveur</b>, un <b>salon</b> ou une <b>conversation privée</b> → <b>Notifications…</b>. Dans un salon ouvert, la cloche {{i:bell}} en haut ouvre la même fenêtre.',
+  'Choisissez un niveau : <b>Tous les messages</b>, <b>Mentions uniquement</b> (vous êtes mentionné, ou <code>@everyone</code>) ou <b>Aucune</b>.',
+  'Activez ou non <b>Avec son</b> : sans son, la notification s’affiche quand même, en silence.',
+)}
+<table>
+  <tr><th>Où</th><th>Réglage par défaut</th></tr>
+  <tr><td>Serveur</td><td>Mentions uniquement, avec son</td></tr>
+  <tr><td>Salon</td><td>Comme son serveur, sauf si vous lui donnez son propre réglage</td></tr>
+  <tr><td>Message privé</td><td>Tous les messages, avec son</td></tr>
+</table>
+<p>Un salon ou une conversation en sourdine affiche une cloche barrée {{i:bell-off}}. <b>Revenir au réglage par défaut</b>, en bas de la fenêtre, efface votre choix. Vos réglages vous suivent sur tous vos appareils.</p>
+${note('Sur Android, les réglages s’appliquent aussi application fermée à partir de la version <b>0.1.10</b> (« Tous les messages » dans un serveur, notifications sans son). Le texte des messages privés s’affiche à partir de la version <b>0.1.15</b>.')}
+<h2>Sons</h2>
+<p><b>Paramètres → Sons</b> permet de choisir le son des messages et la sonnerie d’appel, de les écouter avec {{i:volume-2}}, ou d’envoyer vos propres sons.</p>`,
+  },
+
+  // ================================================================== Applications
+  {
+    slug: 'application-pc', cat: 'applications', title: "L'application PC (Windows)",
+    summary: 'Installer VELOX sur Windows, profiter des notifications natives et des mises à jour proposées au lancement.',
+    keywords: ['pc', 'windows', 'application', 'installer', 'desktop', 'télécharger', 'exe'],
+    related: ['application-android', 'mises-a-jour'],
+    body: `
+<div class="dl"><a class="btn" href="https://chat.velox-panel.org/media/download/VELOX_0.1.44_x64-setup.exe">{{i:download}} Télécharger pour Windows (0.1.44)</a></div>
+${steps(
+  'Téléchargez l’installateur ci-dessus (ou depuis <b>Paramètres → Mises à jour</b> dans VELOX).',
+  'Lancez le fichier <code>.exe</code> et suivez l’installation. Si Windows SmartScreen affiche un avertissement, cliquez sur <b>Informations complémentaires</b> puis <b>Exécuter quand même</b>.',
+  'Ouvrez VELOX depuis le menu Démarrer et connectez-vous.',
+)}
+<p>Toutes les applications et leurs versions précédentes sont aussi sur la page <a href="/download/">chat.velox-panel.org/download</a>.</p>
+<p>L’application offre les mêmes fonctionnalités que le site, avec en plus les notifications Windows, le partage d’écran natif et un micro mémorisé même si vous débranchez votre casque.</p>
+<h2>Mises à jour</h2>
+<p>VELOX se met à jour sans réinstallation : quand le message <b>Mise à jour prête</b> s’affiche, cliquez sur <b>Mettre à jour</b> et l’application se recharge. Vous restez connecté. Les versions 0.1.43 et antérieures demandent une dernière installation classique.</p>`,
+  },
+  {
+    slug: 'application-android', cat: 'applications', title: "L'application Android",
+    summary: 'Installer l’APK VELOX sur votre téléphone et utiliser les gestes mobiles.',
+    keywords: ['android', 'mobile', 'téléphone', 'apk', 'installer', 'smartphone', 'gestes', 'balayer'],
+    related: ['application-pc', 'mises-a-jour', 'notifications-sons'],
+    body: `
+<div class="dl"><a class="btn" href="https://chat.velox-panel.org/media/download/velox-0.1.15.apk">{{i:download}} Télécharger pour Android (0.1.15)</a></div>
+${steps(
+  'Sur votre téléphone, téléchargez l’APK ci-dessus.',
+  'Ouvrez le fichier. Si Android le demande, autorisez votre navigateur à <b>installer des applications inconnues</b>, puis revenez en arrière et touchez <b>Installer</b>.',
+  'Ouvrez VELOX et connectez-vous. Autorisez les notifications pour être prévenu des messages.',
+)}
+<p>Vous choisissez quels messages vous préviennent, avec ou sans son, pour chaque serveur, salon et conversation : voir <a href="/aide/a/notifications-sons.html">Notifications et sons</a>. Depuis la version 0.1.10, ces réglages s’appliquent aussi application fermée.</p>
+<p>Depuis la version 0.1.15, les notifications affichent le <b>texte des messages</b>, y compris dans les conversations chiffrées : votre téléphone les déchiffre lui-même. Après l’installation, ouvrez VELOX une fois quelques secondes pour l’activer. Les messages d’une même conversation se regroupent dans une seule notification. Pour cacher le texte : <b>Paramètres → Notifications → Masquer le contenu des notifications</b>.</p>
+<p>Les mises à jour suivantes se téléchargent dans VELOX : touchez <b>Mettre à jour</b>, puis confirmez l’installation quand Android le demande.</p>
+<p>Depuis la version 0.1.11, un appel continue quand vous passez à une autre application : vous vous entendez toujours, et une notification « Appel en cours » permet d’y revenir ou de raccrocher. Le zoom à deux doigts est désactivé : la taille de l’interface et du texte se règle dans <b>Paramètres → Accessibilité</b>.</p>
+<h2>Widget d’écran d’accueil</h2>
+<p>Depuis la version 0.1.12, VELOX a un widget : le nombre de <b>messages privés non lus</b>, de <b>mentions</b> et de <b>flammes à entretenir aujourd’hui</b>. Pour l’ajouter, appuyez longuement sur un espace vide de l’écran d’accueil, touchez <b>Widgets</b>, puis faites glisser le widget VELOX. Touchez-le pour ouvrir l’application. Les chiffres sont mis à jour à chaque ouverture de VELOX (et toutes les 15 minutes tant qu’il reste ouvert) ; ils restent sur votre téléphone. Ils s’effacent à la déconnexion.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px">
+${fig('mobile-menu', 'Le menu latéral : serveurs et salons.', true)}
+${fig('mobile-salon', 'Un salon sur téléphone.', true)}
+</div>
+<h2>Gestes</h2>
+<ul>
+  <li>Balayez vers la <b>droite</b> pour ouvrir la liste des serveurs et des salons, vers la <b>gauche</b> pour revenir à la discussion.</li>
+  <li>Glissez un message vers la gauche pour y <b>répondre</b>.</li>
+  <li>Appuyez longuement sur un message pour ouvrir son menu (réagir, copier, épingler…).</li>
+  <li>Appuyez longuement sur un serveur, puis glissez-le pour le déplacer ou le ranger dans un dossier.</li>
+</ul>
+<p>Vous préférez ne rien installer ? Ouvrez simplement <a href="/">chat.velox-panel.org</a> dans votre navigateur mobile.</p>`,
+  },
+  {
+    slug: 'mises-a-jour', cat: 'applications', title: 'Mettre à jour VELOX',
+    summary: 'VELOX se met à jour avec un simple rechargement, sur le site, sur PC et sur Android.',
+    keywords: ['mise à jour', 'version', 'update', 'nouvelle version', 'actualiser'],
+    related: ['application-pc', 'application-android'],
+    body: `
+${fig('mises-a-jour', 'Paramètres → Mises à jour.')}
+<ul>
+  <li><b>Mise à jour prête</b> : ce message s’affiche en bas de l’écran quand une nouvelle version est en ligne. Cliquez sur <b>Mettre à jour</b> : VELOX se recharge et revient à la page où vous étiez. Le bouton <b>Plus tard</b> masque le message quelques heures.</li>
+  <li><b>Pendant un appel</b> : la mise à jour attend la fin de l’appel, sauf si vous cliquez sur <b>Maintenant</b>.</li>
+  <li><b>Quand l’application elle-même change</b> (rare) : sur Windows, elle s’installe et se relance toute seule. Sur Android, le téléphone vous demande de confirmer. Sous Linux, seule la version AppImage le fait toute seule ; le paquet .deb se télécharge et s’installe à la main.</li>
+  <li><b>Vérifier à la main</b> : <b>Paramètres → Mises à jour → Vérifier les mises à jour</b>. La version de l’application et la date de l’interface y sont indiquées.</li>
+</ul>
+<p>Le détail de chaque version est dans les <a href="/aide/annonces.html">annonces et notes de version</a>.</p>`,
+  },
+
+  // ------------------------------------------------------------ Feuille de route : décembre 2026
+  {
+    slug: 'rappels', cat: 'serveurs-salons', title: 'Se faire rappeler un message',
+    summary: 'Programmer une notification qui vous ramène à un message plus tard.',
+    keywords: ['rappel', 'rappeler', 'plus tard', 'reminder', 'notification'],
+    related: ['recherche-globale'],
+    body: `
+${steps(
+  'Faites un clic droit (ou un appui long) sur un message, puis <b>Me le rappeler</b>.',
+  'Choisissez un délai (20 minutes, 1 heure, demain à 9 h…) ou une date précise, et ajoutez une note si vous le souhaitez.',
+  'Au moment voulu, VELOX vous envoie une notification. Un clic vous ramène au message.',
+)}
+<p>Retrouvez et supprimez vos rappels dans <b>Mes rappels</b> (colonne de gauche des messages privés). Gratuit : 10 rappels en attente ; illimité avec VELOX+. La même limite s’applique aux messages programmés.</p>`,
+  },
+  {
+    slug: 'recherche-globale', cat: 'serveurs-salons', title: 'Rechercher dans tous ses messages',
+    summary: 'Une seule recherche dans tous vos serveurs, avec des filtres par auteur, salon, date et type de contenu.',
+    keywords: ['recherche', 'chercher', 'trouver', 'search', 'filtre', 'ctrl maj k'],
+    related: ['rappels'],
+    body: `
+<p>Ouvrez la recherche avec <b>Rechercher partout</b> dans la colonne de gauche, ou avec <kbd>Ctrl</kbd> <kbd>Maj</kbd> <kbd>K</kbd>. Depuis un serveur, un bouton limite la recherche à ce serveur.</p>
+<h2>Filtres</h2>
+<table><tr><th>Filtre</th><th>Exemple</th></tr>
+<tr><td><code>de:</code></td><td><code>de:lea</code> — messages de Léa</td></tr>
+<tr><td><code>dans:</code></td><td><code>dans:general</code> — dans un salon</td></tr>
+<tr><td><code>avant:</code> / <code>après:</code></td><td><code>après:2026-12-01</code></td></tr>
+<tr><td><code>a:</code></td><td><code>a:image</code>, <code>a:fichier</code>, <code>a:lien</code>, <code>a:video</code></td></tr></table>
+<p>Vous ne voyez que les messages des salons auxquels vous avez accès. Les conversations privées sont chiffrées de bout en bout : le serveur ne peut pas les lire, donc pas les rechercher.</p>`,
+  },
+  {
+    slug: 'etiquettes-fils', cat: 'serveurs-salons', title: 'Étiquettes des fils (forum)',
+    summary: 'Classer les fils d’un salon avec des étiquettes, puis les filtrer et les trier.',
+    keywords: ['forum', 'étiquette', 'tag', 'fil', 'thread', 'trier', 'filtrer'],
+    related: ['fils-automatiques'],
+    body: `
+${steps(
+  'Dans <b>Modifier le salon</b>, section <b>Étiquettes des fils</b>, créez jusqu’à 20 étiquettes (avec un emoji si vous voulez).',
+  'Ouvrez la liste des fils du salon : l’auteur d’un fil (ou un modérateur) clique sur l’icône d’étiquette pour en choisir jusqu’à 5.',
+  'En haut de la liste, filtrez par étiquette et triez par dernière activité ou par date de création.',
+)}
+<p>Associé au bot <b>Fils automatiques</b>, chaque message du salon devient un sujet de forum.</p>`,
+  },
+  {
+    slug: 'scenes', cat: 'appels', title: 'Les salons scène (conférences)',
+    summary: 'Des orateurs qui parlent, un public qui écoute et lève la main pour demander la parole.',
+    keywords: ['scène', 'stage', 'conférence', 'orateur', 'public', 'lever la main', 'podcast'],
+    related: ['soundboard', 'appuyer-pour-parler'],
+    body: `
+${steps(
+  'Créez un salon de type <b>Scène</b> (Créer un salon → Scène).',
+  'L’équipe (permission « Gérer les salons » ou « Gérer les événements ») arrive directement sur scène. Les autres rejoignent le public, micro coupé.',
+  'Dans le public, cliquez sur <b>Lever la main</b>. L’équipe voit ✋ et peut cliquer sur <b>Inviter</b> pour vous faire monter sur scène, ou <b>Public</b> pour vous y renvoyer.',
+)}
+<p>Le serveur bloque lui-même la voix du public : un auditeur ne peut pas être entendu, même avec une application modifiée.</p>`,
+  },
+  {
+    slug: 'calendrier-evenements', cat: 'serveurs-salons', title: 'Le calendrier des événements',
+    summary: 'Voir les événements d’un serveur en vue mois et les ajouter à votre agenda.',
+    keywords: ['calendrier', 'événement', 'agenda', 'ics', 'google agenda', 'outlook'],
+    related: [],
+    body: `
+<p>Dans le panneau <b>Événements</b> d’un serveur, passez de <b>Liste</b> à <b>Mois</b> pour voir le calendrier. Le bouton <b>.ics</b> télécharge tous les événements à venir : ouvrez le fichier avec Google Agenda, Outlook ou Calendrier (Apple) pour les ajouter à votre agenda.</p>`,
+  },
+  {
+    slug: 'soundboard', cat: 'appels', title: 'La soundboard',
+    summary: 'Jouer de courts sons dans un salon vocal.',
+    keywords: ['soundboard', 'son', 'bruitage', 'sound', 'vocal'],
+    related: ['scenes'],
+    body: `
+${steps(
+  'Un modérateur ajoute des sons dans <b>Paramètres du serveur → Emojis & autocollants</b>, section Soundboard (MP3, OGG ou WAV, 1 Mo max).',
+  'Pendant un appel dans le serveur, touchez l’icône de note de musique dans la barre d’appel, puis un son : tout le salon l’entend.',
+)}
+<p>Emplacements : 8 sons, puis 16, 24 et 48 avec les niveaux de boost. Pour ne plus entendre les sons des autres, cochez <b>Couper les sons des autres</b> dans le panneau. Il faut pouvoir parler dans le salon pour jouer un son.</p>`,
+  },
+  {
+    slug: 'appuyer-pour-parler', cat: 'appels', title: 'Appuyer pour parler',
+    summary: 'Le micro ne s’ouvre que lorsque vous maintenez une touche.',
+    keywords: ['push to talk', 'ptt', 'appuyer pour parler', 'touche', 'micro'],
+    related: ['scenes'],
+    body: `
+${steps(
+  'Ouvrez <b>Paramètres → Voix & vidéo</b> et activez <b>Appuyer pour parler</b>.',
+  'Cliquez sur <b>Changer</b> puis appuyez sur la touche voulue (Espace par défaut).',
+  'En appel, maintenez la touche pour parler. Sur téléphone, maintenez le bouton <b>Maintenir pour parler</b> au-dessus des commandes.',
+)}
+<p>La touche est ignorée pendant que vous écrivez dans un champ de texte.</p>`,
+  },
+  {
+    slug: 'automod', cat: 'roles-permissions', title: 'AutoMod : bloquer les messages interdits',
+    summary: 'Mots interdits, liens, invitations, mentions en masse et majuscules, bloqués avant publication.',
+    keywords: ['automod', 'filtre', 'insulte', 'spam', 'lien', 'modération automatique'],
+    related: ['dossier-moderation', 'verification-entree'],
+    body: `
+${steps(
+  'Ouvrez <b>Paramètres du serveur → Bots</b> et activez <b>AutoMod</b>.',
+  'Choisissez les règles : mots interdits (les variantes comme « 1nsult3 » sont détectées), liens (avec domaines autorisés), invitations vers d’autres serveurs, nombre maximum de mentions, messages en majuscules.',
+  'Choisissez la sanction : bloquer seulement, bloquer et avertir, ou bloquer et exclure temporairement. Indiquez un salon de journal pour suivre les blocages.',
+)}
+<p>Les rôles et salons exemptés, les membres qui peuvent gérer les messages et le propriétaire ne sont jamais bloqués. Chaque blocage avec sanction est noté dans le dossier de modération du membre.</p>`,
+  },
+  {
+    slug: 'verification-entree', cat: 'roles-permissions', title: 'Vérification à l’entrée',
+    summary: 'Imposer des conditions avant qu’un nouveau membre puisse écrire.',
+    keywords: ['vérification', 'raid', 'entrée', 'nouveau membre', 'sécurité serveur'],
+    related: ['automod'],
+    body: `
+<p>Dans <b>Paramètres du serveur → Vue d’ensemble</b>, choisissez le <b>niveau de vérification</b> :</p>
+<table><tr><th>Niveau</th><th>Pour écrire, il faut…</th></tr>
+<tr><td>Aucune</td><td>rien</td></tr>
+<tr><td>Faible</td><td>une adresse e-mail vérifiée</td></tr>
+<tr><td>Moyenne</td><td>e-mail vérifié et compte créé il y a plus de 10 minutes</td></tr>
+<tr><td>Élevée</td><td>e-mail vérifié et être membre du serveur depuis plus de 10 minutes</td></tr></table>
+<p>Les membres qui ont au moins un rôle et le propriétaire ne sont jamais bloqués.</p>`,
+  },
+  {
+    slug: 'salons-temporaires', cat: 'appels', title: 'Salons vocaux temporaires (« Créer un salon »)',
+    summary: 'Un salon vocal qui en crée un nouveau pour chaque personne qui le rejoint.',
+    keywords: ['salon temporaire', 'créer un salon', 'vocal', 'join to create'],
+    related: ['scenes'],
+    body: `
+${steps(
+  'Créez ou modifiez un salon vocal et activez <b>« Créer un salon »</b>.',
+  'Quand quelqu’un le rejoint, VELOX crée « Salon de [pseudo] » juste à côté et l’y place.',
+  'Le créateur peut le renommer (clic droit → <b>Renommer mon salon</b>). Le salon est supprimé dès qu’il est vide.',
+)}`,
+  },
+  {
+    slug: 'modeles-serveur', cat: 'serveurs-salons', title: 'Modèles de serveur',
+    summary: 'Créer un serveur prêt à l’emploi (gaming, étude, communauté).',
+    keywords: ['modèle', 'template', 'créer un serveur'],
+    related: ['statistiques-serveur'],
+    body: `
+<p>Dans <b>Créer un serveur</b>, choisissez <b>Vide</b> ou un modèle : <b>Gaming</b>, <b>Étude</b> ou <b>Communauté</b>. Chaque modèle crée des catégories, salons (dont une scène et un « Créer un salon »), rôles, un règlement et des étiquettes de forum.</p>
+<p>La description du modèle choisi s’affiche sous la liste. Pour recopier un serveur Discord, utilisez <b>Importer un serveur Discord</b> en bas de la même fenêtre.</p>`,
+  },
+  {
+    slug: 'statistiques-serveur', cat: 'serveurs-salons', title: 'Statistiques du serveur',
+    summary: 'Membres actifs, messages par jour, arrivées et départs, salons les plus actifs.',
+    keywords: ['statistiques', 'stats', 'activité', 'analytics', 'rétention'],
+    related: ['modeles-serveur'],
+    body: `
+<p>Onglet <b>Statistiques</b> des paramètres du serveur (permission « Gérer le serveur » ou « Voir le journal d’audit ») : membres et membres en ligne, messages sur 30 jours, membres actifs sur 7 et 30 jours, arrivées et départs jour par jour, salons les plus actifs.</p>
+<h2>Statistiques avancées</h2>
+<p>Si le propriétaire a VELOX+ ou si le serveur est au niveau 3 de boost : heures les plus actives, provenance des membres (invitation par invitation, page Découvrir) et rétention des nouveaux membres semaine par semaine.</p>`,
+  },
+  {
+    slug: 'dossier-moderation', cat: 'roles-permissions', title: 'Dossier de modération et avertissements',
+    summary: 'Avertir un membre et garder l’historique de ses sanctions et des notes de l’équipe.',
+    keywords: ['avertissement', 'warn', 'dossier', 'sanction', 'historique', 'note'],
+    related: ['automod'],
+    body: `
+<p>Ouvrez le profil d’un membre depuis le serveur : la section <b>Dossier de modération</b> (visible par ceux qui peuvent expulser ou bannir) regroupe avertissements, exclusions, expulsions, bannissements, blocages AutoMod et notes internes.</p>
+${steps(
+  'Écrivez la raison, puis <b>Avertir</b> (le membre reçoit une notification) ou <b>Note interne</b> (visible seulement par l’équipe).',
+  'Ou tapez <code>/warn @pseudo raison</code> dans un salon.',
+)}`,
+  },
+  {
+    slug: 'notes-utilisateurs', cat: 'premiers-pas', title: 'Notes personnelles sur un utilisateur',
+    summary: 'Une note privée sur le profil de quelqu’un, visible par vous seul.',
+    keywords: ['note', 'mémo', 'profil', 'privé'],
+    related: [],
+    body: `<p>Sur le profil d’une personne, cliquez dans le champ <b>Note</b> et écrivez ce que vous voulez retenir (500 caractères). Elle est enregistrée dès que vous quittez le champ. Personne d’autre ne la voit.</p>`,
+  },
+  {
+    slug: 'ne-pas-deranger-programme', cat: 'personnalisation', title: '« Ne pas déranger » programmé',
+    summary: 'Couper automatiquement les notifications chaque nuit (ou à d’autres heures).',
+    keywords: ['ne pas déranger', 'dnd', 'nuit', 'silence', 'horaire', 'notifications'],
+    related: ['notifications-sons'],
+    body: `<p>Dans <b>Paramètres → Notifications</b>, activez <b>Couper les notifications chaque jour</b> et choisissez la plage (par exemple 22:00 → 08:00). Pendant ces heures, aucune notification n’est envoyée sur vos appareils ; les messages vous attendent dans l’app. L’heure utilisée est celle du fuseau de votre compte.</p>`,
+  },
+  {
+    slug: 'bots-developpeurs', cat: 'bots', title: 'Créer son propre bot (développeurs)',
+    summary: 'Un compte robot avec un jeton, des commandes /slash, des boutons, des menus et des cartes.',
+    keywords: ['bot', 'api', 'développeur', 'jeton', 'token', 'slash', 'commande', 'bouton', 'embed', 'carte', 'formulaire', 'applications', 'annuaire', 'vocal', 'velox.js', 'python'],
+    related: ['automod'],
+    body: `
+${steps(
+  '<b>Paramètres → Mes bots (développeurs)</b> : donnez un nom et cliquez sur <b>Créer un bot</b>. Copiez le jeton affiché.',
+  'Essayez-le tout de suite avec <b>Tester mon bot</b> (serveur privé de test créé pour vous), ou ajoutez-le à votre serveur : <b>Paramètres du serveur → Bots → Applications</b>, collez son ID.',
+  'Programmez-le avec l’API VELOX, ou avec les bibliothèques officielles <b>velox.js</b> et <b>velox.py</b> : commandes /slash et commandes de clic droit, boutons, menus, formulaires, cartes (embeds), réactions, son en vocal, fichiers, sondages et messages privés.',
+)}
+<h2>Ce que voient les membres</h2>
+<ul>
+  <li><b>Clic droit → Applications</b> sur un message ou un membre : les actions proposées par les bots du serveur.</li>
+  <li><b>Formulaires</b> ouverts par un bot (ticket, candidature…), et messages « Seul vous pouvez voir ce message » avec boutons, que l’on peut <b>Ignorer</b>.</li>
+  <li><b>Son d’un bot en vocal</b> : une barre au-dessus de « Connecté en vocal » permet de baisser ou couper ce son pour soi ; un modérateur peut l’arrêter pour tous.</li>
+  <li>Les commandes réservées (par exemple aux modérateurs) n’apparaissent qu’aux membres qui ont la permission.</li>
+</ul>
+<h2>Faire connaître son bot</h2>
+<p>Cochez <b>Bot public</b> : il apparaît dans <b>Découvrir → Bots</b>, où les administrateurs l’ajoutent en un clic. Les bots relus par l’équipe ont un badge <b>BOT ✓</b> vert. Le bouton <b>Statistiques</b> de « Mes bots » montre l’utilisation sur 30 jours.</p>
+<p>Une conversation privée avec un bot n’est pas chiffrée de bout en bout : l’application l’indique en haut de la conversation. Les menus à choix multiples s’affichent en pastilles à cocher, avec un bouton <b>Valider</b>.</p>
+<div class="dl"><a class="btn" href="/docs/bots.html">{{i:book-open}} Documentation de l’API des bots</a></div>`,
+  },
+  {
+    slug: 'galerie-themes', cat: 'personnalisation', title: 'La galerie de thèmes',
+    summary: 'Installer en un clic des thèmes créés par la communauté, ou publier le vôtre.',
+    keywords: ['galerie', 'thème', 'css', 'communauté', 'installer', 'publier'],
+    related: ['themes-css', 'apparence'],
+    body: `
+<p><b>Paramètres → Galerie de thèmes</b> : parcourez les thèmes populaires ou récents, puis <b>Appliquer</b>. Pas besoin du Mode Développeur. <b>Retirer</b> revient à l’apparence normale.</p>
+<p>Pour publier, cliquez sur <b>Publier un thème</b> : nom, description, couleurs d’aperçu et CSS. Chaque thème est vérifié à la publication : pas d’<code>@import</code>, de polices ou d’images externes, ni de code. Les images doivent être envoyées sur VELOX ou intégrées (<code>data:image</code>).</p>`,
+  },
+  {
+    slug: 'profil-par-serveur', cat: 'premiers-pas', title: 'Un profil différent par serveur (VELOX+)',
+    summary: 'Avatar, bannière et bio propres à chaque serveur.',
+    keywords: ['profil serveur', 'avatar serveur', 'velox+', 'bio'],
+    related: [],
+    body: `<p>Avec VELOX+, ouvrez votre profil depuis un serveur puis <b>Profil sur ce serveur</b>. Choisissez un avatar, une bannière et une bio qui ne s’afficheront que sur ce serveur. <b>Revenir au profil principal</b> efface ces réglages.</p>`,
+  },
+  {
+    slug: 'boutique', cat: 'premiers-pas', title: 'La boutique : cadres, effets, autocollants, boucliers',
+    summary: 'Des objets cosmétiques et des boucliers de flamme, offerts par l’équipe VELOX.',
+    keywords: ['boutique', 'shop', 'cadre', 'effet', 'autocollant', 'bouclier', 'cadeau'],
+    related: ['profil-par-serveur'],
+    body: `
+<p>Ouvrez <b>Boutique</b> dans la colonne de gauche. Le paiement n’est pas encore ouvert : pour l’instant, les objets sont <b>offerts par l’équipe VELOX</b> (événements, concours, remerciements). Vous recevez une notification 🎁 quand on vous en offre un.</p>
+<ul>
+  <li><b>Cadres et effets</b> : apparaissent dans <b>Paramètres → Mon profil</b>.</li>
+  <li><b>Packs d’autocollants</b> : utilisables partout, dans le sélecteur d’autocollants.</li>
+  <li><b>Boucliers de flamme</b> : sauvent automatiquement une flamme le jour où la photo est oubliée. VELOX+ inclut un bouclier par mois.</li>
+</ul>
+<p>La sécurité et la confidentialité ne sont jamais payantes : chiffrement, double authentification et protections restent gratuits pour tous.</p>`,
+  },
+  {
+    slug: 'fichiers-lourds', cat: 'serveurs-salons', title: 'Taille des fichiers',
+    summary: '50 Mo par fichier, 500 Mo avec VELOX+.',
+    keywords: ['fichier', 'taille', 'limite', 'mo', 'envoyer', 'vidéo', 'lourd'],
+    related: [],
+    body: `<p>Chaque fichier peut faire jusqu’à <b>50 Mo</b>, et jusqu’à <b>500 Mo avec VELOX+</b>. Au-delà de 45 Mo, VELOX envoie le fichier en morceaux : une coupure réseau courte ne fait pas tout recommencer. Le partage d’écran passe aussi en 1080p 60 images/s avec VELOX+ (720p 30 sinon).</p>`,
+  },
+  {
+    slug: 'application-linux', cat: 'applications', title: 'L’application Linux',
+    summary: 'Installer VELOX sur Linux (.deb ou AppImage).',
+    keywords: ['linux', 'ubuntu', 'debian', 'appimage', 'deb', 'application'],
+    related: ['application-pc', 'mises-a-jour'],
+    body: `
+<div class="dl"><a class="btn" href="https://chat.velox-panel.org/media/download/VELOX_0.1.44_amd64.deb">{{i:download}} Télécharger le .deb (0.1.44)</a> <a class="btn" href="https://chat.velox-panel.org/media/download/VELOX_0.1.44_amd64.AppImage">{{i:download}} Télécharger l’AppImage (0.1.44)</a></div>
+${steps(
+  'Téléchargez le paquet <code>.deb</code> (Debian, Ubuntu, Mint) ou l’<code>AppImage</code> (toutes les distributions) depuis <b>Paramètres → Mises à jour</b> ou cette page.',
+  'Paquet .deb : <code>sudo apt install ./VELOX_*.deb</code>. AppImage : rendez le fichier exécutable (<code>chmod +x</code>) puis lancez-le.',
+  'Ouvrez VELOX et connectez-vous. L’interface se met à jour toute seule, comme sur Windows.',
+)}`,
+  },
+  // ================================================================== Version 0.1.43
+  {
+    slug: 'boite-de-reception', cat: 'premiers-pas', title: 'La boîte de réception',
+    summary: 'Mentions, réponses, invitations et demandes de contact au même endroit.',
+    keywords: ['boîte de réception', 'inbox', 'notification', 'mention', 'réponse', 'invitation', 'demande', 'non lu'],
+    related: ['amis', 'inviter-rejoindre', 'notifications-sons'],
+    body: `
+<p>Cliquez sur {{i:inbox}} <b>Boîte de réception</b>, en bas à gauche à côté de votre profil. Une pastille indique le nombre d’éléments non lus.</p>
+<ul>
+  <li><b>Filtres</b> : <b>Tout</b>, <b>Mentions</b>, <b>Réponses</b>, <b>Invitations</b> et <b>Contacts</b>.</li>
+  <li><b>Voir</b> : ouvre la conversation directement sur le message concerné.</li>
+  <li><b>Accepter</b> ou <b>Refuser</b> : répond à une invitation ou à une demande de contact sans quitter la boîte.</li>
+  <li><b>Tout marquer comme lu</b> : remet le compteur à zéro.</li>
+</ul>
+<h2>Inviter un ami sur un serveur</h2>
+<p>Dans le menu du serveur → <b>Inviter des membres</b>, cliquez sur <b>Inviter</b> à côté d’un ami : l’invitation arrive dans sa boîte de réception.</p>`,
+  },
+  {
+    slug: 'traduction-vocaux', cat: 'serveurs-salons', title: 'Traduire un message et lire un vocal',
+    summary: 'Afficher la traduction d’un message, traduire tout un salon et obtenir le texte d’un message vocal.',
+    keywords: ['traduire', 'traduction', 'langue', 'anglais', 'vocal', 'transcription', 'texte', 'message vocal'],
+    related: ['ecrire-des-messages', 'mp-chiffres'],
+    body: `
+<h2>Traduire un message</h2>
+<p>Ouvrez le menu du message puis {{i:languages}} <b>Traduire</b>. La traduction s’affiche sous l’original, pour vous seul. <b>Masquer la traduction</b> la retire.</p>
+<h2>Traduire un salon automatiquement</h2>
+<p>Cliquez sur {{i:languages}} en haut du salon et activez <b>Traduire ce salon automatiquement</b>. Les messages déjà écrits dans votre langue ne sont pas traduits.</p>
+<h2>Lire un message vocal</h2>
+<p>Sous un message vocal, cliquez sur <b>Lire le texte</b>. Touchez une phrase pour l’écouter à cet endroit. Pour l’afficher à chaque fois, activez <b>Afficher le texte des messages vocaux sans demander</b> dans <b>Paramètres → Notifications</b>.</p>
+${note('Tout est traité sur le serveur VELOX, sans service extérieur, et rien n’est enregistré. Dans une conversation chiffrée, votre appareil doit envoyer le contenu au serveur le temps du traitement : VELOX vous demande votre accord la première fois.')}
+<p>Ces résultats sont automatiques et peuvent contenir des erreurs.</p>`,
+  },
+  {
+    slug: 'discussions', cat: 'serveurs-salons', title: 'Les discussions (fils)',
+    summary: 'Répondre à part sous un message, avec une fermeture automatique si vous le voulez.',
+    keywords: ['discussion', 'fil', 'thread', 'temporaire', 'fermer', 'rouvrir', 'durée'],
+    related: ['ecrire-des-messages', 'etiquettes-fils', 'fils-automatiques'],
+    body: `
+${steps(
+  'Ouvrez le menu d’un message, puis <b>Ouvrir une discussion</b>.',
+  'Donnez-lui un nom et choisissez quand la fermer si personne n’écrit : <b>1 heure</b>, <b>1 jour</b>, <b>3 jours</b>, <b>1 semaine</b> ou <b>Jamais</b>.',
+  'Cliquez sur <b>Ouvrir la discussion</b>. Elle s’affiche à droite du salon sur grand écran, à sa place sur téléphone.',
+)}
+<p>Le nombre de réponses apparaît sous le message d’origine, et {{i:messages-square}} en haut du salon liste les discussions. Une discussion fermée reste lisible ; <b>Rouvrir la discussion</b> permet d’y écrire de nouveau.</p>
+${note('En message privé, les réponses sont chiffrées, mais pas le nom de la discussion : n’y mettez rien de privé.', true)}`,
+  },
+  {
+    slug: 'salons-projet', cat: 'serveurs-salons', title: 'Salons de projet : suivre des tâches',
+    summary: 'Un tableau Kanban avec responsables, priorités, dates limites et sous-tâches.',
+    keywords: ['projet', 'tâche', 'kanban', 'tableau', 'colonne', 'responsable', 'date limite', 'priorité', 'sous-tâche'],
+    related: ['creer-des-salons', 'salons-notes', 'liste-des-permissions'],
+    body: `
+<p>Créez un salon et choisissez le type <b>Projet</b>. Il s’ouvre sur un tableau dont les colonnes sont modifiables.</p>
+<ul>
+  <li><b>Nouvelle tâche</b> : ajoute une tâche au tableau.</li>
+  <li><b>Déplacer</b> : faites glisser la tâche vers une autre colonne. Sur téléphone, ouvrez-la et changez sa colonne.</li>
+  <li><b>Ouvrir une tâche</b> : description, <b>Responsables</b>, <b>Priorité</b>, date limite et <b>Sous-tâches</b> à cocher.</li>
+  <li><b>Filtrer</b> : affichez seulement les tâches d’un responsable.</li>
+</ul>
+<p>Un responsable est prévenu quand une tâche lui est confiée, puis reçoit un rappel la veille de la date limite.</p>
+${note('Au départ, seuls les rôles qui gèrent les salons peuvent créer et modifier des tâches ; les autres membres les consultent. Réglez les permissions « Projets » par rôle ou par salon.')}`,
+  },
+  {
+    slug: 'salons-notes', cat: 'serveurs-salons', title: 'Salons de notes : écrire à plusieurs',
+    summary: 'Des documents Markdown avec dossiers, tags, liens, commentaires et historique.',
+    keywords: ['note', 'markdown', 'document', 'obsidian', 'tag', 'dossier', 'historique', 'version', 'commentaire', 'wiki'],
+    related: ['creer-des-salons', 'salons-projet', 'liste-des-permissions'],
+    body: `
+<p>Créez un salon et choisissez le type <b>Note</b>. Les catégories du serveur servent de dossiers.</p>
+<ul>
+  <li><b>Écrire</b> : passez de <b>Éditer</b> à <b>Aperçu</b>, ou affichez les deux <b>Côte à côte</b>. L’enregistrement est automatique.</li>
+  <li><b>Relier</b> : <code>[[Titre d’une note]]</code> crée un lien. Le panneau <b>Liens</b> montre aussi les notes qui mentionnent celle-ci.</li>
+  <li><b>Retrouver</b> : l’explorateur cherche par titre, contenu ou tag, et filtre par dossier ou par auteur.</li>
+  <li><b>Commentaires</b> : ils restent à part et ne modifient jamais la note.</li>
+  <li><b>Historique</b> : consultez une ancienne version, puis restaurez-la si besoin.</li>
+  <li><b>Importer et exporter</b> : fichiers Markdown, 200 Ko au maximum à l’import.</li>
+</ul>
+<p>Si quelqu’un modifie la note en même temps que vous, VELOX vous laisse choisir quelle version garder : rien n’est écrasé sans votre accord. Les permissions « Notes » se règlent par rôle ou par salon.</p>`,
+  },
+];
+
+// ================================================================== Annonces / notes de version (du plus récent au plus ancien)
+export const ANNONCES = [
+  {
+    id: '2026-12-24-android-0-1-15', date: '24 décembre 2026', tag: 'Android 0.1.15', title: 'Le texte des messages dans les notifications Android',
+    summary: 'Les notifications Android affichent le contenu des messages, même chiffrés, et VELOX est plus fluide sur téléphone.',
+    body: `<ul>
+  <li><b><a href="/aide/a/notifications-sons.html">Notifications</a></b> : le texte du message s’affiche, avec le nom et la photo de la personne. Les messages d’une même conversation se regroupent, et le nom du groupe ou du salon apparaît en titre.</li>
+  <li><b><a href="/aide/a/mp-chiffres.html">Chiffrement</a></b> : rien ne change, votre téléphone déchiffre lui-même les messages et le serveur ne peut toujours pas les lire.</li>
+  <li><b>Fluidité</b> : écrire, remonter dans les messages et ouvrir le menu demandent moins de travail au téléphone.</li>
+  <li><b><a href="/aide/a/mises-a-jour.html">Mises à jour</a></b> : les prochaines versions Android se téléchargeront dans VELOX ; il suffira de confirmer l’installation.</li>
+</ul>
+<p>Installez la <a href="/aide/a/application-android.html">version 0.1.15</a> par-dessus l’ancienne, sans la désinstaller, puis ouvrez VELOX une fois quelques secondes. Le texte peut être caché dans <b>Paramètres → Notifications</b>.</p>`,
+  },
+  {
+    id: '2026-12-24-mises-a-jour', date: '24 décembre 2026', tag: 'PC 0.1.44', title: 'Mises à jour sans réinstaller et thème plus doux',
+    summary: 'VELOX se met à jour avec un simple rechargement, le thème par défaut est moins sombre et l’apparence se choisit à l’inscription.',
+    body: `<ul>
+  <li><b><a href="/aide/a/mises-a-jour.html">Mises à jour</a></b> : quand le message « Mise à jour prête » s’affiche, un clic suffit et VELOX se recharge. Vous restez connecté et revenez au salon où vous étiez. Pendant un appel, la mise à jour attend la fin.</li>
+  <li><b><a href="/aide/a/apparence.html">Apparence</a></b> : le thème par défaut est maintenant <b>Velox Sombre</b>, un gris foncé. Le noir reste disponible sous le nom <b>Velox Nuit</b>.</li>
+  <li><b>Inscription</b> : les nouveaux inscrits choisissent leur apparence juste après la création du compte.</li>
+  <li><b>Corrections</b> : la soundboard n’est plus coupée en haut de l’écran, les cases de la scène ne se superposent plus, les statistiques du serveur et le badge « Officiel » s’affichent correctement.</li>
+</ul>
+<p>Sur PC, la <a href="/aide/a/application-pc.html">version 0.1.44</a> est la dernière installation à la main. Sous <a href="/aide/a/application-linux.html">Linux</a>, l’interface se recharge aussi ; seule la version AppImage peut réinstaller l’application toute seule.</p>`,
+  },
+  {
+    id: '2026-12-24-communication-projets', date: '24 décembre 2026', tag: 'PC 0.1.43', title: 'Boîte de réception, traduction, texte des vocaux, sondages et projets',
+    summary: 'Une boîte de réception unique, la traduction des messages, le texte des vocaux, des sondages plus complets, des salons de projet et de notes.',
+    body: `<ul>
+  <li><b><a href="/aide/a/boite-de-reception.html">Boîte de réception</a></b> : mentions, réponses, invitations et demandes de contact au même endroit ; invitez directement un ami sur un serveur.</li>
+  <li><b><a href="/aide/a/traduction-vocaux.html">Traduction et texte des vocaux</a></b> : à la demande ou automatiquement, sur le serveur VELOX, sans service extérieur.</li>
+  <li><b><a href="/aide/a/discussions.html">Discussions</a></b> : ouvertes à droite du salon, avec une fermeture automatique au choix.</li>
+  <li><b><a href="/aide/a/sondages-programmes.html">Sondages et messages programmés</a></b> : vote public ou anonyme, date de fermeture, résultats cachés jusqu’au vote ; un message programmé se modifie jusqu’à son envoi.</li>
+  <li><b><a href="/aide/a/salons-projet.html">Salons de projet</a></b> : tableau de tâches avec responsables, priorités, dates limites et rappels.</li>
+  <li><b><a href="/aide/a/salons-notes.html">Salons de notes</a></b> : documents Markdown à plusieurs, avec liens, commentaires et historique.</li>
+  <li><b><a href="/aide/a/partage-ecran.html">Partage d’écran</a></b> : le son des streams est joué, et une nouvelle fenêtre règle la source et la qualité.</li>
+  <li><b>Téléphone</b> : les emojis prennent la place du clavier, avec vos serveurs en bas ; le bouton du menu refonctionne avec un fond d’écran ; les tuiles vocales ne se chevauchent plus.</li>
+  <li><b>Thèmes</b> : presque tout le design se règle en CSS, voir le <a href="/docs/css.html">guide CSS</a>.</li>
+  <li><b>Sécurité</b> : sécurité et vie privée renforcées après un audit complet.</li>
+</ul>
+<p>Sur PC, la mise à jour est obligatoire : l’application la propose au lancement.</p>`,
+  },
+  {
+    id: '2026-12-12-bots-avances', date: '12 décembre 2026', tag: 'Développeurs', title: 'Bots : formulaires, menus « Applications », vocal et annuaire',
+    summary: 'Les bots ouvrent des formulaires, répondent au clic droit, diffusent du son en vocal ; un annuaire des bots arrive dans Découvrir.',
+    body: `<ul>
+  <li><b>Formulaires</b> : un bot peut vous ouvrir une fenêtre de saisie (ticket, candidature, signalement).</li>
+  <li><b>Clic droit → Applications</b> : actions des bots sur un message ou un membre (traduire, signaler…).</li>
+  <li><b>Messages éphémères avec boutons</b>, affichés dans le salon avec « Seul vous pouvez voir ce message ».</li>
+  <li><b>Bots en vocal</b> : musique ou radio dans un salon vocal, avec un volume rien que pour vous ; un modérateur peut couper le son.</li>
+  <li><b>Découvrir → Bots</b> : annuaire des bots publics, ajout en un clic ; badge <b>BOT ✓</b> pour les bots vérifiés par l’équipe.</li>
+  <li>Pour les développeurs : commandes par serveur et par permission, réactions et événements par webhook, en-têtes de débit, statistiques, bouton « Tester mon bot » et <a href="/docs/bots.html#sdk">bibliothèques officielles JavaScript et Python</a>.</li>
+</ul>`,
+  },
+  {
+    id: '2026-12-12-api-bots', date: '12 décembre 2026', tag: 'Développeurs', title: 'API des bots : cartes, mises à jour au clic et messages privés',
+    summary: 'Les bots peuvent afficher des cartes (embeds), modifier leur message après un clic, écrire en privé et répondre plus souvent.',
+    body: `<ul>
+  <li><b>Cartes (embeds)</b> : titre, description, couleur, champs, image et pied de carte, jusqu’à 3 par message.</li>
+  <li><b>Réponse « update »</b> : après un clic, le bot met à jour le message du bouton (compteur de votes, boutons désactivés).</li>
+  <li><b>Menus à choix multiples</b> : pastilles à cocher et bouton Valider.</li>
+  <li><b>Messages privés</b> avec un bot (non chiffrés, signalé dans la conversation).</li>
+  <li>Les serveurs du bot arrivent dès la connexion, l’anti-spam est adapté aux bots, et le secret de signature des interactions se copie dans « Mes bots ».</li>
+  <li><a href="/docs/bots.html">Documentation de l’API</a> entièrement revue, avec un exemple complet testé.</li>
+</ul>`,
+  },
+  {
+    id: '2026-12-11-grande-mise-a-jour', date: '11 décembre 2026', tag: 'Nouveau', title: 'Grande mise à jour : scènes, AutoMod, bots, boutique…',
+    summary: 'Plus de vingt nouveautés : rappels, recherche globale, scènes, soundboard, AutoMod, statistiques, API des bots, galerie de thèmes, boutique et application Linux.',
+    body: `<ul>
+  <li><b>Messages</b> : <a href="/aide/a/rappels.html">rappels</a>, <a href="/aide/a/recherche-globale.html">recherche dans tous ses messages</a>, <a href="/aide/a/etiquettes-fils.html">étiquettes des fils</a>, <a href="/aide/a/calendrier-evenements.html">calendrier et export .ics</a>.</li>
+  <li><b>Vocal</b> : <a href="/aide/a/scenes.html">salons scène</a>, <a href="/aide/a/soundboard.html">soundboard</a>, <a href="/aide/a/appuyer-pour-parler.html">appuyer pour parler</a>, <a href="/aide/a/salons-temporaires.html">salons temporaires</a>.</li>
+  <li><b>Modération</b> : <a href="/aide/a/automod.html">AutoMod</a>, <a href="/aide/a/verification-entree.html">vérification à l’entrée</a>, <a href="/aide/a/dossier-moderation.html">dossier de modération et /warn</a>.</li>
+  <li><b>Serveurs</b> : <a href="/aide/a/modeles-serveur.html">modèles</a>, <a href="/aide/a/statistiques-serveur.html">statistiques</a>.</li>
+  <li><b>Social</b> : <a href="/aide/a/notes-utilisateurs.html">notes sur un profil</a>, <a href="/aide/a/ne-pas-deranger-programme.html">« Ne pas déranger » programmé</a>, <a href="/aide/a/application-android.html">widget Android</a> (application 0.1.12).</li>
+  <li><b>Développeurs</b> : <a href="/aide/a/bots-developpeurs.html">créez vos bots</a> avec commandes /slash, boutons et menus ; <a href="/aide/a/galerie-themes.html">galerie de thèmes</a>.</li>
+  <li><b>VELOX+</b> : <a href="/aide/a/fichiers-lourds.html">fichiers jusqu’à 500 Mo</a>, partage d’écran 1080p 60, <a href="/aide/a/profil-par-serveur.html">profil par serveur</a>, bouclier de flamme mensuel, rappels illimités.</li>
+  <li><b><a href="/aide/a/boutique.html">Boutique</a></b> : cadres, effets, packs d’autocollants et boucliers, offerts par l’équipe.</li>
+</ul>`,
+  },
+  {
+    id: '2026-12-11-grades-audit', date: '11 décembre 2026', tag: 'Bots · Modération', title: 'Grades, rôle d’arrivée et nouveau journal d’audit',
+    summary: '/rankup et /derank avec durée, un rôle donné à chaque nouveau membre, un journal d’audit enfin lisible et des remerciements de boost.',
+    body: `<ul>
+  <li><b>Bot Grades</b> : une échelle de rôles (Modérateur test → Modérateur → Administrateur…). <code>/rankup @pseudo</code> et <code>/derank @pseudo</code> font monter ou descendre d’un grade, pour toujours ou pour une durée (<code>1j</code>, <code>1d</code>, <code>12h</code>…). Voir <a href="/aide/a/bot-grades.html">Bot Grades</a>.</li>
+  <li><b>Rôle d’arrivée</b> : un rôle donné automatiquement à chaque nouveau membre. Voir <a href="/aide/a/bot-role-arrivee.html">Rôle d’arrivée</a>.</li>
+  <li><b>Journal d’audit</b> : entrées groupées par jour, phrases claires, rôles ajoutés et retirés, filtres et recherche. Voir <a href="/aide/a/journal-audit.html">Lire le journal d’audit</a>.</li>
+  <li><b>Remerciements de boost</b> : un message de remerciement dans le salon de votre choix à chaque boost. Voir <a href="/aide/a/bot-remerciements-boost.html">Remerciements de boost</a>.</li>
+  <li><b>Administration</b> : les boosts utilisés et utilisables de chaque compte.</li>
+</ul>`,
+  },
+  {
+    id: '2026-12-09-notifications-dossiers', date: '9 décembre 2026', tag: 'Android 0.1.10', title: 'Notifications au choix et dossiers de serveurs',
+    summary: 'Choisissez vos notifications par serveur, salon et message privé, et rangez vos serveurs dans des dossiers.',
+    body: `<ul>
+  <li><b>Notifications au choix</b> : pour chaque serveur, salon et message privé, <b>Tous les messages</b>, <b>Mentions uniquement</b> ou <b>Aucune</b>, avec ou sans son. Clic droit → <b>Notifications…</b>, ou la cloche en haut d’un salon. Voir <a href="/aide/a/notifications-sons.html">Notifications et sons</a>.</li>
+  <li><b>Dossiers de serveurs</b> : appui long pour déplacer un serveur, posez-le sur un autre pour créer un dossier, glissez-le hors du dossier ouvert pour l’en sortir. Voir <a href="/aide/a/dossiers-serveurs.html">Ranger ses serveurs</a>.</li>
+  <li><b>Mobile</b> : le son des nouveaux messages est de retour.</li>
+  <li><b>Android 0.1.10</b> : les réglages de notification s’appliquent aussi application fermée.</li>
+  <li><b>Thèmes CSS</b> : le <a href="/docs/css.html#classes">guide CSS</a> liste les nouvelles classes (dossiers, cloche barrée, fenêtre Notifications) et un exemple pour les colorer.</li>
+</ul>`,
+  },
+  {
+    id: '2026-12-09-studio', date: '9 décembre 2026', tag: 'PC 0.1.24 · Android 0.1.9', title: 'Nouvelle interface Studio, galerie et tri des messages',
+    summary: 'Nouveau design, non-lus bien visibles, tri des messages par type et galerie photo sur Android.',
+    body: `<ul>
+  <li><b>Nouvelle interface « Studio »</b> : design noir et blanc retravaillé, nouvelle police des titres, onglets des serveurs plus lisibles.</li>
+  <li><b>Non-lus</b> : un salon non lu a une barre à gauche, un fond éclairci, son nom en gras et un point à droite ; une mention affiche un badge rouge <b>@n</b> (salon, onglet du serveur, messages privés). Ils s’affichent tout de suite, même dans un serveur pas encore ouvert.</li>
+  <li><b>Tri des messages</b> : la loupe d’un salon propose des filtres <b>Médias, GIF, Liens, Fichiers, Vocaux, Actions, Sondages</b>, aussi dans les messages privés chiffrés.</li>
+  <li><b>Android 0.1.9</b> : le bouton <b>+</b> ouvre votre galerie (accès demandé une seule fois), avec jusqu’à 10 photos ou vidéos à la fois ; <b>Envoyer un fichier</b> dans le menu <b>…</b> ; envoi d’images plus fiable.</li>
+  <li><b>Correctifs</b> : réactions, noms de serveur trop longs qui cachaient la mention.</li>
+</ul>`,
+  },
+  {
+    id: '2026-12-08-centre-aide', date: '8 décembre 2026', tag: 'Nouveau', title: "Le centre d'aide VELOX est en ligne",
+    summary: 'Tutoriels pas à pas, documentation et notes de version, accessibles sans connexion.',
+    body: `<p>Retrouvez ici des tutoriels illustrés pour toutes les fonctionnalités (serveurs, rôles, bots, appels, flammes, 2FA, thèmes, applications), la documentation CSS et l’historique des versions. Le centre d’aide s’ouvre depuis <b>Paramètres → Centre d’aide</b> ou le menu de votre avatar.</p>`,
+  },
+  {
+    id: '2026-12-08-securite', date: '8 décembre 2026', tag: 'Sécurité', title: '17 correctifs de sécurité',
+    summary: 'Un audit complet de VELOX a été mené : 17 correctifs sont en ligne, sans action de votre part.',
+    body: `<p>Un audit de sécurité de VELOX a été réalisé et ses 17 correctifs sont déployés. Aucune action n’est nécessaire de votre côté. Principaux changements :</p>
+<ul>
+  <li><b>Double authentification</b> : une 2FA active ne peut plus être remplacée sans être désactivée (mot de passe + code), et les essais de codes sont limités par compte.</li>
+  <li><b>Salons et rôles</b> : modifier un salon ou ses permissions se vérifie dans le salon lui-même ; les menus de rôles et les récompenses du bot Niveaux ne peuvent proposer que des rôles inférieurs au vôtre, jamais un rôle de modération.</li>
+  <li><b>Vocal</b> : retrait automatique d’un salon vocal en cas d’expulsion, de bannissement ou de perte d’accès ; les permissions Parler et Vidéo sont appliquées ; la présence dans les salons privés n’est visible que de ceux qui les voient.</li>
+  <li><b>Exclusion temporaire</b> conservée si le membre quitte puis revient sur le serveur.</li>
+  <li><b>Tickets, transcriptions et signalements</b> réservés aux personnes concernées et aux membres actuels du serveur.</li>
+  <li><b>Pièces jointes chiffrées</b> et couleurs de rôle mieux contrôlées ; adresse IP des connexions mieux vérifiée derrière le proxy.</li>
+</ul>`,
+  },
+  {
+    id: '2026-12-08-pc-0-1-21', date: '8 décembre 2026', tag: 'PC 0.1.21', title: 'Micro mémorisé et appels plus rapides',
+    summary: 'Le micro choisi est retenu et n’est plus remplacé automatiquement ; les appels s’ouvrent instantanément.',
+    body: `<ul>
+  <li>Le micro choisi est retenu (par son nom si son identifiant change) et VELOX ne bascule plus de lui-même sur un autre micro.</li>
+  <li>Appels : ouverture instantanée, icône d’état de connexion, caméra plus réactive, vérification du micro en arrière-plan.</li>
+  <li>Message « a commencé un appel » avec un bouton <b>Rejoindre</b>, et retour facile dans un appel en cours.</li>
+  <li>Mentions de rôle (<code>@rôle</code>) : les membres du rôle sont notifiés, avec une couleur et une suggestion à la saisie.</li>
+  <li>Liste des membres : les rôles passent à la ligne au lieu de déborder sur le nom.</li>
+</ul>`,
+  },
+  {
+    id: '2026-12-08-themes-fond', date: '8 décembre 2026', tag: 'Web', title: "Fonds d'écran et thèmes créés par IA",
+    summary: 'Image, GIF ou vidéo en fond d’écran, et instructions pour faire écrire un thème par une IA.',
+    body: `<ul>
+  <li>Fond d’écran image, GIF ou vidéo (<code>--wallpaper</code>), envoyé depuis les paramètres, avec réglages d’assombrissement, de flou et d’opacité des panneaux.</li>
+  <li>Les variables du CSS personnalisé remplacent celles du thème choisi.</li>
+  <li>Nouvelle page <a href="/docs/ia.html">Créer un thème avec une IA</a> (Claude, ChatGPT, Gemini…).</li>
+  <li>Flammes : caméra affichée immédiatement et en plein écran sur mobile.</li>
+  <li>Messages : <b>Réagir</b> dans le menu {{i:ellipsis}}.</li>
+</ul>`,
+  },
+  {
+    id: '2026-12-08-0-1-16', date: '8 décembre 2026', tag: 'Android 0.1.8', title: 'Permissions par salon, répondre en glissant',
+    summary: 'Permissions par salon, compteur des fils en direct, réponse par glissement sur mobile.',
+    body: `<ul>
+  <li><b>Permissions par salon</b> : rendre un salon privé ou ajuster un rôle dans un seul salon.</li>
+  <li>Compteur des fils de discussion mis à jour en direct.</li>
+  <li>Sur mobile, glissez un message vers la gauche pour y répondre.</li>
+  <li>Transfert de messages et améliorations des bots.</li>
+</ul>`,
+  },
+  {
+    id: '2026-12-07-moderation', date: '7 décembre 2026', tag: 'Web', title: 'Commandes de modération et emojis',
+    summary: '/ban, /kick, /timeout, /purge ; emojis de tous vos serveurs et drapeaux ; messages programmés améliorés.',
+    body: `<ul>
+  <li>Nouvelles commandes <code>/ban</code>, <code>/unban</code>, <code>/kick</code>, <code>/timeout</code>, <code>/untimeout</code> et <code>/purge</code>, avec exclusion temporaire appliquée par le serveur.</li>
+  <li>Emojis : drapeaux et emojis de tous vos serveurs, y compris en message privé.</li>
+  <li>Bouton pour rendre une action (<code>/calin</code>, <code>/bisou</code>…) ; GIF de commandes en favoris.</li>
+  <li>Messages programmés : le texte chiffré est déchiffré à l’affichage.</li>
+  <li>Changement rapide de compte depuis le menu de l’avatar.</li>
+</ul>`,
+  },
+  {
+    id: '2026-12-07-bots', date: '7 décembre 2026', tag: 'Nouveau', title: 'Bots intégrés : niveaux, tickets et giveaways',
+    summary: 'Les serveurs peuvent activer des bots prêts à l’emploi, et le guide CSS est publié.',
+    body: `<ul>
+  <li>Bots <a href="/aide/a/bot-niveaux.html">Niveaux</a>, <a href="/aide/a/bot-tickets.html">Tickets</a> (avec transcriptions) et <a href="/aide/a/bot-giveaway.html">Giveaway</a>.</li>
+  <li>Dossier de signalement pour l’équipe de modération.</li>
+  <li>Plusieurs langues d’interface et commandes d’action (<code>/calin</code>…).</li>
+  <li>Changement de @, mentions en <code>@pseudo</code>, rôles par clic droit et depuis le profil.</li>
+  <li>Publication du <a href="/docs/css.html">guide CSS</a> et onglet <b>Mises à jour</b>.</li>
+</ul>`,
+  },
+  {
+    id: '2026-12-07-appels', date: '7 décembre 2026', tag: 'Web', title: 'Appels plein écran et volume par personne',
+    summary: 'Appels plein écran et fenêtre flottante, volume de 0 à 400 % par personne, favoris de GIF.',
+    body: `<ul>
+  <li>Appels en plein écran et en fenêtre flottante, appels croisés et anti-écho.</li>
+  <li>Volume réglable par personne, de 0 à 400 %.</li>
+  <li>Option pour masquer le contenu des notifications.</li>
+  <li>GIF favoris, y compris en conversation chiffrée (liste chiffrée pour vous seul).</li>
+  <li>Profils personnalisés.</li>
+</ul>`,
+  },
+  {
+    id: '2026-12-07-lancement', date: '7 décembre 2026', tag: 'Lancement', title: 'Bienvenue sur VELOX',
+    summary: 'Lancement de VELOX : site web, application Windows et application Android.',
+    body: `<p>VELOX ouvre ses portes : serveurs, salons, rôles, messages privés chiffrés de bout en bout, appels vocaux et vidéo, réactions, et des applications pour Windows et Android. Bienvenue !</p>`,
+  },
+];

@@ -1,0 +1,142 @@
+package org.velox.app
+
+import android.content.Context
+import android.webkit.JavascriptInterface
+
+/**
+ * Pont minimal exposé au client Web sous le nom `VeloxAndroid`.
+ * Volontairement restreint : pas de contacts ni de données de l'appareil ; les photos et vidéos
+ * seulement après l'autorisation Android (galerie du bouton « + »).
+ */
+class VeloxBridge(private val context: Context) {
+
+    companion object {
+        @Volatile
+        var foreground: Boolean = false
+
+        /** Appel vocal/vidéo en cours dans le client Web : active la fenêtre flottante (PiP). */
+        @Volatile
+        var inCall: Boolean = false
+    }
+
+    @JavascriptInterface
+    fun notify(title: String, body: String, channelId: Long, serverId: Long) {
+        // Application en arrière-plan avec le service connecté : c'est lui qui notifie (pas de doublon).
+        if (!foreground && PushService.connected) return
+        Notifications.show(context, title.take(80), body.take(240), channelId, serverId)
+    }
+
+    /** Comme notify, sans son ni vibration (salon ou MP réglé « sans son »). */
+    @JavascriptInterface
+    fun notifySilent(title: String, body: String, channelId: Long, serverId: Long) {
+        if (!foreground && PushService.connected) return
+        Notifications.show(context, title.take(80), body.take(240), channelId, serverId, silent = true)
+    }
+
+    /** Jeton de session confié au service d'arrière-plan (stockage privé de l'application). */
+    @JavascriptInterface
+    fun setSession(token: String) {
+        if (token.length in 16..512) PushService.saveSession(context, token)
+    }
+
+    /** Déconnexion : on oublie le jeton et on coupe la connexion d'arrière-plan. */
+    @JavascriptInterface
+    fun clearSession() {
+        VeloxWidget.clear(context.applicationContext)
+        PushService.saveSession(context, null)
+        MessageKeys.clear(context.applicationContext)
+        PushService.stop(context)
+    }
+
+    /** De quoi afficher le contenu des messages chiffrés dans les notifications (voir MessageKeys). */
+    @JavascriptInterface
+    fun setContactKeys(json: String) {
+        if (json.length <= 2_000_000) MessageKeys.save(context.applicationContext, json)
+    }
+
+    @JavascriptInterface
+    fun setBackground(enabled: Boolean) {
+        PushService.setEnabled(context.applicationContext, enabled)
+    }
+
+    @JavascriptInterface
+    fun setInCall(active: Boolean) {
+        inCall = active
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            CallAudio.set(context.applicationContext, active)
+            if (active) CallService.start(context.applicationContext) else CallService.stop(context.applicationContext)
+        }
+    }
+
+    /** Widget d'écran d'accueil : non-lus et flammes du jour (JSON calculé par l'interface). */
+    @JavascriptInterface
+    fun setWidgetData(json: String) {
+        VeloxWidget.save(context.applicationContext, json)
+    }
+
+    @JavascriptInterface
+    fun version(): String = BuildConfig.VERSION_NAME
+
+    /** Galerie intégrée : "granted", "partial" ou "denied". */
+    @JavascriptInterface
+    fun galleryStatus(): String = Gallery.status(context)
+
+    /** Demande l'accès aux photos ; la réponse arrive dans window.__veloxGallery(statut). */
+    @JavascriptInterface
+    fun requestGallery() { (context as? MainActivity)?.requestGallery() }
+
+    /** Photos et vidéos récentes (JSON), miniatures sur /__gallery/thumb/<clé>, fichier sur /__gallery/file/<clé>. */
+    @JavascriptInterface
+    fun galleryList(offset: Int, limit: Int): String = Gallery.list(context, offset, limit)
+
+    /** Ouvre un lien https (téléchargement de mise à jour) dans le navigateur du téléphone. */
+    @JavascriptInterface
+    fun openUrl(url: String) {
+        val uri = android.net.Uri.parse(url)
+        if (uri.scheme != "https") return
+        val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, uri).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+        runCatching { context.startActivity(intent) }
+    }
+
+    /** Télécharge la nouvelle version de l'application et ouvre la confirmation d'Android. */
+    @JavascriptInterface
+    fun installUpdate(url: String) = AppUpdate.install(context, url)
+
+    @JavascriptInterface
+    fun isForeground(): Boolean = foreground
+
+    /**
+     * Enregistre un fichier reçu (déjà déchiffré par le client Web) dans « Téléchargements ».
+     * Le WebView ne sait pas télécharger les adresses blob: des pièces jointes chiffrées.
+     * Renvoie true si l'enregistrement a réussi.
+     */
+    @JavascriptInterface
+    fun saveFile(name: String, mime: String, base64: String): Boolean {
+        val safeName = name.replace(Regex("[\\\\/:*?\"<>|\\p{Cntrl}]"), "_").take(120).ifBlank { "fichier" }
+        val type = mime.ifBlank { "application/octet-stream" }
+        return runCatching {
+            val bytes = android.util.Base64.decode(base64, android.util.Base64.DEFAULT)
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+                val values = android.content.ContentValues().apply {
+                    put(android.provider.MediaStore.Downloads.DISPLAY_NAME, safeName)
+                    put(android.provider.MediaStore.Downloads.MIME_TYPE, type)
+                    put(android.provider.MediaStore.Downloads.IS_PENDING, 1)
+                }
+                val resolver = context.contentResolver
+                val uri = resolver.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: error("insertion refusée")
+                resolver.openOutputStream(uri)?.use { it.write(bytes) } ?: error("écriture impossible")
+                values.clear()
+                values.put(android.provider.MediaStore.Downloads.IS_PENDING, 0)
+                resolver.update(uri, values, null, null)
+            } else {
+                // Android 8 et 9 : dossier Téléchargements propre à l'application (aucune permission requise).
+                val dir = context.getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS) ?: error("stockage indisponible")
+                java.io.File(dir, safeName).writeBytes(bytes)
+            }
+            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                android.widget.Toast.makeText(context, "$safeName enregistré dans Téléchargements", android.widget.Toast.LENGTH_SHORT).show()
+            }
+            true
+        }.getOrDefault(false)
+    }
+}

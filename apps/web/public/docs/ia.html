@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VELOX — Créer un thème avec une IA (Claude, ChatGPT, Gemini…)</title>
+<style>
+  :root { --bg: #000; --bg2: #0a0a0a; --bg3: #161616; --text: #ededed; --muted: #8f8f8f; --border: #222; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 'Inter', 'Segoe UI', system-ui, sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 48px 20px 96px; }
+  h1 { font-size: 34px; margin: 0 0 6px; letter-spacing: -.02em; }
+  h2 { font-size: 22px; margin: 48px 0 10px; padding-top: 12px; border-top: 1px solid var(--border); }
+  h3 { font-size: 17px; margin: 26px 0 6px; }
+  p, li { color: #cfcfcf; }
+  a { color: #fff; }
+  .lead { color: var(--muted); font-size: 18px; margin: 0 0 24px; }
+  code { font-family: 'Cascadia Code', 'JetBrains Mono', Consolas, monospace; font-size: 14px; background: var(--bg3); padding: 2px 6px; border-radius: 4px; }
+  pre { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; overflow-x: auto; white-space: pre-wrap; }
+  pre code { background: none; padding: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 15px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; }
+  .note { border: 1px solid var(--border); border-left: 3px solid #fff; border-radius: 8px; padding: 10px 14px; background: var(--bg2); }
+  nav.toc { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; }
+  .back { display: inline-block; margin-bottom: 28px; color: var(--muted); text-decoration: none; }
+  .files { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; margin: 14px 0; }
+  .file { display: block; border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; background: var(--bg2); text-decoration: none; }
+  .file:hover { border-color: #555; }
+  .file b { display: block; color: #fff; }
+  .file small { color: var(--muted); }
+  .tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 99px; border: 1px solid var(--border); color: var(--muted); }
+  .tag.free { color: #000; background: #fff; border-color: #fff; }
+  .copy { margin: 6px 0 0; font: inherit; font-size: 14px; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg3); color: #fff; cursor: pointer; }
+  .copy:hover { border-color: #555; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="/docs/css.html">← Guide des thèmes CSS</a> <a class="back" href="/aide/" style="margin-left:14px">Centre d'aide</a>
+  <h1>Créer un thème avec une IA</h1>
+  <p class="lead">Décrivez l'ambiance que vous voulez, l'IA écrit le CSS, vous le collez dans VELOX. Ce guide fournit des « skills » et des instructions prêtes à l'emploi pour Claude, Claude Code, ChatGPT, Gemini et les autres assistants, en version gratuite comme payante.</p>
+  <nav class="toc">
+    <a href="#depot">Dépôt GitHub</a><a href="#fichiers">Les fichiers</a><a href="#offres">Gratuit ou payant ?</a><a href="#claude">Claude</a><a href="#claude-code">Claude Code</a>
+    <a href="#chatgpt">ChatGPT</a><a href="#gemini">Gemini</a><a href="#autres">Autres IA</a><a href="#demander">Bien demander</a><a href="#installer">Installer et partager</a>
+  </nav>
+
+  <h2 id="depot">Le plus simple : le dépôt GitHub</h2>
+  <p>Tout est aussi sur <a href="https://github.com/feelsmanvt/skills-css-velox" target="_blank" rel="noopener noreferrer"><b>github.com/feelsmanvt/skills-css-velox</b></a>. Si votre IA est un agent (Claude Code, Codex, Gemini CLI…) ou peut ouvrir des liens, demandez-lui simplement d'aller le chercher :</p>
+<pre><code># Claude Code
+Installe le skill velox-theme depuis https://github.com/feelsmanvt/skills-css-velox
+(copie skills/velox-theme/SKILL.md dans ~/.claude/skills/velox-theme/), puis crée-moi un thème VELOX néon cyberpunk.
+
+# Codex CLI, Gemini CLI et autres agents
+Clone https://github.com/feelsmanvt/skills-css-velox, lis AGENTS.md, puis crée-moi un thème VELOX café cosy dans cafe.css.
+
+# Claude, ChatGPT, Gemini… avec accès internet
+Lis https://raw.githubusercontent.com/feelsmanvt/skills-css-velox/main/instructions/instructions-velox-theme.md
+et suis ces règles pour me créer un thème VELOX pastel.</code></pre>
+
+  <h2 id="fichiers">1. Les fichiers à télécharger</h2>
+  <p>Ils contiennent tout ce qu'une IA doit savoir sur VELOX : les variables de couleur, les classes de l'interface, les règles à respecter et quatre exemples (couleurs, panneau animé, fond vidéo, écrans récents).</p>
+  <p class="note"><b>Mis à jour le 24 décembre 2026</b> : boîte de réception, sondages, projets, notes, traduction, messages vocaux, discussions et emojis sur téléphone. Si vous aviez déjà installé le skill ou collé les instructions, reprenez les fichiers ci-dessous.</p>
+  <div class="files">
+    <a class="file" href="/docs/ia/velox-theme-skill.zip" download><b>velox-theme-skill.zip</b><small>Skill pour Claude (site, app PC/Mac/mobile)</small></a>
+    <a class="file" href="/docs/ia/velox-theme/SKILL.md" download><b>SKILL.md</b><small>Le même skill, pour Claude Code</small></a>
+    <a class="file" href="/docs/ia/instructions-velox-theme.md" download><b>instructions-velox-theme.md</b><small>Instructions pour un Projet ChatGPT ou Claude, un Gem Gemini…</small></a>
+    <a class="file" href="/docs/ia/AGENTS.md" download><b>AGENTS.md</b><small>Pour Codex CLI et les outils qui lisent AGENTS.md</small></a>
+    <a class="file" href="/docs/ia/GEMINI.md" download><b>GEMINI.md</b><small>Pour Gemini CLI</small></a>
+    <a class="file" href="/docs/ia/prompt-rapide.txt" download><b>prompt-rapide.txt</b><small>Un seul message à coller, dans n'importe quelle IA</small></a>
+  </div>
+
+  <h2 id="offres">2. Gratuit ou payant ?</h2>
+  <p>Toutes les IA marchent avec le <b>prompt rapide</b>, même en version gratuite. Les offres plus complètes permettent d'enregistrer les instructions une fois pour toutes.</p>
+  <table>
+    <tr><th>Service</th><th>Version gratuite</th><th>Version payante</th></tr>
+    <tr><td><b>Claude</b> (claude.ai, apps)</td><td><span class="tag free">Gratuit</span> Skill à importer (zip), ou prompt rapide</td><td>Skill, et Projet avec les instructions</td></tr>
+    <tr><td><b>Claude Code</b> (terminal, éditeur)</td><td>—</td><td>Skill <code>SKILL.md</code> dans un dossier <code>skills</code> (abonnement Claude ou clé API)</td></tr>
+    <tr><td><b>ChatGPT</b></td><td><span class="tag free">Gratuit</span> Projet avec les instructions, ou prompt rapide</td><td>Projet (plus de fichiers par projet). Codex CLI avec <code>AGENTS.md</code></td></tr>
+    <tr><td><b>Gemini</b></td><td><span class="tag free">Gratuit</span> Gem personnalisé, Gemini CLI avec <code>GEMINI.md</code></td><td>Les mêmes, avec des modèles plus puissants</td></tr>
+    <tr><td><b>Autres</b> (Le Chat, Copilot, DeepSeek…)</td><td><span class="tag free">Gratuit</span> prompt rapide ou instructions collées au début</td><td>Agents / instructions personnalisées selon le service</td></tr>
+  </table>
+  <p class="note">Les offres changent souvent : ce tableau reflète ce qui était proposé en décembre 2026. En cas de doute, le <b>prompt rapide</b> fonctionne toujours.</p>
+
+  <h2 id="claude">3. Claude (site, app PC, Mac, mobile)</h2>
+  <h3>Avec le skill <span class="tag free">Gratuit et payant</span></h3>
+  <ol>
+    <li>Téléchargez <a href="/docs/ia/velox-theme-skill.zip" download>velox-theme-skill.zip</a> (ne le décompressez pas).</li>
+    <li>Sur <b>claude.ai</b>, ouvrez <b>Paramètres → Capacités</b> et activez <b>Exécution de code et création de fichiers</b> : les skills en ont besoin.</li>
+    <li>Ouvrez la page des <b>Skills</b> (<b>Personnaliser → Skills</b> ou <b>Paramètres → Capacités</b> selon la version), cliquez sur <b>+</b> puis <b>Importer un skill</b>, et choisissez le zip.</li>
+    <li>Activez le skill <b>velox-theme</b>. Dans une nouvelle conversation, écrivez simplement : <i>« Crée-moi un thème VELOX rétro années 80 »</i>. Claude utilise le skill tout seul.</li>
+  </ol>
+  <h3>Avec un Projet <span class="tag">Selon l'offre</span></h3>
+  <p>Créez un Projet « Thèmes VELOX », collez le contenu de <a href="/docs/ia/instructions-velox-theme.md" download>instructions-velox-theme.md</a> dans ses instructions, puis discutez dedans.</p>
+
+  <h2 id="claude-code">4. Claude Code <span class="tag">Payant</span></h2>
+  <p>Claude Code charge les skills depuis un dossier <code>skills</code>. Placez le fichier <a href="/docs/ia/velox-theme/SKILL.md" download>SKILL.md</a> ici :</p>
+<pre><code># Pour tous vos projets
+~/.claude/skills/velox-theme/SKILL.md
+
+# Ou pour un seul projet
+.claude/skills/velox-theme/SKILL.md</code></pre>
+  <p>Sous Windows, <code>~</code> correspond à <code>C:\Users\VotreNom</code>. Relancez Claude Code puis demandez : <i>« Fais un thème VELOX inspiré de la forêt, enregistre-le dans foret.css »</i>. Vous pouvez aussi taper <code>/velox-theme</code> pour l'appeler directement.</p>
+
+  <h2 id="chatgpt">5. ChatGPT</h2>
+  <h3>Avec un Projet <span class="tag free">Gratuit et payant</span></h3>
+  <ol>
+    <li>Dans la barre latérale, cliquez sur <b>Nouveau projet</b> et nommez-le « Thèmes VELOX ».</li>
+    <li>Ouvrez les <b>paramètres du projet</b> → <b>Instructions</b> et collez le contenu de <a href="/docs/ia/instructions-velox-theme.md" download>instructions-velox-theme.md</a> (ou ajoutez le fichier dans les fichiers du projet).</li>
+    <li>Discutez dans le projet : <i>« Thème pastel, bulles de messages arrondies »</i>.</li>
+  </ol>
+  <h3>Sans projet <span class="tag free">Gratuit</span></h3>
+  <p>Collez le <a href="#prompt">prompt rapide</a> au début de la conversation, en complétant la dernière ligne.</p>
+  <h3>Codex CLI <span class="tag">Payant</span></h3>
+  <p>Placez <a href="/docs/ia/AGENTS.md" download>AGENTS.md</a> à la racine du dossier où vous travaillez : Codex le lit automatiquement.</p>
+  <p class="note">Les GPT personnalisés ne peuvent plus être créés sur les comptes personnels d'après l'aide d'OpenAI : utilisez un Projet, il fait la même chose.</p>
+
+  <h2 id="gemini">6. Gemini</h2>
+  <h3>Avec un Gem <span class="tag free">Gratuit et payant</span></h3>
+  <ol>
+    <li>Sur <b>gemini.google.com</b> (depuis un ordinateur), cliquez sur <b>Explorer les Gems</b> puis <b>Nouveau Gem</b>.</li>
+    <li>Nommez-le « Thèmes VELOX » et collez le contenu de <a href="/docs/ia/instructions-velox-theme.md" download>instructions-velox-theme.md</a> dans les <b>Instructions</b>.</li>
+    <li>Enregistrez : le Gem est ensuite disponible aussi sur l'app mobile.</li>
+  </ol>
+  <h3>Gemini CLI <span class="tag free">Gratuit</span></h3>
+  <p>Placez <a href="/docs/ia/GEMINI.md" download>GEMINI.md</a> à la racine du dossier où vous lancez <code>gemini</code> : il est chargé automatiquement.</p>
+
+  <h2 id="autres">7. Autres IA (Le Chat, Copilot, DeepSeek…) <span class="tag free">Gratuit</span></h2>
+  <p>Collez le prompt rapide, ou le fichier d'instructions complet en premier message, puis décrivez votre thème. Si le service propose des « instructions personnalisées » ou des « agents », collez-y les instructions pour ne plus avoir à le refaire.</p>
+  <h3 id="prompt">Le prompt rapide</h3>
+<pre id="prompt-text"><code>Écris un thème CSS pour la messagerie VELOX (il se colle dans Paramètres → Mode Développeur → CSS personnalisé).
+Règles :
+- Commence par les variables dans :root : --bg (fond), --bg2 (panneaux), --bg3 (champs, code), --text, --muted, --accent, --accent-fg (texte sur l'accent), --danger, --ok, --warn, --radius, --font, --sidebar-w. Pour la forme : --chamfer (coins coupés, 0px = droits), --pattern (motif de fond, none), --active-bg / --active-fg (élément actif), --bubble-bg, --bubble-own-bg / --bubble-own-fg (bulles), --own-dir: row et --own-align: flex-start (ses messages à gauche), --chan-prefix (numéros des salons, "" pour masquer), --font-display (titres).
+- Ensuite seulement, si besoin, des règles sur ces classes : .server-rail (onglets des serveurs en haut sur PC), .rail-btn, .rail-btn.active, .sidebar, .chan, .chan.active, .chat-head, .messages, .msg, .msg.own, .msg-head, .msg-content, .mention, .mention.me, .reactions, .codeblock, .composer, .right-panel, .rp-head, .rp-body, .side-title, .member, .member.offline, .member-info, .user-bar, .modal, .profile-card, .avatar.
+- Écrans récents, facultatif : --vx-card-bg / --vx-card-radius (sondages, messages programmés), --vx-inbox-row-bg / --vx-inbox-dot (boîte de réception), --vx-project-col-bg / --vx-project-card-bg (tableau de projet), --vx-voice-bg (message vocal), --vx-translation-line (traduction), --vx-dock-bg (emojis sur téléphone), --vx-thread-w (largeur des discussions). Sans réglage, ils suivent les couleurs de base.
+- Effets au survol de la souris : dans @media (min-width: 901px) and (hover: hover) { … } (PC uniquement).
+- Si tu espaces les messages, garde serrés les messages groupés (.msg.grouped = même personne à la suite).
+- Fond d'écran (image, GIF, vidéo) : uniquement avec :root { --wallpaper: url("…"); --wallpaper-dim: 0.45; --panel-opacity: 0.55; } (sans adresse, me dire d'utiliser Paramètres → Mode Développeur → Fond d'écran).
+- Pas de polices externes, contraste lisible, aucun display:none sur les boutons ou la navigation.
+- Réponds avec un seul bloc css commenté, puis une phrase qui décrit le thème.
+Le thème que je veux : </code></pre>
+  <button class="copy" onclick="navigator.clipboard.writeText(document.querySelector('#prompt-text').innerText).then(() => this.textContent = 'Copié !')">Copier le prompt</button>
+
+  <h2 id="demander">8. Bien demander</h2>
+  <ul>
+    <li><b>Une ambiance</b> plutôt qu'une liste de couleurs : <i>« café cosy, tons bruns et crème »</i>, <i>« néon cyberpunk »</i>, <i>« minimal blanc cassé »</i>.</li>
+    <li><b>Une idée originale</b> : <i>« le panneau des membres se replie et s'ouvre au survol »</i>, <i>« les messages apparaissent comme des bulles de BD »</i>, <i>« l'avatar tourne quand je passe la souris »</i>.</li>
+    <li><b>Un écran précis</b> : <i>« des colonnes de projet colorées »</i>, <i>« des messages vocaux arrondis »</i>, <i>« des sondages façon cartes »</i>.</li>
+    <li><b>PC ou partout</b> : précisez si les effets au survol doivent rester réservés au PC.</li>
+    <li><b>Corrigez ensemble</b> : <i>« le texte gris est trop pâle »</i>, <i>« garde les couleurs mais enlève l'animation »</i>. L'IA reprend son thème.</li>
+  </ul>
+
+  <h2 id="installer">9. Installer et partager</h2>
+  <ol>
+    <li>Copiez le bloc CSS donné par l'IA.</li>
+    <li>Dans VELOX : <b>Paramètres → Mode Développeur</b> (activez-le) → collez dans <b>CSS personnalisé</b> → <b>Appliquer</b>.</li>
+    <li>Un souci ? <b>Réinitialiser</b>, ou désactivez le Mode Développeur pour retrouver l'apparence d'origine.</li>
+    <li>Fier du résultat ? Partagez-le dans <b>#thèmes-css</b> sur le serveur officiel : nom, capture et code. Un fil s'ouvre automatiquement pour les retours.</li>
+  </ol>
+  <p class="note">Pour tout comprendre aux variables et aux classes, voir le <a href="/docs/css.html">guide des thèmes CSS</a>.</p>
+</main>
+</body>
+</html>

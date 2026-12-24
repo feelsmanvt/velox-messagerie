@@ -1,0 +1,78 @@
+import { useEffect, useState } from 'react';
+import Auth, { UnlockKeys } from './components/Auth';
+import Shell from './components/Shell';
+import UpdatePrompt from './components/UpdatePrompt';
+import Welcome from './components/Welcome';
+import { Spinner } from './components/ui';
+import { api } from './lib/api';
+import { bindPhase, boot } from './lib/session';
+import { settings, updateSettings } from './lib/settings';
+import { setS, useStore } from './lib/store';
+import { confirmInterface } from './lib/update';
+
+export default function App() {
+  const [phase, setPhase] = useState<'loading' | 'auth' | 'app'>('loading');
+  const e2eeLocked = useStore((s) => s.e2eeLocked);
+  const maintenance = useStore((s) => s.maintenance);
+  const me = useStore((s) => s.me);
+
+  useEffect(() => {
+    bindPhase(setPhase);
+    void boot();
+  }, []);
+
+  useEffect(() => {
+    if (phase !== 'loading') confirmInterface();
+  }, [phase]);
+
+  // Mode confidentialité : Ctrl+Maj+P masque instantanément les contenus sensibles.
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'p') {
+        e.preventDefault();
+        void updateSettings({ privacyMode: !settings().privacyMode });
+      }
+    };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  }, []);
+
+  if (phase === 'loading')
+    return (
+      <div className="splash">
+        <img src="/favicon.svg" width={64} height={64} alt="" />
+        <Spinner />
+      </div>
+    );
+  if (phase === 'auth') return <Auth onAuthed={() => void boot()} />;
+  if (maintenance?.enabled && !me?.is_owner) return <Maintenance message={maintenance.message} />;
+  return (
+    <>
+      <Shell />
+      <Welcome />
+      <UpdatePrompt />
+      {e2eeLocked && <UnlockKeys onDone={() => setS({ e2eeLocked: false })} />}
+    </>
+  );
+}
+
+function Maintenance({ message }: { message: string }) {
+  useEffect(() => {
+    const t = setInterval(async () => {
+      const c = await api('/config').catch(() => null);
+      if (c && !c.maintenance.enabled) {
+        setS({ maintenance: c.maintenance });
+        location.reload();
+      }
+    }, 15000);
+    return () => clearInterval(t);
+  }, []);
+  return (
+    <div className="splash maintenance">
+      <div className="maint-icon">🛠️</div>
+      <h1>Maintenance en cours</h1>
+      <p>{message || 'VELOX revient très vite. Merci de votre patience !'}</p>
+      <Spinner />
+    </div>
+  );
+}

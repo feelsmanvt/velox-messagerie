@@ -1,0 +1,48 @@
+import { Component, StrictMode, type ReactNode } from 'react';
+import { createRoot } from 'react-dom/client';
+import App from './App';
+import { installConsoleCapture } from './lib/devtools';
+import { applyDiscordPresence } from './lib/settings';
+import '@fontsource-variable/inter';
+import '@fontsource-variable/space-grotesk';
+import './styles.css';
+
+installConsoleCapture();
+// Application Windows : présence Discord coupée tout de suite si l'utilisateur l'a désactivée.
+applyDiscordPresence();
+// Certains WebView (app PC) se déclarent « sans survol » même avec une souris : on détecte la vraie souris.
+const pointerKind = (e: PointerEvent) => document.documentElement.classList.toggle('mouse', e.pointerType === 'mouse');
+window.addEventListener('pointermove', pointerKind, { passive: true });
+window.addEventListener('pointerdown', pointerKind, { passive: true });
+/** Dernier garde-fou : une erreur d'affichage non rattrapée ailleurs ne laisse jamais un écran vide
+ *  (ou le seul fond d'écran) ; on propose de recharger l'application. */
+class AppCrash extends Component<{ children: ReactNode }, { error: Error | null }> {
+  state = { error: null as Error | null };
+  static getDerivedStateFromError(error: Error) {
+    return { error };
+  }
+  componentDidCatch(error: Error) {
+    console.error("Erreur d'affichage de l'application", error);
+  }
+  render() {
+    if (!this.state.error) return this.props.children;
+    return (
+      <div className="app-crash" role="alert">
+        <b>VELOX a rencontré une erreur d'affichage.</b>
+        <small>{this.state.error.message}</small>
+        <div className="row">
+          <button onClick={() => this.setState({ error: null })}>Réessayer</button>
+          <button className="primary" onClick={() => location.reload()}>Recharger</button>
+        </div>
+      </div>
+    );
+  }
+}
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <AppCrash>
+      <App />
+    </AppCrash>
+  </StrictMode>,
+);

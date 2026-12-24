@@ -1,0 +1,940 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-24T01:10:51Z"
+ },
+ "title": "VELOX : sondages et projets",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [
+  {
+   "id": "nouveautes",
+   "name": "Nouveautés"
+  },
+  {
+   "id": "maj",
+   "name": "Mise à jour"
+  },
+  {
+   "id": "messages",
+   "name": "Compte et messages"
+  },
+  {
+   "id": "serveurs",
+   "name": "Serveurs"
+  },
+  {
+   "id": "vocal",
+   "name": "Vocal et modération"
+  },
+  {
+   "id": "parametres",
+   "name": "Paramètres"
+  },
+  {
+   "id": "telephone",
+   "name": "Téléphone"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "title": "Sondage dans un salon",
+   "is_interactive": true
+  },
+  "SondageCreer.dc.html": {
+   "x": 1360,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "title": "Créer un sondage",
+   "is_interactive": true
+  },
+  "SondageEtats.dc.html": {
+   "x": 2720,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "title": "Résultats cachés et sondage fermé",
+   "is_interactive": true
+  },
+  "ProjetKanban.dc.html": {
+   "x": 0,
+   "y": 1340,
+   "w": 1280,
+   "h": 800,
+   "title": "Salon de projet : Kanban",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "ProjetTache.dc.html": {
+   "x": 1360,
+   "y": 1340,
+   "w": 1280,
+   "h": 800,
+   "title": "Détail d'une tâche",
+   "is_interactive": true
+  },
+  "ProjetTelephone.dc.html": {
+   "x": 2720,
+   "y": 1340,
+   "w": 390,
+   "h": 844,
+   "title": "Projet sur téléphone",
+   "is_interactive": true
+  },
+  "BoiteReception.dc.html": {
+   "x": 0,
+   "y": 2724,
+   "w": 1280,
+   "h": 800,
+   "title": "Boîte de réception",
+   "is_interactive": true
+  },
+  "MessagesDifferes.dc.html": {
+   "x": 1360,
+   "y": 2724,
+   "w": 1280,
+   "h": 800,
+   "title": "Messages programmés, modifiables",
+   "is_interactive": true
+  },
+  "Traduction.dc.html": {
+   "x": 2720,
+   "y": 2724,
+   "w": 1280,
+   "h": 800,
+   "title": "Traduction à la demande",
+   "is_interactive": true
+  },
+  "DiscussionTemporaire.dc.html": {
+   "x": 4080,
+   "y": 2724,
+   "w": 1280,
+   "h": 800,
+   "title": "Discussion temporaire",
+   "is_interactive": true
+  },
+  "TranscriptionVocale.dc.html": {
+   "x": 0,
+   "y": 3644,
+   "w": 1280,
+   "h": 800,
+   "title": "Message vocal en texte",
+   "is_interactive": true
+  },
+  "ClavierEmojis.dc.html": {
+   "x": 1360,
+   "y": 3644,
+   "w": 390,
+   "h": 844,
+   "title": "Emojis à la place du clavier (téléphone)",
+   "is_interactive": true
+  },
+  "Connexion.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "title": "Connexion et inscription",
+   "is_interactive": true,
+   "page": "messages"
+  },
+  "Inscription.dc.html": {
+   "x": 1360,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "title": "Inscription",
+   "page": "messages"
+  },
+  "CodeEmail.dc.html": {
+   "x": 2720,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "title": "Code reçu par e-mail",
+   "page": "messages"
+  },
+  "ChoixApparence.dc.html": {
+   "x": 4080,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "title": "Choisir son apparence à l'inscription",
+   "page": "messages"
+  },
+  "Deverrouiller.dc.html": {
+   "x": 0,
+   "y": 920,
+   "w": 1280,
+   "h": 800,
+   "title": "Déverrouiller ses conversations",
+   "page": "messages"
+  },
+  "AccueilAmis.dc.html": {
+   "x": 1360,
+   "y": 920,
+   "w": 1280,
+   "h": 800,
+   "title": "Accueil et amis",
+   "is_interactive": true,
+   "page": "messages"
+  },
+  "AllerA.dc.html": {
+   "x": 2720,
+   "y": 920,
+   "w": 1280,
+   "h": 800,
+   "title": "Aller à un salon ou une personne",
+   "page": "messages"
+  },
+  "NouveauGroupe.dc.html": {
+   "x": 4080,
+   "y": 920,
+   "w": 1280,
+   "h": 800,
+   "title": "Nouvelle conversation",
+   "is_interactive": true,
+   "page": "messages"
+  },
+  "SalonTextuel.dc.html": {
+   "x": 0,
+   "y": 2260,
+   "w": 1280,
+   "h": 800,
+   "title": "Salon textuel",
+   "is_interactive": true,
+   "page": "messages"
+  },
+  "MessagePrive.dc.html": {
+   "x": 1360,
+   "y": 2260,
+   "w": 1280,
+   "h": 800,
+   "title": "Message privé et flamme",
+   "is_interactive": true,
+   "page": "messages"
+  },
+  "MenuMessage.dc.html": {
+   "x": 2720,
+   "y": 2260,
+   "w": 1280,
+   "h": 800,
+   "title": "Menu d'un message",
+   "page": "messages"
+  },
+  "RechercheGlobale.dc.html": {
+   "x": 4080,
+   "y": 2260,
+   "w": 1280,
+   "h": 800,
+   "title": "Rechercher partout",
+   "is_interactive": true,
+   "page": "messages"
+  },
+  "Transferer.dc.html": {
+   "x": 0,
+   "y": 3180,
+   "w": 1280,
+   "h": 800,
+   "title": "Transférer un message",
+   "page": "messages"
+  },
+  "Rappel.dc.html": {
+   "x": 1360,
+   "y": 3180,
+   "w": 1280,
+   "h": 800,
+   "title": "Me le rappeler",
+   "is_interactive": true,
+   "page": "messages"
+  },
+  "LienDangereux.dc.html": {
+   "x": 2720,
+   "y": 3180,
+   "w": 1280,
+   "h": 800,
+   "title": "Alerte sur un lien",
+   "page": "messages"
+  },
+  "CreerServeur.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "title": "Créer ou rejoindre un serveur",
+   "is_interactive": true,
+   "page": "serveurs"
+  },
+  "Decouvrir.dc.html": {
+   "x": 1360,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "title": "Découvrir des serveurs",
+   "is_interactive": true,
+   "page": "serveurs"
+  },
+  "CreerSalon.dc.html": {
+   "x": 2720,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "title": "Créer un salon",
+   "is_interactive": true,
+   "page": "serveurs"
+  },
+  "PermissionsSalon.dc.html": {
+   "x": 0,
+   "y": 920,
+   "w": 1280,
+   "h": 800,
+   "title": "Permissions du salon",
+   "is_interactive": true,
+   "page": "serveurs"
+  },
+  "NotesEditeur.dc.html": {
+   "x": 1360,
+   "y": 920,
+   "w": 1280,
+   "h": 800,
+   "title": "Salon de notes",
+   "is_interactive": true,
+   "page": "serveurs"
+  },
+  "Inviter.dc.html": {
+   "x": 2720,
+   "y": 920,
+   "w": 1280,
+   "h": 800,
+   "title": "Inviter des amis",
+   "page": "serveurs"
+  },
+  "ServeurGeneral.dc.html": {
+   "x": 0,
+   "y": 2260,
+   "w": 1280,
+   "h": 800,
+   "title": "Vue d'ensemble",
+   "is_interactive": true,
+   "page": "serveurs"
+  },
+  "ServeurStats.dc.html": {
+   "x": 1360,
+   "y": 2260,
+   "w": 1280,
+   "h": 800,
+   "title": "Statistiques",
+   "page": "serveurs"
+  },
+  "ServeurBoost.dc.html": {
+   "x": 2720,
+   "y": 2260,
+   "w": 1280,
+   "h": 800,
+   "title": "Boost du serveur",
+   "is_interactive": true,
+   "page": "serveurs"
+  },
+  "ServeurRoles.dc.html": {
+   "x": 4080,
+   "y": 2260,
+   "w": 1280,
+   "h": 800,
+   "title": "Rôles",
+   "is_interactive": true,
+   "page": "serveurs"
+  },
+  "ServeurMembres.dc.html": {
+   "x": 0,
+   "y": 3180,
+   "w": 1280,
+   "h": 800,
+   "title": "Membres et sanctions",
+   "page": "serveurs"
+  },
+  "ServeurEmojis.dc.html": {
+   "x": 1360,
+   "y": 3180,
+   "w": 1280,
+   "h": 800,
+   "title": "Emojis, autocollants et sons",
+   "page": "serveurs"
+  },
+  "ServeurIntegrations.dc.html": {
+   "x": 2720,
+   "y": 3180,
+   "w": 1280,
+   "h": 800,
+   "title": "Webhooks et flux",
+   "is_interactive": true,
+   "page": "serveurs"
+  },
+  "ServeurAutoMod.dc.html": {
+   "x": 4080,
+   "y": 3180,
+   "w": 1280,
+   "h": 800,
+   "title": "Bots intégrés et AutoMod",
+   "is_interactive": true,
+   "page": "serveurs"
+  },
+  "ServeurAudit.dc.html": {
+   "x": 0,
+   "y": 4100,
+   "w": 1280,
+   "h": 800,
+   "title": "Journal d'audit",
+   "is_interactive": true,
+   "page": "serveurs"
+  },
+  "ImportDiscord.dc.html": {
+   "x": 1360,
+   "y": 4100,
+   "w": 1280,
+   "h": 800,
+   "title": "Importer un serveur Discord",
+   "page": "serveurs"
+  },
+  "SalonVocal.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "title": "Salon vocal",
+   "is_interactive": true,
+   "page": "vocal"
+  },
+  "PartageEcran.dc.html": {
+   "x": 1360,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "title": "Partager son écran",
+   "is_interactive": true,
+   "page": "vocal"
+  },
+  "Scene.dc.html": {
+   "x": 2720,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "title": "Scène de conférence",
+   "is_interactive": true,
+   "page": "vocal"
+  },
+  "Soundboard.dc.html": {
+   "x": 0,
+   "y": 920,
+   "w": 1280,
+   "h": 800,
+   "title": "Soundboard",
+   "is_interactive": true,
+   "page": "vocal"
+  },
+  "AppelEntrant.dc.html": {
+   "x": 1360,
+   "y": 920,
+   "w": 1280,
+   "h": 800,
+   "title": "Appel privé entrant",
+   "page": "vocal"
+  },
+  "Ticket.dc.html": {
+   "x": 0,
+   "y": 2260,
+   "w": 1280,
+   "h": 800,
+   "title": "Ticket de support",
+   "page": "vocal"
+  },
+  "Giveaway.dc.html": {
+   "x": 1360,
+   "y": 2260,
+   "w": 1280,
+   "h": 800,
+   "title": "Giveaway",
+   "is_interactive": true,
+   "page": "vocal"
+  },
+  "NiveauxServeur.dc.html": {
+   "x": 2720,
+   "y": 2260,
+   "w": 1280,
+   "h": 800,
+   "title": "Classement des niveaux",
+   "page": "vocal"
+  },
+  "Signaler.dc.html": {
+   "x": 0,
+   "y": 3180,
+   "w": 1280,
+   "h": 800,
+   "title": "Signaler",
+   "is_interactive": true,
+   "page": "vocal"
+  },
+  "Evenement.dc.html": {
+   "x": 1360,
+   "y": 3180,
+   "w": 1280,
+   "h": 800,
+   "title": "Planifier un événement",
+   "page": "vocal"
+  },
+  "MesBots.dc.html": {
+   "x": 2720,
+   "y": 3180,
+   "w": 1280,
+   "h": 800,
+   "title": "Créer son bot",
+   "is_interactive": true,
+   "page": "vocal"
+  },
+  "MonProfil.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "title": "Mon profil",
+   "page": "parametres"
+  },
+  "CarteProfil.dc.html": {
+   "x": 1360,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "title": "Profil d'une personne",
+   "page": "parametres"
+  },
+  "VeloxPlus.dc.html": {
+   "x": 2720,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "title": "VELOX+",
+   "page": "parametres"
+  },
+  "CompteSecurite.dc.html": {
+   "x": 4080,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "title": "Compte et sécurité",
+   "is_interactive": true,
+   "page": "parametres"
+  },
+  "Appareils.dc.html": {
+   "x": 0,
+   "y": 920,
+   "w": 1280,
+   "h": 800,
+   "title": "Appareils et connexions",
+   "page": "parametres"
+  },
+  "Confidentialite.dc.html": {
+   "x": 1360,
+   "y": 920,
+   "w": 1280,
+   "h": 800,
+   "title": "Confidentialité",
+   "is_interactive": true,
+   "page": "parametres"
+  },
+  "Apparence.dc.html": {
+   "x": 2720,
+   "y": 920,
+   "w": 1280,
+   "h": 800,
+   "title": "Apparence",
+   "is_interactive": true,
+   "page": "parametres"
+  },
+  "GalerieThemes.dc.html": {
+   "x": 4080,
+   "y": 920,
+   "w": 1280,
+   "h": 800,
+   "title": "Galerie de thèmes",
+   "is_interactive": true,
+   "page": "parametres"
+  },
+  "Accessibilite.dc.html": {
+   "x": 0,
+   "y": 1840,
+   "w": 1280,
+   "h": 800,
+   "title": "Accessibilité",
+   "is_interactive": true,
+   "page": "parametres"
+  },
+  "VoixVideo.dc.html": {
+   "x": 1360,
+   "y": 1840,
+   "w": 1280,
+   "h": 800,
+   "title": "Voix et vidéo",
+   "is_interactive": true,
+   "page": "parametres"
+  },
+  "Notifications.dc.html": {
+   "x": 2720,
+   "y": 1840,
+   "w": 1280,
+   "h": 800,
+   "title": "Notifications",
+   "is_interactive": true,
+   "page": "parametres"
+  },
+  "Succes.dc.html": {
+   "x": 4080,
+   "y": 1840,
+   "w": 1280,
+   "h": 800,
+   "title": "Niveaux et succès",
+   "page": "parametres"
+  },
+  "ModeDeveloppeur.dc.html": {
+   "x": 0,
+   "y": 2760,
+   "w": 1280,
+   "h": 800,
+   "title": "Mode Développeur et CSS",
+   "is_interactive": true,
+   "page": "parametres"
+  },
+  "Boutique.dc.html": {
+   "x": 1360,
+   "y": 2760,
+   "w": 1280,
+   "h": 800,
+   "title": "Boutique",
+   "is_interactive": true,
+   "page": "parametres"
+  },
+  "MesDonnees.dc.html": {
+   "x": 2720,
+   "y": 2760,
+   "w": 1280,
+   "h": 800,
+   "title": "Mes données",
+   "page": "parametres"
+  },
+  "MisesAJour.dc.html": {
+   "x": 4080,
+   "y": 2760,
+   "w": 1280,
+   "h": 800,
+   "title": "Mises à jour",
+   "page": "parametres"
+  },
+  "TelMenu.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Menu latéral",
+   "page": "telephone"
+  },
+  "TelSalon.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Conversation",
+   "page": "telephone"
+  },
+  "TelOptions.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Options à la place du clavier",
+   "page": "telephone"
+  },
+  "TelMessages.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Messages privés",
+   "page": "telephone"
+  },
+  "TelVocal.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Salon vocal",
+   "page": "telephone"
+  },
+  "TelProfil.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Paramètres",
+   "page": "telephone"
+  },
+  "MajPcPrete.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "title": "1. Mise à jour prête",
+   "page": "maj"
+  },
+  "MajPcEnCours.dc.html": {
+   "x": 1360,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "title": "2. Mise à jour en cours",
+   "page": "maj"
+  },
+  "MajPcFaite.dc.html": {
+   "x": 2720,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "title": "3. VELOX est à jour",
+   "page": "maj"
+  },
+  "MajPcAppel.dc.html": {
+   "x": 4080,
+   "y": 0,
+   "w": 1280,
+   "h": 800,
+   "title": "Pendant un appel : on attend la fin",
+   "page": "maj"
+  },
+  "MajTelPrete.dc.html": {
+   "x": 0,
+   "y": 1340,
+   "w": 390,
+   "h": 844,
+   "title": "1. Mise à jour prête",
+   "page": "maj"
+  },
+  "MajTelEnCours.dc.html": {
+   "x": 470,
+   "y": 1340,
+   "w": 390,
+   "h": 844,
+   "title": "2. Mise à jour en cours",
+   "page": "maj"
+  },
+  "MajTelFaite.dc.html": {
+   "x": 940,
+   "y": 1340,
+   "w": 390,
+   "h": 844,
+   "title": "3. VELOX est à jour",
+   "page": "maj"
+  },
+  "MajTelApk.dc.html": {
+   "x": 1410,
+   "y": 1340,
+   "w": 390,
+   "h": 844,
+   "title": "Cas rare : l'application elle-même change",
+   "page": "maj"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "SondageCreer.dc.html",
+  "SondageEtats.dc.html",
+  "ProjetKanban.dc.html",
+  "ProjetTache.dc.html",
+  "ProjetTelephone.dc.html",
+  "BoiteReception.dc.html",
+  "MessagesDifferes.dc.html",
+  "Traduction.dc.html",
+  "DiscussionTemporaire.dc.html",
+  "TranscriptionVocale.dc.html",
+  "ClavierEmojis.dc.html",
+  "Connexion.dc.html",
+  "Inscription.dc.html",
+  "CodeEmail.dc.html",
+  "ChoixApparence.dc.html",
+  "Deverrouiller.dc.html",
+  "AccueilAmis.dc.html",
+  "AllerA.dc.html",
+  "NouveauGroupe.dc.html",
+  "SalonTextuel.dc.html",
+  "MessagePrive.dc.html",
+  "MenuMessage.dc.html",
+  "RechercheGlobale.dc.html",
+  "Transferer.dc.html",
+  "Rappel.dc.html",
+  "LienDangereux.dc.html",
+  "CreerServeur.dc.html",
+  "Decouvrir.dc.html",
+  "CreerSalon.dc.html",
+  "PermissionsSalon.dc.html",
+  "NotesEditeur.dc.html",
+  "Inviter.dc.html",
+  "ServeurGeneral.dc.html",
+  "ServeurStats.dc.html",
+  "ServeurBoost.dc.html",
+  "ServeurRoles.dc.html",
+  "ServeurMembres.dc.html",
+  "ServeurEmojis.dc.html",
+  "ServeurIntegrations.dc.html",
+  "ServeurAutoMod.dc.html",
+  "ServeurAudit.dc.html",
+  "ImportDiscord.dc.html",
+  "SalonVocal.dc.html",
+  "PartageEcran.dc.html",
+  "Scene.dc.html",
+  "Soundboard.dc.html",
+  "AppelEntrant.dc.html",
+  "Ticket.dc.html",
+  "Giveaway.dc.html",
+  "NiveauxServeur.dc.html",
+  "Signaler.dc.html",
+  "Evenement.dc.html",
+  "MesBots.dc.html",
+  "MonProfil.dc.html",
+  "CarteProfil.dc.html",
+  "VeloxPlus.dc.html",
+  "CompteSecurite.dc.html",
+  "Appareils.dc.html",
+  "Confidentialite.dc.html",
+  "Apparence.dc.html",
+  "GalerieThemes.dc.html",
+  "Accessibilite.dc.html",
+  "VoixVideo.dc.html",
+  "Notifications.dc.html",
+  "Succes.dc.html",
+  "ModeDeveloppeur.dc.html",
+  "Boutique.dc.html",
+  "MesDonnees.dc.html",
+  "MisesAJour.dc.html",
+  "TelMenu.dc.html",
+  "TelSalon.dc.html",
+  "TelOptions.dc.html",
+  "TelMessages.dc.html",
+  "TelVocal.dc.html",
+  "TelProfil.dc.html",
+  "MajPcPrete.dc.html",
+  "MajPcEnCours.dc.html",
+  "MajPcFaite.dc.html",
+  "MajPcAppel.dc.html",
+  "MajTelPrete.dc.html",
+  "MajTelEnCours.dc.html",
+  "MajTelFaite.dc.html",
+  "MajTelApk.dc.html"
+ ],
+ "notes": {
+  "t1": {
+   "x": 0,
+   "y": -260,
+   "text": "1. Sondages",
+   "kind": "title1",
+   "maxW": 4000
+  },
+  "t2": {
+   "x": 0,
+   "y": 1080,
+   "text": "2. Projets",
+   "kind": "title1",
+   "maxW": 3110
+  },
+  "t3": {
+   "x": 0,
+   "y": 2464,
+   "text": "3. Communication",
+   "kind": "title1",
+   "maxW": 5360
+  },
+  "t4": {
+   "x": 0,
+   "y": -260,
+   "text": "4. Compte et accueil",
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "messages"
+  },
+  "t5": {
+   "x": 0,
+   "y": 2000,
+   "text": "5. Messagerie",
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "messages"
+  },
+  "t6": {
+   "x": 0,
+   "y": -260,
+   "text": "6. Serveurs et salons",
+   "kind": "title1",
+   "maxW": 4000,
+   "page": "serveurs"
+  },
+  "t7": {
+   "x": 0,
+   "y": 2000,
+   "text": "7. Paramètres du serveur",
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "serveurs"
+  },
+  "t8": {
+   "x": 0,
+   "y": -260,
+   "text": "8. Vocal et vidéo",
+   "kind": "title1",
+   "maxW": 4000,
+   "page": "vocal"
+  },
+  "t9": {
+   "x": 0,
+   "y": 2000,
+   "text": "9. Modération, bots et jeux",
+   "kind": "title1",
+   "maxW": 4000,
+   "page": "vocal"
+  },
+  "t10": {
+   "x": 0,
+   "y": -260,
+   "text": "10. Paramètres et personnalisation",
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "parametres"
+  },
+  "t11": {
+   "x": 0,
+   "y": -260,
+   "text": "11. Téléphone",
+   "kind": "title1",
+   "maxW": 2740,
+   "page": "telephone"
+  },
+  "t12": {
+   "x": 0,
+   "y": -260,
+   "text": "12. Mise à jour sur PC",
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "maj"
+  },
+  "t13": {
+   "x": 0,
+   "y": 1080,
+   "text": "13. Mise à jour sur téléphone",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "maj"
+  }
+ },
+ "designSystems": []
+}

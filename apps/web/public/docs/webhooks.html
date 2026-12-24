@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VELOX — Webhooks et intégrations</title>
+<style>
+  :root { --bg: #000; --bg2: #0a0a0a; --bg3: #161616; --text: #ededed; --muted: #8f8f8f; --border: #222; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 'Inter', 'Segoe UI', system-ui, sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 48px 20px 96px; }
+  h1 { font-size: 34px; margin: 0 0 6px; letter-spacing: -.02em; }
+  h2 { font-size: 22px; margin: 48px 0 10px; padding-top: 12px; border-top: 1px solid var(--border); }
+  h3 { font-size: 17px; margin: 26px 0 6px; }
+  p, li { color: #cfcfcf; }
+  a { color: #fff; }
+  .lead { color: var(--muted); font-size: 18px; margin: 0 0 24px; }
+  code { font-family: 'Cascadia Code', 'JetBrains Mono', Consolas, monospace; font-size: 14px; background: var(--bg3); padding: 2px 6px; border-radius: 4px; }
+  pre { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; overflow-x: auto; white-space: pre-wrap; }
+  pre code { background: none; padding: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 15px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; }
+  .note { border: 1px solid var(--border); border-left: 3px solid #fff; border-radius: 8px; padding: 10px 14px; background: var(--bg2); }
+  nav.toc { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; }
+  .back { display: inline-block; margin-bottom: 28px; color: var(--muted); text-decoration: none; }
+  .files { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; margin: 14px 0; }
+  .file { display: block; border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; background: var(--bg2); text-decoration: none; }
+  .file:hover { border-color: #555; }
+  .file b { display: block; color: #fff; }
+  .file small { color: var(--muted); }
+  .tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 99px; border: 1px solid var(--border); color: var(--muted); }
+  .tag.free { color: #000; background: #fff; border-color: #fff; }
+  .copy { margin: 6px 0 0; font: inherit; font-size: 14px; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg3); color: #fff; cursor: pointer; }
+  .copy:hover { border-color: #555; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="/aide/a/webhooks-integrations.html">← Centre d'aide : webhooks et intégrations</a> <a class="back" href="/aide/" style="margin-left:14px">Centre d'aide</a>
+  <h1>Webhooks et intégrations</h1>
+  <p class="lead">Faites parler vos outils dans VELOX : publier dans un salon depuis GitHub ou un script, recevoir les événements d'un serveur sur votre propre application, suivre un flux RSS.</p>
+  <nav class="toc">
+    <a href="#entrant">Webhook entrant</a><a href="#json">Format JSON</a><a href="#github">GitHub</a><a href="#exemples">Exemples</a>
+    <a href="#sortant">Webhook sortant</a><a href="#evenements">Événements</a><a href="#signature">Vérifier la signature</a><a href="#rss">Flux RSS</a><a href="#limites">Limites et sécurité</a>
+  </nav>
+  <p class="note">Tout se règle dans <b>Paramètres du serveur → Intégrations</b>. Il faut la permission <b>Gérer le serveur</b>. Chaque création, modification ou suppression est inscrite au journal d'audit.</p>
+
+  <h2 id="entrant">1. Webhook entrant : poster dans un salon</h2>
+  <ol>
+    <li>Dans <b>Webhooks entrants</b>, donnez un nom (affiché comme auteur des messages), choisissez un salon texte ou d'annonces, puis <b>Créer</b>.</li>
+    <li>Copiez l'URL affichée. Elle a la forme <code>https://chat.velox-panel.org/api/webhooks/&lt;id&gt;/&lt;jeton&gt;</code> et <b>n'est montrée qu'une fois</b> : VELOX n'en garde qu'une empreinte.</li>
+    <li>Envoyez-y une requête <code>POST</code> avec un corps JSON. Le message apparaît dans le salon avec l'étiquette <b>WEBHOOK</b>.</li>
+  </ol>
+  <p>L'URL est un secret : quiconque la connaît peut écrire dans le salon. En cas de fuite, utilisez <b>Nouvelle URL</b> (l'ancienne cesse aussitôt de fonctionner) ou supprimez le webhook. Le bouton image permet de choisir un avatar.</p>
+
+  <h2 id="json">2. Format JSON générique</h2>
+  <table>
+    <tr><th>Champ</th><th>Type</th><th>Description</th></tr>
+    <tr><td><code>content</code></td><td>texte</td><td>Le message (Markdown VELOX : <code>**gras**</code>, <code>*italique*</code>, <code>`code`</code>, listes, citations, liens). <code>text</code> est accepté à la place.</td></tr>
+    <tr><td><code>username</code></td><td>texte, facultatif</td><td>Remplace le nom du webhook pour ce message (32 caractères max.).</td></tr>
+    <tr><td><code>avatar_url</code></td><td>texte, facultatif</td><td>Image déjà envoyée sur VELOX (<code>/media/…</code>). Les images externes sont ignorées pour protéger l'adresse IP des membres.</td></tr>
+    <tr><td><code>embeds</code></td><td>liste, facultatif</td><td>Jusqu'à 5 blocs <code>{"title", "description", "url"}</code>, ajoutés au message.</td></tr>
+  </table>
+  <p>Il faut au moins <code>content</code> ou un <code>embeds</code> non vide. Le message est limité à 4 000 caractères ; les mentions <code>@everyone</code> et <code>&lt;@id&gt;</code> d'un webhook ne déclenchent aucune notification.</p>
+  <p>Réponses : <code>200</code> <code>{"ok": true, "message_id": 123}</code> ; <code>400</code> corps invalide ou vide ; <code>404</code> webhook inconnu ou jeton faux ; <code>429</code> plus de 30 messages par minute.</p>
+
+  <h2 id="github">3. GitHub</h2>
+  <ol>
+    <li>Sur GitHub : <b>Settings → Webhooks → Add webhook</b> du dépôt (ou de l'organisation).</li>
+    <li><b>Payload URL</b> : l'URL du webhook VELOX. <b>Content type</b> : <code>application/json</code> (obligatoire). Laissez <b>Secret</b> vide : le jeton de l'URL fait office de secret.</li>
+    <li>Choisissez les événements, puis <b>Add webhook</b>. GitHub envoie un <code>ping</code> : VELOX répond « Webhook GitHub connecté ».</li>
+  </ol>
+  <p>VELOX reconnaît l'en-tête <code>X-GitHub-Event</code> et met en forme : <code>push</code> (5 commits au plus), <code>pull_request</code> (ouverte, fermée, fusionnée, rouverte, prête pour relecture), <code>issues</code>, <code>issue_comment</code>, <code>release</code> (publiée), <code>star</code>, <code>fork</code>, <code>create</code>/<code>delete</code> (branches et étiquettes), <code>workflow_run</code> (terminé). Les autres actions sont ignorées sans erreur ; les autres événements donnent un message court.</p>
+
+  <h2 id="exemples">4. Exemples</h2>
+  <h3>curl</h3>
+<pre><code>curl -X POST "https://chat.velox-panel.org/api/webhooks/12/VOTRE_JETON" \
+  -H "Content-Type: application/json" \
+  -d '{"content": "Déploiement **terminé** en 42 s", "embeds": [{"title": "v1.4.0", "url": "https://exemple.org/notes"}]}'</code></pre>
+  <h3>PowerShell</h3>
+<pre><code>$body = @{ content = "Sauvegarde nocturne : OK" } | ConvertTo-Json
+Invoke-RestMethod -Method Post -Uri "https://chat.velox-panel.org/api/webhooks/12/VOTRE_JETON" -ContentType "application/json" -Body $body</code></pre>
+  <h3>Python</h3>
+<pre><code>import requests
+requests.post("https://chat.velox-panel.org/api/webhooks/12/VOTRE_JETON",
+              json={"content": "Nouvelle inscription sur le site", "username": "Site web"}, timeout=10)</code></pre>
+  <h3>JavaScript (Node 18+)</h3>
+<pre><code>await fetch("https://chat.velox-panel.org/api/webhooks/12/VOTRE_JETON", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ content: "Alerte : CPU à 95 %" }),
+});</code></pre>
+
+  <h2 id="sortant">5. Webhook sortant : recevoir les événements du serveur</h2>
+  <ol>
+    <li>Dans <b>Webhooks sortants</b>, saisissez l'URL de votre application (<b>https://</b> obligatoire) et cochez les événements voulus, puis <b>Ajouter</b>.</li>
+    <li>Copiez le <b>secret de signature</b> (<code>whsec_…</code>) : il n'est montré qu'une fois. Le bouton clé en génère un nouveau.</li>
+    <li>Le bouton d'envoi expédie un événement <code>ping</code> de test et affiche le code HTTP reçu.</li>
+  </ol>
+  <p>Chaque événement est un <code>POST</code> JSON :</p>
+<pre><code>POST /votre-url HTTP/1.1
+Content-Type: application/json
+User-Agent: VELOX-Webhooks/1.0
+X-Velox-Event: message_create
+X-Velox-Timestamp: 1765400000
+X-Velox-Signature: sha256=5f0c…
+
+{"event":"message_create","server_id":42,"timestamp":1765400000,
+ "data":{"id":9001,"channel_id":7,"content":"Salut !","attachments":[],"author":{"id":3,"username":"alice",…},"created_at":"…"}}</code></pre>
+  <p>Répondez par un code <code>2xx</code> en moins de 10 secondes. VELOX ne suit pas les redirections. Après 20 échecs consécutifs, le webhook est désactivé ; réactivez-le avec l'interrupteur une fois le problème réglé. Le dernier statut et la dernière erreur restent visibles dans la liste.</p>
+
+  <h2 id="evenements">6. Événements</h2>
+  <table>
+    <tr><th>Événement</th><th>Quand</th><th>Contenu de <code>data</code></th></tr>
+    <tr><td><code>message_create</code></td><td>Nouveau message d'un membre</td><td><code>id</code>, <code>channel_id</code>, <code>content</code>, <code>attachments</code>, <code>author</code>, <code>created_at</code></td></tr>
+    <tr><td><code>member_join</code></td><td>Arrivée d'un membre</td><td><code>user</code> (profil public)</td></tr>
+    <tr><td><code>member_leave</code></td><td>Départ, expulsion ou bannissement</td><td><code>user_id</code>, <code>reason</code> : <code>leave</code>, <code>kick</code> ou <code>ban</code></td></tr>
+    <tr><td><code>channel_create</code></td><td>Salon créé</td><td><code>id</code>, <code>name</code>, <code>kind</code></td></tr>
+    <tr><td><code>channel_delete</code></td><td>Salon supprimé</td><td><code>id</code>, <code>name</code></td></tr>
+    <tr><td><code>boost_update</code></td><td>Niveau de boost modifié</td><td><code>level</code>, <code>boosts</code></td></tr>
+    <tr><td><code>server_flame</code></td><td>Journée de flamme du serveur validée</td><td><code>count</code>, <code>day</code></td></tr>
+    <tr><td><code>ping</code></td><td>Bouton de test</td><td><code>message</code></td></tr>
+  </table>
+  <p class="note">Les messages des salons à accès réservé, des tickets, des conversations chiffrées et ceux publiés par un webhook ne sont <b>jamais</b> envoyés.</p>
+
+  <h2 id="signature">7. Vérifier la signature</h2>
+  <p><code>X-Velox-Signature</code> vaut <code>sha256=</code> suivi du HMAC-SHA256, en hexadécimal, de la chaîne <code>&lt;X-Velox-Timestamp&gt;.&lt;corps brut&gt;</code> avec votre secret. Calculez-la sur le corps <b>tel que reçu</b>, comparez en temps constant et refusez les horodatages de plus de 5 minutes (protection contre le rejeu).</p>
+  <h3>Node.js (Express)</h3>
+<pre><code>import crypto from "node:crypto";
+import express from "express";
+
+const app = express();
+app.post("/velox", express.raw({ type: "application/json" }), (req, res) =&gt; {
+  const ts = req.get("X-Velox-Timestamp");
+  const sig = req.get("X-Velox-Signature") ?? "";
+  const expected = "sha256=" + crypto.createHmac("sha256", process.env.VELOX_SECRET)
+    .update(`${ts}.${req.body}`).digest("hex");
+  const fresh = Math.abs(Date.now() / 1000 - Number(ts)) &lt; 300;
+  if (!fresh || sig.length !== expected.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) {
+    return res.sendStatus(401);
+  }
+  const event = JSON.parse(req.body);
+  console.log(event.event, event.data);
+  res.sendStatus(204);
+});
+app.listen(3000);</code></pre>
+  <h3>Python (Flask)</h3>
+<pre><code>import hashlib, hmac, os, time
+from flask import Flask, request, abort
+
+app = Flask(__name__)
+SECRET = os.environ["VELOX_SECRET"].encode()
+
+@app.post("/velox")
+def velox():
+    ts = request.headers.get("X-Velox-Timestamp", "0")
+    body = request.get_data()
+    expected = "sha256=" + hmac.new(SECRET, ts.encode() + b"." + body, hashlib.sha256).hexdigest()
+    if abs(time.time() - int(ts)) &gt; 300 or not hmac.compare_digest(expected, request.headers.get("X-Velox-Signature", "")):
+        abort(401)
+    event = request.get_json()
+    print(event["event"], event["data"])
+    return "", 204</code></pre>
+
+  <h2 id="rss">8. Flux RSS et Atom</h2>
+  <ol>
+    <li>Dans <b>Flux RSS</b>, collez l'adresse du flux (<b>https://</b>) et choisissez le salon, puis <b>Suivre</b>.</li>
+    <li>VELOX vérifie que l'adresse est bien un flux RSS 2.0, RSS 1.0 ou Atom, et publie le dernier article pour confirmer.</li>
+    <li>Le flux est relevé environ toutes les 10 minutes ; au plus 5 nouveaux articles sont publiés par relevé, du plus ancien au plus récent.</li>
+  </ol>
+  <p>Chaque article apparaît avec le nom du flux et l'étiquette <b>RSS</b> : titre en gras et lien. Une erreur (flux injoignable, format invalide) est affichée sous le flux dans la liste.</p>
+
+  <h2 id="limites">9. Limites et sécurité</h2>
+  <table>
+    <tr><th>Élément</th><th>Limite</th></tr>
+    <tr><td>Webhooks entrants</td><td>15 par serveur, 30 messages par minute chacun</td></tr>
+    <tr><td>Webhooks sortants</td><td>10 par serveur, délai de réponse 10 s, désactivation après 20 échecs</td></tr>
+    <tr><td>Flux RSS</td><td>10 par serveur, 2 Mo par relevé</td></tr>
+  </table>
+  <ul>
+    <li>Les requêtes sortantes (webhooks, RSS) ne partent que vers des adresses publiques en HTTPS : réseaux locaux, adresses internes et redirections sont refusés.</li>
+    <li>Le jeton d'un webhook entrant n'est stocké que sous forme d'empreinte ; le secret d'un webhook sortant n'est affiché qu'à sa création.</li>
+    <li>Supprimer un salon supprime ses webhooks et flux.</li>
+  </ul>
+</main>
+</body>
+</html>
