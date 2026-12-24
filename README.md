@@ -85,3 +85,7 @@ Caddy obtient automatiquement le certificat HTTPS. Ports à ouvrir : 80/443 (tcp
 * Web Push : nécessite HTTPS (ou `localhost`) ; sur iPhone, uniquement après « Ajouter à l'écran d'accueil ».
 * Android : la connexion d'arrière-plan affiche une notification discrète permanente (exigence d'Android) ; désactivable dans Paramètres → Notifications.
 * Localisation des connexions : approximative (réseau local / Internet), pas de base GeoIP embarquée.
+
+## Licence
+
+VELOX est distribué sous licence [GNU AGPL-3.0](LICENSE). Toute version modifiée, même seulement proposée en ligne, doit être partagée avec son code source sous la même licence.
