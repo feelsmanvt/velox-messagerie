@@ -1504,6 +1504,14 @@ ${note('Au départ, seuls les rôles qui gèrent les salons peuvent créer et mo
 // ================================================================== Annonces / notes de version (du plus récent au plus ancien)
 export const ANNONCES = [
   {
+    id: '2026-12-25-etat-des-services', date: '25 décembre 2026', tag: 'Web', title: 'Une page pour savoir si VELOX fonctionne',
+    summary: 'La page État des services montre en direct ce qui marche, et l’historique des pannes.',
+    body: `<ul>
+  <li><b><a href="/uptime/">chat.velox-panel.org/uptime</a></b> : le site, l’API, les messages en temps réel, la base de données, les fichiers et les appels vocaux sont contrôlés chaque minute.</li>
+  <li><b>Historique</b> : 24 heures ou 90 jours, avec le temps de réponse et la liste des pannes. La page s’ouvre sans compte et s’actualise toute seule.</li>
+</ul>`,
+  },
+  {
     id: '2026-12-25-emojis-feutre', date: '25 décembre 2026', tag: 'Web et Android', title: 'Émojis dessinés au feutre et mot de passe visible',
     summary: 'Les 21 émojis et autocollants VELOX sont redessinés au feutre, et un œil permet d’afficher le mot de passe.',
     body: `<ul>

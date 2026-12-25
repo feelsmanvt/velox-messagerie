@@ -7,7 +7,7 @@ Clients **Web**, **Windows** et **Linux** (Tauri 2), et **Android**.
 
 * **Essayer** : <https://chat.velox-panel.org>
 * **Télécharger** (Windows, Linux, Android) : <https://chat.velox-panel.org/download>
-* **Aide et nouveautés** : <https://chat.velox-panel.org/aide/> · [notes de version](https://chat.velox-panel.org/aide/annonces.html)
+* **Aide et nouveautés** : <https://chat.velox-panel.org/aide/> · [notes de version](https://chat.velox-panel.org/aide/annonces.html) · [état des services](https://chat.velox-panel.org/uptime/)
 
 > Cahier des charges complet : [documentation/VELOX_-_Cahier_des_charges_complet.md](documentation/VELOX_-_Cahier_des_charges_complet.md)
 

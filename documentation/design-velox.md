@@ -7,7 +7,7 @@ Elle est publique : toute personne qui a le lien peut la voir. N'y mettre ni sec
 ## Comment l'utiliser
 
 1. Une nouvelle fonctionnalité s'ajoute sur cette planche, dans une nouvelle rangée. On ne crée pas d'autre planche.
-   La planche a sept pages (menu en haut à gauche) : Nouveautés, Mise à jour, Compte et messages, Serveurs, Vocal et modération, Paramètres, Téléphone. Rester sous une quinzaine d'écrans par page : au-delà, la vue d'ensemble affiche des hachures.
+   La planche a huit pages (menu en haut à gauche) : Nouveautés, Mise à jour, État des services, Compte et messages, Serveurs, Vocal et modération, Paramètres, Téléphone. Rester sous une quinzaine d'écrans par page : au-delà, la vue d'ensemble affiche des hachures.
 2. On dessine d'abord, on recueille les avis, puis on code.
 3. Un écran qui existe déjà se copie depuis la vraie application (structure et CSS réels, 1280 × 800 sur PC, 390 × 844 sur téléphone), avec un serveur de test et des personnes inventées. On ne le redessine pas à la main.
 4. Quand le code s'écarte du dessin, on met l'écran à jour.
@@ -101,6 +101,12 @@ Elle est publique : toute personne qui a le lien peut la voir. N'y mettre ni sec
 | 13. Mise à jour sur téléphone | 2. Mise à jour en cours | `design/MajTelEnCours.dc.html` | codé |
 | 13. Mise à jour sur téléphone | 3. VELOX est à jour | `design/MajTelFaite.dc.html` | codé |
 | 13. Mise à jour sur téléphone | Cas rare : l'application elle-même change | `design/MajTelApk.dc.html` | codé |
+| 20. État des services | 1. Tout fonctionne | `design/UptimeOk.dc.html` | codé (`apps/web/public/uptime/index.html`), à valider |
+| 20. État des services | 2. Un service en panne | `design/UptimePanne.dc.html` | codé (`apps/web/public/uptime/index.html`), à valider |
+| 20. État des services | 3. Les 90 derniers jours | `design/UptimeHistorique.dc.html` | codé (`apps/web/public/uptime/index.html`), à valider |
+| 21. État des services sur téléphone | 1. Tout fonctionne | `design/TelUptimeOk.dc.html` | codé (`apps/web/public/uptime/index.html`), à valider |
+| 21. État des services sur téléphone | 2. Un service en panne | `design/TelUptimePanne.dc.html` | codé (`apps/web/public/uptime/index.html`), à valider |
+| 21. État des services sur téléphone | 3. Pendant une maintenance | `design/TelUptimeMaintenance.dc.html` | codé (`apps/web/public/uptime/index.html`), à valider |
 
 Les rangées 4 à 11 montrent l'application telle qu'elle existe, pour recueillir des avis. Les noms et les chiffres sont inventés. Le panneau d'administration n'y figure pas : la planche est publique.
 

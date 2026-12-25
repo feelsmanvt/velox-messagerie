@@ -72,7 +72,7 @@ ${body}
 <footer class="foot">
   <div class="wrap foot-in">
     <span>VELOX — messagerie libre, rapide et confidentielle.</span>
-    <nav><a href="/aide/">Accueil de l'aide</a><a href="/aide/annonces.html">Notes de version</a><a href="/docs/css.html">Guide CSS</a><a href="/">Ouvrir VELOX</a></nav>
+    <nav><a href="/aide/">Accueil de l'aide</a><a href="/aide/annonces.html">Notes de version</a><a href="/docs/css.html">Guide CSS</a><a href="/uptime/">État des services</a><a href="/">Ouvrir VELOX</a></nav>
   </div>
 </footer>
 <script src="/aide/assets/search-index.js"></script>
@@ -232,7 +232,7 @@ function searchIndex() {
 // ------------------------------------------------------------------ Écriture
 // Vérifie que chaque image citée existe et que chaque lien interne mène à une page connue.
 async function check() {
-  const known = new Set(['/aide/', '/aide/annonces.html', '/aide/recherche.html', '/docs/css.html', '/docs/ia.html', '/docs/webhooks.html', '/docs/bots.html', '/download/', '/']);
+  const known = new Set(['/aide/', '/aide/annonces.html', '/aide/recherche.html', '/docs/css.html', '/docs/ia.html', '/docs/webhooks.html', '/docs/bots.html', '/download/', '/uptime/', '/']);
   for (const c of CATEGORIES) known.add(catUrl(c));
   for (const a of ARTICLES) known.add(artUrl(a));
   const slugs = new Set();

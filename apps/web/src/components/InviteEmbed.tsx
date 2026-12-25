@@ -17,7 +17,7 @@ export function inviteCodes(text: string): string[] {
 }
 
 // Liens courts de serveurs boostés : « chat.velox-panel.org/identifiant » ou « velox/identifiant ».
-const VANITY_RESERVED = new Set(['api', 'media', 'aide', 'docs', 'doc', 'assets', 'invite', 'invites', 'admin', 'login', 'register', 'settings', 'app', 'static', 'download', 'status', 'health', 'discover', 'help', 'support', 'home', 'webhooks']);
+const VANITY_RESERVED = new Set(['api', 'media', 'uptime', 'aide', 'docs', 'doc', 'assets', 'invite', 'invites', 'admin', 'login', 'register', 'settings', 'app', 'static', 'download', 'status', 'health', 'discover', 'help', 'support', 'home', 'webhooks']);
 const VANITY_RE = /(?:^|[\s(])(?:https?:\/\/)?(?:chat\.velox-panel\.org|velox)\/([a-z0-9](?:[a-z0-9-]{1,30}[a-z0-9]))(?=$|[\s).,!?;:])/gi;
 
 /** Identifiants de liens courts présents dans un texte (3 au maximum). */

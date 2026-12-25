@@ -414,6 +414,8 @@ pub async fn maintenance_mw(State(st): State<AppState>, req: Request, next: Next
     let open = !path.starts_with("/api")
         || path.starts_with("/api/auth/login")
         || path == "/api/config"
+        || path == "/api/uptime"
+        || path == "/api/health"
         || path == "/api/ws"
         || path.starts_with("/api/admin");
     if open {

@@ -24,6 +24,7 @@ mod security;
 mod servers;
 mod sfu;
 mod state;
+mod uptime;
 mod users;
 mod voice;
 mod webhooks;
@@ -81,6 +82,7 @@ async fn main() -> anyhow::Result<()> {
     identity::init(&cfg);
     spawn_background_tasks(st.clone());
     identity::spawn(st.clone());
+    uptime::spawn(st.clone());
     config::UPLOAD_BODY_LIMIT.store((cfg.max_upload_mb + 1) * 1024 * 1024, std::sync::atomic::Ordering::Relaxed);
 
     let api = Router::new()
@@ -105,7 +107,8 @@ async fn main() -> anyhow::Result<()> {
         .merge(features::routes())
         .merge(mail::routes())
         .merge(identity::routes())
-        .merge(cards::routes());
+        .merge(cards::routes())
+        .merge(uptime::routes());
 
     // Fichiers envoyés : jamais interprétés comme du HTML/JS.
     let media_service = Router::new()

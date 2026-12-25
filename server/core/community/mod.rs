@@ -50,7 +50,7 @@ pub const ROLE_ANIMS: &[&str] = &["pulse", "spin", "bounce", "shine", "float"];
 
 /// Noms interdits pour un lien court : chemins du site et de l'API, termes trompeurs.
 pub const RESERVED: &[&str] = &[
-    "api", "media", "aide", "docs", "doc", "assets", "invite", "invites", "i", "admin", "administration", "login", "logout",
+    "api", "media", "uptime", "aide", "docs", "doc", "assets", "invite", "invites", "i", "admin", "administration", "login", "logout",
     "register", "signup", "signin", "connexion", "inscription", "settings", "parametres", "app", "static", "public",
     "download", "downloads", "telecharger", "cgu", "tos", "terms", "privacy", "confidentialite", "legal", "mentions-legales",
     "status", "health", "discover", "decouvrir", "explore", "owner", "root", "system", "systeme", "support", "help",
