@@ -1117,7 +1117,7 @@ ${note('Sur Android, les réglages s’appliquent aussi application fermée à p
     keywords: ['pc', 'windows', 'application', 'installer', 'desktop', 'télécharger', 'exe'],
     related: ['application-android', 'mises-a-jour'],
     body: `
-<div class="dl"><a class="btn" href="https://chat.velox-panel.org/media/download/VELOX_0.1.46_x64-setup.exe">{{i:download}} Télécharger pour Windows (0.1.46)</a></div>
+<div class="dl"><a class="btn" href="https://chat.velox-panel.org/media/download/VELOX_0.1.47_x64-setup.exe">{{i:download}} Télécharger pour Windows (0.1.47)</a></div>
 ${steps(
   'Téléchargez l’installateur ci-dessus (ou depuis <b>Paramètres → Mises à jour</b> dans VELOX).',
   'Lancez le fichier <code>.exe</code> et suivez l’installation. Si Windows SmartScreen affiche un avertissement, cliquez sur <b>Informations complémentaires</b> puis <b>Exécuter quand même</b>.',
@@ -1134,7 +1134,7 @@ ${steps(
     keywords: ['android', 'mobile', 'téléphone', 'apk', 'installer', 'smartphone', 'gestes', 'balayer'],
     related: ['application-pc', 'mises-a-jour', 'notifications-sons'],
     body: `
-<div class="dl"><a class="btn" href="https://chat.velox-panel.org/media/download/velox-0.1.15.apk">{{i:download}} Télécharger pour Android (0.1.15)</a></div>
+<div class="dl"><a class="btn" href="https://chat.velox-panel.org/media/download/velox-0.1.16-android.apk">{{i:download}} Télécharger pour Android (0.1.16)</a></div>
 ${steps(
   'Sur votre téléphone, téléchargez l’APK ci-dessus.',
   'Ouvrez le fichier. Si Android le demande, autorisez votre navigateur à <b>installer des applications inconnues</b>, puis revenez en arrière et touchez <b>Installer</b>.',
@@ -1413,7 +1413,7 @@ ${steps(
     keywords: ['linux', 'ubuntu', 'debian', 'appimage', 'deb', 'application'],
     related: ['application-pc', 'mises-a-jour'],
     body: `
-<div class="dl"><a class="btn" href="https://chat.velox-panel.org/media/download/VELOX_0.1.46_amd64.deb">{{i:download}} Télécharger le .deb (0.1.46)</a> <a class="btn" href="https://chat.velox-panel.org/media/download/VELOX_0.1.46_amd64.AppImage">{{i:download}} Télécharger l’AppImage (0.1.46)</a></div>
+<div class="dl"><a class="btn" href="https://chat.velox-panel.org/media/download/VELOX_0.1.47_amd64.deb">{{i:download}} Télécharger le .deb (0.1.47)</a> <a class="btn" href="https://chat.velox-panel.org/media/download/VELOX_0.1.47_amd64.AppImage">{{i:download}} Télécharger l’AppImage (0.1.47)</a></div>
 ${steps(
   'Téléchargez le paquet <code>.deb</code> (Debian, Ubuntu, Mint) ou l’<code>AppImage</code> (toutes les distributions) depuis <b>Paramètres → Mises à jour</b> ou cette page.',
   'Paquet .deb : <code>sudo apt install ./VELOX_*.deb</code>. AppImage : rendez le fichier exécutable (<code>chmod +x</code>) puis lancez-le.',
@@ -1504,12 +1504,13 @@ ${note('Au départ, seuls les rôles qui gèrent les salons peuvent créer et mo
 // ================================================================== Annonces / notes de version (du plus récent au plus ancien)
 export const ANNONCES = [
   {
-    id: '2026-12-25-nouveau-logo', date: '25 décembre 2026', tag: 'PC 0.1.46', title: 'Nouveau logo : le lièvre VELOX',
+    id: '2026-12-25-nouveau-logo', date: '25 décembre 2026', tag: 'PC 0.1.47 · Android 0.1.16', title: 'Nouveau logo : le lièvre VELOX',
     summary: 'VELOX change de visage : un lièvre vert citron remplace le V, avec des émojis et autocollants redessinés.',
     body: `<ul>
-  <li><b>Un nouveau logo</b> : les oreilles du lièvre forment le V de VELOX, et sa tête est une bulle de message. Il remplace le V sur le site et dans l’application PC.</li>
+  <li><b>Un nouveau logo</b> : les oreilles du lièvre forment le V de VELOX, et sa tête est une bulle de message. Il remplace le V sur le site et dans les applications PC et Android.</li>
   <li><b>Émojis et autocollants</b> : ceux du serveur VELOX et des packs « VELOX Classiques » et « Fêtes » sont redessinés. Si vous possédez déjà un pack, vous le gardez, avec les nouveaux dessins.</li>
   <li><b>Serveur VELOX</b> : nouvelle icône et nouvelle bannière.</li>
+  <li><b>Icône sur Windows</b> : si le raccourci ou la barre des tâches montre encore le V, la version 0.1.47 corrige l’icône à son premier démarrage.</li>
 </ul>`,
   },
   {

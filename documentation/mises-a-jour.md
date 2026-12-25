@@ -9,6 +9,7 @@
    - La compilation signe l'installateur et publie `VELOX_<version>_x64-setup.exe.sig` à côté. Le serveur le propose sur `/api/desktop/update/windows/<version installée>` et l'application l'installe en silence.
    - **Clé de signature** : clé privée du Tauri updater, gardée sur la machine de compilation. À sauvegarder ailleurs : sans elle, il faudrait repasser par une installation classique. Ne jamais la mettre dans le dépôt.
    - Linux : seule la version AppImage se met à jour toute seule. Il faut la compiler avec la même clé et publier `VELOX_<version>_amd64.AppImage.sig`. Le paquet `.deb` ouvre le téléchargement.
+   - Icône des raccourcis : Windows garde l'ancienne en cache après un changement de logo. Au démarrage, VELOX écrit son icône dans `velox-<empreinte>.ico` (données locales) et y fait pointer ses raccourcis (`apps/desktop/src-tauri/src/shortcut_icon.rs`). Un nouveau logo n'a donc rien à prévoir de plus.
    - Les versions 0.1.43 et antérieures ne connaissent pas ce système : une dernière installation classique est nécessaire.
 3. **Application Android (rare : code Kotlin modifié)** : publier l'APK et sa version comme avant. VELOX le télécharge et Android demande de confirmer. Les APK 0.1.13 et antérieurs ouvrent encore le navigateur.
 4. **À savoir** : une nouvelle interface peut tourner dans une ancienne application PC. Une commande Rust ajoutée après coup doit donc rester facultative côté interface, ou la version minimale doit être relevée.

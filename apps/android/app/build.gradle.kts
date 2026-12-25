@@ -13,8 +13,8 @@ android {
         applicationId = "org.velox.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 16
-        versionName = "0.1.15"
+        versionCode = 17
+        versionName = "0.1.16"
         // Adresse du client Web VELOX servi par le serveur (WEB_DIST).
         buildConfigField("String", "VELOX_URL", "\"https://chat.velox-panel.org\"")
         // true : l'interface Web vient des fichiers de l'APK (build « preview » de test), l'API reste celle du serveur.

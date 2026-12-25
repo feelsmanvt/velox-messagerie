@@ -10,6 +10,8 @@
 
 mod activity;
 mod discord;
+#[cfg(windows)]
+mod shortcut_icon;
 mod update;
 
 use tauri::menu::{Menu, MenuItem};
@@ -160,6 +162,10 @@ pub fn run() {
                 apply_icon(app.handle(), &w);
             }
             discord::start();
+            #[cfg(windows)]
+            if let Ok(dir) = app.path().app_local_data_dir() {
+                shortcut_icon::refresh(dir);
+            }
             #[cfg(windows)]
             if let Some(w) = app.get_webview_window("main") {
                 auto_grant_permissions(&w);

@@ -1,6 +1,6 @@
 [package]
 name = "velox-desktop"
-version = "0.1.46"
+version = "0.1.47"
 description = "VELOX — application Windows"
 edition = "2021"
 publish = false
@@ -30,6 +30,7 @@ discord-rich-presence = "1.1"
 windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging"] }
 webview2-com = "0.39"
 windows-core = "0.62"
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_System_Com", "Win32_UI_Shell", "Win32_UI_Shell_Common"] }
 
 [profile.release]
 codegen-units = 1

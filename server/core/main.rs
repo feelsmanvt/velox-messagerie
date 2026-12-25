@@ -116,7 +116,7 @@ async fn main() -> anyhow::Result<()> {
             header::CONTENT_SECURITY_POLICY,
             HeaderValue::from_static("default-src 'none'; img-src 'self'; media-src 'self'; sandbox"),
         ))
-        .layer(SetResponseHeaderLayer::overriding(header::CACHE_CONTROL, HeaderValue::from_static("public, max-age=31536000, immutable")));
+        .layer(middleware::from_fn(media_cache));
 
     let mut origins: Vec<HeaderValue> = [
         "http://localhost:5173",
@@ -282,6 +282,16 @@ async fn cache_policy(req: axum::extract::Request, next: middleware::Next) -> ax
 }
 
 /// `/invite/<code>` ou `/<identifiant>` (lien court) : routes gérées par l'application web.
+/// Un fichier envoyé ne change jamais : cache d'un an. Un fichier introuvable ne doit pas être gardé,
+/// sinon une adresse demandée trop tôt reste « introuvable » un an chez Cloudflare.
+async fn media_cache(req: axum::extract::Request, next: middleware::Next) -> axum::response::Response {
+    let mut res = next.run(req).await;
+    let ok = res.status().is_success() || res.status() == axum::http::StatusCode::NOT_MODIFIED;
+    let value = if ok { "public, max-age=31536000, immutable" } else { "no-store" };
+    res.headers_mut().insert(header::CACHE_CONTROL, HeaderValue::from_static(value));
+    res
+}
+
 /// `/media/…?download=nom` : le fichier est envoyé en pièce jointe sous ce nom (l'app PC
 /// ouvre ce lien dans le navigateur par défaut pour télécharger un fichier).
 async fn download_name(req: axum::extract::Request, next: middleware::Next) -> axum::response::Response {
@@ -380,6 +390,28 @@ fn is_app_route(path: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
+    /// Un fichier présent est gardé un an, un fichier introuvable jamais.
+    #[tokio::test]
+    async fn media_cache_header() {
+        use super::{media_cache, middleware, Router, ServeDir};
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        let dir = std::env::temp_dir().join(format!("velox-media-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("a.txt"), "ok").unwrap();
+        let app = Router::new().fallback_service(ServeDir::new(&dir)).layer(middleware::from_fn(media_cache));
+        let l = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = l.local_addr().unwrap();
+        tokio::spawn(async move { axum::serve(l, app).await });
+        for (path, status, cache) in [("/a.txt", "200", "immutable"), ("/b.txt", "404", "no-store")] {
+            let mut s = tokio::net::TcpStream::connect(addr).await.unwrap();
+            s.write_all(format!("GET {path} HTTP/1.1\r\nhost: x\r\nconnection: close\r\n\r\n").as_bytes()).await.unwrap();
+            let mut out = String::new();
+            s.read_to_string(&mut out).await.unwrap();
+            assert!(out.contains(status) && out.contains(cache), "{out}");
+        }
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
     #[test]
     fn download_names() {
         let b = super::bound_filename;
