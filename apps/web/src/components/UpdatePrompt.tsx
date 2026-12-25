@@ -44,6 +44,17 @@ function openDownload(url: string) {
   location.href = url;
 }
 
+/** Version publiée de l'application PC si elle est plus récente que celle installée. Redemandée au
+ *  serveur : la configuration lue à l'ouverture peut dater d'avant la publication. */
+async function newerDesktopApp(): Promise<{ installed: string; latest: string; url: string } | null> {
+  const cfg = await api<any>('/config');
+  setS({ config: { ...S().config, versions: cfg.versions } });
+  const v = cfg.versions?.[desktopPlatform()];
+  const installed = await installedVersion();
+  if (!v?.current || !installed || cmpVersion(installed, v.current) >= 0) return null;
+  return { installed, latest: v.current, url: v.url ?? '' };
+}
+
 /** Lance la mise à jour de l'application elle-même ; en cas d'échec, repasse par le téléchargement. */
 async function updateApp(url: string) {
   if (clientKind() === 'android') {
@@ -102,6 +113,8 @@ export default function UpdatePrompt() {
     const check = () => {
       if (found || Date.now() - last < 60_000) return;
       last = Date.now();
+      // Nouvelle application publiée pendant que VELOX est ouvert : même barre, sans attendre une relance.
+      if (kind === 'desktop') void newerDesktopApp().catch(() => {});
       void interfaceReady().then((ok) => { if (ok) { found = true; setUi(true); } }).catch(() => {});
     };
     const visible = () => { if (!document.hidden) check(); };
@@ -147,9 +160,22 @@ export default function UpdatePrompt() {
     return () => clearTimeout(t);
   }, [hidden]);
 
-  const start = () => {
-    if (app && kind === 'desktop') return void updateApp(app.url);
-    reloadInterface().catch(() => toast('La mise à jour a échoué. Réessayez dans un instant.', 'error'));
+  const starting = useRef(false);
+  const start = async () => {
+    if (starting.current) return;
+    starting.current = true;
+    try {
+      if (kind === 'desktop') {
+        // Un seul clic : la nouvelle application contient aussi la nouvelle interface.
+        const next = app ?? (await Promise.race([newerDesktopApp(), new Promise<null>((r) => setTimeout(r, 4000, null))]).catch(() => null));
+        if (next) return await updateApp(next.url);
+      }
+      await reloadInterface();
+    } catch {
+      toast('La mise à jour a échoué. Réessayez dans un instant.', 'error');
+    } finally {
+      starting.current = false;
+    }
   };
 
   // Mise à jour annoncée pendant un appel : elle se fait quand il se termine.
@@ -168,7 +194,7 @@ export default function UpdatePrompt() {
     waited.current = false;
     // Appel coupé aussitôt (micro refusé, mauvais salon) : on garde la barre, sans recharger d'office.
     if (lasted < 10_000) return;
-    const t = setTimeout(() => { if (!busyTyping()) start(); }, 1500);
+    const t = setTimeout(() => { if (!busyTyping()) void start(); }, 1500);
     return () => clearTimeout(t);
   }, [inCall, pending, hidden]);
 
@@ -214,7 +240,7 @@ export default function UpdatePrompt() {
         <b>Mise à jour prête</b>
         <small>{inCall ? 'Elle se fera à la fin de votre appel.' : narrow ? 'Quelques secondes suffisent.' : 'VELOX se recharge en quelques secondes.'}</small>
       </div>
-      <button className={inCall ? '' : 'primary'} onClick={start}>{inCall ? 'Maintenant' : 'Mettre à jour'}</button>
+      <button className={inCall ? '' : 'primary'} onClick={() => void start()}>{inCall ? 'Maintenant' : 'Mettre à jour'}</button>
       <button className="icon-btn" aria-label="Plus tard" title="Plus tard" onClick={() => setHidden(true)}><Ic n="x" /></button>
     </div>
   );

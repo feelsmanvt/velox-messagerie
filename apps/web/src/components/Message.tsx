@@ -202,6 +202,8 @@ function MessageItem({ m, grouped, onReply, onEdit, serverId, readBy }: Props) {
   const me = useStore((s) => s.me);
   // Messages système (bienvenue, bots, modération) : réaffichés quand les noms des membres cités arrivent.
   useStore((s) => (m.kind === 'system' ? (m.content?.match(/\d+/g) ?? []).map((id) => displayName(s.users[Number(id)])).join('|') : ''));
+  // Grades et mentions de rôle : réaffichés quand les rôles du serveur arrivent (message ouvert avant eux).
+  useStore((s) => (serverId && m.content && /\[\[rank:|<@&/.test(m.content) ? s.servers[serverId]?.roles : null));
   const devMode = settings().devMode;
   const { payload, error } = useDecrypted(m);
   const rootRef = useRef<HTMLDivElement>(null);
