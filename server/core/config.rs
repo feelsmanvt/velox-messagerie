@@ -61,6 +61,11 @@ pub struct Config {
     pub discord_cdn: String,
     /// Adresse de retour OAuth2, à déclarer sur le portail Discord (par défaut PUBLIC_URL/api/discord-import/oauth/callback).
     pub discord_redirect_uri: String,
+    /// VELOX Identity : clés privées RSA (PEM PKCS#8), séparées par des virgules. La première signe,
+    /// les suivantes restent publiées pendant une rotation. Vide : VELOX Identity est désactivé.
+    pub identity_keys: Vec<PathBuf>,
+    /// Essais locaux seulement : autorise les notifications vers localhost (ignoré si PUBLIC_URL n'est pas local).
+    pub identity_test_local: bool,
 }
 
 fn opt(name: &str) -> Option<String> {
@@ -101,6 +106,8 @@ impl Config {
             secret_key,
             media_dir: PathBuf::from(opt("MEDIA_DIR").unwrap_or_else(|| "./data/media".into())),
             web_dist: opt("WEB_DIST").map(PathBuf::from),
+            identity_keys: opt("IDENTITY_KEY_FILE").map(|s| s.split(',').map(|p| PathBuf::from(p.trim())).collect()).unwrap_or_default(),
+            identity_test_local: opt("IDENTITY_TEST_LOCAL").is_some_and(|v| v == "1"),
             max_upload_mb: opt("MAX_UPLOAD_MB").and_then(|v| v.parse().ok()).unwrap_or(50),
             translate_url: opt("TRANSLATE_URL"),
             translate_api_key: opt("TRANSLATE_API_KEY"),

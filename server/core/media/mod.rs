@@ -12,7 +12,7 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 use uuid::Uuid;
 
-mod embed;
+pub(crate) mod embed;
 
 use crate::{
     auth::AuthUser,

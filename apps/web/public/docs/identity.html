@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VELOX Identity — Se connecter avec VELOX</title>
+<style>
+  :root { --bg: #000; --bg2: #0a0a0a; --bg3: #161616; --text: #ededed; --muted: #8f8f8f; --border: #222; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 'Inter', 'Segoe UI', system-ui, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 48px 20px 96px; }
+  h1 { font-size: 34px; margin: 0 0 6px; letter-spacing: -.02em; }
+  h2 { font-size: 22px; margin: 48px 0 10px; padding-top: 12px; border-top: 1px solid var(--border); }
+  h3 { font-size: 17px; margin: 26px 0 6px; }
+  h4 { font-size: 15px; margin: 20px 0 6px; color: #fff; }
+  p, li { color: #cfcfcf; }
+  a { color: #fff; }
+  .lead { color: var(--muted); font-size: 18px; margin: 0 0 24px; }
+  code { font-family: 'Cascadia Code', 'JetBrains Mono', Consolas, monospace; font-size: 14px; background: var(--bg3); padding: 2px 6px; border-radius: 4px; }
+  pre { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 15px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; }
+  .note { border: 1px solid var(--border); border-left: 3px solid #fff; border-radius: 8px; padding: 10px 14px; background: var(--bg2); }
+  nav.toc { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; }
+  .back { display: inline-block; margin-bottom: 28px; color: var(--muted); text-decoration: none; }
+  .vx-btn { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px; border-radius: 8px; background: #fff; color: #000; font-weight: 600; text-decoration: none; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="/">← Retour à VELOX</a> <a class="back" href="/aide/" style="margin-left:14px">Centre d'aide</a>
+  <h1>VELOX Identity</h1>
+  <p class="lead">Ajoutez « Se connecter avec VELOX » à votre site. La personne choisit ce qu'elle partage ; votre site ne voit jamais son mot de passe.</p>
+  <p class="note">Bêta privée : la création d'applications et la connexion sont réservées aux comptes invités.</p>
+  <nav class="toc"><a href="#debut">Démarrer</a><a href="#connexion">Connexion</a><a href="#infos">Informations</a><a href="#jetons">Jetons</a><a href="#fermeture">Accès retiré</a><a href="#suppression">Suppression</a><a href="#test">Mode test</a><a href="#regles">Règles</a></nav>
+
+  <h2 id="debut">Démarrer</h2>
+  <ol>
+    <li>Dans VELOX, ouvrez <b>Paramètres → VELOX Identity</b> et créez une application.</li>
+    <li>Copiez son identifiant et son secret. Le secret n'est affiché qu'une fois et reste sur votre serveur.</li>
+    <li>Ajoutez l'adresse de retour exacte de votre site.</li>
+  </ol>
+  <p>VELOX suit la norme <b>OpenID Connect</b>. Utilisez une bibliothèque reconnue : elle lit seule toutes les adresses ici :</p>
+  <pre><code>https://chat.velox-panel.org/.well-known/openid-configuration</code></pre>
+  <p class="note">Pendant la bêta, votre site doit avoir un serveur. Une application qui tourne uniquement dans le navigateur ne peut pas garder de secret.</p>
+
+  <h2 id="connexion">Connexion</h2>
+  <p>Exemple avec Node.js et <code>openid-client</code> (version 6) :</p>
+  <pre><code>import * as client from 'openid-client';
+
+const config = await client.discovery(
+  new URL('https://chat.velox-panel.org'),
+  process.env.VELOX_CLIENT_ID,
+  process.env.VELOX_CLIENT_SECRET,
+);
+const redirect_uri = 'https://votre-site.example/velox/retour';
+
+// 1. Le bouton : gardez ces trois valeurs dans la session du visiteur
+const verifier = client.randomPKCECodeVerifier();
+const state = client.randomState();
+const nonce = client.randomNonce();
+const url = client.buildAuthorizationUrl(config, {
+  redirect_uri,
+  scope: 'openid profile email',
+  code_challenge: await client.calculatePKCECodeChallenge(verifier),
+  code_challenge_method: 'S256',
+  state,
+  nonce,
+});
+
+// 2. L'adresse de retour
+const tokens = await client.authorizationCodeGrant(config, new URL(currentUrl), {
+  pkceCodeVerifier: verifier,
+  expectedState: state,
+  expectedNonce: nonce,
+  idTokenExpected: true,
+});
+const sub = tokens.claims().sub;
+const user = await client.fetchUserInfo(config, tokens.access_token, sub);</code></pre>
+  <p>Reconnaissez toujours la personne avec <code>sub</code>, jamais avec son nom ou son e-mail. Cet identifiant reste le même pour votre application, même après un retrait d'accès. Il est différent sur chaque application.</p>
+  <h3>Le bouton</h3>
+  <p><a class="vx-btn" href="#connexion"><img src="/favicon.svg" width="22" height="22" alt=""> Se connecter avec VELOX</a></p>
+  <h3>Redemander une vérification</h3>
+  <p>Ajoutez <code>prompt=login</code>, ou <code>max_age</code> en secondes, pour que VELOX redemande le mot de passe. <code>prompt=none</code> connecte sans écran si l'accord existe déjà ; sinon vous recevez <code>login_required</code>, <code>consent_required</code> ou <code>interaction_required</code>.</p>
+
+  <h2 id="infos">Informations disponibles</h2>
+  <table>
+    <tr><th>Permission</th><th>Ce que vous recevez</th></tr>
+    <tr><td><code>openid</code> (obligatoire)</td><td><code>sub</code></td></tr>
+    <tr><td><code>profile</code></td><td><code>name</code>, <code>picture</code></td></tr>
+    <tr><td><code>username</code></td><td><code>preferred_username</code></td></tr>
+    <tr><td><code>email</code></td><td><code>email</code>, <code>email_verified</code></td></tr>
+    <tr><td><code>bio</code>, <code>banner</code>, <code>badges</code>, <code>achievements</code>, <code>member_since</code></td><td>le champ du même nom</td></tr>
+  </table>
+  <p>Déclarez les permissions dans les réglages, puis demandez-les dans <code>scope</code>. Chaque personne peut les refuser une par une : votre site doit fonctionner sans. Lisez <code>scope</code> dans la réponse pour savoir ce qui a été accordé.</p>
+
+  <h2 id="jetons">Jetons</h2>
+  <ul>
+    <li>Le jeton d'accès dure 15 minutes au plus. Il est refusé dès que la personne retire son accès.</li>
+    <li>Le jeton de renouvellement change à chaque utilisation. Présenter un ancien jeton ferme la session : gardez toujours le dernier.</li>
+    <li><code>session_expires_at</code> indique la fin de la session, réglable de 1 heure à 30 jours.</li>
+  </ul>
+
+  <h2 id="fermeture">Quand une personne retire son accès</h2>
+  <p>VELOX envoie un message signé à l'adresse « Fermeture de session » : <code>POST</code> avec le champ <code>logout_token</code>. Vérifiez-le, fermez les sessions de ce <code>sub</code>, puis répondez 200.</p>
+  <pre><code>import * as jose from 'jose';
+const ISSUER = 'https://chat.velox-panel.org';
+const keys = jose.createRemoteJWKSet(new URL(ISSUER + '/api/oauth/jwks'));
+
+app.post('/velox/fermeture', express.urlencoded({ extended: false }), async (req, res) => {
+  try {
+    const { payload } = await jose.jwtVerify(req.body.logout_token, keys, {
+      issuer: ISSUER,
+      audience: process.env.VELOX_CLIENT_ID,
+      typ: 'logout+jwt',
+      algorithms: ['RS256'],
+      maxTokenAge: '2m',
+    });
+    // jti déjà vu : refusez. Gardez les jti au moins 5 minutes.
+    if (!(await rememberOnce(payload.jti))) return res.sendStatus(400);
+    if (payload.sub) await closeSessions(payload.sub);
+    res.sendStatus(200);
+  } catch {
+    res.sendStatus(400);
+  }
+});</code></pre>
+  <p>Le bouton « Tester » envoie un vrai message, un faux et une répétition. L'adresse n'est activée que si votre site accepte le premier et refuse les autres. Sans réponse, VELOX réessaie après 1 minute, 10 minutes, 1 heure, 6 heures et 24 heures. Un nouvel essai a un nouveau <code>jti</code>, mais le même <code>velox_event</code>.</p>
+
+  <h2 id="suppression">Quand une personne demande la suppression</h2>
+  <p>C'est une demande séparée : retirer l'accès n'efface rien, et demander la suppression ne retire pas l'accès. VELOX envoie <code>erasure_token</code> à l'adresse « Suppression des données ». Vérifiez-le comme ci-dessus, avec <code>typ: 'erasure+jwt'</code>. La référence se trouve ici :</p>
+  <pre><code>const ref = payload.events['urn:velox:identity:event:erasure-request'].request; // VX-…</code></pre>
+  <p>Répondre 200 veut dire « demande reçue ». Quand le travail est fait, confirmez-le dans les 30 jours :</p>
+  <pre><code>curl -u "$VELOX_CLIENT_ID:$VELOX_CLIENT_SECRET" \
+  -d status=completed \
+  https://chat.velox-panel.org/api/oauth/erasure/VX-…</code></pre>
+  <table>
+    <tr><th>status</th><th>Sens</th></tr>
+    <tr><td><code>in_progress</code></td><td>Suppression commencée</td></tr>
+    <tr><td><code>completed</code></td><td>Tout est effacé (définitif)</td></tr>
+    <tr><td><code>partial</code></td><td>Une partie est gardée ; <code>reason</code> obligatoire (définitif)</td></tr>
+    <tr><td><code>refused</code></td><td>Refus ; <code>reason</code> obligatoire (définitif)</td></tr>
+  </table>
+  <p>La personne lit votre réponse et votre motif dans VELOX.</p>
+
+  <h2 id="test">Mode test</h2>
+  <p>Une nouvelle application commence en mode test. <code>http://localhost</code> est accepté et vous vous connectez avec des comptes fictifs : votre propre compte n'est jamais transmis. Un des comptes est bloqué, pour vérifier que votre site gère l'échec. Pour accueillir de vraies personnes, ajoutez une adresse HTTPS puis coupez le mode test.</p>
+
+  <h2 id="regles">Règles</h2>
+  <ul>
+    <li>Le secret ne va jamais dans une page web, une application mobile ou un dépôt public. En cas de doute, renouvelez-le.</li>
+    <li>Demandez seulement les informations utiles, et expliquez-les dans votre page de confidentialité.</li>
+    <li>Ne demandez jamais le mot de passe VELOX sur votre site.</li>
+    <li>Un changement de nom, d'adresse ou de logo retire le badge « Vérifié ».</li>
+    <li>Une application trompeuse est suspendue et ses accès sont coupés.</li>
+  </ul>
+</main>
+</body>
+</html>

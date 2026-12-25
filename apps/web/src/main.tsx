@@ -1,6 +1,7 @@
 import { Component, StrictMode, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
+import Authorize, { isAuthorizePage } from './components/Authorize';
 import { installConsoleCapture } from './lib/devtools';
 import { applyDiscordPresence } from './lib/settings';
 import '@fontsource-variable/inter';
@@ -42,7 +43,7 @@ class AppCrash extends Component<{ children: ReactNode }, { error: Error | null 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <AppCrash>
-      <App />
+      {isAuthorizePage() ? <Authorize /> : <App />}
     </AppCrash>
   </StrictMode>,
 );

@@ -47,6 +47,8 @@ sha1 = "0.10"
 webrtc = "0.14"
 bytes = "1"
 ammonia = "4.2.6"
+# Signature RS256 de VELOX Identity (déjà présent par rustls)
+ring = "0.17"
 
 [profile.release]
 opt-level = 3

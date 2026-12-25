@@ -162,6 +162,7 @@ async fn ban_user(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>, 
     .execute(&st.db)
     .await?;
     st.hub.disconnect_user(id);
+    crate::identity::suspend_user(&st, id).await?;
     // Ses bots sont coupés aussi (leurs jetons sont refusés tant que la suspension dure).
     for b in crate::features::botapi::owned_bots(&st, id).await {
         st.hub.disconnect_user(b);
@@ -207,6 +208,7 @@ async fn delete_user(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64
     .fetch_all(&st.db)
     .await?;
     crate::features::botapi::delete_owned_bots(&st, id).await?;
+    crate::identity::before_account_delete(&st, id, false).await?;
     let mut tx = st.db.begin().await?;
     sqlx::query("DELETE FROM servers WHERE owner_id = $1 AND NOT is_official").bind(id).execute(&mut *tx).await?;
     sqlx::query("DELETE FROM users WHERE id = $1").bind(id).execute(&mut *tx).await?;
@@ -316,6 +318,7 @@ async fn list_reports(State(st): State<AppState>, u: AuthUser, Query(q): Query<R
             'target_label', CASE r.target_type
                 WHEN 'user' THEN (SELECT username FROM users WHERE id = r.target_id)
                 WHEN 'server' THEN (SELECT name FROM servers WHERE id = r.target_id)
+                WHEN 'app' THEN (SELECT 'Site ' || name || ' (' || website || ')' FROM identity_apps WHERE id = r.target_id)
                 ELSE 'Message #' || r.target_id END) ORDER BY r.id DESC), '[]')
          FROM reports r WHERE $1::text IS NULL OR r.status = $1",
     )

@@ -228,6 +228,11 @@ const ACTION_LIMITS: &[(&str, &[(usize, u64)], &str)] = &[
     ("thread_edit", &[(20, 60), (200, 3600)], "modifications de discussions"),
     // Assez large pour la traduction automatique d'un salon (une demande à la fois par compte).
     ("ai_translate", &[(90, 60), (1500, 3600)], "traductions"),
+    ("identity_app", &[(5, 600), (15, 86400)], "applications créées"),
+    ("identity_edit", &[(40, 60), (400, 3600)], "modifications d'applications"),
+    ("identity_hook", &[(6, 60), (60, 3600)], "essais d'adresses"),
+    ("identity_authorize", &[(30, 60), (300, 3600)], "connexions à des sites"),
+    ("identity_erasure", &[(10, 60), (40, 86400)], "demandes de suppression"),
     ("ai_transcribe", &[(10, 60), (120, 3600)], "transcriptions"),
 ];
 
@@ -493,6 +498,8 @@ async fn export_data(State(st): State<AppState>, u: AuthUser) -> ApiResult<Respo
     let flames = agg("SELECT jsonb_agg(f) FROM flames f JOIN flame_members m ON m.flame_id = f.id WHERE m.user_id = $1").await?;
     let notifications = agg("SELECT jsonb_agg(n) FROM notifications n WHERE user_id = $1").await?;
 
+    let identity = crate::identity::export(&st, u.id).await?;
+
     let archive = json!({
         "format": "velox-export-v1",
         "generated_at": chrono::Utc::now(),
@@ -509,6 +516,7 @@ async fn export_data(State(st): State<AppState>, u: AuthUser) -> ApiResult<Respo
         "reports": reports,
         "flames": flames,
         "notifications": notifications,
+        "identity": identity,
     });
     let body = serde_json::to_vec_pretty(&archive).map_err(|_| AppError::internal())?;
     Ok((
@@ -524,6 +532,9 @@ async fn export_data(State(st): State<AppState>, u: AuthUser) -> ApiResult<Respo
 #[derive(Deserialize)]
 struct DeleteReq {
     password: String,
+    /// Demander aussi aux sites connectés avec VELOX Identity d'effacer leurs données.
+    #[serde(default)]
+    erase_sites: bool,
 }
 
 /// Suppression complète et définitive du compte (droit à l'effacement).
@@ -534,6 +545,7 @@ async fn delete_account(State(st): State<AppState>, u: AuthUser, Json(r): Json<D
     let (hash,): (String,) = sqlx::query_as("SELECT password_hash FROM users WHERE id = $1").bind(u.id).fetch_one(&st.db).await?;
     auth::check_own_password(&st, u.id, &r.password, &hash)?;
     crate::features::botapi::delete_owned_bots(&st, u.id).await?;
+    crate::identity::before_account_delete(&st, u.id, r.erase_sites).await?;
     let mut tx = st.db.begin().await?;
     sqlx::query("DELETE FROM servers WHERE owner_id = $1 AND NOT is_official").bind(u.id).execute(&mut *tx).await?;
     sqlx::query("DELETE FROM users WHERE id = $1").bind(u.id).execute(&mut *tx).await?;

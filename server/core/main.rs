@@ -13,6 +13,7 @@ mod discord_import;
 mod error;
 mod features;
 mod flames;
+mod identity;
 mod mail;
 mod media;
 mod messaging;
@@ -76,7 +77,9 @@ async fn main() -> anyhow::Result<()> {
             Err(e) => tracing::warn!("SFU désactivé (port UDP {} indisponible ?) : {e} — les salons vocaux utiliseront le pair-à-pair", cfg.sfu_udp_port),
         }
     }
+    identity::init(&cfg);
     spawn_background_tasks(st.clone());
+    identity::spawn(st.clone());
     config::UPLOAD_BODY_LIMIT.store((cfg.max_upload_mb + 1) * 1024 * 1024, std::sync::atomic::Ordering::Relaxed);
 
     let api = Router::new()
@@ -99,7 +102,8 @@ async fn main() -> anyhow::Result<()> {
         .merge(notifications::routes())
         .merge(push::routes())
         .merge(features::routes())
-        .merge(mail::routes());
+        .merge(mail::routes())
+        .merge(identity::routes());
 
     // Fichiers envoyés : jamais interprétés comme du HTML/JS.
     let media_service = Router::new()
@@ -129,7 +133,7 @@ async fn main() -> anyhow::Result<()> {
         .allow_methods([Method::GET, Method::POST, Method::PUT, Method::PATCH, Method::DELETE, Method::OPTIONS])
         .allow_headers([header::AUTHORIZATION, header::CONTENT_TYPE, "x-velox-client".parse().unwrap()]);
 
-    let mut app = Router::new().nest("/api", api).nest_service("/media", media_service);
+    let mut app = Router::new().merge(identity::root_routes()).nest("/api", api).nest_service("/media", media_service);
     if let Some(dist) = &cfg.web_dist {
         let index = dist.join("index.html");
         app = app.fallback_service(ServeDir::new(dist).not_found_service(ServeFile::new(index)));
@@ -183,6 +187,7 @@ async fn public_config(State(st): State<AppState>) -> ApiResult<Json<Value>> {
             "translate": st.cfg.translate_url.is_some(),
             "transcribe": st.cfg.transcribe_url.is_some(),
             "email": crate::mail::enabled(&st),
+            "identity": identity::enabled(),
         },
         "initialized": users_count > 0,
         "max_upload_mb": st.cfg.max_upload_mb,
@@ -354,6 +359,9 @@ fn percent_encode(s: &str) -> String {
 
 fn is_app_route(path: &str) -> bool {
     let p = path.trim_end_matches('/');
+    if p == identity::AUTHORIZE_PATH {
+        return true;
+    }
     if let Some(code) = p.strip_prefix("/invite/") {
         return (4..=32).contains(&code.len()) && code.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-');
     }

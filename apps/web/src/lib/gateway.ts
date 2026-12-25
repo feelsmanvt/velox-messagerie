@@ -495,6 +495,7 @@ function handle(t: string, d: any) {
       else if (d.kind === 'server_invite') { toast(`${d.data.username} vous invite sur « ${d.data.server_name} »`); playNotify(); }
       else if (d.kind === 'flame_proposal') { toast(`🔥 ${d.data.username} vous propose une flamme`); playNotify(); }
       else if (d.kind === 'flame_lost') toast('💀 Une flamme a été perdue…', 'error');
+      else if (d.kind === 'identity') { toast(String(d.data.text ?? '')); playNotify(); }
       else if (d.kind === 'task_assigned') { toast(`Nouvelle tâche : ${d.data.title}`); playNotify(); }
       else if (d.kind === 'task_due') { toast(`À terminer ${d.data.today ? "aujourd'hui" : 'demain'} : ${d.data.title}`); playNotify(); }
       else if (d.kind === 'event_reminder') { toast(`📅 Bientôt : ${d.data.title}`); playNotify(); }

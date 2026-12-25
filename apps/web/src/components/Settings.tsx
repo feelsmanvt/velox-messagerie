@@ -27,6 +27,8 @@ import { canPickOutput, reapplySinks } from '../lib/audioOut';
 import { AchievementBadge, PlusBadge } from './Badges';
 
 import { DevPortal, ThemeGallery } from './Features';
+import ConnectedSites from './ConnectedSites';
+import IdentityDev from './IdentityDev';
 import { PttSettings } from './Voice2';
 
 /** « Ne pas déranger » programmé : aucune notification push sur ces heures (fuseau du compte). */
@@ -48,7 +50,7 @@ function DndSchedule() {
   );
 }
 
-type Tab = 'profile' | 'plus' | 'profiles' | 'account' | 'sessions' | 'privacy' | 'appearance' | 'accessibility' | 'voice' | 'sounds' | 'notifications' | 'achievements' | 'developer' | 'data' | 'update' | 'themes' | 'bots';
+type Tab = 'profile' | 'plus' | 'profiles' | 'account' | 'sessions' | 'privacy' | 'appearance' | 'accessibility' | 'voice' | 'sounds' | 'notifications' | 'achievements' | 'developer' | 'data' | 'update' | 'themes' | 'bots' | 'sites' | 'identity';
 
 const TABS: [Tab, React.ReactNode, string][] = [
   ['profile', <Ic n="user" />, 'Mon profil'],
@@ -57,6 +59,7 @@ const TABS: [Tab, React.ReactNode, string][] = [
   ['achievements', <Ic n="trophy" />, 'Niveaux & succès'],
   ['account', <Ic n="lock" />, 'Compte & sécurité'],
   ['sessions', <Ic n="screen" />, 'Appareils & connexions'],
+  ['sites', <Ic n="link2" />, 'Sites connectés'],
   ['privacy', <Ic n="eyeOff" />, 'Confidentialité'],
   ['appearance', <Ic n="palette" />, 'Apparence'],
   ['themes', <Ic n="sparkles" />, 'Galerie de thèmes'],
@@ -66,17 +69,25 @@ const TABS: [Tab, React.ReactNode, string][] = [
   ['notifications', <Ic n="bell" />, 'Notifications'],
   ['developer', <Ic n="tools" />, 'Mode Développeur'],
   ['bots', <Ic n="bot" />, 'Mes bots (développeurs)'],
+  ['identity', <Ic n="key" />, 'VELOX Identity'],
   ['data', <Ic n="download" />, 'Mes données'],
   ['update', <Ic n="retry" />, 'Mises à jour'],
 ];
 
 export default function SettingsModal({ tab: initial }: { tab?: Tab }) {
   const [tab, setTab] = useState<Tab>(initial ?? 'profile');
+  // VELOX Identity en bêta privée : rubriques visibles des comptes invités, ou déjà reliés à un site.
+  const identityOn = !!useStore((s) => s.config)?.features?.identity;
+  const [identity, setIdentity] = useState<{ member: boolean; sites: unknown[] } | null>(null);
+  useEffect(() => {
+    if (identityOn) api('/me/identity').then(setIdentity).catch(() => {});
+  }, [identityOn]);
+  const shown = (k: Tab) => (k === 'identity' ? !!identity?.member : k === 'sites' ? !!identity && (identity.member || identity.sites.length > 0) : true);
   return (
     <Modal title="Paramètres" wide>
       <div className="settings">
         <nav className="settings-nav">
-          {TABS.map(([k, i, l]) => <button key={k} className={tab === k ? 'active' : ''} onClick={() => setTab(k)}>{i} {l}</button>)}
+          {TABS.filter(([k]) => shown(k)).map(([k, i, l]) => <button key={k} className={tab === k ? 'active' : ''} onClick={() => setTab(k)}>{i} {l}</button>)}
           <div className="ctx-sep" />
           <button onClick={() => openExternal(HELP_URL)}><Ic n="help" /> Centre d'aide</button>
           <button className="danger" onClick={async () => (await uiConfirm('Se déconnecter ?')) && void logout()}><Ic n="logout" /> Déconnexion</button>
@@ -97,6 +108,8 @@ export default function SettingsModal({ tab: initial }: { tab?: Tab }) {
           {tab === 'developer' && <DeveloperTab />}
           {tab === 'themes' && <><h3>Galerie de thèmes</h3><ThemeGallery /></>}
           {tab === 'bots' && <><h3>Mes bots</h3><DevPortal /></>}
+          {tab === 'sites' && <ConnectedSites />}
+          {tab === 'identity' && <IdentityDev />}
           {tab === 'data' && <DataTab />}
           {tab === 'update' && <><h3>Mises à jour</h3><UpdateCheck /></>}
         </div>
@@ -1024,6 +1037,8 @@ function DeveloperTab() {
 
 function DataTab() {
   const [password, setPassword] = useState('');
+  const identityOn = !!useStore((s) => s.config)?.features?.identity;
+  const [eraseSites, setEraseSites] = useState(false);
   const exportData = async () => {
     try {
       const data = await api('/me/export');
@@ -1040,7 +1055,7 @@ function DataTab() {
   const del = async () => {
     if (!(await uiConfirm('Supprimer définitivement votre compte ? Cette action est irréversible.'))) return;
     try {
-      await api('/me/delete', { body: { password } });
+      await api('/me/delete', { body: { password, erase_sites: eraseSites } });
       await logout();
     } catch (e: any) {
       toast(e.message, 'error');
@@ -1055,6 +1070,7 @@ function DataTab() {
         <b>Supprimer mon compte</b>
         <p className="hint">Votre compte, vos sessions et vos données personnelles seront supprimés. Vos messages dans les serveurs seront anonymisés.</p>
         <input type="password" placeholder="Mot de passe" value={password} onChange={(e) => setPassword(e.target.value)} />
+        {identityOn && <Toggle checked={eraseSites} onChange={setEraseSites} label="Demander aussi aux sites connectés d'effacer mes données" hint="Vos accès sont retirés dans tous les cas. La demande part vers les sites compatibles avec VELOX Identity." />}
         <button className="danger" disabled={!password} onClick={() => void del()}>Supprimer définitivement</button>
       </div>
     </div>

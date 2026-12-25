@@ -568,7 +568,7 @@ fn mfa_key(user_id: i64) -> String {
 }
 
 /// Code 2FA demandé à une personne déjà connectée : même compteur d'erreurs que la connexion.
-async fn guarded_second_factor(st: &AppState, user_id: i64, code: &str) -> ApiResult<()> {
+pub(crate) async fn guarded_second_factor(st: &AppState, user_id: i64, code: &str) -> ApiResult<()> {
     let key = mfa_key(user_id);
     // Essai compté avant la vérification : des requêtes simultanées ne dépassent pas la limite.
     let last_try = st
@@ -642,6 +642,9 @@ async fn login_mfa(
         }
     }
     let token = create_session(&st, user_id, &client, &device, &ip).await?;
+    if kind == "totp" {
+        crate::identity::mark_mfa(&st, &token).await;
+    }
     auth_response(&st, user_id, token).await
 }
 

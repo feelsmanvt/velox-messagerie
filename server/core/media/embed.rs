@@ -48,7 +48,7 @@ pub struct EmbedQuery {
     url: String,
 }
 
-fn is_public(ip: IpAddr) -> bool {
+pub(crate) fn is_public(ip: IpAddr) -> bool {
     match ip {
         IpAddr::V4(v) => {
             let o = v.octets();
@@ -82,7 +82,7 @@ fn is_public(ip: IpAddr) -> bool {
     }
 }
 
-fn check_url(raw: &str) -> Option<url::Url> {
+pub(crate) fn check_url(raw: &str) -> Option<url::Url> {
     let u = url::Url::parse(raw).ok()?;
     if !matches!(u.scheme(), "http" | "https") || !u.username().is_empty() || u.password().is_some() {
         return None;

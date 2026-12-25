@@ -3,7 +3,7 @@ import { FormEvent, useEffect, useRef, useState } from 'react';
 import { api, ApiError, setToken } from '../lib/api';
 import { setupKeys } from '../lib/crypto';
 import { useStore } from '../lib/store';
-import { savedAccounts } from '../lib/accounts';
+import { savedAccounts, type SavedAccount } from '../lib/accounts';
 import { switchAccount } from '../lib/session';
 import { Avatar } from './ui';
 import { askAppearance } from './Welcome';
@@ -55,7 +55,8 @@ function wantsSignup(): boolean {
   return /[?&](inscription|register|signup)\b/i.test(location.search) || /^#\/?(inscription|register|signup)$/i.test(location.hash);
 }
 
-export default function Auth({ onAuthed }: { onAuthed: () => void }) {
+/** `onPick` : choix d'un compte enregistré sans ouvrir la messagerie (page « Se connecter avec VELOX »). */
+export default function Auth({ onAuthed, onPick }: { onAuthed: () => void; onPick?: (a: SavedAccount) => void }) {
   const config = useStore((s) => s.config);
   const firstRun = config && !config.initialized;
   const [mode, setMode] = useState<'login' | 'register' | 'mfa'>(firstRun || wantsSignup() ? 'register' : 'login');
@@ -178,7 +179,7 @@ export default function Auth({ onAuthed }: { onAuthed: () => void }) {
           <div className="saved-accounts">
             <small>Comptes enregistrés sur cet appareil</small>
             {savedAccounts().map((a) => (
-              <button type="button" key={a.id} className="saved-account" onClick={() => void switchAccount(a.id)}>
+              <button type="button" key={a.id} className="saved-account" onClick={() => (onPick ? onPick(a) : void switchAccount(a.id))}>
                 <Avatar user={a as any} size={28} noFrame />
                 <span>{a.display_name || a.username}</span>
                 <Ic n="right" />

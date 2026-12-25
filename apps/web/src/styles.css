@@ -2639,3 +2639,90 @@ input.note-desc:focus { outline: none; color: var(--text); }
   .inbox-filters button { flex-shrink: 0; }
   .disc-bar { padding: 8px 12px; gap: 8px; }
 }
+
+/* VELOX Identity : page d'accord, sites connectés, espace développeur */
+.vi-page { min-height: 100%; height: 100%; overflow: auto; display: flex; padding: 20px; }
+.vi-card { margin: auto; width: 100%; max-width: 900px; background: var(--bg2); border: 1px solid var(--border); border-radius: var(--vx-radius-xl, 16px); box-shadow: var(--shadow); padding: 28px 30px; display: flex; flex-direction: column; gap: 16px; }
+.vi-card.vi-narrow { max-width: 520px; }
+.vi-card h1 { font-family: var(--font-display, var(--font)); letter-spacing: -0.03em; font-size: 1.5em; line-height: 1.2; margin: 0; overflow-wrap: anywhere; }
+.vi-card h3, .vi-card p { margin: 0; }
+.vi-card h1 + p { margin-top: 8px; }
+.vi-card label:not(.vi-line):not(.vi-prof):not(.toggle-row):not(.vi-check) { display: flex; flex-direction: column; gap: 5px; font-size: 0.9em; color: var(--muted); }
+.vi-head { display: flex; align-items: center; gap: 18px; }
+.vi-pair { display: flex; align-items: center; gap: 12px; color: var(--muted); }
+.vi-who { display: flex; flex-direction: column; align-items: flex-end; }
+.vi-site { flex-shrink: 0; border-radius: 22%; object-fit: cover; }
+.vi-site-letter { display: inline-flex; align-items: center; justify-content: center; background: var(--bg3); border: 1px solid var(--border); font-weight: 700; }
+.vi-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; align-items: start; }
+.vi-two.vi-tight { gap: 14px; align-items: stretch; }
+.vi-two > .col { display: flex; flex-direction: column; gap: 18px; }
+.vi-sec { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.vi-prof { display: flex; flex-direction: row; color: var(--text); font-size: 1em; align-items: center; gap: 11px; padding: 9px 11px; border: 1px solid var(--border); border-radius: var(--vx-radius-l, 10px); cursor: pointer; position: relative; }
+.vi-prof b, .vi-prof small { display: block; }
+.vi-prof input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.vi-prof:has(input:checked) { border-color: var(--accent); background: var(--active); }
+.vi-prof:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.vi-prof .vi-tick { opacity: 0; }
+.vi-prof:has(input:checked) .vi-tick { opacity: 1; }
+.vi-line { display: flex; flex-direction: row; color: var(--text); font-size: 1em; align-items: center; gap: 11px; min-height: 44px; padding: 5px 0; border-top: 1px solid var(--border); cursor: pointer; }
+.vi-line:first-child { border-top: 0; }
+.vi-line > .ico { color: var(--muted); }
+.vi-line small, .vi-item small { color: var(--muted); font-size: 0.84em; display: block; overflow-wrap: anywhere; }
+.vi-item { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid var(--border); }
+.vi-item:first-child { border-top: 0; }
+.vi-item .grow, .vi-line .grow { min-width: 0; }
+.vi-box { background: var(--vx-identity-box-bg, var(--bg3)); border-radius: var(--vx-identity-box-radius, var(--vx-radius-l, 10px)); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
+.vi-box p { margin: 0; }
+.vi-box > button { align-self: flex-start; }
+.vi-box code, .vi-break { overflow-wrap: anywhere; }
+.vi-answers { border-top: 1px solid var(--border); padding-top: 9px; display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 0.92em; }
+.vi-answers p { width: 100%; }
+.vi-ok { background: color-mix(in srgb, var(--ok) 18%, transparent); color: color-mix(in srgb, var(--ok) 60%, var(--text)); }
+.vi-no { background: color-mix(in srgb, var(--warn) 18%, transparent); color: color-mix(in srgb, var(--warn) 60%, var(--text)); }
+.vi-bad { background: color-mix(in srgb, var(--danger) 20%, transparent); color: color-mix(in srgb, var(--danger) 45%, var(--text)); }
+.vi-item .badge:not([class*='vi-']), .vi-head .badge:not([class*='vi-']), .vi-t .badge:not([class*='vi-']), .vi-answers .badge:not([class*='vi-']) { color: var(--text); }
+button.vi-danger { background: color-mix(in srgb, var(--danger) 16%, transparent); border-color: transparent; color: color-mix(in srgb, var(--danger) 45%, var(--text)); }
+.vi-tabs { display: flex; gap: 4px; overflow-x: auto; flex-shrink: 0; }
+.vi-tabs button { background: transparent; border-color: transparent; color: var(--muted); flex-shrink: 0; }
+.vi-tabs button.active { background: var(--active); color: var(--text); }
+.vi-scroll-x { overflow-x: auto; flex-shrink: 0; }
+.vi-box b .ico { vertical-align: -0.15em; }
+.vi-t { width: 100%; border-collapse: collapse; font-size: 0.9em; }
+.vi-t th { text-align: left; color: var(--muted); font-weight: 600; padding: 7px 10px 7px 0; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.vi-t td { padding: 8px 10px 8px 0; border-bottom: 1px solid var(--border); }
+.vi-check { display: flex; flex-direction: row; color: var(--text); font-size: 1em; align-items: center; gap: 8px; cursor: pointer; }
+.vi-check input { width: 17px; height: 17px; accent-color: var(--accent); flex-shrink: 0; }
+.vi-checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.vi-num { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.vi-num div { padding: 10px 0; color: var(--muted); }
+.vi-num b { display: block; font-size: 1.6em; color: var(--text); }
+.vi-steps { list-style: none; margin: 0; padding: 0; }
+.vi-steps li { display: flex; gap: 12px; padding: 7px 0; color: var(--muted); align-items: center; }
+.vi-steps small { display: block; font-size: 0.84em; }
+.vi-steps li.on b { color: var(--text); }
+.vi-dot { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); flex-shrink: 0; }
+.vi-steps li.on .vi-dot { background: var(--accent); color: var(--accent-fg); }
+.vi-actions { display: flex; align-items: center; gap: 14px; border-top: 1px solid var(--border); padding-top: 16px; }
+.vi-big-icon { font-size: 2.4em; line-height: 1; color: color-mix(in srgb, var(--danger) 60%, var(--text)); }
+.vi-link-btn { padding: 11px 18px; border-radius: var(--radius); background: var(--accent); color: var(--accent-fg); text-decoration: none; font-weight: 600; }
+.vi-otp { font-size: 1.4em; text-align: center; letter-spacing: 0.15em; }
+.vi-login { height: 100%; display: flex; flex-direction: column; }
+.vi-login .auth-page { flex: 1; min-height: 0; }
+.vi-login-for { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 12px 16px; background: var(--bg2); border-bottom: 1px solid var(--border); }
+
+@media (max-width: 720px) {
+  .vi-page { padding: 0; }
+  .vi-card, .vi-card.vi-narrow { max-width: none; min-height: 100%; margin: 0; border: 0; border-radius: 0; padding: 18px 16px 0; }
+  .vi-head { flex-wrap: wrap; gap: 12px; }
+  .vi-head .grow { flex-basis: 100%; order: 2; }
+  .vi-head .vi-who { margin-left: auto; }
+  .vi-two { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .vi-actions { flex-wrap: wrap; position: sticky; bottom: 0; margin: auto -16px 0; padding: 12px 16px 16px; background: var(--bg2); }
+  .vi-actions .grow { display: none; }
+  .vi-actions .link { flex: 1; text-align: left; }
+  .vi-actions .big { flex: 1 1 auto; padding-inline: 14px; min-height: 46px; }
+  .vi-item.vi-wrap { flex-wrap: wrap; }
+  .vi-item.vi-wrap .grow { flex-basis: calc(100% - 40px); }
+  .vi-checks { grid-template-columns: minmax(0, 1fr); }
+  .vi-check, .vi-tabs button, .vi-item button { min-height: 44px; }
+}

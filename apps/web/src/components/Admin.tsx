@@ -9,8 +9,9 @@ import { PlusBadge, StaffBadge, STAFF_PRESETS } from './Badges';
 import MailBroadcast from './MailBroadcast';
 
 import { AdminGifts } from './Features';
+import AdminIdentity from './AdminIdentity';
 
-type Tab = 'overview' | 'users' | 'staff' | 'plus' | 'servers' | 'performance' | 'reports' | 'maintenance' | 'announcements' | 'versions' | 'mail' | 'security' | 'shop';
+type Tab = 'overview' | 'users' | 'staff' | 'plus' | 'servers' | 'performance' | 'reports' | 'maintenance' | 'announcements' | 'versions' | 'mail' | 'security' | 'shop' | 'identity';
 
 const TABS: [Tab, string][] = [
   ['overview', 'Vue d\'ensemble'],
@@ -21,6 +22,7 @@ const TABS: [Tab, string][] = [
   ['servers', 'Serveurs'],
   ['performance', 'Performances'],
   ['reports', 'Signalements'],
+  ['identity', 'VELOX Identity'],
   ['maintenance', 'Maintenance'],
   ['announcements', 'Annonces'],
   ['versions', 'Versions'],
@@ -30,11 +32,12 @@ const TABS: [Tab, string][] = [
 
 export default function AdminDashboard() {
   const [tab, setTab] = useState<Tab>('overview');
+  const identityOn = !!useStore((s) => s.config)?.features?.identity;
   return (
     <div className="admin">
       <aside className="admin-nav">
         <h3><Ic n="crown" /> Administration</h3>
-        {TABS.map(([k, l]) => <button key={k} className={tab === k ? 'active' : ''} onClick={() => setTab(k)}>{l}</button>)}
+        {TABS.filter(([k]) => k !== 'identity' || identityOn).map(([k, l]) => <button key={k} className={tab === k ? 'active' : ''} onClick={() => setTab(k)}>{l}</button>)}
         <p className="hint">Accès réservé à l'Owner. Les conversations privées restent chiffrées et inaccessibles.</p>
       </aside>
       <section className="admin-body">
@@ -46,6 +49,7 @@ export default function AdminDashboard() {
         {tab === 'servers' && <Servers />}
         {tab === 'performance' && <Performance />}
         {tab === 'reports' && <Reports />}
+        {tab === 'identity' && <AdminIdentity />}
         {tab === 'maintenance' && <Maintenance />}
         {tab === 'announcements' && <Announcements />}
         {tab === 'versions' && <Versions />}
