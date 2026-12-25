@@ -1117,7 +1117,7 @@ ${note('Sur Android, les réglages s’appliquent aussi application fermée à p
     keywords: ['pc', 'windows', 'application', 'installer', 'desktop', 'télécharger', 'exe'],
     related: ['application-android', 'mises-a-jour'],
     body: `
-<div class="dl"><a class="btn" href="https://chat.velox-panel.org/media/download/VELOX_0.1.44_x64-setup.exe">{{i:download}} Télécharger pour Windows (0.1.44)</a></div>
+<div class="dl"><a class="btn" href="https://chat.velox-panel.org/media/download/VELOX_0.1.45_x64-setup.exe">{{i:download}} Télécharger pour Windows (0.1.45)</a></div>
 ${steps(
   'Téléchargez l’installateur ci-dessus (ou depuis <b>Paramètres → Mises à jour</b> dans VELOX).',
   'Lancez le fichier <code>.exe</code> et suivez l’installation. Si Windows SmartScreen affiche un avertissement, cliquez sur <b>Informations complémentaires</b> puis <b>Exécuter quand même</b>.',
@@ -1413,7 +1413,7 @@ ${steps(
     keywords: ['linux', 'ubuntu', 'debian', 'appimage', 'deb', 'application'],
     related: ['application-pc', 'mises-a-jour'],
     body: `
-<div class="dl"><a class="btn" href="https://chat.velox-panel.org/media/download/VELOX_0.1.44_amd64.deb">{{i:download}} Télécharger le .deb (0.1.44)</a> <a class="btn" href="https://chat.velox-panel.org/media/download/VELOX_0.1.44_amd64.AppImage">{{i:download}} Télécharger l’AppImage (0.1.44)</a></div>
+<div class="dl"><a class="btn" href="https://chat.velox-panel.org/media/download/VELOX_0.1.45_amd64.deb">{{i:download}} Télécharger le .deb (0.1.45)</a> <a class="btn" href="https://chat.velox-panel.org/media/download/VELOX_0.1.45_amd64.AppImage">{{i:download}} Télécharger l’AppImage (0.1.45)</a></div>
 ${steps(
   'Téléchargez le paquet <code>.deb</code> (Debian, Ubuntu, Mint) ou l’<code>AppImage</code> (toutes les distributions) depuis <b>Paramètres → Mises à jour</b> ou cette page.',
   'Paquet .deb : <code>sudo apt install ./VELOX_*.deb</code>. AppImage : rendez le fichier exécutable (<code>chmod +x</code>) puis lancez-le.',
@@ -1504,7 +1504,7 @@ ${note('Au départ, seuls les rôles qui gèrent les salons peuvent créer et mo
 // ================================================================== Annonces / notes de version (du plus récent au plus ancien)
 export const ANNONCES = [
   {
-    id: '2026-12-25-velox-identity', date: '25 décembre 2026', tag: 'Nouveau', title: 'VELOX Identity : votre carte de profil',
+    id: '2026-12-25-velox-identity', date: '25 décembre 2026', tag: 'PC 0.1.45', title: 'VELOX Identity : votre carte de profil',
     summary: 'Une carte à votre image avec un QR code pour s’ajouter en ami, à enregistrer en PNG ou en GIF animé et à partager partout.',
     body: `<ul>
   <li><b><a href="/aide/a/carte-de-profil.html">Votre carte</a></b> : photo, décoration, bannière et QR code, en deux styles et trois formats. Vous choisissez les couleurs et les informations montrées.</li>

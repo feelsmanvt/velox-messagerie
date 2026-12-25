@@ -1,7 +1,7 @@
 {
   "name": "velox-desktop",
   "private": true,
-  "version": "0.1.44",
+  "version": "0.1.45",
   "description": "VELOX — application Windows (Tauri 2)",
   "scripts": {
     "tauri": "tauri",
