@@ -167,6 +167,13 @@ body.light .form-error { color: var(--vx-red, #b91c1c); } body.light .form-ok { 
 .auth-page { height: 100%; display: flex; align-items: center; justify-content: center; position: relative; overflow: auto; padding: 20px; }
 .auth-glow { display: none; }
 .auth-card { position: relative; width: 100%; max-width: 430px; background: var(--bg2); border: 1px solid var(--border); border-radius: var(--vx-radius-xl, 16px); padding: 32px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px; animation: fadein 0.3s; }
+/* Champ mot de passe avec l'œil (afficher / masquer) */
+.pw-field { position: relative; display: block; width: 100%; }
+.pw-field input { width: 100%; padding-right: 44px; color: var(--text); }
+label > .pw-field { font-size: 1.13em; }
+.pw-field input::-ms-reveal, .pw-field input::-ms-clear { display: none; }
+.pw-field .pw-eye { position: absolute; right: 2px; top: 0; bottom: 0; margin: auto 0; width: 40px; height: 36px; padding: 0; display: grid; place-items: center; background: none; border: 0; color: var(--muted); cursor: pointer; }
+.pw-field .pw-eye:hover, .pw-field .pw-eye:focus-visible { color: var(--text); }
 .auth-card .brand { font-size: 1.9em; font-weight: 900; letter-spacing: 0.12em; text-align: center; }
 .auth-card .notice { background: var(--accent-soft); border-radius: var(--vx-radius-m, 8px); padding: 10px; font-size: 0.9em; }
 .pw-meter { height: 4px; border-radius: 2px; background: var(--bg3); overflow: hidden; }

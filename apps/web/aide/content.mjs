@@ -1504,6 +1504,15 @@ ${note('Au départ, seuls les rôles qui gèrent les salons peuvent créer et mo
 // ================================================================== Annonces / notes de version (du plus récent au plus ancien)
 export const ANNONCES = [
   {
+    id: '2026-12-25-emojis-feutre', date: '25 décembre 2026', tag: 'Web et Android', title: 'Émojis dessinés au feutre et mot de passe visible',
+    summary: 'Les 21 émojis et autocollants VELOX sont redessinés au feutre, et un œil permet d’afficher le mot de passe.',
+    body: `<ul>
+  <li><b>Émojis et autocollants</b> : ceux du serveur VELOX et des packs « VELOX Classiques » et « Fêtes » ont un nouveau dessin au feutre, plus lisible en petit. Si vous possédez déjà un pack, vous le gardez.</li>
+  <li><b>Afficher le mot de passe</b> : un bouton en forme d’œil, à l’inscription, à la connexion et au déverrouillage, montre ou cache ce que vous tapez.</li>
+  <li><b>Sur PC</b> : les nouveaux dessins apparaissent tout de suite. L’œil arrivera avec la prochaine version de l’application.</li>
+</ul>`,
+  },
+  {
     id: '2026-12-25-nouveau-logo', date: '25 décembre 2026', tag: 'PC 0.1.47 · Android 0.1.16', title: 'Nouveau logo : le lièvre VELOX',
     summary: 'VELOX change de visage : un lièvre vert citron remplace le V, avec des émojis et autocollants redessinés.',
     body: `<ul>

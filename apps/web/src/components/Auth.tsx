@@ -1,4 +1,5 @@
 import { Ic } from './Icon';
+import { PasswordInput } from './PasswordInput';
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { api, ApiError, setToken } from '../lib/api';
 import { setupKeys } from '../lib/crypto';
@@ -198,7 +199,7 @@ export default function Auth({ onAuthed, onPick }: { onAuthed: () => void; onPic
         {mode === 'login' && (
           <>
             <label>Pseudo ou adresse e-mail<input autoFocus value={login} onChange={(e) => setLogin(e.target.value)} autoComplete="username" required /></label>
-            <label>Mot de passe<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required /></label>
+            <label>Mot de passe<PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required /></label>
           </>
         )}
 
@@ -206,9 +207,9 @@ export default function Auth({ onAuthed, onPick }: { onAuthed: () => void; onPic
           <>
             <label>Pseudo<input autoFocus value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" required minLength={3} maxLength={32} pattern="[A-Za-z0-9]{3,32}" title="3 à 32 caractères : lettres et chiffres uniquement, sans caractère spécial" readOnly={!!firstRun} /></label>
             <label>Adresse e-mail<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required /></label>
-            <label>Mot de passe<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" required minLength={8} /></label>
+            <label>Mot de passe<PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" required minLength={8} /></label>
             <div className={`pw-meter ${password ? (pwOk ? 'ok' : 'weak') : ''}`}>{password && (pwOk ? 'Mot de passe valide' : '8 caractères minimum, lettres et chiffres/symboles')}</div>
-            <label>Confirmation du mot de passe<input type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="new-password" required /></label>
+            <label>Confirmation du mot de passe<PasswordInput value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="new-password" required /></label>
             {confirm && confirm !== password && <div className="field-error">Les mots de passe ne correspondent pas</div>}
             {siteKey ? <Turnstile siteKey={siteKey} onToken={setCaptcha} /> : <div className="hint">Captcha désactivé (développement)</div>}
             <p className="hint">
@@ -280,7 +281,7 @@ export function UnlockKeys({ onDone }: { onDone: () => void }) {
         <div className="modal-head"><h2><Ic n="lock" /> Déverrouiller vos conversations</h2></div>
         <div className="modal-body">
           <p>Cet appareil ne possède pas encore votre clé de chiffrement. Saisissez votre mot de passe pour la déchiffrer localement.</p>
-          <label>Mot de passe<input type="password" autoFocus value={pw} onChange={(e) => setPw(e.target.value)} /></label>
+          <label>Mot de passe<PasswordInput autoFocus value={pw} onChange={(e) => setPw(e.target.value)} /></label>
           {err && <div className="form-error">{err}</div>}
         </div>
         <div className="modal-foot">

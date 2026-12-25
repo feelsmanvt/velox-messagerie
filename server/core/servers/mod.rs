@@ -550,11 +550,11 @@ async fn upgrade_official_server(st: &AppState, sid: i64, owner_id: i64) -> ApiR
     }
 
     // Emojis et autocollants VELOX (fichiers fournis dans data/media/official). Les images restent un an
-    // en cache : un nouveau dessin doit donc porter un nouveau nom de fichier (ici « _lievre »).
+    // en cache : un nouveau dessin doit donc porter un nouveau nom de fichier (ici « _feutre »).
     let pack: &[(&str, &str, &str)] = &[
-        ("velox", "emoji", "velox_lievre.png"), ("velox_feu", "emoji", "velox_feu_lievre.png"), ("gg", "emoji", "gg_lievre.png"),
-        ("hype", "emoji", "hype_lievre.png"), ("merci", "emoji", "merci_lievre.png"), ("ok", "emoji", "ok_lievre.png"),
-        ("bienvenue", "sticker", "st_bienvenue_lievre.png"), ("gg_wp", "sticker", "st_gg_lievre.png"), ("flamme", "sticker", "st_flamme_lievre.png"),
+        ("velox", "emoji", "velox_feutre.png"), ("velox_feu", "emoji", "velox_feu_feutre.png"), ("gg", "emoji", "gg_feutre.png"),
+        ("hype", "emoji", "hype_feutre.png"), ("merci", "emoji", "merci_feutre.png"), ("ok", "emoji", "ok_feutre.png"),
+        ("bienvenue", "sticker", "st_bienvenue_feutre.png"), ("gg_wp", "sticker", "st_gg_feutre.png"), ("flamme", "sticker", "st_flamme_feutre.png"),
     ];
     for (name, kind, file) in pack {
         let path = st.cfg.media_dir.join("official").join(file);
@@ -573,9 +573,9 @@ async fn upgrade_official_server(st: &AppState, sid: i64, owner_id: i64) -> ApiR
         .bind(sid).bind(name).bind(format!("/media/official/{file}")).bind(kind).bind(owner_id)
         .execute(&st.db).await?;
         // Remplace l'ancien dessin fourni par VELOX (jamais une image choisie par l'équipe).
-        let before = file.replace("_lievre", "");
-        sqlx::query("UPDATE emojis SET url = $2 WHERE server_id = $1 AND kind = $3 AND url = $4")
-            .bind(sid).bind(format!("/media/official/{file}")).bind(kind).bind(format!("/media/official/{before}"))
+        let before: Vec<String> = ["", "_lievre"].iter().map(|v| format!("/media/official/{}", file.replace("_feutre", v))).collect();
+        sqlx::query("UPDATE emojis SET url = $2 WHERE server_id = $1 AND kind = $3 AND url = ANY($4)")
+            .bind(sid).bind(format!("/media/official/{file}")).bind(kind).bind(before)
             .execute(&st.db).await?;
     }
     crate::features::shop::refresh_pack_images(st).await;

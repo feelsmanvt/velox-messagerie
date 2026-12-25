@@ -45,7 +45,7 @@ pub fn routes() -> Router<AppState> {
         .route("/admin/servers/{id}/slots", axum::routing::put(set_slots))
 }
 
-/// Nouveaux dessins (le lièvre VELOX) des autocollants vendus : copie les images livrées dans
+/// Dessins au feutre (le lièvre VELOX) des autocollants vendus : copie les images livrées dans
 /// server/assets/packs, puis remplace l'adresse des anciennes. Relancé sans effet une fois fait.
 pub async fn refresh_pack_images(st: &AppState) {
     const FILES: &[&str] = &[
@@ -55,17 +55,17 @@ pub async fn refresh_pack_images(st: &AppState) {
     let dir = st.cfg.media_dir.join("packs");
     let _ = std::fs::create_dir_all(&dir);
     for f in FILES {
-        let file = format!("{f}_lievre.png");
+        let file = format!("{f}_feutre.png");
         let path = dir.join(&file);
         if !path.exists() && std::fs::copy(std::path::Path::new("assets/packs").join(&file), &path).is_err() {
             continue;
         }
         let done = sqlx::query(
             "UPDATE emojis e SET url = $1 FROM servers s
-             WHERE s.id = e.server_id AND s.name = 'VELOX Boutique' AND s.owner_id = 1 AND e.kind = 'sticker' AND e.url = $2",
+             WHERE s.id = e.server_id AND s.name = 'VELOX Boutique' AND s.owner_id = 1 AND e.kind = 'sticker' AND e.url = ANY($2)",
         )
         .bind(format!("/media/packs/{file}"))
-        .bind(format!("/media/packs/{f}.png"))
+        .bind(vec![format!("/media/packs/{f}.png"), format!("/media/packs/{f}_lievre.png")])
         .execute(&st.db)
         .await;
         if let Err(e) = done {
