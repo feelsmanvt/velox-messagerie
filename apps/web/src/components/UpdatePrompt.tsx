@@ -224,7 +224,7 @@ export default function UpdatePrompt() {
 function UpdateScreen() {
   return (
     <div className="update-screen" role="alertdialog" aria-modal="true" aria-labelledby="update-screen-title">
-      <img src="/favicon.svg" width={72} height={72} alt="" />
+      <img src="/logo.svg" width={72} height={72} alt="" />
       <h1 id="update-screen-title">Mise à jour en cours</h1>
       <p>{clientKind() === 'desktop' ? 'VELOX se recharge tout seul dans un instant. Rien à installer.' : 'VELOX se recharge tout seul dans un instant.'}</p>
       <div className="update-track" aria-hidden="true"><i /></div>

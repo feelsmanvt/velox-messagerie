@@ -40,7 +40,7 @@ export default function App() {
   if (phase === 'loading')
     return (
       <div className="splash">
-        <img src="/favicon.svg" width={64} height={64} alt="" />
+        <img src="/logo.svg" width={64} height={64} alt="" />
         <Spinner />
       </div>
     );

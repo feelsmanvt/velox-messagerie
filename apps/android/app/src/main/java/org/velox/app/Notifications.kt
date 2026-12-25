@@ -64,7 +64,7 @@ object Notifications {
         )
         val n = NotificationCompat.Builder(ctx, channel)
             .setSilent(silent)
-            .setSmallIcon(R.mipmap.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)
             .setContentText(body)
             .setLargeIcon(avatar)
@@ -74,7 +74,7 @@ object Notifications {
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setPublicVersion(
                 NotificationCompat.Builder(ctx, channel)
-                    .setSmallIcon(R.mipmap.ic_launcher_foreground)
+                    .setSmallIcon(R.drawable.ic_notification)
                     .setContentTitle("VELOX")
                     .setContentText("Nouveau message")
                     .build(),

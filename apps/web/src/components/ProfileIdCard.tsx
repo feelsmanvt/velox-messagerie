@@ -16,7 +16,7 @@ export function QrCode({ qr, className }: { qr: Qr; className?: string }) {
 }
 
 export const VeloxMark = () => (
-  <svg className="idc-v" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#000" /><path d="M14 16h10l8 20 8-20h10L36 48h-8z" fill="#fafafa" /></svg>
+  <svg className="idc-v" viewBox="2 2 252 252" aria-hidden="true"><path fill="#0d0d0f" stroke="#0d0d0f" strokeWidth="16" strokeLinejoin="round" d="M128 116 L178.23 29 A26 26 0 0 1 223.26 55 L184.14 122.76 A62 62 0 0 1 218 178 A62 62 0 0 1 156 240 H38 V178 A62 62 0 0 1 71.86 122.76 L32.74 55 A26 26 0 0 1 77.77 29 Z" /><path fill="#c6f432" d="M128 116 L178.23 29 A26 26 0 0 1 223.26 55 L184.14 122.76 A62 62 0 0 1 218 178 A62 62 0 0 1 156 240 H38 V178 A62 62 0 0 1 71.86 122.76 L32.74 55 A26 26 0 0 1 77.77 29 Z M71 174 V190 A19 19 0 0 0 109 190 V174 A19 19 0 0 0 71 174 Z M147 174 V190 A19 19 0 0 0 185 190 V174 A19 19 0 0 0 147 174 Z" /></svg>
 );
 
 const month = (s: string) => { const [y, m] = s.split('-').map(Number); return new Date(y, m - 1, 1).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }); };

@@ -63,7 +63,7 @@ ${fig('serveur-salons', "L'interface de VELOX sur ordinateur, ici dans un serveu
 <h2>Les zones de l'écran</h2>
 <table>
   <tr><th>Zone</th><th>À quoi elle sert</th></tr>
-  <tr><td>Colonne de gauche</td><td>Le logo <b>V</b> ramène à l’accueil (amis et messages privés). En dessous : vos serveurs, puis {{i:plus}} <b>Créer un serveur</b> et {{i:compass}} <b>Découvrir des serveurs</b>.</td></tr>
+  <tr><td>Colonne de gauche</td><td>Le logo VELOX (le lièvre) ramène à l’accueil (amis et messages privés). En dessous : vos serveurs, puis {{i:plus}} <b>Créer un serveur</b> et {{i:compass}} <b>Découvrir des serveurs</b>.</td></tr>
   <tr><td>Liste des salons</td><td>Dans un serveur : le nom du serveur (cliquez dessus pour ouvrir son menu), puis les catégories et leurs salons textuels {{i:hash}} et vocaux {{i:volume-2}}. À l’accueil : Amis, Messages enregistrés, Mes flammes, Messages programmés et vos conversations privées.</td></tr>
   <tr><td>Zone centrale</td><td>Les messages du salon ouvert et la barre de saisie. En haut à droite : fils de discussion, messages épinglés, recherche, événements et liste des membres.</td></tr>
   <tr><td>Panneau de droite</td><td>Membres du serveur, profil de votre correspondant, flamme, fils… selon le bouton choisi.</td></tr>
@@ -136,7 +136,7 @@ ${fig('profil-membre', 'La carte de profil d’un membre.')}`,
     related: ['mp-chiffres', 'profil-et-statut', 'signaler'],
     body: `
 ${steps(
-  'Cliquez sur le logo <b>V</b> en haut à gauche pour revenir à l’accueil, puis sur <b>Amis</b>.',
+  'Cliquez sur le logo VELOX (le lièvre) en haut à gauche pour revenir à l’accueil, puis sur <b>Amis</b>.',
   'Cliquez sur <b>Ajouter un ami</b> et saisissez le @ de la personne. Vous pouvez aussi ouvrir son profil depuis un serveur.',
   'La demande apparaît chez elle dans l’onglet <b>En attente</b>. Quand elle l’accepte, vous voyez son statut dans <b>En ligne</b> et <b>Tous</b>.',
 )}
@@ -1117,7 +1117,7 @@ ${note('Sur Android, les réglages s’appliquent aussi application fermée à p
     keywords: ['pc', 'windows', 'application', 'installer', 'desktop', 'télécharger', 'exe'],
     related: ['application-android', 'mises-a-jour'],
     body: `
-<div class="dl"><a class="btn" href="https://chat.velox-panel.org/media/download/VELOX_0.1.45_x64-setup.exe">{{i:download}} Télécharger pour Windows (0.1.45)</a></div>
+<div class="dl"><a class="btn" href="https://chat.velox-panel.org/media/download/VELOX_0.1.46_x64-setup.exe">{{i:download}} Télécharger pour Windows (0.1.46)</a></div>
 ${steps(
   'Téléchargez l’installateur ci-dessus (ou depuis <b>Paramètres → Mises à jour</b> dans VELOX).',
   'Lancez le fichier <code>.exe</code> et suivez l’installation. Si Windows SmartScreen affiche un avertissement, cliquez sur <b>Informations complémentaires</b> puis <b>Exécuter quand même</b>.',
@@ -1413,7 +1413,7 @@ ${steps(
     keywords: ['linux', 'ubuntu', 'debian', 'appimage', 'deb', 'application'],
     related: ['application-pc', 'mises-a-jour'],
     body: `
-<div class="dl"><a class="btn" href="https://chat.velox-panel.org/media/download/VELOX_0.1.45_amd64.deb">{{i:download}} Télécharger le .deb (0.1.45)</a> <a class="btn" href="https://chat.velox-panel.org/media/download/VELOX_0.1.45_amd64.AppImage">{{i:download}} Télécharger l’AppImage (0.1.45)</a></div>
+<div class="dl"><a class="btn" href="https://chat.velox-panel.org/media/download/VELOX_0.1.46_amd64.deb">{{i:download}} Télécharger le .deb (0.1.46)</a> <a class="btn" href="https://chat.velox-panel.org/media/download/VELOX_0.1.46_amd64.AppImage">{{i:download}} Télécharger l’AppImage (0.1.46)</a></div>
 ${steps(
   'Téléchargez le paquet <code>.deb</code> (Debian, Ubuntu, Mint) ou l’<code>AppImage</code> (toutes les distributions) depuis <b>Paramètres → Mises à jour</b> ou cette page.',
   'Paquet .deb : <code>sudo apt install ./VELOX_*.deb</code>. AppImage : rendez le fichier exécutable (<code>chmod +x</code>) puis lancez-le.',
@@ -1503,6 +1503,15 @@ ${note('Au départ, seuls les rôles qui gèrent les salons peuvent créer et mo
 
 // ================================================================== Annonces / notes de version (du plus récent au plus ancien)
 export const ANNONCES = [
+  {
+    id: '2026-12-25-nouveau-logo', date: '25 décembre 2026', tag: 'PC 0.1.46', title: 'Nouveau logo : le lièvre VELOX',
+    summary: 'VELOX change de visage : un lièvre vert citron remplace le V, avec des émojis et autocollants redessinés.',
+    body: `<ul>
+  <li><b>Un nouveau logo</b> : les oreilles du lièvre forment le V de VELOX, et sa tête est une bulle de message. Il remplace le V sur le site et dans l’application PC.</li>
+  <li><b>Émojis et autocollants</b> : ceux du serveur VELOX et des packs « VELOX Classiques » et « Fêtes » sont redessinés. Si vous possédez déjà un pack, vous le gardez, avec les nouveaux dessins.</li>
+  <li><b>Serveur VELOX</b> : nouvelle icône et nouvelle bannière.</li>
+</ul>`,
+  },
   {
     id: '2026-12-25-velox-identity', date: '25 décembre 2026', tag: 'PC 0.1.45', title: 'VELOX Identity : votre carte de profil',
     summary: 'Une carte à votre image avec un QR code pour s’ajouter en ami, à enregistrer en PNG ou en GIF animé et à partager partout.',

@@ -162,7 +162,7 @@ export default function Auth({ onAuthed, onPick }: { onAuthed: () => void; onPic
       <div className="auth-glow" />
       <form className="auth-card" onSubmit={submit}>
         <div className="brand">
-          <img src="/favicon.svg" alt="" width={44} height={44} />
+          <img src="/logo.svg" alt="" width={44} height={44} />
           <div>
             <h1>VELOX</h1>
             <p>Communiquez librement. Rapidement. En toute confidentialité.</p>

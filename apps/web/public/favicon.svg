@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#000"/>
-  <rect x="0.5" y="0.5" width="63" height="63" rx="13.5" fill="none" stroke="#2a2a2a"/>
-  <path d="M14 16h10l8 20 8-20h10L36 48h-8z" fill="#fafafa"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="2 2 252 252" width="256" height="256"><title>VELOX</title><path fill="#0D0D0F" stroke="#0D0D0F" stroke-width="16" stroke-linejoin="round" d="M128 116 L178.23 29 A26 26 0 0 1 223.26 55 L184.14 122.76 A62 62 0 0 1 218 178 A62 62 0 0 1 156 240 H38 V178 A62 62 0 0 1 71.86 122.76 L32.74 55 A26 26 0 0 1 77.77 29 Z"/><path fill="#C6F432" d="M128 116 L178.23 29 A26 26 0 0 1 223.26 55 L184.14 122.76 A62 62 0 0 1 218 178 A62 62 0 0 1 156 240 H38 V178 A62 62 0 0 1 71.86 122.76 L32.74 55 A26 26 0 0 1 77.77 29 Z M71 174 V190 A19 19 0 0 0 109 190 V174 A19 19 0 0 0 71 174 Z M147 174 V190 A19 19 0 0 0 185 190 V174 A19 19 0 0 0 147 174 Z"/></svg>

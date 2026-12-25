@@ -56,7 +56,7 @@ async function page({ title, description, body, search = true }) {
 <body>
 <header class="top">
   <div class="wrap top-in">
-    <a class="brand" href="/aide/"><span class="logo">V</span><span>VELOX <b>Centre d'aide</b></span></a>
+    <a class="brand" href="/aide/"><img class="logo" src="/favicon.svg" width="30" height="30" alt=""><span>VELOX <b>Centre d'aide</b></span></a>
     ${search ? await searchBox('small') : ''}
     <nav class="top-nav">
       <a class="m-only" href="/aide/recherche.html" aria-label="Rechercher">${await icon('search')}</a>

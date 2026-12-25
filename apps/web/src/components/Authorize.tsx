@@ -49,7 +49,7 @@ export default function Authorize() {
 
   let view;
   if (error) view = <Blocked error={error} params={params} />;
-  else if (!data) view = <div className="splash"><img src="/favicon.svg" width={64} height={64} alt="" /><Spinner /></div>;
+  else if (!data) view = <div className="splash"><img src="/logo.svg" width={64} height={64} alt="" /><Spinner /></div>;
   else if (login)
     view = (
       <div className="vi-login">
@@ -125,7 +125,7 @@ function Consent({ data, params, onError, onSwitch }: { data: any; params: Recor
     }
   };
 
-  const pair = <div className="vi-pair"><SiteLogo app={app} size={48} /><Ic n="switch" /><img src="/favicon.svg" width={48} height={48} alt="VELOX" /></div>;
+  const pair = <div className="vi-pair"><SiteLogo app={app} size={48} /><Ic n="switch" /><img src="/logo.svg" width={48} height={48} alt="VELOX" /></div>;
 
   if (step === 'check')
     return (

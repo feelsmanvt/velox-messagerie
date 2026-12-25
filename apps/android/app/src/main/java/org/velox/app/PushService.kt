@@ -151,7 +151,7 @@ class PushService : Service() {
         Notifications.createChannel(this)
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         val n = NotificationCompat.Builder(this, SERVICE_CHANNEL)
-            .setSmallIcon(R.mipmap.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(getString(R.string.service_title))
             .setContentText(getString(R.string.service_text))
             .setPriority(NotificationCompat.PRIORITY_MIN)
@@ -376,7 +376,7 @@ class PushService : Service() {
         }
         val pending = PendingIntent.getActivity(this, channelId.toInt(), intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val n = NotificationCompat.Builder(this, CALL_CHANNEL)
-            .setSmallIcon(R.mipmap.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(if (video) "📹 Appel vidéo entrant" else "📞 Appel entrant")
             .setContentText("$from vous appelle")
             .setCategory(NotificationCompat.CATEGORY_CALL)
