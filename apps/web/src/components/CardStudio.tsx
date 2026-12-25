@@ -1,7 +1,7 @@
 // VELOX Identity (Paramètres) : créer sa carte de profil, l'enregistrer, la partager, régler son lien.
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../lib/api';
-import { canShareOut, CARD_PRESETS, cardImage, copyCard, saveCard, shareCard, type CardData, type CardDesign, type Qr } from '../lib/card';
+import { canShareOut, CARD_PRESETS, cardGif, cardImage, copyCard, cssColors, saveCard, shareCard, uploadPreview, type CardData, type CardDesign, type Qr } from '../lib/card';
 import { uiConfirm } from '../lib/dialog';
 import { openModal, toast, useStore } from '../lib/store';
 import { AchievementBadge } from './Badges';
@@ -10,8 +10,8 @@ import { FitCard, QrCode } from './ProfileIdCard';
 import { copy, Modal, Spinner, Toggle } from './ui';
 
 type Mine = {
-  id: number; profile_id: number | null; url: string; qr: Qr; enabled: boolean; open: boolean; expires_at: string | null; max_uses: number | null; uses: number; opens: number; card: CardData;
-  options: CardDesign & { show: Record<string, boolean>; achievements: string[]; server_id: number | null; css: boolean };
+  id: number; profile_id: number | null; url: string; qr: Qr; enabled: boolean; open: boolean; expires_at: string | null; max_uses: number | null; uses: number; opens: number; card: CardData; image_key: string; image_ready: boolean;
+  options: CardDesign & { show: Record<string, boolean>; achievements: string[]; server_id: number | null; css: boolean; css_colors: CardDesign['colors']; image: 'png' | 'gif' };
 };
 
 const SHOW: [string, string][] = [['bio', 'Bio'], ['badges', 'Badges et VELOX+'], ['level', 'Niveau'], ['since', "Date d'inscription"], ['achievements', '3 succès au choix'], ['server', 'Serveur préféré'], ['status', 'Statut personnalisé']];
@@ -29,17 +29,40 @@ export default function CardStudio() {
   const [profiles, setProfiles] = useState<any[]>([]);
   const [catalog, setCatalog] = useState<any[]>([]);
   const [busy, setBusy] = useState('');
+  const [percent, setPercent] = useState(0);
   const ref = useRef<HTMLDivElement>(null);
   const wait = useRef<number | undefined>(undefined);
   const seq = useRef(0);
 
-  const load = (profile?: number) => api('/me/cards' + (profile ? `?profile=${profile}` : '')).then(setD).catch((e) => setError(e.message));
+  const load = (profile?: number) => api('/me/cards' + (profile ? `?profile=${profile}` : '')).then(async (r: Mine) => {
+    // Le CSS a changé depuis la dernière fois : la carte reprend ses couleurs.
+    const css_colors = cssColors();
+    if (r.options.css && JSON.stringify(css_colors) !== JSON.stringify({ bg: r.options.css_colors.bg, text: r.options.css_colors.text, accent: r.options.css_colors.accent })) {
+      r = await api(`/me/cards/${r.id}`, { method: 'PATCH', body: { options: { ...r.options, css_colors } } });
+    }
+    setD(r);
+  }).catch((e) => setError(e.message));
   useEffect(() => {
     void load();
     api('/me/profiles').then((p) => setProfiles(p ?? [])).catch(() => {});
     api('/achievements').then(setCatalog).catch(() => {});
     return () => clearTimeout(wait.current);
   }, []);
+  // Aperçu du lien (Discord…) : refait un peu après chaque changement, une seule tentative par version de la carte.
+  const tried = useRef('');
+  useEffect(() => {
+    if (!d || d.image_ready || !d.enabled || tried.current === d.image_key) return;
+    const { id, image_key } = d;
+    const t = setTimeout(async () => {
+      if (!ref.current) return;
+      tried.current = image_key;
+      try {
+        await uploadPreview(ref.current, d.card.design, d.options.css, id, image_key, d.options.image === 'gif');
+        setD((x) => (x?.image_key === image_key ? { ...x, image_ready: true } : x));
+      } catch { /* sans image, le lien garde la photo de profil en aperçu */ }
+    }, d.options.image === 'gif' ? 2000 : 700);
+    return () => clearTimeout(t);
+  }, [d, tab]);
   if (error) return <div className="form-error" role="alert">{error}</div>;
   if (!d) return <Spinner />;
 
@@ -60,14 +83,22 @@ export default function CardStudio() {
   const o = d.options;
   const set = (p: Partial<Mine['options']>, delay = 0) => {
     const options = { ...o, ...p };
-    setD({ ...d, options, card: { ...d.card, design: { kind: options.kind, format: options.format, colors: options.colors } } });
+    setD({ ...d, options, card: { ...d.card, design: { kind: options.kind, format: options.format, colors: options.css ? options.css_colors : options.colors } } });
     save({ options }, delay);
   };
   const run = async (name: string, fn: () => Promise<void>) => {
     setBusy(name);
+    setPercent(0);
     try { await fn(); } catch (e: any) { toast(e?.message || "Impossible de créer l'image", 'error'); } finally { setBusy(''); }
   };
   const image = () => cardImage(ref.current!, d.card.design, o.css);
+  /** Le fichier dans le format choisi : PNG fixe, ou GIF où la photo et la bannière bougent. */
+  const file = async () => {
+    if (o.image !== 'gif') return image();
+    const r = await cardGif(ref.current!, d.card.design, o.css, 900, (p) => setPercent(Math.round(p * 100)));
+    if (!r.animated) toast("Votre photo et votre bannière ne sont pas animées : le GIF est fixe");
+    return r.blob;
+  };
   const colors = { ...CARD_PRESETS[0], ...o.colors };
   const owned = catalog.filter((a) => me.achievements?.includes(a.code));
 
@@ -82,13 +113,16 @@ export default function CardStudio() {
             <Seg label="Style de carte" value={o.kind} onChange={(kind) => set({ kind })} options={[['member', 'Membre'], ['collection', 'Collection']]} />
             {o.kind === 'member' && <Seg label="Format" value={o.format} onChange={(format) => set({ format })} options={[['vertical', 'Vertical'], ['horizontal', 'Horizontal'], ['square', 'Carré']]} />}
             <FitCard ref={ref} card={d.card} qr={d.qr} size={o.kind === 'collection' || o.format === 'vertical' ? 14 : 16} />
+            <Seg label="Type d'image" value={o.image} onChange={(image) => set({ image })} options={[['png', 'PNG fixe'], ['gif', 'GIF animé']]} />
+            {o.image === 'gif' && <p className="hint">Votre photo et votre bannière animées tournent en boucle (5 secondes au plus). La copie d'image reste en PNG.</p>}
             {!d.enabled && <p className="hint">Votre carte est désactivée : son QR code ne mène nulle part.</p>}
+            <p className="hint">Quand vous envoyez votre lien sur Discord ou une autre messagerie, cette image s'affiche.</p>
             <div className="idc-actions">
-              <button className="primary" disabled={!!busy} onClick={() => void run('save', async () => saveCard(await image(), d.card))}><Ic n="download" /> {busy === 'save' ? 'Création…' : "Enregistrer l'image"}</button>
+              <button className="primary" disabled={!!busy} onClick={() => void run('save', async () => saveCard(await file(), d.card))}><Ic n="download" /> {busy === 'save' ? `Création… ${percent ? percent + ' %' : ''}` : "Enregistrer l'image"}</button>
               <button disabled={!d.enabled} onClick={() => openModal('forward', { text: d.url, title: 'Envoyer ma carte' })}><Ic n="send" /> Envoyer sur VELOX</button>
               <button disabled={!!busy} onClick={() => void run('copy', () => copyCard(image))}><Ic n="copy" /> Copier l'image</button>
               <button onClick={() => void copy(d.url)}><Ic n="link" /> Copier le lien</button>
-              {canShareOut() && <button disabled={!!busy || !d.enabled} onClick={() => void run('share', async () => shareCard(await image(), d.card, d.url))}><Ic n="share" /> Autres applications</button>}
+              {canShareOut() && <button disabled={!!busy || !d.enabled} onClick={() => void run('share', async () => shareCard(await file(), d.card, d.url))}><Ic n="share" /> Autres applications</button>}
               <button disabled={!d.enabled} onClick={() => openModal('cardLive', { id: d.id })}><Ic n="timer" /> Ajouter en personne</button>
             </div>
           </div>
@@ -97,7 +131,7 @@ export default function CardStudio() {
               <label>Profil<select value={d.profile_id ?? ''} onChange={(e) => void load(Number(e.target.value))}>{profiles.map((p) => <option key={p.id} value={p.id}>{p.name}{p.active ? ' (actif)' : ''}</option>)}</select></label>
             )}
             <b>Couleurs</b>
-            <div className="idc-presets">
+            {o.css ? <p className="hint">Elles viennent de votre CSS personnalisé. Décochez « Utiliser mon CSS » pour les choisir ici.</p> : <><div className="idc-presets">
               {CARD_PRESETS.map((p) => (
                 <button key={p.label} type="button" title={p.label} aria-label={p.label} aria-pressed={colors.bg === p.bg && colors.accent === p.accent} style={{ background: `linear-gradient(135deg, ${p.bg} 50%, ${p.accent} 50%)` }}
                   onClick={() => set({ colors: { bg: p.bg, text: p.text, accent: p.accent } })} />
@@ -107,7 +141,8 @@ export default function CardStudio() {
               {([['bg', 'Fond'], ['text', 'Texte'], ['accent', 'Accent']] as const).map(([k, l]) => (
                 <label key={k}>{l}<input type="color" value={colors[k]} onChange={(e) => set({ colors: { bg: colors.bg, text: colors.text, accent: colors.accent, [k]: e.target.value } }, 400)} /></label>
               ))}
-            </div>
+            </div></>}
+            <Toggle label="Utiliser mon CSS" hint="La carte et l'image reprennent les couleurs et le style de votre CSS personnalisé." checked={o.css} onChange={(css) => set(css ? { css, css_colors: cssColors() } : { css })} />
             <b>Ce que la carte montre</b>
             <p className="hint">Photo, décoration, bannière, nom et QR code sont toujours affichés.</p>
             {SHOW.map(([k, l]) => <Toggle key={k} label={l} checked={!!o.show[k]} onChange={(v) => set({ show: { ...o.show, [k]: v } })} />)}
@@ -123,11 +158,11 @@ export default function CardStudio() {
             {o.show.server && (
               <label>Serveur<select value={o.server_id ?? ''} onChange={(e) => set({ server_id: Number(e.target.value) || null })}><option value="">Choisir un serveur</option>{servers.map((s: any) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
             )}
-            <Toggle label="Mon CSS dans l'image" hint="Votre CSS personnalisé s'applique aussi à l'image enregistrée." checked={o.css} onChange={(v) => set({ css: v })} />
           </div>
         </div>
       ) : (
         <div className="idc-link">
+          {!d.image_ready && <div hidden><FitCard ref={ref} card={d.card} qr={d.qr} size={16} /></div>}
           <Toggle label="Carte active" hint="Toute personne qui a l'image ou le lien peut voir votre carte." checked={d.enabled} onChange={(v) => save({ enabled: v })} />
           <div className="idc-linkbox">
             <QrCode qr={d.qr} />

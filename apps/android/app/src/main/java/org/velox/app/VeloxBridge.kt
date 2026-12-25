@@ -150,7 +150,7 @@ class VeloxBridge(private val context: Context) {
             file.writeBytes(android.util.Base64.decode(base64, android.util.Base64.DEFAULT))
             val uri = androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".cartes", file)
             val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
-                type = "image/png"
+                type = if (file.extension == "gif") "image/gif" else "image/png"
                 putExtra(android.content.Intent.EXTRA_STREAM, uri)
                 putExtra(android.content.Intent.EXTRA_TEXT, text.take(500))
                 clipData = android.content.ClipData.newRawUri(null, uri)

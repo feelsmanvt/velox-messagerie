@@ -8,10 +8,10 @@ use std::{
 };
 
 use axum::{
-    extract::{ConnectInfo, Path, Query, State},
-    http::{header, HeaderMap, HeaderName},
+    extract::{ConnectInfo, Multipart, Path, Query, State},
+    http::{header, HeaderMap, HeaderName, StatusCode},
     response::{IntoResponse, Response},
-    routing::{get, patch, post},
+    routing::{get, patch, post, put},
     Json, Router,
 };
 use dashmap::DashMap;
@@ -31,6 +31,9 @@ use crate::{
 /// Durée d'un code « en personne ».
 const LIVE_SECS: i64 = 300;
 const LIVE_PREFIX: &str = "p-";
+/// Image d'aperçu : poids et côté maximum.
+const IMAGE_MAX: usize = 3 * 1024 * 1024;
+const IMAGE_SIDE: u32 = 2000;
 const SHOW: &[(&str, bool)] = &[("bio", true), ("badges", true), ("level", true), ("since", false), ("achievements", false), ("server", false), ("status", false)];
 
 pub fn routes() -> Router<AppState> {
@@ -39,9 +42,17 @@ pub fn routes() -> Router<AppState> {
         .route("/me/cards/{id}", patch(update_card))
         .route("/me/cards/{id}/rotate", post(rotate))
         .route("/me/cards/{id}/live", post(live_code))
+        .route("/me/cards/{id}/image", put(save_image))
         .route("/cards/{code}", get(public_card))
+        .route("/cards/{code}/image.png", get(image))
+        .route("/cards/{code}/image.gif", get(image))
         .route("/cards/{code}/me", get(my_view))
         .route("/cards/{code}/add", post(add))
+}
+
+/// Page `/c/<code>` : celle de l'application, avec l'aperçu de la carte pour Discord et les autres messageries.
+pub fn page_routes() -> Router<AppState> {
+    Router::new().route("/c/{code}", get(page))
 }
 
 /// Code d'un lien de carte (`/c/<code>`), sans dire s'il existe.
@@ -89,12 +100,7 @@ fn pick<'a>(v: &Value, allowed: &[&'a str]) -> &'a str {
 
 /// Ne garde que les réglages connus : le reste n'est jamais enregistré ni renvoyé.
 fn clean_options(v: &Value) -> Value {
-    let mut colors = Map::new();
-    for k in ["bg", "text", "accent"] {
-        if let Some(c) = color(&v["colors"][k]) {
-            colors.insert(k.into(), json!(c));
-        }
-    }
+    let colors = |from: &str| -> Map<String, Value> { ["bg", "text", "accent"].iter().filter_map(|k| Some((k.to_string(), json!(color(&v[from][*k])?)))).collect() };
     let show: Map<String, Value> = SHOW.iter().map(|(k, d)| (k.to_string(), json!(v["show"][*k].as_bool().unwrap_or(*d)))).collect();
     let mut picked: Vec<&str> = Vec::new();
     for c in v["achievements"].as_array().into_iter().flatten().filter_map(Value::as_str) {
@@ -107,7 +113,10 @@ fn clean_options(v: &Value) -> Value {
     json!({
         "kind": pick(&v["kind"], &["member", "collection"]),
         "format": pick(&v["format"], &["horizontal", "vertical", "square"]),
-        "colors": colors,
+        "colors": colors("colors"),
+        // Couleurs relevées dans le CSS personnalisé, utilisées à la place des autres si `css` est coché.
+        "css_colors": colors("css_colors"),
+        "image": pick(&v["image"], &["png", "gif"]),
         "show": show,
         "achievements": picked,
         "server_id": v["server_id"].as_i64(),
@@ -198,16 +207,20 @@ async fn face(st: &AppState, c: &Card) -> ApiResult<Value> {
         .unwrap_or(Value::Null);
     }
     v["number"] = json!(c.number);
-    v["design"] = json!({"kind": o["kind"], "format": o["format"], "colors": o["colors"]});
+    v["design"] = json!({"kind": o["kind"], "format": o["format"], "colors": if o["css"] == json!(true) { &o["css_colors"] } else { &o["colors"] }});
     Ok(v)
 }
 
 /// La carte vue par son propriétaire : contenu, réglages, lien et QR code.
 async fn owner_view(st: &AppState, c: &Card) -> ApiResult<Json<Value>> {
     let url = url_of(st, &c.code);
+    let card = face(st, c).await?;
+    let key = image_key(c, &card);
+    let ready: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM profile_card_images WHERE card_id = $1 AND key = $2)").bind(c.id).bind(&key).fetch_one(&st.db).await?;
     Ok(Json(json!({
+        "image_key": key, "image_ready": ready,
         "id": c.id, "profile_id": c.profile_id, "code": c.code, "url": url, "qr": qr(&url)?, "enabled": c.enabled, "open": c.open(),
-        "options": clean_options(&c.options), "expires_at": c.expires_at, "max_uses": c.max_uses, "uses": c.uses, "opens": c.opens, "card": face(st, c).await?,
+        "options": clean_options(&c.options), "expires_at": c.expires_at, "max_uses": c.max_uses, "uses": c.uses, "opens": c.opens, "card": card,
     })))
 }
 
@@ -260,6 +273,10 @@ async fn update_card(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64
         return Err(AppError::bad_request("Durée ou nombre de demandes invalide"));
     }
     let options = r.options.as_ref().map(clean_options).unwrap_or_else(|| clean_options(&c.options));
+    if options != clean_options(&c.options) {
+        // L'ancienne image montre peut-être une information qui vient d'être masquée.
+        drop_image(&st, id).await?;
+    }
     let c: Card = sqlx::query_as(
         "UPDATE profile_cards SET options = $3, enabled = coalesce($4, enabled),
             expires_at = CASE WHEN $5::int IS NULL THEN expires_at WHEN $5 = 0 THEN NULL ELSE now() + make_interval(days => $5) END,
@@ -285,6 +302,7 @@ async fn update_card(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64
 async fn rotate(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>) -> ApiResult<Json<Value>> {
     own(&st, u.id, id).await?;
     sqlx::query("DELETE FROM profile_card_live WHERE card_id = $1").bind(id).execute(&st.db).await?;
+    drop_image(&st, id).await?;
     let c: Card = sqlx::query_as("UPDATE profile_cards SET code = $3, uses = 0, opens = 0 WHERE id = $1 AND user_id = $2 RETURNING *")
         .bind(id)
         .bind(u.id)
@@ -313,6 +331,151 @@ async fn live_code(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>)
     .await?;
     let url = url_of(&st, &code);
     Ok(Json(json!({"url": url, "qr": qr(&url)?, "expires_in": LIVE_SECS})))
+}
+
+// ------------------------------------------------------------------ Image d'aperçu du lien
+
+/// Empreinte de ce que montre la carte : elle change avec le contenu, les réglages ou le lien.
+fn image_key(c: &Card, card: &Value) -> String {
+    crypto::sha256_hex(format!("{}|{}|{card}", c.code, clean_options(&c.options)))[..24].to_string()
+}
+
+async fn drop_image(st: &AppState, card: i64) -> ApiResult<()> {
+    sqlx::query("DELETE FROM profile_card_images WHERE card_id = $1").bind(card).execute(&st.db).await?;
+    Ok(())
+}
+
+fn is_gif(d: &[u8]) -> bool {
+    d.starts_with(b"GIF89a")
+}
+
+/// Largeur et hauteur d'une image PNG ou GIF, si c'en est bien une et que sa taille est raisonnable.
+fn image_size(d: &[u8]) -> Option<(u32, u32)> {
+    if d.len() < 33 {
+        return None;
+    }
+    let (w, h) = if is_gif(d) {
+        let n = |i: usize| u16::from_le_bytes([d[i], d[i + 1]]) as u32;
+        (n(6), n(8))
+    } else if d.starts_with(b"\x89PNG\r\n\x1a\n") && &d[12..16] == b"IHDR" {
+        let n = |i: usize| u32::from_be_bytes([d[i], d[i + 1], d[i + 2], d[i + 3]]);
+        (n(16), n(20))
+    } else {
+        return None;
+    };
+    ((100..=IMAGE_SIDE).contains(&w) && (100..=IMAGE_SIDE).contains(&h)).then_some((w, h))
+}
+
+#[derive(Deserialize)]
+struct KeyQ {
+    key: String,
+}
+
+/// Image de la carte, fabriquée par l'application du propriétaire.
+async fn save_image(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>, Query(q): Query<KeyQ>, mut mp: Multipart) -> ApiResult<Json<Value>> {
+    let c = own(&st, u.id, id).await?;
+    st.actions.check(&st.db, u.id, "card_image")?;
+    if q.key != image_key(&c, &face(&st, &c).await?) {
+        return Err(AppError::bad_request("La carte a changé entre-temps"));
+    }
+    while let Some(field) = mp.next_field().await.map_err(|_| AppError::bad_request("Envoi invalide"))? {
+        if field.name() != Some("file") {
+            continue;
+        }
+        let data = field.bytes().await.map_err(|_| AppError::bad_request("Image trop lourde ou envoi interrompu"))?;
+        if data.len() > IMAGE_MAX {
+            return Err(AppError::bad_request("Image trop lourde"));
+        }
+        let (w, h) = image_size(&data).ok_or_else(|| AppError::bad_request("Image invalide"))?;
+        // Le lien et les réglages sont revérifiés au moment d'enregistrer.
+        sqlx::query(
+            "INSERT INTO profile_card_images (card_id, key, width, height, data) SELECT id, $4, $5, $6, $7 FROM profile_cards WHERE id = $1 AND code = $2 AND options = $3
+             ON CONFLICT (card_id) DO UPDATE SET key = EXCLUDED.key, width = EXCLUDED.width, height = EXCLUDED.height, data = EXCLUDED.data, updated_at = now()",
+        )
+        .bind(c.id)
+        .bind(&c.code)
+        .bind(&c.options)
+        .bind(&q.key)
+        .bind(w as i32)
+        .bind(h as i32)
+        .bind(data.as_ref())
+        .execute(&st.db)
+        .await?;
+        return Ok(Json(json!({"ok": true})));
+    }
+    Err(AppError::bad_request("Aucune image reçue"))
+}
+
+async fn image(State(st): State<AppState>, Path(code): Path<String>) -> ApiResult<Response> {
+    let (c, live) = find(&st, &code).await?;
+    if live {
+        return Err(not_found());
+    }
+    // Même filtre que l'affichage : compte suspendu ou robot.
+    face(&st, &c).await?;
+    let data: Vec<u8> = sqlx::query_scalar("SELECT data FROM profile_card_images WHERE card_id = $1").bind(c.id).fetch_optional(&st.db).await?.ok_or_else(not_found)?;
+    Ok((
+        [
+            (header::CONTENT_TYPE, if is_gif(&data) { "image/gif" } else { "image/png" }),
+            // Pas de copie chez Cloudflare : une carte désactivée doit disparaître tout de suite.
+            (header::CACHE_CONTROL, "no-store"),
+            (header::X_CONTENT_TYPE_OPTIONS, "nosniff"),
+            (header::CONTENT_SECURITY_POLICY, "default-src 'none'; sandbox"),
+            (HeaderName::from_static("x-robots-tag"), "noindex, nofollow"),
+        ],
+        data,
+    )
+        .into_response())
+}
+
+fn esc(s: &str) -> String {
+    s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;").replace('\'', "&#39;")
+}
+
+/// Balises lues par Discord, WhatsApp, etc. `img` : adresse et taille de l'image de la carte.
+fn meta_tags(card: &Value, url: &str, img: Option<(String, i32, i32)>, avatar: Option<String>) -> String {
+    let user = card["username"].as_str().unwrap_or_default();
+    let name = card["display_name"].as_str().filter(|n| !n.trim().is_empty()).unwrap_or(user);
+    let (title, desc) = (format!("{name} sur VELOX"), format!("Ouvrez la carte de @{user} pour l'ajouter en ami."));
+    let mut tags = vec![("og:type", "profile".to_string()), ("og:site_name", "VELOX Identity".into()), ("og:title", title), ("og:description", desc), ("og:url", url.into())];
+    match (img, avatar) {
+        (Some((src, w, h)), _) => tags.extend([
+            ("og:image", src.clone()),
+            ("og:image:type", if src.contains("/image.gif") { "image/gif" } else { "image/png" }.into()),
+            ("og:image:width", w.to_string()),
+            ("og:image:height", h.to_string()),
+            ("og:image:alt", format!("Carte de profil de {name}")),
+            ("twitter:card", "summary_large_image".into()),
+        ]),
+        (None, Some(a)) => tags.extend([("og:image", a), ("twitter:card", "summary".into())]),
+        _ => {}
+    }
+    tags.iter().map(|(k, v)| format!("<meta {}=\"{k}\" content=\"{}\" />", if k.starts_with("og:") { "property" } else { "name" }, esc(v))).collect()
+}
+
+/// Aperçu d'une carte, ou rien si elle n'est pas partagée. Un code « en personne » n'en a jamais.
+async fn preview(st: &AppState, code: &str) -> ApiResult<String> {
+    let (c, live) = find(st, code).await?;
+    if live {
+        return Err(not_found());
+    }
+    let card = face(st, &c).await?;
+    let img: Option<(String, i32, i32, bool)> = sqlx::query_as("SELECT key, width, height, substr(data, 1, 3) = 'GIF'::bytea FROM profile_card_images WHERE card_id = $1").bind(c.id).fetch_optional(&st.db).await?;
+    let base = st.cfg.public_url.trim_end_matches('/');
+    let img = img.map(|(k, w, h, gif)| (format!("{base}/api/cards/{code}/image.{}?v={k}", if gif { "gif" } else { "png" }), w, h));
+    let avatar = card["avatar_url"].as_str().filter(|a| a.starts_with("/media/")).map(|a| format!("{base}{a}"));
+    Ok(meta_tags(&card, &url_of(st, code), img, avatar))
+}
+
+async fn page(State(st): State<AppState>, Path(code): Path<String>) -> Response {
+    let Some(dist) = &st.cfg.web_dist else { return StatusCode::NOT_FOUND.into_response() };
+    let Ok(html) = tokio::fs::read_to_string(dist.join("index.html")).await else { return StatusCode::NOT_FOUND.into_response() };
+    let status = if is_code(&code) { StatusCode::OK } else { StatusCode::NOT_FOUND };
+    let html = match preview(&st, &code).await {
+        Ok(tags) => html.replacen("</head>", &format!("{tags}</head>"), 1),
+        Err(_) => html,
+    };
+    (status, axum::response::Html(html)).into_response()
 }
 
 // ------------------------------------------------------------------ Carte ouverte par une autre personne
@@ -432,6 +595,23 @@ mod tests {
         assert_eq!(o["show"]["bio"], json!(false));
         assert!(o["show"]["email"].is_null() && o["email"].is_null());
         assert_eq!(o["achievements"], json!(["level_10", "twofa", "days_100"]));
+    }
+
+    #[test]
+    fn preview_is_safe() {
+        let t = meta_tags(&json!({"username": "zoe", "display_name": "\"><script>x</script>"}), "https://v/c/a", Some(("https://v/i.png?v=1".into(), 1000, 600)), None);
+        assert!(!t.contains("<script>") && t.contains("&quot;&gt;&lt;script&gt;") && t.contains("summary_large_image") && t.contains("content=\"https://v/i.png?v=1\""));
+        let mut png = b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR".to_vec();
+        png.extend(1000u32.to_be_bytes());
+        png.extend(600u32.to_be_bytes());
+        png.extend([0; 9]);
+        assert_eq!(image_size(&png), Some((1000, 600)));
+        png[16] = 0xff;
+        assert_eq!(image_size(&png), None);
+        let mut gif = b"GIF89a\x80\x02\x80\x01".to_vec();
+        gif.extend([0; 30]);
+        assert_eq!(image_size(&gif), Some((640, 384)));
+        assert_eq!(image_size(b"<html><script>alert(1)</script></html>        "), None);
     }
 
     #[test]

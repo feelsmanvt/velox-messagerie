@@ -135,7 +135,7 @@ async fn main() -> anyhow::Result<()> {
         .allow_methods([Method::GET, Method::POST, Method::PUT, Method::PATCH, Method::DELETE, Method::OPTIONS])
         .allow_headers([header::AUTHORIZATION, header::CONTENT_TYPE, "x-velox-client".parse().unwrap()]);
 
-    let mut app = Router::new().merge(identity::root_routes()).nest("/api", api).nest_service("/media", media_service);
+    let mut app = Router::new().merge(identity::root_routes()).merge(cards::page_routes()).nest("/api", api).nest_service("/media", media_service);
     if let Some(dist) = &cfg.web_dist {
         let index = dist.join("index.html");
         app = app.fallback_service(ServeDir::new(dist).not_found_service(ServeFile::new(index)));

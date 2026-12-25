@@ -146,13 +146,17 @@ ${fig('amis', 'Onglet « En attente » : accepter, refuser ou bloquer une demand
   {
     slug: 'carte-de-profil', cat: 'premiers-pas', title: 'VELOX Identity : votre carte de profil',
     summary: 'Créer sa carte, enregistrer l’image, partager le lien et ajouter des amis avec un QR code.',
-    keywords: ['carte', 'identity', 'qr code', 'scanner', 'profil', 'ami', 'partager'],
+    keywords: ['carte', 'identity', 'gif', 'png', 'css', 'discord', 'qr code', 'scanner', 'profil', 'ami', 'partager'],
     related: ['amis', 'profil-et-statut', 'profils-multiples'],
     body: `
 <h2>Créer sa carte</h2>
 <p>Dans <b>Paramètres → VELOX Identity</b>, choisissez le style (Membre ou Collection), le format, les couleurs et les informations à montrer. Votre photo, votre nom, votre bannière et le QR code sont toujours affichés. Chaque profil a sa propre carte.</p>
+<p>Cochez <b>Utiliser mon CSS</b> pour que la carte prenne toute seule les couleurs de votre <b>CSS personnalisé</b>. Elles suivent votre CSS quand vous le changez et rouvrez cette page, et les autres les voient aussi.</p>
+<h2>PNG ou GIF</h2>
+<p>Le <b>PNG</b> est une image fixe. Avec le <b>GIF</b>, votre photo et votre bannière animées tournent en boucle, 5 secondes au plus. Si aucune des deux n’est animée, le GIF reste fixe. La copie d’image se fait toujours en PNG.</p>
 <h2>La partager</h2>
 <p>Enregistrez ou copiez l’image, envoyez la carte dans une conversation VELOX ou copiez son lien. Toute personne qui a l’image ou le lien peut voir la carte, même sans compte. Une image déjà enregistrée ne change plus, mais son QR code ouvre toujours votre carte à jour.</p>
+<p>Collé sur <b>Discord</b> ou une autre messagerie, votre lien affiche l’image de votre carte, dans le style choisi. VELOX prépare cet aperçu quand vous ouvrez <b>Paramètres → VELOX Identity</b> : passez-y une fois après avoir changé de photo ou de bannière. Un aperçu déjà affiché par une autre application peut y rester quelque temps.</p>
 <h2>Ajouter quelqu’un</h2>
 <p>Dans <b>Amis → Scanner</b>, montrez le QR code à la caméra ou choisissez une image. La personne reçoit une demande à accepter. Pour s’ajouter sans demande, utilisez <b>Ajouter en personne</b> : le code dure 5 minutes et ne sert qu’une fois.</p>
 <h2>Garder le contrôle</h2>
@@ -1499,6 +1503,19 @@ ${note('Au départ, seuls les rôles qui gèrent les salons peuvent créer et mo
 
 // ================================================================== Annonces / notes de version (du plus récent au plus ancien)
 export const ANNONCES = [
+  {
+    id: '2026-12-25-velox-identity', date: '25 décembre 2026', tag: 'Nouveau', title: 'VELOX Identity : votre carte de profil',
+    summary: 'Une carte à votre image avec un QR code pour s’ajouter en ami, à enregistrer en PNG ou en GIF animé et à partager partout.',
+    body: `<ul>
+  <li><b><a href="/aide/a/carte-de-profil.html">Votre carte</a></b> : photo, décoration, bannière et QR code, en deux styles et trois formats. Vous choisissez les couleurs et les informations montrées.</li>
+  <li><b>Vos couleurs</b> : cochez « Utiliser mon CSS » et la carte reprend les couleurs de votre CSS personnalisé.</li>
+  <li><b>PNG ou GIF</b> : une image fixe, ou un GIF où votre photo et votre bannière animées tournent en boucle.</li>
+  <li><b>Discord et autres messageries</b> : votre lien affiche l’image de votre carte.</li>
+  <li><b>Ajouter des amis</b> : scannez une carte dans <b>Amis → Scanner</b>, ou montrez un code valable 5 minutes pour vous ajouter en personne, sans demande.</li>
+  <li><b>Vie privée</b> : vous pouvez désactiver la carte ou changer de QR code à tout moment. Les personnes bloquées ne peuvent pas vous ajouter avec elle.</li>
+</ul>
+<p>Votre carte vous attend dans <b>Paramètres → VELOX Identity</b>. La connexion à d’autres sites avec un compte VELOX, encore en essai privé, s’appelle maintenant <b>VELOX Connect</b>.</p>`,
+  },
   {
     id: '2026-12-24-android-0-1-15', date: '24 décembre 2026', tag: 'Android 0.1.15', title: 'Le texte des messages dans les notifications Android',
     summary: 'Les notifications Android affichent le contenu des messages, même chiffrés, et VELOX est plus fluide sur téléphone.',

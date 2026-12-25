@@ -1,7 +1,7 @@
 // VELOX Identity : carte de profil. Couleurs, image à enregistrer, partage et lecture des QR codes.
-// L'image est fabriquée sur l'appareil, à partir de la carte affichée : rien n'est envoyé ailleurs.
+// L'image est fabriquée sur l'appareil, à partir de la carte affichée : seul VELOX en garde une copie, pour l'aperçu du lien.
 import type { CSSProperties } from 'react';
-import { mediaUrl, publicBase } from './api';
+import { api, mediaUrl, publicBase } from './api';
 import { downloadFile } from './download';
 import { S, toast } from './store';
 
@@ -94,16 +94,17 @@ async function styles(withCustom: boolean): Promise<string> {
   return (await fonts) + css + '\n*,*::before,*::after{animation:none!important;transition:none!important}';
 }
 
-/** Image PNG de la carte affichée dans `el`. */
-export async function cardImage(el: HTMLElement, design: CardDesign, withCustomCss: boolean): Promise<Blob> {
-  const [ew, eh, width] = SIZES[cardShape(design)];
+/** Dessine la carte affichée dans `el` ; `side` : plus grand côté voulu, en pixels ; `swap` : images remplacées, par rang. */
+async function drawCard(el: HTMLElement, design: CardDesign, withCustomCss: boolean, side?: number, swap: Record<number, string> = {}): Promise<HTMLCanvasElement> {
+  const [ew, eh, full] = SIZES[cardShape(design)];
+  const width = side ? Math.round((side * ew) / Math.max(ew, eh)) : full;
   const [w, h] = [ew * 16, eh * 16];
   const height = Math.round((width * h) / w);
   const copy = el.cloneNode(true) as HTMLElement;
   copy.style.fontSize = '16px';
   copy.style.margin = '0';
-  await Promise.all(Array.from(copy.querySelectorAll('img')).map(async (img) => {
-    try { img.src = await inline(img.src); } catch { img.remove(); }
+  await Promise.all(Array.from(copy.querySelectorAll('img')).map(async (img, i) => {
+    try { img.src = swap[i] ?? (await inline(img.src)); } catch { img.remove(); }
   }));
   const box = document.createElement('div');
   box.style.cssText = 'font-family:var(--font);line-height:1.35';
@@ -132,14 +133,55 @@ export async function cardImage(el: HTMLElement, design: CardDesign, withCustomC
   await new Promise((r) => setTimeout(r, 120));
   g.clearRect(0, 0, width, height);
   g.drawImage(img, 0, 0);
+  return canvas;
+}
+
+/** Image PNG, fixe, de la carte affichée dans `el`. */
+export async function cardImage(el: HTMLElement, design: CardDesign, withCustomCss: boolean, side?: number): Promise<Blob> {
+  const canvas = await drawCard(el, design, withCustomCss, side);
   return new Promise((ok, no) => canvas.toBlob((b) => (b ? ok(b) : no(new Error("Cet appareil n'a pas pu créer l'image"))), 'image/png'));
 }
 
-const fileName = (c: CardData) => `velox-${c.username.replace(/[^\w-]/g, '_')}.png`;
+/** GIF de la carte : la photo et la bannière animées tournent en boucle. */
+export async function cardGif(el: HTMLElement, design: CardDesign, withCustomCss: boolean, side = 900, progress?: (p: number) => void) {
+  const { buildGif } = await import('./cardGif');
+  return buildGif((swap) => drawCard(el, design, withCustomCss, side, swap), Array.from(el.querySelectorAll('img')).map((i) => i.src), side, progress);
+}
+
+/** Couleurs du CSS personnalisé (ou du thème), pour habiller la carte partout, même chez les autres. */
+export function cssColors(): { bg: string; text: string; accent: string } {
+  const css = getComputedStyle(document.body);
+  const c = document.createElement('canvas');
+  c.width = c.height = 1;
+  const g = c.getContext('2d', { willReadFrequently: true })!;
+  const pick = (names: string[], fallback: string) => {
+    const v = names.map((n) => css.getPropertyValue(n).trim()).find((x) => x && CSS.supports('color', x)) ?? fallback;
+    // Une couleur à moitié transparente est posée sur le fond sombre de la carte.
+    for (const f of [CARD_PRESETS[0].bg, v]) { g.fillStyle = f; g.fillRect(0, 0, 1, 1); }
+    return '#' + Array.from(g.getImageData(0, 0, 1, 1).data.slice(0, 3)).map((x) => x.toString(16).padStart(2, '0')).join('');
+  };
+  return { bg: pick(['--vx-idcard-bg', '--bg'], CARD_PRESETS[0].bg), text: pick(['--vx-idcard-text', '--text'], CARD_PRESETS[0].text), accent: pick(['--vx-idcard-accent', '--accent'], CARD_PRESETS[0].accent) };
+}
+
+/** Enregistre l'image sur le serveur : Discord et les autres messageries l'affichent avec le lien. */
+export async function uploadPreview(el: HTMLElement, design: CardDesign, withCustomCss: boolean, id: number, key: string, gif: boolean) {
+  const form = new FormData();
+  let blob: Blob | null = null;
+  if (gif) {
+    const r = await cardGif(el, design, withCustomCss, 640);
+    // Rien d'animé, ou trop lourd pour un aperçu : l'image fixe est plus belle.
+    if (r.animated && r.blob.size < 3_000_000) blob = r.blob;
+  }
+  blob ??= await cardImage(el, design, withCustomCss, 1000);
+  form.append('file', new File([blob], blob.type === 'image/gif' ? 'carte.gif' : 'carte.png', { type: blob.type }));
+  await api(`/me/cards/${id}/image?key=${key}`, { method: 'PUT', form });
+}
+
+const fileName = (c: CardData, blob: Blob) => `velox-${c.username.replace(/[^\w-]/g, '_')}.${blob.type === 'image/gif' ? 'gif' : 'png'}`;
 
 export async function saveCard(blob: Blob, c: CardData) {
   const url = URL.createObjectURL(blob);
-  await downloadFile(url, fileName(c), 'image/png');
+  await downloadFile(url, fileName(c, blob), blob.type);
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
@@ -156,10 +198,10 @@ export async function shareCard(blob: Blob, c: CardData, url: string) {
   const text = `Ajoute-moi sur VELOX : ${url}`;
   const android = (window as any).VeloxAndroid;
   if (android?.shareImage) {
-    if (!android.shareImage(fileName(c), (await dataUrl(blob)).split(',')[1], text)) throw new Error('Partage impossible');
+    if (!android.shareImage(fileName(c, blob), (await dataUrl(blob)).split(',')[1], text)) throw new Error('Partage impossible');
     return;
   }
-  const file = new File([blob], fileName(c), { type: 'image/png' });
+  const file = new File([blob], fileName(c, blob), { type: blob.type });
   try {
     await navigator.share(navigator.canShare?.({ files: [file] }) ? { files: [file], text } : { text });
   } catch (e: any) {
