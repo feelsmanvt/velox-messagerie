@@ -6,7 +6,7 @@ import { Ic } from './Icon';
 import { dateTime, dayOf, hostOf, SCOPES, SiteLogo, Verified } from './IdentityUi';
 import { Empty } from './ui';
 
-// Panel → VELOX Identity : applications, connexions d'un compte, invitations, journal.
+// Panel → VELOX Connect : applications, connexions d'un compte, invitations, journal.
 // Les signalements de sites sont dans « Signalements », avec les autres.
 
 const fail = (e: any) => toast(e.message, 'error');
@@ -20,7 +20,7 @@ export default function AdminIdentity() {
   const [tab, setTab] = useState<'apps' | 'user' | 'beta' | 'audit'>('apps');
   return (
     <>
-      <h2>VELOX Identity</h2>
+      <h2>VELOX Connect</h2>
       <div className="tabs">
         {([['apps', 'Applications'], ['user', 'Compte'], ['beta', 'Invitations'], ['audit', 'Journal']] as const).map(([k, l]) => <button key={k} className={tab === k ? 'active' : ''} onClick={() => setTab(k)}>{l}</button>)}
       </div>
@@ -105,7 +105,7 @@ function Beta() {
   const set = (username: string, invited: boolean) => api('/admin/identity/beta', { body: { username, invited } }).then((r) => { setD(r); setName(''); }).catch(fail);
   return (
     <>
-      <p className="hint">Bêta privée : seuls ces comptes voient VELOX Identity et peuvent s'y connecter. Vous y avez toujours accès.</p>
+      <p className="hint">Bêta privée : seuls ces comptes voient VELOX Connect et peuvent s'y connecter. Vous y avez toujours accès.</p>
       <form className="row" onSubmit={(e) => { e.preventDefault(); void set(name, true); }}><input className="grow" placeholder="Pseudo à inviter" value={name} onChange={(e) => setName(e.target.value)} /><button className="primary" disabled={!name.trim()}>Inviter</button></form>
       {d?.users.map((u: string) => <div className="vi-item" key={u}><b className="grow">{u}</b><button onClick={() => void set(u, false)}>Retirer</button></div>)}
     </>

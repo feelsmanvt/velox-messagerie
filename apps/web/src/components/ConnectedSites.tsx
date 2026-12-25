@@ -7,7 +7,7 @@ import { Ic, type IconName } from './Icon';
 import { dateTime, dayOf, DURATIONS, ERASURE, EventState, hostOf, ProfilePicker, ScopeSwitch, SCOPES, SiteLogo, Verified } from './IdentityUi';
 import { Empty, Spinner } from './ui';
 
-// Paramètres → Sites connectés (VELOX Identity).
+// Paramètres → Sites connectés (VELOX Connect).
 
 const fail = (e: any) => toast(e.message, 'error');
 

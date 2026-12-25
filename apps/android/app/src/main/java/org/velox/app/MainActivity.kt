@@ -248,9 +248,12 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /** Invitation à un serveur ou carte de profil. */
+    private fun isAppLink(u: Uri): Boolean = u.path?.let { it.startsWith("/invite/") || it.startsWith("/c/") } == true
+
     private fun startUrl(i: Intent?): String {
         val data = i?.data
-        return if (data != null && data.host == origin.host && data.path?.startsWith("/invite/") == true) {
+        return if (data != null && data.host == origin.host && isAppLink(data)) {
             origin.buildUpon().path(data.path).build().toString()
         } else BuildConfig.VELOX_URL
     }
@@ -267,7 +270,7 @@ class MainActivity : AppCompatActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         val data = intent.data
-        if (data != null && data.path?.startsWith("/invite/") == true) web.loadUrl(startUrl(intent))
+        if (data != null && isAppLink(data)) web.loadUrl(startUrl(intent))
         else handleNotificationIntent(intent)
     }
 

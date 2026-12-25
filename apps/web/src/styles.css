@@ -2640,7 +2640,7 @@ input.note-desc:focus { outline: none; color: var(--text); }
   .disc-bar { padding: 8px 12px; gap: 8px; }
 }
 
-/* VELOX Identity : page d'accord, sites connectés, espace développeur */
+/* VELOX Connect : page d'accord, sites connectés, espace développeur */
 .vi-page { min-height: 100%; height: 100%; overflow: auto; display: flex; padding: 20px; }
 .vi-card { margin: auto; width: 100%; max-width: 900px; background: var(--bg2); border: 1px solid var(--border); border-radius: var(--vx-radius-xl, 16px); box-shadow: var(--shadow); padding: 28px 30px; display: flex; flex-direction: column; gap: 16px; }
 .vi-card.vi-narrow { max-width: 520px; }
@@ -2703,6 +2703,10 @@ button.vi-danger { background: color-mix(in srgb, var(--danger) 16%, transparent
 .vi-dot { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); flex-shrink: 0; }
 .vi-steps li.on .vi-dot { background: var(--accent); color: var(--accent-fg); }
 .vi-actions { display: flex; align-items: center; gap: 14px; border-top: 1px solid var(--border); padding-top: 16px; }
+/* Fenêtre étroite : liens sur une ligne, boutons dessous (sinon « Autoriser et continuer » dépasse). */
+.vi-narrow .vi-actions { flex-wrap: wrap; row-gap: 7px; }
+.vi-narrow .vi-actions .grow { flex: 1 0 100%; }
+.vi-narrow .vi-actions .big { flex: 1 1 auto; }
 .vi-big-icon { font-size: 2.4em; line-height: 1; color: color-mix(in srgb, var(--danger) 60%, var(--text)); }
 .vi-link-btn { padding: 11px 18px; border-radius: var(--radius); background: var(--accent); color: var(--accent-fg); text-decoration: none; font-weight: 600; }
 .vi-otp { font-size: 1.4em; text-align: center; letter-spacing: 0.15em; }
@@ -2726,3 +2730,138 @@ button.vi-danger { background: color-mix(in srgb, var(--danger) 16%, transparent
   .vi-checks { grid-template-columns: minmax(0, 1fr); }
   .vi-check, .vi-tabs button, .vi-item button { min-height: 44px; }
 }
+
+/* ------------------------------------------------------------------ VELOX Identity (carte de profil)
+   Tailles en em : la carte entière suit --idc-size. Couleurs choisies par la personne : --idc-c-bg, --idc-c-text, --idc-c-accent. */
+.idc-fit { container-type: inline-size; width: 100%; display: flex; justify-content: center; }
+.idc {
+  --c-bg: var(--vx-idcard-bg, var(--idc-c-bg)); --c-text: var(--vx-idcard-text, var(--idc-c-text)); --c-accent: var(--vx-idcard-accent, var(--idc-c-accent));
+  --c-muted: var(--vx-idcard-muted, color-mix(in srgb, var(--c-text) 66%, var(--c-bg))); --c-line: color-mix(in srgb, var(--c-text) 14%, transparent);
+  position: relative; box-sizing: border-box; display: flex; flex-direction: column; flex-shrink: 0; overflow: hidden; text-align: left; line-height: 1.35;
+  background: var(--c-bg); color: var(--c-text); border-radius: var(--vx-idcard-radius, 1.1em); box-shadow: inset 0 0 0 1px var(--c-line);
+}
+.idc-horizontal { width: 35em; height: 21em; font-size: min(var(--idc-size, 16px), calc(100cqw / 35)); }
+.idc-square { width: 25em; height: 25em; font-size: min(var(--idc-size, 16px), calc(100cqw / 25)); }
+.idc-vertical { width: 22.5em; height: 40em; font-size: min(var(--idc-size, 16px), calc(100cqw / 22.5)); }
+.idc-collection { width: 22.5em; height: 34.4em; font-size: min(var(--idc-size, 16px), calc(100cqw / 22.5)); padding: 0.75em; background: var(--c-accent); }
+.idc p { margin: 0; }
+.idc .ico { width: 1.1em; height: 1.1em; color: var(--c-accent); flex-shrink: 0; }
+.idc-banner { position: relative; flex-shrink: 0; overflow: hidden; background: color-mix(in srgb, var(--c-accent) 16%, var(--c-bg)); }
+.idc-banner > img, .idc-banner > svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.idc-banner > svg { fill: none; stroke: var(--c-accent); stroke-width: 2; opacity: 0.45; }
+.idc-avatar { width: 6em; height: 6em; box-shadow: 0 0 0 0.35em var(--c-bg); background: var(--c-bg); }
+.idc-letter { width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center; background: var(--c-accent); color: var(--c-bg); font-size: 2.4em; font-weight: 700; }
+.idc-id { display: flex; flex-direction: column; min-width: 0; max-width: 100%; }
+.idc-name { font: 700 1.8em/1.2 var(--font-display, inherit); letter-spacing: -0.03em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.idc-user { color: var(--c-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.idc-bio { font-size: 0.94em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; flex-shrink: 0; }
+.idc-badges { display: flex; gap: 0.45em; flex-wrap: wrap; }
+.idc-badges:empty { display: none; }
+.idc-badge { display: inline-flex; align-items: center; gap: 0.35em; font-size: 0.8em; font-weight: 600; padding: 0.3em 0.7em; border-radius: 0.5em; background: color-mix(in srgb, var(--c-text) 11%, transparent); white-space: nowrap; }
+.idc-meta { display: flex; flex-direction: column; gap: 0.15em; font-size: 0.82em; color: var(--c-muted); min-width: 0; max-width: 100%; }
+.idc-meta > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.idc-server .ico { vertical-align: -0.15em; margin-right: 0.4em; }
+.idc-icons { position: absolute; top: 0.9em; right: 1em; display: flex; gap: 0.35em; padding: 0.3em; border-radius: 0.8em; background: color-mix(in srgb, var(--c-bg) 72%, transparent); }
+.idc-ach-ico > * { width: 1.7em !important; height: 1.7em !important; }
+.idc .medal-glyph { width: 52% !important; height: 52% !important; margin: auto; }
+.idc-qr { display: block; border-radius: 0.6em; background: #fff; }
+.idc-code { display: flex; flex-direction: column; align-items: center; gap: 0.35em; }
+.idc-code small { font-size: 0.74em; color: var(--c-muted); white-space: nowrap; }
+.idc-level { color: var(--c-muted); white-space: nowrap; }
+.idc-level b { color: var(--c-text); font: 700 1.35em var(--font-display, inherit); }
+.idc-foot { margin-top: auto; flex-shrink: 0; display: flex; justify-content: space-between; align-items: center; font-size: 0.78em; color: var(--c-muted); padding: 0.8em 1.7em; border-top: 1px solid var(--c-line); }
+.idc-logo { display: inline-flex; align-items: center; gap: 0.55em; font-weight: 600; }
+.idc-v { width: 1.25em; height: 1.25em; display: block; }
+.idc-number { font-family: var(--mono, monospace); letter-spacing: 0.08em; }
+.idc-main { position: relative; display: flex; min-height: 0; }
+.idc-left { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 0.5em; min-width: 0; }
+.idc-face { display: flex; align-items: flex-end; gap: 0.9em; max-width: 100%; min-width: 0; }
+.idc-right { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 0.3em; }
+.idc-horizontal .idc-banner { height: 5.6em; }
+.idc-horizontal .idc-main { gap: 1.6em; padding: 0 1.4em; flex: 1; }
+.idc-horizontal .idc-left { margin-top: -3.4em; }
+.idc-horizontal .idc-badges { flex-wrap: nowrap; }
+.idc-horizontal .idc-right { padding-top: 0.6em; width: 9em; }
+.idc-horizontal .idc-qr { width: 7.9em; }
+.idc-vertical .idc-banner, .idc-square .idc-banner { flex: 1; min-height: 6em; }
+.idc-vertical .idc-main { flex-direction: column; align-items: center; text-align: center; gap: 0.65em; margin-top: -4.6em; padding: 0 1.7em 1em; }
+.idc-vertical .idc-avatar { width: 8em; height: 8em; }
+.idc-vertical .idc-id, .idc-vertical .idc-meta { align-items: center; }
+.idc-vertical .idc-badges { justify-content: center; }
+.idc-vertical .idc-qr { width: 10.4em; }
+.idc-square .idc-main { gap: 1.2em; padding: 0 1.4em 0.9em; align-items: flex-end; margin-top: -3.6em; }
+.idc-square .idc-qr { width: 8.6em; }
+.idc-in { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--c-bg); border-radius: calc(var(--vx-idcard-radius, 1.1em) / 2); }
+.idc-top { display: flex; justify-content: space-between; align-items: center; gap: 0.8em; padding: 0.7em 1em 0.6em; }
+.idc-top .idc-name { font-size: 1.45em; }
+.idc-window { position: relative; flex: 1; min-height: 7.6em; margin: 0 0.8em; border-radius: 0.4em; overflow: hidden; display: grid; place-items: center; }
+.idc-window .idc-banner { position: absolute; inset: 0; }
+.idc-window .idc-avatar { width: 6em; height: 6em; margin-top: 1.2em; }
+.idc-line { display: flex; justify-content: space-between; align-items: center; gap: 0.8em; margin: 0.6em 1em 0; }
+.idc-line .idc-meta { text-align: right; }
+.idc-achs { display: flex; flex-direction: column; padding: 0.3em 0.9em 0; }
+.idc-ach { display: flex; align-items: center; gap: 0.6em; padding: 0.3em 0; border-bottom: 1px solid var(--c-line); white-space: nowrap; }
+.idc-ach > :first-child { width: 1.4em !important; height: 1.4em !important; }
+.idc-ach b { font-size: 0.9em; }
+.idc-ach small { flex: 1; text-align: right; color: var(--c-muted); font-size: 0.74em; overflow: hidden; text-overflow: ellipsis; }
+.idc-bottom { display: flex; gap: 0.8em; align-items: center; padding: 0.6em 0.9em; }
+.idc-bottom .idc-bio { flex: 1; font-size: 0.84em; -webkit-line-clamp: 5; }
+.idc-bottom .idc-qr { width: 7em; flex-shrink: 0; }
+.idc-collection .idc-foot { padding: 0.55em 1.1em; margin-top: 0; }
+/* Studio, lien, scanner et page publique */
+.idc-studio { display: flex; flex-direction: column; gap: 14px; }
+.idc-studio h3, .idc-studio p { margin: 0; }
+.idc-seg { display: flex; background: var(--bg3); border-radius: var(--radius); padding: 3px; gap: 3px; width: 100%; }
+.idc-seg button { flex: 1; background: transparent; border: 0; color: var(--muted); min-height: 34px; justify-content: center; }
+.idc-seg button.on { background: var(--accent); color: var(--accent-fg); font-weight: 600; }
+.idc-cols { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 22px; align-items: start; }
+.idc-view, .idc-opts, .idc-link { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.idc-opts { gap: 10px; }
+.idc-opts label:not(.toggle-row), .idc-link > label:not(.toggle-row) { display: flex; flex-direction: column; gap: 5px; color: var(--muted); font-size: 0.92em; }
+.idc-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; width: 100%; }
+.idc-actions > * { min-height: 42px; justify-content: center; text-align: center; }
+.idc-presets { display: flex; gap: 9px; flex-wrap: wrap; }
+.idc-presets button { width: 34px; height: 34px; min-height: 0; padding: 0; border-radius: 50%; border: 1px solid var(--border); }
+.idc-presets button[aria-pressed='true'], .idc-pick button[aria-pressed='true'] { outline: 2px solid var(--accent); outline-offset: 2px; }
+.idc-colors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.idc-colors input { width: 100%; height: 36px; padding: 3px; }
+.idc-pick { display: flex; flex-wrap: wrap; gap: 7px; }
+.idc-pick button { padding: 4px; min-height: 0; background: transparent; border: 0; border-radius: var(--radius); }
+.idc-linkbox { display: flex; align-items: center; gap: 20px; background: var(--bg3); border-radius: var(--vx-radius-lg, 10px); padding: 18px; }
+.idc-linkbox > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.idc-linkbox input { flex: 1; min-width: 0; }
+.idc-linkbox .idc-qr { width: 132px; flex-shrink: 0; }
+.idc-rotate { border-top: 1px solid var(--border); padding-top: 14px; }
+.idc-rotate small { display: block; }
+.idc-seen, .idc-live, .idc-scan { display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; }
+.idc-seen p, .idc-live h3, .idc-live p, .idc-scan p { margin: 0; }
+.idc-seen .big, .idc-live > button { width: 100%; min-height: 44px; justify-content: center; }
+.idc-done { display: flex; align-items: center; gap: 8px; color: var(--ok); margin: 0; }
+.idc-live .idc-qr { width: min(264px, 100%); }
+.idc-live .idc-qr.off { opacity: 0.12; }
+.idc-time { font: 700 2.1em var(--font-display, inherit); font-variant-numeric: tabular-nums; }
+.idc-note { display: flex; gap: 10px; text-align: left; background: var(--bg3); border-radius: var(--vx-radius-lg, 10px); padding: 14px; width: 100%; box-sizing: border-box; }
+.idc-note small { display: block; }
+.idc-cam { position: relative; width: 100%; max-width: 420px; aspect-ratio: 1; border-radius: var(--vx-radius-xl, 16px); overflow: hidden; background: #000; }
+.idc-cam video { width: 100%; height: 100%; object-fit: cover; }
+.idc-cam i { position: absolute; inset: 17%; border: 3px solid #fff; border-radius: 18px; box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.45); }
+.idc-embed { width: min(420px, 100%); margin-top: 8px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.idc-embed .idc-fit { justify-content: flex-start; }
+.idc-embed .row { flex-wrap: wrap; }
+.idc-page { height: 100%; overflow: auto; display: flex; flex-direction: column; background: var(--bg); }
+.idc-page header { display: flex; justify-content: space-between; align-items: center; padding: 18px 28px; }
+.idc-page header .idc-logo { font: 700 1.1em var(--font-display, inherit); }
+.idc-page main { flex: 1; display: flex; align-items: center; justify-content: center; gap: 56px; padding: 20px 28px 56px; }
+.idc-page main > .idc-fit { max-width: 600px; }
+.idc-side { width: 330px; flex-shrink: 0; display: flex; flex-direction: column; gap: 14px; }
+.idc-side h1 { font-family: var(--font-display, inherit); font-size: 1.9em; line-height: 1.2; letter-spacing: -0.03em; margin: 0; overflow-wrap: anywhere; }
+.idc-side p { margin: 0; }
+.idc-side .big { min-height: 46px; justify-content: center; }
+@media (max-width: 900px) {
+  .idc-cols { grid-template-columns: minmax(0, 1fr); }
+  .idc-page main { flex-direction: column; gap: 26px; padding: 8px 18px 32px; justify-content: flex-start; }
+  .idc-page main > .idc-fit { flex-shrink: 0; }
+  .idc-page header { padding: 14px 18px; }
+  .idc-side { width: 100%; max-width: 420px; text-align: center; }
+}
+@media (max-width: 480px) { .idc-linkbox { flex-direction: column; } .idc-linkbox > div { width: 100%; } .idc-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); } .idc-actions > * { padding-inline: 6px; white-space: normal; min-width: 0; font-size: 0.92em; line-height: 1.2; } }

@@ -42,7 +42,7 @@ function notifText(n: any): [ReactNode, string] {
     case 'reply': return [<Ic n="reply" />, `${who} a répondu à votre message`];
     case 'scheduled_failed': return [<Ic n="alert" />, `Message programmé non envoyé : ${d.reason}`];
     case 'reminder': return [<Ic n="alarm" />, `Rappel : ${d.note || d.preview || 'un message'}`];
-    case 'identity': return [<Ic n="key" />, String(d.text ?? 'VELOX Identity')];
+    case 'identity': return [<Ic n="key" />, String(d.text ?? 'VELOX Connect')];
     case 'task_assigned': return [<Ic n="kanban" />, `${who} vous a confié « ${d.title} »`];
     case 'task_due': return [<Ic n="alarm" />, `« ${d.title} » est à terminer ${d.today ? "aujourd'hui" : 'demain'}`];
     case 'warn': return [<Ic n="alert" />, `Avertissement sur ${d.server_name} : ${d.reason}`];

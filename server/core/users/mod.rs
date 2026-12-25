@@ -1097,10 +1097,6 @@ struct AddFriend {
 }
 
 async fn add_friend(State(st): State<AppState>, u: AuthUser, Json(r): Json<AddFriend>) -> ApiResult<Json<Value>> {
-    st.actions.check(&st.db, u.id, "friend")?;
-    if sqlx::query_scalar::<_, bool>("SELECT is_bot FROM users WHERE id = $1").bind(u.id).fetch_one(&st.db).await? {
-        return Err(AppError::forbidden("Un bot ne peut pas envoyer de demande d'ami"));
-    }
     let target: Option<(i64,)> = sqlx::query_as("SELECT id FROM users WHERE lower(username) = lower($1)")
         .bind(r.username.trim().trim_start_matches('@'))
         .fetch_optional(&st.db)
@@ -1109,9 +1105,40 @@ async fn add_friend(State(st): State<AppState>, u: AuthUser, Json(r): Json<AddFr
     if tid == u.id {
         return Err(AppError::bad_request("Vous ne pouvez pas vous ajouter vous-même"));
     }
-    if is_blocked(&st, u.id, tid).await? {
+    check_can_request(&st, &u, tid).await?;
+    Ok(Json(json!({ "status": request_friend(&st, &u, tid).await? })))
+}
+
+/// Limite de débit, robots et blocages, avant toute demande d'ami (pseudo ou carte).
+pub async fn check_can_request(st: &AppState, u: &AuthUser, tid: i64) -> ApiResult<()> {
+    st.actions.check(&st.db, u.id, "friend")?;
+    if sqlx::query_scalar::<_, bool>("SELECT is_bot FROM users WHERE id = $1").bind(u.id).fetch_one(&st.db).await? {
+        return Err(AppError::forbidden("Un bot ne peut pas envoyer de demande d'ami"));
+    }
+    if is_blocked(st, u.id, tid).await? {
         return Err(AppError::forbidden("Impossible d'envoyer une demande à cet utilisateur"));
     }
+    Ok(())
+}
+
+/// Devient ami directement (code « en personne » d'une carte de profil).
+pub async fn make_friends(st: &AppState, a: i64, b: i64) -> ApiResult<()> {
+    sqlx::query(
+        "INSERT INTO relationships (user_id, other_id, status) VALUES ($1,$2,'friend'), ($2,$1,'friend')
+         ON CONFLICT (user_id, other_id) DO UPDATE SET status = 'friend'",
+    )
+    .bind(a)
+    .bind(b)
+    .execute(&st.db)
+    .await?;
+    rel_event(st, a, b);
+    check_friend_achievements(st, a).await;
+    check_friend_achievements(st, b).await;
+    Ok(())
+}
+
+/// Envoie la demande (ou accepte celle déjà reçue) et renvoie l'état obtenu.
+pub async fn request_friend(st: &AppState, u: &AuthUser, tid: i64) -> ApiResult<&'static str> {
     let theirs: Option<String> = sqlx::query_scalar("SELECT status FROM relationships WHERE user_id = $1 AND other_id = $2")
         .bind(tid)
         .bind(u.id)
@@ -1132,10 +1159,10 @@ async fn add_friend(State(st): State<AppState>, u: AuthUser, Json(r): Json<AddFr
     }
     tx.commit().await?;
     if mine == "outgoing" {
-        notify(&st, tid, "friend_request", json!({"from": u.id, "username": u.username})).await;
+        notify(st, tid, "friend_request", json!({"from": u.id, "username": u.username})).await;
     }
-    rel_event(&st, u.id, tid);
-    Ok(Json(json!({ "status": mine })))
+    rel_event(st, u.id, tid);
+    Ok(mine)
 }
 
 async fn accept_friend(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>) -> ApiResult<Json<Value>> {

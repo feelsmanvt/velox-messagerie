@@ -70,6 +70,7 @@ export default function FriendsHome() {
             <button key={k} className={tab === k ? 'active' : ''} onClick={() => setTab(k)}>{l}</button>
           ))}
           <button className={`primary ${tab === 'add' ? 'active' : ''}`} onClick={() => setTab('add')}>Ajouter un ami</button>
+          <button onClick={() => openModal('cardScan')}><Ic n="scan" /> Scanner</button>
         </nav>
       </header>
       <div className="friends-body">

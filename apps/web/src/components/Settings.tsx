@@ -27,6 +27,7 @@ import { canPickOutput, reapplySinks } from '../lib/audioOut';
 import { AchievementBadge, PlusBadge } from './Badges';
 
 import { DevPortal, ThemeGallery } from './Features';
+import CardStudio from './CardStudio';
 import ConnectedSites from './ConnectedSites';
 import IdentityDev from './IdentityDev';
 import { PttSettings } from './Voice2';
@@ -50,12 +51,13 @@ function DndSchedule() {
   );
 }
 
-type Tab = 'profile' | 'plus' | 'profiles' | 'account' | 'sessions' | 'privacy' | 'appearance' | 'accessibility' | 'voice' | 'sounds' | 'notifications' | 'achievements' | 'developer' | 'data' | 'update' | 'themes' | 'bots' | 'sites' | 'identity';
+type Tab = 'profile' | 'plus' | 'profiles' | 'account' | 'sessions' | 'privacy' | 'appearance' | 'accessibility' | 'voice' | 'sounds' | 'notifications' | 'achievements' | 'developer' | 'data' | 'update' | 'themes' | 'bots' | 'sites' | 'identity' | 'card';
 
 const TABS: [Tab, React.ReactNode, string][] = [
   ['profile', <Ic n="user" />, 'Mon profil'],
   ['plus', <Ic n="gem" />, 'VELOX+'],
   ['profiles', <Ic n="users" />, 'Profils multiples'],
+  ['card', <Ic n="idCard" />, 'VELOX Identity'],
   ['achievements', <Ic n="trophy" />, 'Niveaux & succès'],
   ['account', <Ic n="lock" />, 'Compte & sécurité'],
   ['sessions', <Ic n="screen" />, 'Appareils & connexions'],
@@ -69,14 +71,14 @@ const TABS: [Tab, React.ReactNode, string][] = [
   ['notifications', <Ic n="bell" />, 'Notifications'],
   ['developer', <Ic n="tools" />, 'Mode Développeur'],
   ['bots', <Ic n="bot" />, 'Mes bots (développeurs)'],
-  ['identity', <Ic n="key" />, 'VELOX Identity'],
+  ['identity', <Ic n="key" />, 'VELOX Connect'],
   ['data', <Ic n="download" />, 'Mes données'],
   ['update', <Ic n="retry" />, 'Mises à jour'],
 ];
 
 export default function SettingsModal({ tab: initial }: { tab?: Tab }) {
   const [tab, setTab] = useState<Tab>(initial ?? 'profile');
-  // VELOX Identity en bêta privée : rubriques visibles des comptes invités, ou déjà reliés à un site.
+  // VELOX Connect en bêta privée : rubriques visibles des comptes invités, ou déjà reliés à un site.
   const identityOn = !!useStore((s) => s.config)?.features?.identity;
   const [identity, setIdentity] = useState<{ member: boolean; sites: unknown[] } | null>(null);
   useEffect(() => {
@@ -96,6 +98,7 @@ export default function SettingsModal({ tab: initial }: { tab?: Tab }) {
           {tab === 'profile' && <ProfileTab />}
           {tab === 'plus' && <PlusTab />}
           {tab === 'profiles' && <ProfilesTab />}
+          {tab === 'card' && <CardStudio />}
           {tab === 'achievements' && <AchievementsTab />}
           {tab === 'account' && <AccountTab />}
           {tab === 'sessions' && <SessionsTab />}
@@ -1070,7 +1073,7 @@ function DataTab() {
         <b>Supprimer mon compte</b>
         <p className="hint">Votre compte, vos sessions et vos données personnelles seront supprimés. Vos messages dans les serveurs seront anonymisés.</p>
         <input type="password" placeholder="Mot de passe" value={password} onChange={(e) => setPassword(e.target.value)} />
-        {identityOn && <Toggle checked={eraseSites} onChange={setEraseSites} label="Demander aussi aux sites connectés d'effacer mes données" hint="Vos accès sont retirés dans tous les cas. La demande part vers les sites compatibles avec VELOX Identity." />}
+        {identityOn && <Toggle checked={eraseSites} onChange={setEraseSites} label="Demander aussi aux sites connectés d'effacer mes données" hint="Vos accès sont retirés dans tous les cas. La demande part vers les sites compatibles avec VELOX Connect." />}
         <button className="danger" disabled={!password} onClick={() => void del()}>Supprimer définitivement</button>
       </div>
     </div>

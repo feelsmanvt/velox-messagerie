@@ -2,7 +2,7 @@ import { mediaUrl } from '../lib/api';
 import { Ic, type IconName } from './Icon';
 import { Avatar } from './ui';
 
-// Éléments communs à VELOX Identity : page d'accord, sites connectés, espace développeur, panel.
+// Éléments communs à VELOX Connect : page d'accord, sites connectés, espace développeur, panel.
 
 export const SCOPES: Record<string, [IconName, string]> = {
   username: ['at', 'Pseudo unique'],

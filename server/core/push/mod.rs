@@ -171,7 +171,7 @@ pub fn notification_payload(kind: &str, d: &Value) -> Value {
         "task_assigned" => ("Nouvelle tâche".to_string(), format!("{} vous a confié « {} »", s("username"), s("title"))),
         "task_due" => ("Tâche à terminer".to_string(), format!("« {} » est à rendre {}", s("title"), if d["today"] == true { "aujourd'hui" } else { "demain" })),
         "warn" => (format!("⚠️ Avertissement : {}", s("server_name")), s("reason")),
-        "identity" => ("VELOX Identity".to_string(), s("text")),
+        "identity" => ("VELOX Connect".to_string(), s("text")),
         "gift" => ("🎁 Cadeau de l'équipe VELOX".to_string(), format!("Vous avez reçu : {}", s("name"))),
         _ => ("VELOX".to_string(), "Nouvelle notification".to_string()),
     };

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Seul dossier que l'application peut prêter à une autre : l'image de carte de profil en cours de partage. -->
+<paths>
+    <cache-path name="cartes" path="cartes/" />
+</paths>

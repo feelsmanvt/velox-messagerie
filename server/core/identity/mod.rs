@@ -1,4 +1,4 @@
-//! VELOX Identity : VELOX comme fournisseur d'identité OpenID Connect (bêta privée).
+//! VELOX Connect : VELOX comme fournisseur d'identité OpenID Connect (bêta privée).
 //!
 //! - `protocol` : accord, code, jetons, profil transmis.
 //! - `account`  : sites connectés, révocation, demandes de suppression.
@@ -56,13 +56,13 @@ pub fn init(cfg: &Config) {
         match std::fs::read_to_string(p).map_err(anyhow::Error::from).and_then(|s| keys::Key::from_pem(&s)) {
             Ok(k) => list.push(k),
             Err(e) => {
-                tracing::error!("VELOX Identity désactivé : clé de signature illisible : {e}");
+                tracing::error!("VELOX Connect désactivé : clé de signature illisible : {e}");
                 return;
             }
         }
     }
     if !list.is_empty() {
-        tracing::info!("VELOX Identity activé ({} clé(s) de signature)", list.len());
+        tracing::info!("VELOX Connect activé ({} clé(s) de signature)", list.len());
         let _ = KEYS.set(list);
     }
 }
@@ -72,7 +72,7 @@ pub fn enabled() -> bool {
 }
 
 fn all_keys() -> ApiResult<&'static Vec<keys::Key>> {
-    KEYS.get().ok_or_else(|| AppError::not_found("VELOX Identity n'est pas activé"))
+    KEYS.get().ok_or_else(|| AppError::not_found("VELOX Connect n'est pas activé"))
 }
 
 fn signer() -> ApiResult<&'static keys::Key> {
@@ -176,7 +176,7 @@ async fn is_member(st: &AppState, user_id: i64) -> ApiResult<bool> {
 async fn person(st: &AppState, u: &AuthUser) -> ApiResult<()> {
     all_keys()?;
     if sqlx::query_scalar::<_, bool>("SELECT is_bot FROM users WHERE id = $1").bind(u.id).fetch_one(&st.db).await? {
-        return Err(AppError::forbidden("VELOX Identity est réservé aux personnes"));
+        return Err(AppError::forbidden("VELOX Connect est réservé aux personnes"));
     }
     Ok(())
 }
@@ -184,7 +184,7 @@ async fn person(st: &AppState, u: &AuthUser) -> ApiResult<()> {
 async fn member(st: &AppState, u: &AuthUser) -> ApiResult<()> {
     person(st, u).await?;
     if !is_member(st, u.id).await? {
-        return Err(AppError::forbidden("VELOX Identity est en bêta privée, sur invitation"));
+        return Err(AppError::forbidden("VELOX Connect est en bêta privée, sur invitation"));
     }
     Ok(())
 }

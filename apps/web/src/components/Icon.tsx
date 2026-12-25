@@ -8,10 +8,11 @@ import {
   Paperclip, Pencil, PictureInPicture2, Play, AudioLines, Maximize2, Phone, PhoneOff, Pin, Plus, Reply, RotateCw, ScrollText, Search, Send, Settings, Shield,
   ShieldAlert, Smartphone, SwitchCamera, Star, Smile, Snowflake, Sparkles, Square, Sticker, Sun, Timer, Trash2, Trophy, Unlock, Upload, User,
   UserMinus, UserPlus, Users, Accessibility, BadgeCheck, Speaker, Gem, Video, VideoOff, Volume2, VolumeX, Wifi, WifiOff, Loader2, Wrench, X, Zap, Rocket, Webhook, Rss, KeyRound, Plug, ZoomIn, ZoomOut, Fullscreen, Minimize2, Bold, Italic, Underline, Strikethrough, AlignLeft, AlignCenter, AlignRight, List, ListOrdered, ALargeSmall, RemoveFormatting,
-  Hand, Radio, ShoppingBag, StickyNote, Gavel, TrendingUp, Music, LayoutTemplate, Puzzle, Terminal, CalendarDays, ShieldCheck, Package, AppWindow, FileText, MessageCircle, Link2, PanelLeft, PanelRight, Columns2, Heading1, Heading2, Quote, ListTodo, Table, CodeXml, SquareKanban, Delete, type LucideProps,
+  Hand, Radio, ShoppingBag, StickyNote, Gavel, TrendingUp, Music, LayoutTemplate, Puzzle, Terminal, CalendarDays, ShieldCheck, Package, AppWindow, FileText, MessageCircle, Link2, PanelLeft, PanelRight, Columns2, Heading1, Heading2, Quote, ListTodo, Table, CodeXml, SquareKanban, Delete, IdCard, QrCode, ScanLine, Share2, Flashlight, type LucideProps,
 } from 'lucide-react';
 
 const icons = {
+  idCard: IdCard, qrCode: QrCode, scan: ScanLine, share: Share2, flashlight: Flashlight,
   bold: Bold, italic: Italic, underline: Underline, strike: Strikethrough, alignLeft: AlignLeft, alignCenter: AlignCenter, alignRight: AlignRight,
   list: List, listOrdered: ListOrdered, textSize: ALargeSmall, clearFormat: RemoveFormatting,
   back: ArrowLeft, pause: Pause,

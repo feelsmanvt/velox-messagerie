@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react';
 import { api, API_BASE } from '../lib/api';
 import { Ic } from './Icon';
+import { isCardUrl } from '../lib/card';
 import { isVanityUrl } from './InviteEmbed';
 
 const URL_RE = /\bhttps?:\/\/[^\s<>]+[^\s<>.,:;"')\]!?]/g;
@@ -17,7 +18,7 @@ export function previewUrls(text: string): string[] {
   const out = new Set<string>();
   for (const m of clean.matchAll(URL_RE)) {
     const u = m[0];
-    if (INVITE_RE.test(u) || isVanityUrl(u) || /^https?:\/\/(media\.tenor\.com|[^/]*\.giphy\.com)\//.test(u)) continue;
+    if (INVITE_RE.test(u) || isVanityUrl(u) || isCardUrl(u) || /^https?:\/\/(media\.tenor\.com|[^/]*\.giphy\.com)\//.test(u)) continue;
     out.add(u);
   }
   return [...out].slice(0, 3);

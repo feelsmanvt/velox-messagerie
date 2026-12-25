@@ -1,3 +1,4 @@
+import { takePendingCard } from '../lib/card';
 import { createPortal } from 'react-dom';
 import { Ic } from './Icon';
 import { uiConfirm, uiPrompt } from '../lib/dialog';
@@ -151,6 +152,12 @@ export default function Shell() {
       window.history.replaceState(null, '', '/');
       openModal('invite', { code: m[1] });
     }
+  }, []);
+
+  // Carte de profil ouverte avant la connexion ou l'inscription : l'ajout est proposé maintenant.
+  useEffect(() => {
+    const code = takePendingCard();
+    if (code) openModal('card', { code });
   }, []);
 
   // Ouvre automatiquement le premier salon texte d'un serveur.

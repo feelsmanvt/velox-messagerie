@@ -148,7 +148,7 @@ pub async fn set_beta(State(st): State<AppState>, u: AuthUser, Json(r): Json<Bet
     database::set_config(&st.db, "identity_beta", &v).await?;
     audit(&st, u.id, if r.invited { "beta_invited" } else { "beta_removed" }, None, json!({"user_id": id})).await;
     if r.invited {
-        notify_user(&st, Some(id), "Vous êtes invité à la bêta de VELOX Identity : Paramètres, VELOX Identity").await;
+        notify_user(&st, Some(id), "Vous êtes invité à la bêta de VELOX Connect : Paramètres, VELOX Connect").await;
     }
     beta(State(st), AuthUser { id: u.id, username: name, session_id: u.session_id }).await
 }

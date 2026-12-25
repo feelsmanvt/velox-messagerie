@@ -1,3 +1,6 @@
+import { CardLive } from './CardStudio';
+import { CardModal, CardScan } from './CardView';
+import { sendMessage } from '../lib/send';
 import { BoostModal } from './Boost';
 import { DiscordImportModal } from './DiscordImport';
 import { ModCases, UserNote } from './Features';
@@ -53,7 +56,10 @@ export default function ModalHost() {
     case 'createCategory': return <CreateCategory serverId={p.serverId} />;
     case 'rules': return <Rules serverId={p.serverId} />;
     case 'report': return <Report targetType={p.targetType} targetId={p.targetId} />;
-    case 'forward': return <ForwardModal message={p.message} />;
+    case 'forward': return <ForwardModal message={p.message} text={p.text} title={p.title} />;
+    case 'card': return <CardModal key={p.code} code={p.code} />;
+    case 'cardScan': return <CardScan />;
+    case 'cardLive': return <CardLive id={p.id} />;
     case 'reactions': return <ReactionsModal message={p.message} serverId={p.serverId ?? null} initial={p.emoji} />;
     case 'json': return <JsonView title={p.title} data={p.data} />;
     case 'notifPrefs': return <NotifPrefsModal kind={p.kind} id={p.id} serverId={p.serverId} name={p.name} />;
@@ -198,6 +204,7 @@ function Profile({ userId, serverId: sid }: { userId: number; serverId?: number 
             {!isMe && rel === 'outgoing' && <Badge>Demande envoyée</Badge>}
             {!isMe && rel === 'friend' && <Badge color="var(--ok)">Ami</Badge>}
             {isMe && <button onClick={() => openModal('settings', { tab: 'profile' })}><Ic n="edit" /> Modifier</button>}
+            {isMe && <button onClick={() => openModal('settings', { tab: 'card' })}><Ic n="idCard" /> Ma carte</button>}
             {isMe && serverId && isMember && <button onClick={() => openModal('serverProfile', { serverId })}><Ic n="user" /> Profil sur ce serveur</button>}
           </div>
         </div>
@@ -722,7 +729,8 @@ function Rules({ serverId }: { serverId: number }) {
 
 type Dest = { id: number; label: string; sub: string; icon: 'user' | 'users' | 'hash' | 'megaphone'; avatar?: any };
 
-function ForwardModal({ message }: { message: Message }) {
+/** Transfère un message, ou envoie un texte tout prêt (lien de sa carte de profil). */
+function ForwardModal({ message, text, title }: { message?: Message; text?: string; title?: string }) {
   const [q, setQ] = useState('');
   const [sent, setSent] = useState<Record<number, 'busy' | 'done'>>({});
   const [, setTick] = useState(0);
@@ -734,7 +742,7 @@ function ForwardModal({ message }: { message: Message }) {
   // Les salons des serveurs pas encore ouverts sont chargés pour pouvoir y transférer.
   useEffect(() => {
     void Promise.all(serverList.filter((sv: any) => !S().servers[sv.id]).map((sv: any) => refreshServer(sv.id))).then(() => setTick((t) => t + 1));
-    prepared.current = forwardPayload(message).catch((e) => {
+    if (message) prepared.current = forwardPayload(message).catch((e) => {
       toast('Impossible de préparer ce message : ' + e.message, 'error');
       return null;
     });
@@ -761,9 +769,12 @@ function ForwardModal({ message }: { message: Message }) {
   const send = async (d: Dest) => {
     setSent((x) => ({ ...x, [d.id]: 'busy' }));
     try {
-      const p = await prepared.current;
-      if (!p) throw new Error('Message illisible');
-      await forwardTo(message, d.id, p);
+      if (!message) await sendMessage(d.id, { text: text ?? '' });
+      else {
+        const p = await prepared.current;
+        if (!p) throw new Error('Message illisible');
+        await forwardTo(message, d.id, p);
+      }
       setSent((x) => ({ ...x, [d.id]: 'done' }));
     } catch (e: any) {
       setSent((x) => { const n = { ...x }; delete n[d.id]; return n; });
@@ -771,7 +782,7 @@ function ForwardModal({ message }: { message: Message }) {
     }
   };
   return (
-    <Modal title="Transférer le message">
+    <Modal title={title ?? 'Transférer le message'}>
       <input className="full" autoFocus placeholder="Rechercher une personne, un groupe ou un salon" value={q} onChange={(e) => setQ(e.target.value)} />
       <div className="forward-list">
         {!list.length && <p className="hint">Aucune conversation où vous pouvez écrire.</p>}

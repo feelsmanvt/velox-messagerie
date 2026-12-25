@@ -4,6 +4,8 @@ import React, { memo, useEffect, useRef, useState } from 'react';
 import { MemberMenu } from './MemberRoles';
 import { actionContent, renderCommand } from '../lib/commands';
 import { botComponent, renderBotText } from './Bots';
+import { cardCodes } from '../lib/card';
+import { CardEmbed } from './CardView';
 import { InviteEmbed, inviteCodes, vanityCodes } from './InviteEmbed';
 import { LinkEmbed, previewUrls } from './LinkEmbed';
 import { api, mediaUrl } from '../lib/api';
@@ -464,6 +466,7 @@ function MessageItem({ m, grouped, onReply, onEdit, serverId, readBy }: Props) {
           )}
           {m.edited_at && <span className="edited">(modifié)</span>}
           {text && inviteCodes(text).map((c) => <InviteEmbed key={c} code={c} />)}
+          {!banned && text && cardCodes(text).map((c) => <CardEmbed key={'c' + c} code={c} />)}
           {text && !m.encrypted && vanityCodes(text).map((c) => <InviteEmbed key={'v' + c} code={c} quiet />)}
           {text && !error && settings().linkPreviews !== false && previewUrls(text).map((u) => <LinkEmbed key={u} url={u} />)}
           {!banned && !error && <TranslationBox t={tr} />}

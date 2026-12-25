@@ -76,7 +76,7 @@ function Blocked({ error, params }: { error: { code: string; message: string }; 
           {params?.redirect_uri && <code>{params.redirect_uri.slice(0, 200)}</code>}
         </div>
         <div className="row"><a className="vi-link-btn" href="/">Revenir à VELOX</a></div>
-        <p className="hint">Vous êtes le développeur ? Vérifiez les réglages de votre application dans Paramètres, VELOX Identity.</p>
+        <p className="hint">Vous êtes le développeur ? Vérifiez les réglages de votre application dans Paramètres, VELOX Connect.</p>
       </div>
     </main>
   );

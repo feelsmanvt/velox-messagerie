@@ -3635,6 +3635,7 @@ dependencies = [
  "hmac",
  "once_cell",
  "p256",
+ "qrcodegen",
  "rand 0.8.8",
  "regex",
  "reqwest",

@@ -61,8 +61,8 @@ pub struct Config {
     pub discord_cdn: String,
     /// Adresse de retour OAuth2, à déclarer sur le portail Discord (par défaut PUBLIC_URL/api/discord-import/oauth/callback).
     pub discord_redirect_uri: String,
-    /// VELOX Identity : clés privées RSA (PEM PKCS#8), séparées par des virgules. La première signe,
-    /// les suivantes restent publiées pendant une rotation. Vide : VELOX Identity est désactivé.
+    /// VELOX Connect : clés privées RSA (PEM PKCS#8), séparées par des virgules. La première signe,
+    /// les suivantes restent publiées pendant une rotation. Vide : VELOX Connect est désactivé.
     pub identity_keys: Vec<PathBuf>,
     /// Essais locaux seulement : autorise les notifications vers localhost (ignoré si PUBLIC_URL n'est pas local).
     pub identity_test_local: bool,

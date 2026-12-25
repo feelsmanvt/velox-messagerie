@@ -6,7 +6,7 @@ import { Ic } from './Icon';
 import { dateTime, dayOf, ERASURE, EventState, hostOf, SCOPES, SiteLogo, Verified } from './IdentityUi';
 import { copy, Empty, Spinner, Toggle } from './ui';
 
-// Paramètres → VELOX Identity : espace développeur (bêta privée).
+// Paramètres → VELOX Connect : espace développeur (bêta privée).
 
 const fail = (e: any) => toast(e.message, 'error');
 const DOC = '/docs/identity.html';
@@ -22,7 +22,7 @@ export default function IdentityDev() {
   if (!apps) return <Spinner />;
   return (
     <>
-      <h3>VELOX Identity</h3>
+      <h3>VELOX Connect</h3>
       <p className="hint">Ajoutez « Se connecter avec VELOX » à votre site. Il reçoit un profil limité, jamais le mot de passe. <a href={DOC} target="_blank" rel="noreferrer">Documentation</a></p>
       {creating
         ? <NewApp onCancel={() => setCreating(false)} onDone={(a) => { setCreating(false); setSecret(a.secret); setOpen(a.id); }} />

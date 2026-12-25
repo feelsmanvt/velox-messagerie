@@ -52,6 +52,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="chat.velox-panel.org" android:pathPrefix="/invite/" />
+                <data android:pathPrefix="/c/" />
             </intent-filter>
         </activity>
 
@@ -82,5 +83,13 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
+        <!-- Partage de la carte de profil vers une autre application. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.cartes"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/shared_images" />
+        </provider>
     </application>
 </manifest>

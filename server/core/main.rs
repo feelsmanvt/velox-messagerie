@@ -5,6 +5,7 @@
 mod admin;
 mod auth;
 mod bots;
+mod cards;
 mod community;
 mod moderation;
 mod config;
@@ -103,7 +104,8 @@ async fn main() -> anyhow::Result<()> {
         .merge(push::routes())
         .merge(features::routes())
         .merge(mail::routes())
-        .merge(identity::routes());
+        .merge(identity::routes())
+        .merge(cards::routes());
 
     // Fichiers envoyés : jamais interprétés comme du HTML/JS.
     let media_service = Router::new()
@@ -236,6 +238,7 @@ fn spawn_background_tasks(st: AppState) {
             community::tick(&st).await;
             community::expire_boosts(&st).await;
             servers::expire_plus_roles(&st).await;
+            cards::cleanup(&st).await;
             features::slow_tick(&st).await;
             st.login_guard.cleanup();
             st.rate_limiter.cleanup();
@@ -271,6 +274,10 @@ async fn cache_policy(req: axum::extract::Request, next: middleware::Next) -> ax
         "no-cache"
     };
     res.headers_mut().insert(header::CACHE_CONTROL, HeaderValue::from_static(value));
+    // Une carte de profil partagée par lien reste hors des moteurs de recherche.
+    if path.starts_with("/c/") {
+        res.headers_mut().insert("x-robots-tag", HeaderValue::from_static("noindex, nofollow"));
+    }
     res
 }
 
@@ -364,6 +371,9 @@ fn is_app_route(path: &str) -> bool {
     }
     if let Some(code) = p.strip_prefix("/invite/") {
         return (4..=32).contains(&code.len()) && code.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-');
+    }
+    if let Some(code) = p.strip_prefix("/c/") {
+        return cards::is_code(code);
     }
     p.strip_prefix('/').is_some_and(|v| community::check_vanity(v).is_ok() && v == v.to_lowercase())
 }

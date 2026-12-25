@@ -499,6 +499,7 @@ async fn export_data(State(st): State<AppState>, u: AuthUser) -> ApiResult<Respo
     let notifications = agg("SELECT jsonb_agg(n) FROM notifications n WHERE user_id = $1").await?;
 
     let identity = crate::identity::export(&st, u.id).await?;
+    let cards = agg("SELECT jsonb_agg(to_jsonb(c)) FROM profile_cards c WHERE user_id = $1").await?;
 
     let archive = json!({
         "format": "velox-export-v1",
@@ -517,6 +518,7 @@ async fn export_data(State(st): State<AppState>, u: AuthUser) -> ApiResult<Respo
         "flames": flames,
         "notifications": notifications,
         "identity": identity,
+        "profile_cards": cards,
     });
     let body = serde_json::to_vec_pretty(&archive).map_err(|_| AppError::internal())?;
     Ok((
@@ -532,7 +534,7 @@ async fn export_data(State(st): State<AppState>, u: AuthUser) -> ApiResult<Respo
 #[derive(Deserialize)]
 struct DeleteReq {
     password: String,
-    /// Demander aussi aux sites connectés avec VELOX Identity d'effacer leurs données.
+    /// Demander aussi aux sites connectés avec VELOX Connect d'effacer leurs données.
     #[serde(default)]
     erase_sites: bool,
 }

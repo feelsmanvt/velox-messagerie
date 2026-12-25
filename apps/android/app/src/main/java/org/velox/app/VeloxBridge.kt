@@ -139,4 +139,25 @@ class VeloxBridge(private val context: Context) {
             true
         }.getOrDefault(false)
     }
+
+    /** Ouvre le menu de partage d'Android avec l'image de la carte de profil et son lien. */
+    @JavascriptInterface
+    fun shareImage(name: String, base64: String, text: String): Boolean {
+        if (base64.length > 30_000_000) return false
+        return runCatching {
+            val dir = java.io.File(context.cacheDir, "cartes").apply { deleteRecursively(); mkdirs() }
+            val file = java.io.File(dir, name.replace(Regex("[^A-Za-z0-9._-]"), "_").take(80).ifBlank { "velox.png" })
+            file.writeBytes(android.util.Base64.decode(base64, android.util.Base64.DEFAULT))
+            val uri = androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".cartes", file)
+            val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                type = "image/png"
+                putExtra(android.content.Intent.EXTRA_STREAM, uri)
+                putExtra(android.content.Intent.EXTRA_TEXT, text.take(500))
+                clipData = android.content.ClipData.newRawUri(null, uri)
+                addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            context.startActivity(android.content.Intent.createChooser(send, null).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+            true
+        }.getOrDefault(false)
+    }
 }

@@ -144,6 +144,21 @@ ${fig('amis', 'Onglet « En attente » : accepter, refuser ou bloquer une demand
 <p>Pour une demande reçue, les boutons à droite permettent d’<b>accepter</b>, de <b>refuser</b> ou de <b>bloquer</b>. L’onglet <b>Bloqués</b> liste les personnes bloquées : elles ne peuvent plus vous écrire ni vous appeler.</p>`,
   },
   {
+    slug: 'carte-de-profil', cat: 'premiers-pas', title: 'VELOX Identity : votre carte de profil',
+    summary: 'Créer sa carte, enregistrer l’image, partager le lien et ajouter des amis avec un QR code.',
+    keywords: ['carte', 'identity', 'qr code', 'scanner', 'profil', 'ami', 'partager'],
+    related: ['amis', 'profil-et-statut', 'profils-multiples'],
+    body: `
+<h2>Créer sa carte</h2>
+<p>Dans <b>Paramètres → VELOX Identity</b>, choisissez le style (Membre ou Collection), le format, les couleurs et les informations à montrer. Votre photo, votre nom, votre bannière et le QR code sont toujours affichés. Chaque profil a sa propre carte.</p>
+<h2>La partager</h2>
+<p>Enregistrez ou copiez l’image, envoyez la carte dans une conversation VELOX ou copiez son lien. Toute personne qui a l’image ou le lien peut voir la carte, même sans compte. Une image déjà enregistrée ne change plus, mais son QR code ouvre toujours votre carte à jour.</p>
+<h2>Ajouter quelqu’un</h2>
+<p>Dans <b>Amis → Scanner</b>, montrez le QR code à la caméra ou choisissez une image. La personne reçoit une demande à accepter. Pour s’ajouter sans demande, utilisez <b>Ajouter en personne</b> : le code dure 5 minutes et ne sert qu’une fois.</p>
+<h2>Garder le contrôle</h2>
+<p>Dans l’onglet <b>Lien et QR code</b>, vous pouvez désactiver la carte, limiter sa durée ou le nombre de demandes, ou changer de QR code. L’ancien ne marche alors plus. Les personnes bloquées ne peuvent pas vous ajouter avec votre carte.</p>`,
+  },
+  {
     slug: 'profils-multiples', cat: 'premiers-pas', title: 'Profils multiples et changement de compte',
     summary: 'Préparer plusieurs identités visuelles, ou passer d’un compte VELOX à un autre en un clic.',
     keywords: ['profils', 'compte', 'plusieurs comptes', 'basculer', 'changer de compte', 'ajouter un compte'],

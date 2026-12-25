@@ -29,7 +29,7 @@ fn no_store(mut r: Response) -> Response {
 fn oauth_err(status: StatusCode, code: &str, desc: &str) -> Response {
     let mut r = (status, Json(json!({"error": code, "error_description": desc}))).into_response();
     if status == StatusCode::UNAUTHORIZED {
-        let v = if code == "invalid_client" { "Basic realm=\"VELOX Identity\"".to_string() } else { format!("Bearer error=\"{code}\"") };
+        let v = if code == "invalid_client" { "Basic realm=\"VELOX Connect\"".to_string() } else { format!("Bearer error=\"{code}\"") };
         if let Ok(v) = v.parse() {
             r.headers_mut().insert(header::WWW_AUTHENTICATE, v);
         }
@@ -122,7 +122,7 @@ fn back(st: &AppState, p: &Params, pairs: &[(&str, &str)]) -> ApiResult<Value> {
 /// aucune erreur n'est renvoyée vers elle.
 async fn validate(st: &AppState, p: &Params) -> ApiResult<Result<Valid, Value>> {
     all_keys()?;
-    let app = app_by_client(st, &p.client_id).await?.ok_or_else(|| blocked("Ce site n'est pas enregistré sur VELOX Identity"))?;
+    let app = app_by_client(st, &p.client_id).await?.ok_or_else(|| blocked("Ce site n'est pas enregistré sur VELOX Connect"))?;
     let known: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM identity_redirects WHERE app_id = $1 AND uri = $2)").bind(app.id).bind(&p.redirect_uri).fetch_one(&st.db).await?;
     if !known {
         return Err(blocked("L'adresse de retour n'est pas celle déclarée par ce site"));
@@ -231,7 +231,7 @@ async fn access(st: &AppState, u: &AuthUser, app: &App) -> ApiResult<()> {
         return Err(blocked("Ce site est en cours d'essai : seul son développeur peut s'y connecter"));
     }
     if !is_member(st, u.id).await? {
-        return Err(blocked("VELOX Identity est en bêta privée : votre compte n'est pas encore invité"));
+        return Err(blocked("VELOX Connect est en bêta privée : votre compte n'est pas encore invité"));
     }
     Ok(())
 }
@@ -508,7 +508,7 @@ fn form_decode(s: &str) -> String {
 async fn client(st: &AppState, headers: &HeaderMap, id: &Option<String>, secret: &Option<String>) -> Result<App, Response> {
     let bad = || oauth_err(StatusCode::UNAUTHORIZED, "invalid_client", "client authentication failed");
     if !enabled() {
-        return Err(oauth_err(StatusCode::NOT_FOUND, "temporarily_unavailable", "VELOX Identity is disabled"));
+        return Err(oauth_err(StatusCode::NOT_FOUND, "temporarily_unavailable", "VELOX Connect is disabled"));
     }
     let basic = headers.get(header::AUTHORIZATION).and_then(|v| v.to_str().ok()).and_then(|v| v.strip_prefix("Basic "));
     let (cid, sec) = match (basic, secret) {
@@ -744,7 +744,7 @@ async fn tokens(st: &AppState, l: &Live, first: bool) -> ApiResult<Value> {
 pub async fn userinfo(State(st): State<AppState>, headers: HeaderMap) -> Response {
     let deny = || oauth_err(StatusCode::UNAUTHORIZED, "invalid_token", "the access token is invalid, expired or revoked");
     if !enabled() {
-        return oauth_err(StatusCode::NOT_FOUND, "temporarily_unavailable", "VELOX Identity is disabled");
+        return oauth_err(StatusCode::NOT_FOUND, "temporarily_unavailable", "VELOX Connect is disabled");
     }
     let Some(tok) = headers.get(header::AUTHORIZATION).and_then(|v| v.to_str().ok()).and_then(|v| v.strip_prefix("Bearer ")) else { return deny() };
     let res: ApiResult<Option<Value>> = async {

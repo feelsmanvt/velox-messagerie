@@ -223,7 +223,7 @@ export function applySettings() {
   void setLanguage(s.language);
   // Le CSS personnalisé n'est actif qu'en Mode Développeur, et jamais sur la page « Se connecter avec VELOX » :
   // un thème partagé pourrait y cacher ce qui est demandé.
-  style.textContent = location.pathname.startsWith('/oauth/') ? '' : (s.galleryCss ?? '') + (s.devMode ? '\n' + s.customCss : '');
+  style.textContent = /^\/(oauth|c)\//.test(location.pathname) ? '' : (s.galleryCss ?? '') + (s.devMode ? '\n' + s.customCss : '');
   applyWallpaper();
 }
 

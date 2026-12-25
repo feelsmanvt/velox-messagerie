@@ -22,7 +22,7 @@ const TABS: [Tab, string][] = [
   ['servers', 'Serveurs'],
   ['performance', 'Performances'],
   ['reports', 'Signalements'],
-  ['identity', 'VELOX Identity'],
+  ['identity', 'VELOX Connect'],
   ['maintenance', 'Maintenance'],
   ['announcements', 'Annonces'],
   ['versions', 'Versions'],

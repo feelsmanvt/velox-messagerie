@@ -25,6 +25,7 @@ chrono-tz = "0.10"
 uuid = { version = "1", features = ["v4", "serde"] }
 argon2 = "0.5"
 totp-rs = { version = "5", features = ["qr", "gen_secret", "otpauth"] }
+qrcodegen = "1.8"
 aes-gcm = "0.10"
 rand = "0.8"
 sha2 = "0.10"
@@ -47,7 +48,7 @@ sha1 = "0.10"
 webrtc = "0.14"
 bytes = "1"
 ammonia = "4.2.6"
-# Signature RS256 de VELOX Identity (déjà présent par rustls)
+# Signature RS256 de VELOX Connect (déjà présent par rustls)
 ring = "0.17"
 
 [profile.release]
