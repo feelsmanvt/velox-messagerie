@@ -1,7 +1,13 @@
+<p align="center"><img src="apps/web/public/logo.svg" width="120" height="120" alt="Le lièvre vert citron, logo de VELOX"></p>
+
 # VELOX
 
 Messagerie instantanée **Rust First** : rapide, sécurisée, chiffrée de bout en bout pour les conversations privées.
-Clients **Web**, **Windows** (Tauri 2) et **Android**.
+Clients **Web**, **Windows** et **Linux** (Tauri 2), et **Android**.
+
+* **Essayer** : <https://chat.velox-panel.org>
+* **Télécharger** (Windows, Linux, Android) : <https://chat.velox-panel.org/download>
+* **Aide et nouveautés** : <https://chat.velox-panel.org/aide/> · [notes de version](https://chat.velox-panel.org/aide/annonces.html)
 
 > Cahier des charges complet : [documentation/VELOX_-_Cahier_des_charges_complet.md](documentation/VELOX_-_Cahier_des_charges_complet.md)
 
@@ -11,15 +17,19 @@ Clients **Web**, **Windows** (Tauri 2) et **Android**.
 |---|---|
 | `server/` | Serveur Rust (Axum 0.8, Tokio, SQLx, PostgreSQL) — API REST + passerelle WebSocket |
 | `server/migrations/` | Schéma PostgreSQL (appliqué automatiquement au démarrage) |
-| `apps/web/` | Client Web React 19 + TypeScript + Vite |
-| `apps/desktop/` | Application Windows Tauri 2 (rich presence native, zone de notification) |
+| `apps/web/` | Client Web React 19 + TypeScript + Vite (français, anglais, espagnol, japonais) |
+| `apps/web/aide/` | Source du centre d'aide et des notes de version (`npm run aide` génère les pages) |
+| `apps/web/public/docs/` | Documentation publique : bots, webhooks, VELOX Connect, thèmes CSS |
+| `apps/desktop/` | Application Windows et Linux Tauri 2 (présence native, zone de notification, mise à jour signée) |
 | `apps/android/` | Application Android Kotlin (WebView durcie, notifications natives) |
 | `infrastructure/` | Docker, Caddy (HTTPS), sauvegardes, script de création de la base locale |
 | `shared/protocol/` | Documentation du protocole temps réel et du chiffrement |
+| `documentation/` | Cahier des charges, mises à jour, traduction et transcription, maquettes |
+| `.claude/skills/velox-theme/` | Skill pour créer un thème CSS VELOX avec une IA |
 
 ## Démarrage en développement (Windows)
 
-Prérequis : Rust stable, Node.js 20+, PostgreSQL (installé dans `C:\Program Files\PostgreSQL\19`).
+Prérequis : Rust stable, Node.js 20.19+ ou 22.12+, PostgreSQL (installé dans `C:\Program Files\PostgreSQL\19`).
 
 1. **Créer la base** (une seule fois — le mot de passe du superutilisateur `postgres` est demandé) :
    ```powershell
@@ -37,17 +47,17 @@ Prérequis : Rust stable, Node.js 20+, PostgreSQL (installé dans `C:\Program Fi
 
 Le fichier `server/.env` (non versionné) contient la configuration locale : clés **de test** Cloudflare Turnstile, clé maîtresse `SERVER_SECRET_KEY`, URL de la base, etc.
 
-### Application Windows
+### Application PC (Windows et Linux)
 
 ```powershell
 cd apps\desktop; npm install; npm run dev     # développement (utilise le serveur Vite)
 cd apps\desktop; npm run build                 # installateurs NSIS + MSI
 ```
-Pour une version distribuée, construire le client Web avec `VITE_API_URL=https://votre-domaine` afin qu'il joigne le serveur.
+Pour une version distribuée, construire le client Web avec `VITE_API_URL=https://votre-domaine` afin qu'il joigne le serveur. Le fonctionnement des mises à jour (interface rechargée, application signée) est décrit dans [documentation/mises-a-jour.md](documentation/mises-a-jour.md).
 
 ### Application Android
 
-Ouvrir `apps/android` dans Android Studio (JDK 17). En `debug`, l'application charge `http://10.0.2.2:8080` (le serveur lancé avec `WEB_DIST=../apps/web/dist` sur la machine hôte). En `release`, elle charge `https://chat.velox-panel.org` (modifiable dans `app/build.gradle.kts`).
+Ouvrir `apps/android` dans Android Studio (JDK 17 ou 21). En `debug`, l'application charge `http://10.0.2.2:8090` (le serveur lancé sur la machine hôte avec `BIND_ADDR=127.0.0.1:8090` et `WEB_DIST=../apps/web/dist`). En `release`, elle charge `https://chat.velox-panel.org` (modifiable dans `app/build.gradle.kts`).
 
 ## Production (Docker)
 
@@ -68,13 +78,19 @@ Caddy obtient automatiquement le certificat HTTPS. Ports à ouvrir : 80/443 (tcp
 * **Flammes** 🔥 : défi quotidien photo (caméra intégrée uniquement, horodatage serveur, jeton à usage unique), échéance 23h59 dans le fuseau choisi, perte = conversation gelée 24 h (l'Owner en est immunisé).
 * **Boosts de serveur** : niveaux 1 à 3 (2, 7 et 14 boosts) attribués par l'Owner depuis le menu du serveur ; ils débloquent la **flamme du serveur** (série de jours où assez de membres différents postent, boucliers mensuels, onglet « Communautés actives » de Découvrir), les effets animés sur l'icône et la bannière, les rôles en dégradé ou à icône animée et le **lien court** `chat.velox-panel.org/<identifiant>`.
 * **Salons de projet** : tableau Kanban par salon (colonnes modifiables, tâches à déplacer, description, sous-tâches, responsables, priorité, date limite), notification à l'attribution et rappel la veille, trois permissions (créer, modifier, gérer). Module : `server/core/features/projects.rs`.
+* **Salons de notes** : documents Markdown à plusieurs, façon Obsidian (dossiers, tags, liens entre notes, commentaires, historique), avec leurs propres permissions. Module : `server/core/features/notebook.rs`.
+* **Bots** : bots intégrés à activer par serveur (niveaux, tickets, giveaways, fils automatiques, menus de rôles, échelle de grades, rôle d'arrivée, AutoMod) et **API publique** pour créer les siens : commandes `/slash`, boutons, menus et son en vocal. Bibliothèques JavaScript et Python dans `apps/web/public/sdk`, documentation : `/docs/bots.html`.
+* **Import Discord** : recrée un serveur sur VELOX (rôles, catégories, salons, permissions, emojis, autocollants, soundboard, icône et bannière). Aucun message ni membre n'est copié, et la personne doit prouver qu'elle gère le serveur.
 * **Intégrations** : webhooks entrants (URL secrète par salon, JSON générique ou GitHub), webhooks sortants signés HMAC-SHA256 et flux RSS / Atom suivis dans un salon. Documentation : `/docs/webhooks.html`.
 * **Social** : amis, blocage, profils (bannière, bio, cadres d'avatar, effets de profil animés posés au-dessus de la carte), profils multiples, statuts personnalisés, rich presence, niveaux, XP et succès. Cadres et effets se choisissent dans une grille d'aperçus (seulement ceux que l'on possède) ; pour rester fluides, ils ne s'animent que sur la carte de profil, l'élément choisi et au survol dans les listes.
 * **VELOX Identity** (carte de profil) : une carte par profil avec photo, décoration, bannière et QR code pour s'ajouter en ami. Deux styles, trois formats, couleurs libres, informations masquables, couleurs du CSS personnalisé en option, image PNG ou GIF animé fabriquée sur l'appareil, aperçu de la carte dans les liens (Discord…), lien public `/c/<code>` hors des moteurs de recherche, scanner (caméra ou image), code « en personne » de 5 minutes à usage unique. Module : `server/core/cards`.
-* **Serveurs** : rôles et 22 permissions, bienvenue, règles à accepter, invitations, bannissements, événements avec rappels, journal d'audit **infalsifiable** (chaîne de hachage + trigger PostgreSQL), découverte des serveurs publics. Serveur officiel rejoint automatiquement à l'inscription.
+* **VELOX Connect** (bêta privée) : « Se connecter avec VELOX » sur d'autres sites, avec OpenID Connect. Éteint tant que `IDENTITY_KEY_FILE` n'est pas défini. Module : `server/core/identity`, documentation : `/docs/identity.html`.
+* **Serveurs** : rôles et 30 permissions, modèles prêts à l'emploi, salons scène, salons vocaux temporaires, étiquettes de forum, soundboard, statistiques, casier de modération, bienvenue, règles à accepter, invitations, bannissements, événements avec rappels, journal d'audit **infalsifiable** (chaîne de hachage + trigger PostgreSQL), découverte des serveurs publics. Serveur officiel rejoint automatiquement à l'inscription.
 * **Sécurité** : **limite de requêtes par adresse IP** (connexion, temps réel, envois de fichiers, API, fichiers du site) avec **bannissement de 15 min** en cas d'inondation (300 refus en une minute), **verrou par compte** contre le brute force réparti (30 erreurs), verrous sur le mot de passe et la 2FA une fois connecté, anti-spam, détection d'hameçonnage des liens, validation stricte des fichiers (type + signature binaire), signalements, RGPD (export / suppression du compte).
 * **Owner** : statistiques, utilisateurs, bannissements, serveurs, performances (CPU, RAM, PostgreSQL), signalements, maintenance, annonces globales, **envoi groupé d'e-mails** (éditeur : gras, italique, taille, alignement, listes, liens, images avec lien facultatif), versions des clients (version proposée et version minimale : en dessous, la mise à jour est obligatoire), journal de sécurité.
-* **Personnalisation** : 6 thèmes + thème personnalisé, polices, taille du texte, mode compact, sons (dont sons importés), mode confidentialité (Ctrl+Maj+P), **Mode Développeur** (console réseau/WebSocket, inspection JSON, overlay de performances, CSS personnalisé) — les secrets n'y apparaissent jamais.
+* **Mises à jour sans réinstaller** : « Mise à jour prête » recharge l'interface en quelques secondes et ramène au salon ouvert. Sur PC, l'interface téléchargée est vérifiée (SHA-256) et l'application s'installe seule, signée ; un seul clic suffit pour les deux. Sur Android, VELOX télécharge l'APK et Android demande de confirmer. Le paquet `.deb` se télécharge à la main.
+* **Boutique et VELOX+** : cadres, effets, packs d'autocollants, boucliers de flamme et boosts. Aucun paiement dans l'application : les objets sont offerts par l'équipe.
+* **Personnalisation** : 7 thèmes + thème personnalisé, galerie de thèmes CSS de la communauté, polices, taille du texte, mode compact, sons (dont sons importés), mode confidentialité (Ctrl+Maj+P), **Mode Développeur** (console réseau/WebSocket, inspection JSON, overlay de performances, CSS personnalisé, documenté dans `/docs/css.html`) — les secrets n'y apparaissent jamais.
 * **Boîte de réception** : mentions, réponses, invitations de serveur, demandes d'ami et autres notifications au même endroit, avec filtres, réponse directe (Accepter / Refuser) et lecture une par une.
 * **Messages programmés** : texte et date modifiables jusqu'à l'envoi, ou « Envoyer maintenant ». En conversation privée, le message reste chiffré.
 * **Discussions** ouvertes depuis un message : à droite du salon sur PC, fermeture automatique après 1 h, 1 jour, 3 jours ou 1 semaine sans message ; une discussion fermée reste lisible et peut être rouverte.
