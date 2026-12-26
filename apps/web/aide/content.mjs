@@ -1504,6 +1504,16 @@ ${note('Au départ, seuls les rôles qui gèrent les salons peuvent créer et mo
 // ================================================================== Annonces / notes de version (du plus récent au plus ancien)
 export const ANNONCES = [
   {
+    id: '2026-12-26-badges', date: '26 décembre 2026', tag: 'Web et Android', title: 'De nouveaux badges aux couleurs du lièvre',
+    summary: 'Les 30 badges de profil sont redessinés avec les formes du logo VELOX.',
+    body: `<ul>
+  <li><b>Succès, VELOX+ et équipe</b> : tous les badges ont un nouveau dessin, plus net à côté des noms. En vert, les succès ; en or, les plus difficiles ; en violet, VELOX+.</li>
+  <li><b>Deux nouveaux noms</b> : « Vétéran » (niveau 25) devient <b>Confirmé</b>, et « Oiseau de nuit » devient <b>Lièvre de nuit</b>. Les conditions ne changent pas et vous gardez tous vos badges.</li>
+  <li><b>Où les voir</b> : dans <b>Paramètres → Niveaux &amp; succès</b>, sur les profils et sur votre carte <a href="/aide/a/carte-de-profil.html">VELOX Identity</a>.</li>
+  <li><b>Thèmes CSS</b> : les couleurs des badges se changent avec les variables <code>--vx-badge-…</code>, décrites dans le <a href="/docs/css.html">guide CSS</a>.</li>
+</ul>`,
+  },
+  {
     id: '2026-12-25-etat-des-services', date: '25 décembre 2026', tag: 'Web', title: 'Une page pour savoir si VELOX fonctionne',
     summary: 'La page État des services montre en direct ce qui marche, et l’historique des pannes.',
     body: `<ul>

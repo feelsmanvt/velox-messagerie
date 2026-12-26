@@ -3,7 +3,7 @@ import { useState, ReactNode, useEffect, Component, type RefObject } from 'react
 import { extImg } from '../lib/extimg';
 import { emojiUrl } from '../lib/markdown';
 import { closeModal, displayName, User, useStore } from '../lib/store';
-import { PlusBadge, StaffBadge } from './Badges';
+import { Medal, PlusBadge, StaffBadge } from './Badges';
 
 export const PRESENCE_LABEL: Record<string, string> = {
   online: 'En ligne',
@@ -116,7 +116,7 @@ export function Badge({ children, color }: { children: ReactNode; color?: string
 }
 
 export function OwnerBadge() {
-  return <span className="owner-badge" title="Fondateur de VELOX"><Ic n="crown" /> Owner</span>;
+  return <span className="owner-badge" title="Fondateur de VELOX"><Medal art="owner" size={16} />Owner</span>;
 }
 
 /** Badges d'identité à côté du nom : Owner, grade de l'équipe, VELOX+. */

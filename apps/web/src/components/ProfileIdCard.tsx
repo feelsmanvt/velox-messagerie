@@ -4,7 +4,7 @@ import { forwardRef } from 'react';
 import { cardMedia, cardShape, cardVars, type CardData, type Qr } from '../lib/card';
 import { extImg } from '../lib/extimg';
 import { fillCss, NAME_FONTS, nameStyle } from '../lib/profileStyle';
-import { AchievementBadge } from './Badges';
+import { AchievementBadge, Medal, staffArt } from './Badges';
 import { Ic } from './Icon';
 
 export function QrCode({ qr, className }: { qr: Qr; className?: string }) {
@@ -48,9 +48,9 @@ export const ProfileIdCard = forwardRef<HTMLDivElement, { card: CardData; qr: Qr
   const b = c.badges;
   const badges = (
     <div className="idc-badges">
-      {b?.is_owner && <span className="idc-badge"><Ic n="crown" />Fondateur</span>}
-      {b?.staff && <span className="idc-badge"><Ic n="shieldCheck" />Équipe</span>}
-      {b?.plus && <span className="idc-badge"><Ic n="gem" />VELOX+</span>}
+      {b?.is_owner && <span className="idc-badge"><Medal art="owner" />Fondateur</span>}
+      {b?.staff && <span className="idc-badge"><Medal art={staffArt(b.staff)} />Équipe</span>}
+      {b?.plus && <span className="idc-badge"><Medal art="plus" />VELOX+</span>}
       {c.level != null && shape !== 'horizontal' && shape !== 'collection' && <span className="idc-badge">Niveau {c.level}</span>}
     </div>
   );

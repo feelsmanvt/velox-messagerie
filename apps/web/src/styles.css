@@ -1691,9 +1691,16 @@ body.focus-ring :focus-visible, body.focus-ring button:focus, body.focus-ring in
 .lang-select { max-width: 320px; }
 
 /* Badges dessinés (succès, VELOX+, grades) */
-.medal { position: relative; display: inline-grid; place-items: center; vertical-align: middle; flex-shrink: 0; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
+.medal { position: relative; display: inline-grid; place-items: center; vertical-align: middle; flex-shrink: 0; }
 .medal > svg { position: absolute; inset: 0; }
-.medal-glyph { position: relative; }
+/* Couleurs des badges, modifiables par un thème */
+.medal [fill="#C6F432"] { fill: var(--vx-badge-green, #C6F432); } .medal [stroke="#C6F432"] { stroke: var(--vx-badge-green, #C6F432); }
+.medal [fill="#FFC533"] { fill: var(--vx-badge-gold, #FFC533); } .medal [stroke="#FFC533"] { stroke: var(--vx-badge-gold, #FFC533); }
+.medal [fill="#A98BFF"] { fill: var(--vx-badge-plus, #A98BFF); } .medal [stroke="#A98BFF"] { stroke: var(--vx-badge-plus, #A98BFF); }
+.medal [fill="#FF5A36"] { fill: var(--vx-badge-red, #FF5A36); } .medal [stroke="#FF5A36"] { stroke: var(--vx-badge-red, #FF5A36); }
+.medal [fill="#FFFFFF"] { fill: var(--vx-badge-white, #FFFFFF); } .medal [stroke="#FFFFFF"] { stroke: var(--vx-badge-white, #FFFFFF); }
+.medal [fill="#0D0D0F"] { fill: var(--vx-badge-line, #0D0D0F); } .medal [stroke="#0D0D0F"] { stroke: var(--vx-badge-line, #0D0D0F); }
+.owner-badge .medal { margin: 0 4px 0 0; vertical-align: -0.3em; }
 .feat-badge { background: transparent; width: auto; height: auto; }
 .ach-icon { display: inline-grid; place-items: center; font-size: 1em; }
 .achievement:not(.unlocked) .ach-icon { filter: grayscale(1); opacity: .45; }
@@ -2770,7 +2777,8 @@ button.vi-danger { background: color-mix(in srgb, var(--danger) 16%, transparent
 .idc-server .ico { vertical-align: -0.15em; margin-right: 0.4em; }
 .idc-icons { position: absolute; top: 0.9em; right: 1em; display: flex; gap: 0.35em; padding: 0.3em; border-radius: 0.8em; background: color-mix(in srgb, var(--c-bg) 72%, transparent); }
 .idc-ach-ico > * { width: 1.7em !important; height: 1.7em !important; }
-.idc .medal-glyph { width: 52% !important; height: 52% !important; margin: auto; }
+.idc .medal > svg { width: 100%; height: 100%; }
+.idc-badge .medal { width: 1.45em !important; height: 1.45em !important; }
 .idc-qr { display: block; border-radius: 0.6em; background: #fff; }
 .idc-code { display: flex; flex-direction: column; align-items: center; gap: 0.35em; }
 .idc-code small { font-size: 0.74em; color: var(--c-muted); white-space: nowrap; }

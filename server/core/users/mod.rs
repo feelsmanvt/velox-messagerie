@@ -104,12 +104,12 @@ pub const ACHIEVEMENTS: &[(&str, &str, &str, &str)] = &[
     ("days_100", "Fidèle", "100 jours sur VELOX.", "📅"),
     ("flames_30", "Feu sacré", "30 jours de flammes consécutifs.", "🔥"),
     ("first_flame", "Première étincelle", "Valider sa première journée de flamme.", "✨"),
-    ("first_server", "Bâtisseur", "Créer son premier serveur.", "🏰"),
+    ("first_server", "Bâtisseur", "Créer son premier serveur, ou en importer un de Discord.", "🏰"),
     ("level_10", "Pilier", "Atteindre le niveau 10.", "⭐"),
     ("twofa", "Coffre-fort", "Activer la double authentification.", "🔐"),
     ("messages_100", "Causeur", "100 messages envoyés.", "chat"),
     ("messages_10000", "Intarissable", "10 000 messages envoyés.", "chat"),
-    ("level_25", "Vétéran", "Atteindre le niveau 25.", "star"),
+    ("level_25", "Confirmé", "Atteindre le niveau 25.", "star"),
     ("level_50", "Mythique", "Atteindre le niveau 50.", "star"),
     ("first_friend", "Premier ami", "Avoir un premier ami sur VELOX.", "friend"),
     ("friends_10", "Populaire", "Avoir 10 amis.", "friend"),
@@ -118,9 +118,9 @@ pub const ACHIEVEMENTS: &[(&str, &str, &str, &str)] = &[
     ("servers_5", "Explorateur", "Être membre de 5 serveurs.", "compass"),
     ("avatar", "Visage connu", "Mettre une photo de profil.", "camera"),
     ("bio", "Raconteur", "Écrire une bio sur son profil.", "pen"),
-    ("night_owl", "Oiseau de nuit", "Envoyer un message entre 2 h et 5 h du matin.", "moon"),
+    ("night_owl", "Lièvre de nuit", "Envoyer un message entre 2 h et 5 h du matin (heure de Paris).", "moon"),
     ("days_365", "Ancien", "Un an sur VELOX.", "calendar"),
-    ("pioneer", "Pionnier", "Inscrit pendant la première année de VELOX.", "rocket"),
+    ("pioneer", "Pionnier", "S'être inscrit avant le 1er juillet 2027.", "rocket"),
 ];
 
 pub fn title_for(level: i32) -> &'static str {
