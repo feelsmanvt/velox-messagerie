@@ -2,6 +2,10 @@ import { cropImage, type CropKind } from '../lib/crop';
 import { Ic } from './Icon';
 import { uiConfirm, uiPrompt } from '../lib/dialog';
 import { BotsTab } from './Bots';
+import { AlliesTab } from './Allies';
+import { ApplicationsTab } from './Applications';
+import { PageTab } from './ServerPageSettings';
+import { AutoRolesTab } from './ServerRoles2';
 import { WelcomeSettings } from './ServerWelcome';
 import { AuditLog } from './AuditLog';
 import { useSounds } from './Voice2';
@@ -13,10 +17,10 @@ import { createPortal } from 'react-dom';
 import { MediaViewer } from './MediaViewer';
 import { api, mediaUrl, publicBase, uploadFile } from '../lib/api';
 import {
-  closeModal, displayName, hasPerm, loadMembers, navigate, PERM_LABELS, PERMS, refreshServer, refreshServerList, S, toast, useStore, EMPTY_ARR } from '../lib/store';
+  closeModal, displayName, hasPerm, loadMembers, navigate, openModal, PERM_LABELS, PERMS, refreshServer, refreshServerList, S, toast, useStore, EMPTY_ARR } from '../lib/store';
 import { Avatar, Badge, ContextMenu, copy, Empty, fmtDate, Modal, Toggle, type MenuItem, RoleIcon } from './ui';
 
-type Tab = 'overview' | 'stats' | 'boost' | 'integrations' | 'welcome' | 'bots' | 'roles' | 'members' | 'bans' | 'invites' | 'emojis' | 'audit' | 'danger';
+type Tab = 'overview' | 'stats' | 'boost' | 'integrations' | 'welcome' | 'bots' | 'roles' | 'members' | 'bans' | 'invites' | 'emojis' | 'audit' | 'danger' | 'page' | 'autoroles' | 'applications' | 'allies';
 
 export default function ServerSettings({ serverId, tab: initialTab, userId }: { serverId: number; tab?: Tab; userId?: number }) {
   const sp = useStore((s) => s.servers[serverId]);
@@ -24,13 +28,18 @@ export default function ServerSettings({ serverId, tab: initialTab, userId }: { 
   const [tab, setTab] = useState<Tab>(initialTab ?? 'overview');
   if (!sp) return null;
   const isOwner = sp.server.owner_id === me?.id;
+  const pending = sp.applications?.pending ?? 0;
   const tabs: [Tab, string, boolean][] = [
     ['overview', 'Vue d\'ensemble', hasPerm(serverId, PERMS.MANAGE_SERVER)],
+    ['page', 'Page publique', hasPerm(serverId, PERMS.MANAGE_SERVER)],
     ['stats', 'Statistiques', hasPerm(serverId, PERMS.MANAGE_SERVER) || hasPerm(serverId, PERMS.VIEW_AUDIT_LOG)],
     ['boost', 'Boost', hasPerm(serverId, PERMS.MANAGE_SERVER)],
     ['roles', 'Rôles', hasPerm(serverId, PERMS.MANAGE_ROLES)],
-    ['integrations', 'Intégrations', hasPerm(serverId, PERMS.MANAGE_SERVER)],
+    ['autoroles', 'Rôles automatiques', hasPerm(serverId, PERMS.MANAGE_ROLES)],
+    ['applications', pending ? `Candidatures (${pending})` : 'Candidatures', !!sp.applications?.review || hasPerm(serverId, PERMS.MANAGE_SERVER)],
+    ['allies', 'Alliés', hasPerm(serverId, PERMS.MANAGE_SERVER)],
     ['welcome', 'Accueil guidé', hasPerm(serverId, PERMS.MANAGE_SERVER)],
+    ['integrations', 'Intégrations', hasPerm(serverId, PERMS.MANAGE_SERVER)],
     ['bots', 'Bots', hasPerm(serverId, PERMS.MANAGE_SERVER)],
     ['members', 'Membres', true],
     ['bans', 'Bannissements', hasPerm(serverId, PERMS.BAN_MEMBERS)],
@@ -47,6 +56,10 @@ export default function ServerSettings({ serverId, tab: initialTab, userId }: { 
         </nav>
         <div className="settings-body">
           {tab === 'overview' && <Overview serverId={serverId} />}
+          {tab === 'page' && <PageTab serverId={serverId} />}
+          {tab === 'autoroles' && <AutoRolesTab serverId={serverId} />}
+          {tab === 'applications' && <ApplicationsTab serverId={serverId} />}
+          {tab === 'allies' && <AlliesTab serverId={serverId} />}
           {tab === 'stats' && <StatsTab serverId={serverId} />}
           {tab === 'boost' && <BoostTab serverId={serverId} />}
           {tab === 'integrations' && <IntegrationsTab serverId={serverId} />}
@@ -321,7 +334,7 @@ function Members({ serverId, initialUser }: { serverId: number; initialUser?: nu
             )}
             {hasPerm(serverId, PERMS.MANAGE_ROLES) && (
               <>
-                <b>Rôles</b>
+                <div className="row"><b className="grow">Rôles</b><button onClick={() => openModal('memberRoles', { serverId, userId: selected.id })}><Ic n="hourglass" /> Pour une durée…</button></div>
                 {roles.filter((r: any) => !r.is_default).map((r: any) => (
                   <Toggle key={r.id} checked={selected.roles.includes(r.id)} label={<span style={{ color: r.color }}>{r.name}</span>}
                     onChange={(v) => void update(selected, { roles: v ? [...selected.roles, r.id] : selected.roles.filter((x: number) => x !== r.id) })} />

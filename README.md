@@ -112,6 +112,11 @@ Caddy obtient automatiquement le certificat HTTPS. Ports à ouvrir : 80/443 (tcp
 * **Salon d'absence** : déplace les personnes inactives en vocal après 5 à 60 minutes, micro coupé.
 * **Sons par personne** : sonnerie et son de message au choix pour chaque contact.
 * **Affichage en jeu** (Windows, avec la prochaine version PC) : qui parle, dans une fenêtre transparente au-dessus du jeu, sans rien modifier dans le jeu.
+* **Pages publiques de serveur** : `/server/<nom>` lisible sans compte et vitrine `/server`, serveurs boostés en avant. Au choix de chaque serveur. Module : `server/core/servers/pages.rs`.
+* **Candidatures** : formulaires pour entrer dans un serveur ou obtenir un rôle, traités par l'équipe. Module : `server/core/servers/applications.rs`.
+* **Rôles pour une durée et rôles automatiques** : retrait à la date choisie ; ancienneté ou jours actifs (seules les dates sont gardées, 90 jours). Module : `server/core/servers/timed_roles.rs`.
+* **Salons galerie et compteur** : photos et vidéos en mosaïque ; nombre de membres, de boosts ou flamme, mis à jour toutes les 5 minutes.
+* **Annonces suivies et serveurs alliés** : copies des annonces dans un salon d'un autre serveur, modifiées et supprimées avec l'original, sans mentions. Module : `server/core/servers/announce.rs`.
 * **Android** : verrouillage par code, empreinte ou visage, et écran protégé (à partir de la 0.1.17).
 * **Discussions** ouvertes depuis un message : à droite du salon sur PC, fermeture automatique après 1 h, 1 jour, 3 jours ou 1 semaine sans message ; une discussion fermée reste lisible et peut être rouverte.
 * **Traduction et texte des messages vocaux** (facultatif, gratuit, sans service extérieur) : LibreTranslate et whisper.cpp installés à côté de VELOX, via `TRANSLATE_URL` / `TRANSCRIBE_URL`. Installation : `documentation/traduction-et-transcription.md`. Dans une conversation chiffrée, l'accord est demandé avant d'envoyer le contenu au serveur.

@@ -37,7 +37,8 @@ function catOf(action: string): Cat {
   if (/^member_(rankup|derank|rank_expire)$/.test(action)) return 'grades';
   if (/^member_(ban|unban|kick|timeout|untimeout)$/.test(action) || action === 'message_purge') return 'moderation';
   if (action === 'member_roles_update' || action === 'member_update' || action === 'invite_create' || action === 'invite_delete') return 'membres';
-  if (action.startsWith('role') || action === 'autorole_apply') return 'roles';
+  if (action.startsWith('application')) return 'membres';
+  if (action.startsWith('auto_role') || action.startsWith('role') || action === 'autorole_apply') return 'roles';
   if (action.startsWith('channel') || action.startsWith('category')) return 'salons';
   if (action.startsWith('message') || action === 'reaction_remove' || action === 'ticket_close') return 'messages';
   if (/^(bot_|giveaway|webhook|hook_|feed_|role_menu)/.test(action)) return 'bots';
@@ -119,7 +120,7 @@ export function AuditLog({ serverId }: { serverId: number }) {
       }
       case 'autorole_apply': return { text: <>a donné le rôle d'arrivée {ctx.role(t)} à <b>{d.count}</b> membre{d.count > 1 ? 's' : ''} actuel{d.count > 1 ? 's' : ''}</>, chips };
       case 'channel_create':
-        chips.push(<span key="k" className="au-chip">{d.kind === 'voice' ? 'Vocal' : d.kind === 'announcement' ? 'Annonces' : d.kind === 'project' ? 'Projet' : 'Texte'}</span>);
+        chips.push(<span key="k" className="au-chip">{d.kind === 'voice' ? 'Vocal' : d.kind === 'announcement' ? 'Annonces' : d.kind === 'project' ? 'Projet' : d.kind === 'counter' ? 'Compteur' : 'Texte'}</span>);
         return { text: <>a créé le salon {ctx.chan(t, d.name)}</>, chips };
       case 'channel_update':
         if (d.topic) chips.push(<span key="t" className="au-chip">Sujet : {d.topic}</span>);
@@ -182,6 +183,29 @@ export function AuditLog({ serverId }: { serverId: number }) {
       case 'giveaway_create':
         if (d.winners) chips.push(<span key="w" className="au-chip">{d.winners} gagnant{d.winners > 1 ? 's' : ''}</span>);
         return { text: <>a lancé un giveaway : <b>{d.prize}</b></>, chips };
+      case 'page_update': return { text: d.enabled ? <>a réglé la page publique <b>/server/{d.slug}</b></> : <>a désactivé la page publique</>, chips };
+      case 'application_form':
+        chips.push(<span key="o" className="au-chip">{d.open ? 'Ouvert' : 'Fermé'}</span>);
+        return { text: <>a enregistré le formulaire <b>{d.name}</b></>, chips };
+      case 'application_form_delete': return { text: <>a supprimé le formulaire <b>{d.name}</b></>, chips };
+      case 'application_accept':
+      case 'application_refuse': return { text: <>a {e.action === 'application_accept' ? 'accepté' : 'refusé'} la candidature de {ctx.user(t)} pour <b>{d.name}</b></>, chips };
+      case 'role_give':
+        if (d.until) chips.push(<span key="u" className="au-chip"><Ic n="hourglass" /> jusqu'au {new Date(d.until).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}</span>);
+        return { text: <>a donné le rôle {ctx.role(d.role_id, d.name)} à {ctx.user(t)}</>, chips };
+      case 'role_take': return { text: <>a retiré le rôle {ctx.role(d.role_id, d.name)} à {ctx.user(t)}</>, chips };
+      case 'auto_role':
+        chips.push(<span key="k" className="au-chip">{d.kind === 'active' ? `${d.days} jours actifs` : `Membre depuis ${d.days} jours`}</span>);
+        if (!d.enabled) chips.push(<span key="e" className="au-chip">En pause</span>);
+        return { text: <>a réglé le rôle automatique {ctx.role(t)}</>, chips };
+      case 'auto_role_delete': return { text: <>a supprimé la règle du rôle automatique {ctx.role(t)}</>, chips };
+      case 'follow_add': return { text: <>a suivi le salon <b>{d.name}</b> dans {ctx.chan(t)}</>, chips };
+      case 'follow_remove': return { text: <>a mis fin au suivi avec <b>{d.name}</b> ({ctx.chan(t)})</>, chips };
+      case 'allies_channel': return { text: t ? <>a choisi {ctx.chan(t)} comme canal des alliés</> : <>a retiré le canal des alliés</>, chips };
+      case 'alliance_propose': return { text: <>a proposé une alliance à <b>{d.name}</b></>, chips };
+      case 'alliance_accept': return { text: <>a accepté l'alliance avec <b>{d.name}</b></>, chips };
+      case 'alliance_refuse': return { text: <>a refusé l'alliance de <b>{d.name}</b></>, chips };
+      case 'alliance_end': return { text: <>a mis fin à l'alliance avec <b>{d.name}</b></>, chips };
       case 'role_menu_create': return { text: <>a publié un menu de rôles dans {ctx.chan(d.channel_id)}</>, chips };
     }
     // Webhooks, flux RSS et actions futures : phrase générique.

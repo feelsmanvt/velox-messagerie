@@ -54,7 +54,7 @@ pub const RESERVED: &[&str] = &[
     "register", "signup", "signin", "connexion", "inscription", "settings", "parametres", "app", "static", "public",
     "download", "downloads", "telecharger", "cgu", "tos", "terms", "privacy", "confidentialite", "legal", "mentions-legales",
     "status", "health", "discover", "decouvrir", "explore", "owner", "root", "system", "systeme", "support", "help",
-    "ws", "home", "accueil", "servers", "serveurs", "channels", "users", "user", "webhooks", "webhook", "about", "blog",
+    "ws", "home", "accueil", "server", "servers", "serveurs", "channels", "users", "user", "webhooks", "webhook", "about", "blog",
     "official", "officiel", "staff", "moderation", "security", "securite", "verify", "verification", "reset", "oauth",
     "auth", "callback", "favicon", "manifest", "robots", "sitemap", "null", "undefined", "anthropic",
 ];

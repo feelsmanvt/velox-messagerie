@@ -8,7 +8,7 @@ import { Ic } from './Icon';
 import { ContextMenu, copy, type MenuItem, RoleIcon } from './ui';
 
 /** Rôles que je peux attribuer : ceux placés sous mon rôle le plus haut (tous si je suis propriétaire du serveur). */
-function useAssignable(serverId: number) {
+export function useAssignable(serverId: number) {
   const roles = useStore((s) => s.servers[serverId]?.roles ?? EMPTY_ARR) as any[];
   const ownerId = useStore((s) => s.servers[serverId]?.server?.owner_id);
   const members = useStore((s) => s.members[serverId]);
@@ -184,6 +184,7 @@ export function MemberMenu({ serverId, userId, x, y, onClose }: { serverId: numb
       <div className="ctx-sep" />
       <div className="mm-title">Rôles</div>
       <div className="mm-roles"><MemberRoleChips serverId={serverId} userId={userId} /></div>
+      {hasPerm(serverId, PERMS.MANAGE_ROLES) && <button onClick={() => { onClose(); openModal('memberRoles', { serverId, userId }); }}><Ic n="hourglass" /> Donner un rôle pour une durée…</button>}
       {(canModView || canKick || canBan || !isMe) && <div className="ctx-sep" />}
       {canModView && <button onClick={() => { onClose(); openModal('serverSettings', { serverId, tab: 'members', userId }); }}><Ic n="shield" /> Vue modérateur</button>}
       {!isMe && (

@@ -112,6 +112,9 @@ function SentGif({ src, secret, url, name, w, h }: { src: string | null; secret?
 }
 
 /** Image ou vidéo marquée « spoiler » par la personne qui l'envoie. */
+/** Annonces venues d'un autre serveur : étiquette et explication. */
+const SHARED: Record<string, [string, string]> = { follow: ['SUIVI', "Annonce d'un salon suivi"], ally: ['ALLIÉ', "Annonce d'un serveur allié"], ally_own: ['VOUS', 'Annonce de votre serveur'] };
+
 export const isSpoiler = (a: any, secret?: EncAttachment) => !!(secret ? secret.spoiler : a.spoiler) && /^(image|video)\//.test(secret?.mime ?? a.mime ?? '');
 
 function Attachment({ a, secret, kind, sender }: { a: any; secret?: EncAttachment; kind: string; sender?: string }) {
@@ -441,7 +444,7 @@ function MessageItem({ m, grouped, onReply, onEdit, serverId, readBy }: Props) {
             <time className="hover-time">{new Date(m.created_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</time>
           ) : (
             <button className="avatar-btn" onClick={() => author && !m.webhook && openModal('profile', { userId: author.id, serverId })} onContextMenu={m.webhook ? undefined : authorMenu}>
-              {m.webhook && !m.webhook.avatar_url ? <span className="webhook-avatar"><Ic n={m.webhook.source === 'rss' ? 'rss' : 'webhook'} /></span> : <Avatar user={author} size={40} />}
+              {m.webhook && !m.webhook.avatar_url ? <span className="webhook-avatar">{SHARED[m.webhook.source ?? ''] ? m.webhook.name.slice(0, 2).toUpperCase() : <Ic n={m.webhook.source === 'rss' ? 'rss' : 'webhook'} />}</span> : <Avatar user={author} size={40} />}
             </button>
           )}
         </div>
@@ -451,7 +454,7 @@ function MessageItem({ m, grouped, onReply, onEdit, serverId, readBy }: Props) {
               <button className="msg-author" style={m.webhook ? undefined : nameStyle(author, topRole?.color, topRole?.gradient)} onClick={() => author && !m.webhook && openModal('profile', { userId: author.id, serverId })} onContextMenu={m.webhook ? undefined : authorMenu}>
                 {!author && !m.webhook && m.author_id == null ? 'Utilisateur supprimé' : displayName(author)}
               </button>
-              {m.webhook && <span className="webhook-tag" title={m.webhook.source === 'rss' ? 'Flux RSS' : m.webhook.source === 'github' ? 'Webhook GitHub' : 'Webhook'}>{m.webhook.source === 'rss' ? 'RSS' : 'WEBHOOK'}</span>}
+              {m.webhook && SHARED[m.webhook.source ?? ''] ? <span className="webhook-tag shared-tag" title={SHARED[m.webhook.source!][1]}>{SHARED[m.webhook.source!][0]}</span> : m.webhook && <span className="webhook-tag" title={m.webhook.source === 'rss' ? 'Flux RSS' : m.webhook.source === 'github' ? 'Webhook GitHub' : 'Webhook'}>{m.webhook.source === 'rss' ? 'RSS' : 'WEBHOOK'}</span>}
               {!m.webhook && (author as any)?.bot && <span className={`bot-tag ${(author as any).bot_verified ? 'verified' : ''}`} title={(author as any).bot_verified ? 'Bot vérifié par l’équipe VELOX' : 'Bot créé par un développeur'}>{(author as any).bot_verified && <Ic n="check" />}BOT</span>}
               {!m.webhook && <RoleIcon role={topRole} className={roleIconClass(topRole)} />}
               <UserBadges user={author} />
@@ -474,6 +477,7 @@ function MessageItem({ m, grouped, onReply, onEdit, serverId, readBy }: Props) {
             text && <div className={`msg-content ${big ? 'jumbo' : ''}`} onClick={(e) => void giveBack(e, m)} dangerouslySetInnerHTML={{ __html: (m.webhook ? null : renderCommand(text, m.author_id ?? 0, !!m.reply_to_id || !!m.reply_to || answered)) ?? renderMarkdown(text) }} />
           )}
           {m.edited_at && <span className="edited">(modifié)</span>}
+          {m.webhook?.source === 'ally_own' && !!m.webhook.also?.length && <small className="hint">Votre annonce, envoyée aussi à {new Intl.ListFormat('fr').format(m.webhook.also)}</small>}
           {m.queued && <QueuedNote m={m} />}
           {text && inviteCodes(text).map((c) => <InviteEmbed key={c} code={c} />)}
           {!banned && text && cardCodes(text).map((c) => <CardEmbed key={'c' + c} code={c} />)}

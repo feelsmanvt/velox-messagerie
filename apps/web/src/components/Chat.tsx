@@ -1,3 +1,4 @@
+import { GalleryView } from './Gallery';
 import { Ic } from './Icon';
 import { useShallow } from 'zustand/react/shallow';
 import { KeyboardEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -82,6 +83,8 @@ export default function ChatView({ channelId, side }: { channelId: number; /** D
   const lockedUntil = pc?.locked_until ?? flame?.locked_until;
   const mustAcceptRules = sp && sp.server.rules && !sp.me?.accepted_rules && sp.server.owner_id !== me_id;
   const canSend = (!serverId || hasPerm(serverId, PERMS.SEND_MESSAGES, channelId)) && !(serverChannel?.kind === 'announcement' && !hasPerm(serverId, PERMS.MANAGE_MESSAGES, channelId));
+  const gallery = !isThread && !!serverChannel?.gallery;
+  const [asChat, setAsChat] = useState(false);
   const rp = useStore((s) => s.rightPanel);
   // Ouvrir un panneau depuis le salon remplace la discussion affichée à droite.
   const togglePanel = (p: any) => setS({ rightPanel: rp === p && !S().threadId ? null : p, threadId: null });
@@ -95,7 +98,7 @@ export default function ChatView({ channelId, side }: { channelId: number; /** D
     <div className="chat">
       <header className="chat-head">
         {isThread && !side && <button className="icon-btn" title="Retour au salon" aria-label="Retour au salon" onClick={() => setS({ threadId: null })}><Ic n="back" /></button>}
-        {isThread ? null : other ? <Avatar user={getUser(other.id) ?? other} size={28} presence /> : <span className="chan-icon big">{pc ? <Ic n="users" /> : serverChannel?.kind === 'announcement' ? <Ic n="megaphone" /> : '#'}</span>}
+        {isThread ? null : other ? <Avatar user={getUser(other.id) ?? other} size={28} presence /> : <span className="chan-icon big">{pc ? <Ic n="users" /> : serverChannel?.kind === 'announcement' ? <Ic n="megaphone" /> : gallery ? <Ic n="gallery" /> : '#'}</span>}
         <div className="chat-title">
           <b onClick={() => other && openModal('profile', { userId: other.id })}>{title}</b>
           {isThread && <ThreadOrigin id={channelId} />}
@@ -121,6 +124,8 @@ export default function ChatView({ channelId, side }: { channelId: number; /** D
             </>
           )}
           {translateButton}
+          {serverChannel?.kind === 'announcement' && serverChannel.followable && <button className="icon-btn" title="Suivre ce salon dans un autre serveur" aria-label="Suivre ce salon dans un autre serveur" onClick={() => openModal('follow', { serverId, channelId })}><Ic n="rss" /></button>}
+          {gallery && asChat && <button className="icon-btn" title="Voir en galerie" aria-label="Voir en galerie" onClick={() => setAsChat(false)}><Ic n="gallery" /></button>}
           <button className={`icon-btn ${rp === 'threads' ? 'active' : ''}`} title="Discussions" onClick={() => togglePanel('threads')}><Ic n="thread" /></button>
           <button className={`icon-btn ${notifLevel === 'none' ? 'muted-bell' : ''}`} title="Notifications de cette conversation" onClick={() => openModal('notifPrefs', { kind: pc ? 'dm' : 'channel', id: channelId, serverId: serverId ?? null, name: pc ? title : '#' + (serverChannel?.name ?? '') })}><Ic n={notifLevel === 'none' ? 'bellOff' : 'bell'} /></button>
           <button className={`icon-btn ${rp === 'pins' ? 'active' : ''}`} title="Messages épinglés" onClick={() => togglePanel('pins')}><Ic n="pin" /></button>
@@ -144,8 +149,10 @@ export default function ChatView({ channelId, side }: { channelId: number; /** D
       )}
 
       <OfflineBar channelId={channelId} />
+      {gallery && !asChat ? <GalleryView key={channelId} channelId={channelId} serverId={serverId!} asChat={(id) => { setAsChat(true); if (id) setTimeout(() => window.dispatchEvent(new CustomEvent('velox:jump', { detail: { channelId, messageId: id } })), 80); }} /> : <>
       <MessageList channelId={channelId} serverId={serverId} isPrivate={!!pc} contact={pc?.e2ee && other ? other.id : null} onReply={setReplyTo} onEdit={setEditing} />
       <BackToPresent channelId={channelId} />
+      </>}
       <TypingBar channelId={channelId} />
 
       {locked ? (
@@ -164,7 +171,7 @@ export default function ChatView({ channelId, side }: { channelId: number; /** D
           </button>
         </div>
       ) : canSend && (!locked || me?.is_owner) ? (
-        <Composer channelId={channelId} serverId={serverId} replyTo={replyTo} clearReply={() => setReplyTo(null)} editing={editing} clearEdit={() => setEditing(null)} title={title} />
+        <Composer channelId={channelId} serverId={serverId} replyTo={replyTo} clearReply={() => setReplyTo(null)} editing={editing} clearEdit={() => setEditing(null)} title={title} galleryRoom={gallery} />
       ) : !locked ? (
         <div className="locked-bar">Vous n'avez pas la permission d'écrire dans ce salon.</div>
       ) : null}
@@ -420,8 +427,8 @@ export function BlobImg({ blob }: { blob: Blob }) {
   return url ? <img src={url} alt="" /> : null;
 }
 
-function Composer({ channelId, serverId, replyTo, clearReply, editing, clearEdit, title }: {
-  channelId: number; serverId: number | null; replyTo: Message | null; clearReply: () => void; editing: Message | null; clearEdit: () => void; title: string;
+function Composer({ channelId, serverId, replyTo, clearReply, editing, clearEdit, title, galleryRoom }: {
+  channelId: number; serverId: number | null; replyTo: Message | null; clearReply: () => void; editing: Message | null; clearEdit: () => void; title: string; galleryRoom?: boolean;
 }) {
   const slow = useStore(() => (findChannel(channelId)?.slowmode as number | undefined) ?? 0);
   const slowExempt = !!serverId && hasPerm(serverId, PERMS.MANAGE_MESSAGES, channelId);
@@ -1084,7 +1091,7 @@ function Composer({ channelId, serverId, replyTo, clearReply, editing, clearEdit
             ref={ta}
             rows={1}
             value={text}
-            placeholder={S().threadId === channelId ? 'Répondre…' : `Envoyer un message ${title.startsWith('#') ? 'dans ' : 'à '}${title}`}
+            placeholder={S().threadId === channelId ? 'Répondre…' : galleryRoom ? 'Ajouter une photo ou une vidéo, avec une légende' : `Envoyer un message ${title.startsWith('#') ? 'dans ' : 'à '}${title}`}
             onChange={(e) => onChange(e.target.value)}
             onKeyDown={onKey}
             onFocus={onTextFocus}

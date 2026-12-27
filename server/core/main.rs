@@ -147,7 +147,7 @@ async fn main() -> anyhow::Result<()> {
                 "target": { "namespace": "android_app", "package_name": "org.velox.app", "sha256_cert_fingerprints": certs } }]))
         }),
     );
-    let mut app = Router::new().merge(assetlinks).merge(identity::root_routes()).merge(cards::page_routes()).nest("/api", api).nest_service("/media", media_service);
+    let mut app = Router::new().merge(assetlinks).merge(identity::root_routes()).merge(cards::page_routes()).merge(servers::pages::page_routes()).nest("/api", api).nest_service("/media", media_service);
     if let Some(dist) = &cfg.web_dist {
         let index = dist.join("index.html");
         app = app.fallback_service(ServeDir::new(dist).not_found_service(ServeFile::new(index)));
@@ -456,6 +456,7 @@ mod tests {
         assert!(super::is_app_route("/invite/abcd2345"));
         assert!(super::is_app_route("/club-test"));
         assert!(!super::is_app_route("/api"));
+        assert!(!super::is_app_route("/server"));
         assert!(!super::is_app_route("/aide/index.html"));
         assert!(!super::is_app_route("/favicon.ico"));
     }

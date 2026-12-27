@@ -47,7 +47,7 @@ export type Message = {
   expires_at?: string | null;
   created_at: string;
   reactions: { emoji: string; count: number; me: boolean }[];
-  webhook?: { id: number; name: string; avatar_url?: string | null; source?: string } | null;
+  webhook?: { id: number; name: string; avatar_url?: string | null; source?: string; server_id?: number; also?: string[] } | null;
   bookmarked?: boolean;
   nonce?: string | null;
   pending?: boolean;
@@ -57,7 +57,7 @@ export type Message = {
 };
 export type Channel = { id: number; kind: string; name: string; topic?: string; server_id?: number | null; category_id?: number | null; position?: number; [k: string]: any };
 export type ServerFlame = { count: number; best: number; today: string; lit_today: boolean; posters_today: number; threshold: number; shields_left: number; shields_per_month: number };
-export type ServerPayload = { server: any; categories: any[]; channels: Channel[]; roles: any[]; emojis: any[]; me: any; permissions: number; read_states: Record<string, number>; flame?: ServerFlame | null };
+export type ServerPayload = { server: any; categories: any[]; channels: Channel[]; roles: any[]; emojis: any[]; me: any; permissions: number; read_states: Record<string, number>; flame?: ServerFlame | null; applications?: { forms: { id: number; title: string }[]; review: boolean; pending: number } | null };
 export type Route =
   | { view: 'home'; channelId?: number }
   | { view: 'server'; serverId: number; channelId?: number }

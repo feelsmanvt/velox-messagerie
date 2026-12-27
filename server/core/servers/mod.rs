@@ -2,6 +2,12 @@
 //! salons & catégories, rôles et permissions, invitations, bienvenue, bannissements,
 //! journal d'audit infalsifiable (chaîne de hachage), événements, emojis & stickers.
 
+pub mod announce;
+pub mod applications;
+pub mod counters;
+pub mod pages;
+pub mod timed_roles;
+
 use axum::{
     extract::{Path, Query, State},
     routing::{delete, get, patch, post, put},
@@ -23,6 +29,11 @@ use crate::{
 
 pub fn routes() -> Router<AppState> {
     Router::new()
+        .merge(announce::routes())
+        .merge(applications::routes())
+        .merge(counters::routes())
+        .merge(pages::routes())
+        .merge(timed_roles::routes())
         .route("/servers", get(my_servers).post(create_server))
         .route("/discover", get(discover))
         .route("/servers/{id}", get(get_server).patch(update_server).delete(delete_server))
@@ -671,7 +682,7 @@ pub async fn server_payload(st: &AppState, server_id: i64, user_id: i64) -> ApiR
     let categories = agg("SELECT jsonb_agg(c ORDER BY c.position, c.id) FROM categories c WHERE server_id = $1").await?;
     // Les salons de ticket ne sont listés que pour leur auteur, le créateur du serveur et les rôles choisis.
     let channels: Value = sqlx::query_scalar::<_, Option<Value>>("SELECT jsonb_agg(jsonb_build_object('id', c.id, 'server_id', c.server_id, 'category_id', c.category_id, 'kind', c.kind,
-        'name', c.name, 'topic', c.topic, 'position', c.position, 'slowmode', c.slowmode, 'emoji', c.emoji, 'date_jump', c.date_jump, 'ticket_owner', CASE WHEN c.is_ticket THEN COALESCE(c.ticket_owner, -1) END,
+        'name', c.name, 'topic', c.topic, 'position', c.position, 'slowmode', c.slowmode, 'emoji', c.emoji, 'date_jump', c.date_jump, 'gallery', c.gallery, 'followable', c.followable, 'counter', c.counter, 'ticket_owner', CASE WHEN c.is_ticket THEN COALESCE(c.ticket_owner, -1) END,
         'forum_tags', c.forum_tags, 'temp_creator', c.temp_creator, 'temp_owner', c.temp_owner,
         'restricted', EXISTS(SELECT 1 FROM channel_overwrites o WHERE o.channel_id = c.id),
         'permissions', CASE WHEN EXISTS(SELECT 1 FROM channel_overwrites o WHERE o.channel_id = c.id) THEN channel_perms(c.server_id, c.id, $2) ELSE $5 END,
@@ -700,6 +711,7 @@ pub async fn server_payload(st: &AppState, server_id: i64, user_id: i64) -> ApiR
     Ok(json!({
         "server": server, "categories": categories, "channels": channels, "roles": roles,
         "emojis": emojis, "me": me, "permissions": perms, "read_states": read, "flame": flame,
+        "applications": applications::summary(st, server_id, user_id).await?,
     }))
 }
 
@@ -930,20 +942,26 @@ async fn refuse_bot(st: &AppState, user_id: i64) -> ApiResult<()> {
 
 async fn join_public(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>) -> ApiResult<Json<Value>> {
     st.actions.check(&st.db, u.id, "join")?;
-    refuse_bot(&st, u.id).await?;
     let public: Option<bool> = sqlx::query_scalar("SELECT is_public FROM servers WHERE id = $1").bind(id).fetch_optional(&st.db).await?;
     if public != Some(true) {
         return Err(AppError::forbidden("Ce serveur nécessite une invitation"));
     }
-    if member_perms(&st, id, u.id).await?.is_none() {
-        crate::bots::raid::ensure_open(&st, id).await?;
+    Ok(Json(enter(&st, id, u.id, "découvrir").await?))
+}
+
+/// Entrée sans invitation (serveur public, page publique) : anti-raid et candidature respectés.
+async fn enter(st: &AppState, id: i64, user_id: i64, source: &str) -> ApiResult<Value> {
+    refuse_bot(st, user_id).await?;
+    if member_perms(st, id, user_id).await?.is_none() {
+        crate::bots::raid::ensure_open(st, id).await?;
+        applications::gate(st, id, user_id).await?;
     }
-    if add_member(&st, id, u.id).await? {
-        set_join_source(&st, id, u.id, "découvrir").await;
+    if add_member(st, id, user_id).await? {
+        set_join_source(st, id, user_id, source).await;
     }
-    let payload = server_payload(&st, id, u.id).await?;
-    st.hub.send_user(u.id, &event("SERVER_CREATE", payload.clone()));
-    Ok(Json(payload))
+    let payload = server_payload(st, id, user_id).await?;
+    st.hub.send_user(user_id, &event("SERVER_CREATE", payload.clone()));
+    Ok(payload)
 }
 
 /// Arrivée ou départ d'un membre, pour les statistiques du serveur.
@@ -1054,8 +1072,9 @@ async fn update_member(State(st): State<AppState>, u: AuthUser, Path((id, uid)):
         let before: Vec<i64> = sqlx::query_scalar("SELECT role_id FROM member_roles WHERE server_id = $1 AND user_id = $2")
             .bind(id).bind(uid).fetch_all(&st.db).await?;
         let mut tx = st.db.begin().await?;
-        sqlx::query("DELETE FROM member_roles WHERE server_id = $1 AND user_id = $2 AND role_id IN (SELECT id FROM roles WHERE server_id = $1 AND position < $3)")
-            .bind(id).bind(uid).bind(my_top).execute(&mut *tx).await?;
+        // Un rôle conservé garde sa ligne : sa date de fin y est attachée.
+        sqlx::query("DELETE FROM member_roles WHERE server_id = $1 AND user_id = $2 AND role_id <> ALL($4) AND role_id IN (SELECT id FROM roles WHERE server_id = $1 AND position < $3)")
+            .bind(id).bind(uid).bind(my_top).bind(roles).execute(&mut *tx).await?;
         for rid in roles {
             sqlx::query("INSERT INTO member_roles (server_id, user_id, role_id) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING")
                 .bind(id).bind(uid).bind(rid).execute(&mut *tx).await?;
@@ -1396,6 +1415,10 @@ struct ChannelReq {
     temp_creator: Option<bool>,
     /// Bouton « Aller à une date » dans l'en-tête du salon.
     date_jump: Option<bool>,
+    /// Salon texte affiché en mosaïque de photos : chaque message contient une photo ou une vidéo.
+    gallery: Option<bool>,
+    /// Salon d'annonces que d'autres serveurs peuvent suivre.
+    followable: Option<bool>,
 }
 
 /// Émoji d'un salon ou d'une étiquette : un émoji collé, ou `<:nom:id>` pour un émoji de CE serveur
@@ -1453,10 +1476,11 @@ async fn create_channel(State(st): State<AppState>, u: AuthUser, Path(id): Path<
     check_same_server(&st, id, "categories", r.category_id).await?;
     let emoji = clean_emoji(&st, id, &r.emoji).await?.filter(|e| !e.is_empty());
     let v: Value = sqlx::query_scalar(
-        "INSERT INTO channels (server_id, category_id, kind, name, topic, position, slowmode, emoji, temp_creator, date_jump) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING to_jsonb(channels)",
+        "INSERT INTO channels (server_id, category_id, kind, name, topic, position, slowmode, emoji, temp_creator, date_jump, gallery, followable) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING to_jsonb(channels)",
     )
     .bind(id).bind(r.category_id).bind(&kind).bind(&name).bind(r.topic.unwrap_or_default()).bind(r.position.unwrap_or(99))
     .bind(r.slowmode.unwrap_or(0).clamp(0, 21600)).bind(emoji).bind(kind == "voice" && r.temp_creator == Some(true)).bind(r.date_jump == Some(true) && matches!(kind.as_str(), "text" | "announcement"))
+    .bind(r.gallery == Some(true) && kind == "text").bind(r.followable == Some(true) && kind == "announcement")
     .fetch_one(&st.db).await?;
     audit(&st, id, u.id, "channel_create", "channel", v["id"].as_i64(), json!({"name": name, "kind": kind})).await;
     crate::webhooks::dispatch(&st, id, "channel_create", json!({"id": v["id"], "name": name, "kind": kind}));
@@ -1470,15 +1494,18 @@ async fn update_channel(State(st): State<AppState>, u: AuthUser, Path((id, cid))
     check_len(&r.topic, 1024, "Sujet du salon")?;
     check_same_server(&st, id, "categories", r.category_id).await?;
     let v: Value = sqlx::query_scalar(
-        "UPDATE channels SET name = COALESCE($3, name), topic = COALESCE($4, topic), category_id = COALESCE($5, category_id),
+        "UPDATE channels SET name = CASE WHEN kind = 'counter' THEN name ELSE COALESCE($3, name) END, topic = COALESCE($4, topic), category_id = COALESCE($5, category_id),
             position = COALESCE($6, position), slowmode = COALESCE($7, slowmode),
             emoji = CASE WHEN $8::text IS NULL THEN emoji ELSE NULLIF($8, '') END,
             temp_creator = CASE WHEN kind = 'voice' AND temp_owner IS NULL THEN COALESCE($9, temp_creator) ELSE FALSE END,
-            date_jump = COALESCE($10, date_jump) AND kind IN ('text', 'announcement')
+            date_jump = COALESCE($10, date_jump) AND kind IN ('text', 'announcement'),
+            gallery = COALESCE($11, gallery) AND kind = 'text',
+            followable = COALESCE($12, followable) AND kind = 'announcement'
          WHERE id = $1 AND server_id = $2 RETURNING to_jsonb(channels)",
     )
     .bind(cid).bind(id).bind(name).bind(r.topic).bind(r.category_id).bind(r.position)
     .bind(r.slowmode.map(|s| s.clamp(0, 21600))).bind(clean_emoji(&st, id, &r.emoji).await?).bind(r.temp_creator).bind(r.date_jump)
+    .bind(r.gallery).bind(r.followable)
     .fetch_one(&st.db).await?;
     audit(&st, id, u.id, "channel_update", "channel", Some(cid), json!({"name": v["name"], "topic": v["topic"], "slowmode": v["slowmode"]})).await;
     broadcast_server(&st, id, event("SERVER_UPDATE", json!({"server_id": id}))).await;
@@ -1730,14 +1757,15 @@ async fn join_invite(State(st): State<AppState>, u: AuthUser, Path(code): Path<S
         }
         return Ok(Json(server_payload(&st, sid, u.id).await?));
     }
-    // Arrivées en pause (anti-raid) : refusé avant de compter l'utilisation de l'invitation.
-    let target: Option<i64> = sqlx::query_scalar("SELECT server_id FROM invites WHERE code = $1").bind(&code).fetch_optional(&st.db).await?;
+    // Arrivées en pause (anti-raid) ou candidature demandée : refusé avant de compter l'utilisation de l'invitation.
+    let target: Option<i64> = sqlx::query_scalar("SELECT server_id FROM invites WHERE code = $1 AND (expires_at IS NULL OR expires_at > now()) AND (max_uses IS NULL OR uses < max_uses)").bind(&code).fetch_optional(&st.db).await?;
     let target = match target {
         Some(t) => Some(t),
         None => crate::community::vanity_server(&st, &code).await?,
     };
     if let Some(t) = target {
         crate::bots::raid::ensure_open(&st, t).await?;
+        applications::gate(&st, t, u.id).await?;
     }
     let sid: Option<i64> = sqlx::query_scalar(
         "UPDATE invites SET uses = uses + 1 WHERE code = $1 AND (expires_at IS NULL OR expires_at > now()) AND (max_uses IS NULL OR uses < max_uses) RETURNING server_id",

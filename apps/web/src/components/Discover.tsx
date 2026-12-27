@@ -1,7 +1,8 @@
 import { Ic } from './Icon';
 import { useEffect, useState } from 'react';
 import { api, mediaUrl } from '../lib/api';
-import { hasPerm, navigate, openModal, PERMS, refreshServerList, S, setS, toast, useStore } from '../lib/store';
+import { joinServer } from '../lib/join';
+import { hasPerm, navigate, openModal, PERMS, S, toast, useStore } from '../lib/store';
 import { Avatar } from './ui';
 import { Badge, Empty } from './ui';
 import { BoostBadge, ServerIcon } from './Boost';
@@ -30,11 +31,7 @@ export default function Discover() {
   const join = async (s: any) => {
     if (s.joined) return navigate({ view: 'server', serverId: s.id });
     try {
-      const payload = await api(`/servers/${s.id}/join`, { body: {} });
-      setS({ servers: { ...S().servers, [s.id]: payload } });
-      await refreshServerList();
-      navigate({ view: 'server', serverId: s.id });
-      toast(`Bienvenue sur ${s.name} !`);
+      if (await joinServer(`/servers/${s.id}/join`)) toast(`Bienvenue sur ${s.name} !`);
     } catch (e: any) {
       toast(e.message, 'error');
     }

@@ -87,6 +87,11 @@ pub fn room_members(st: &AppState, channel_id: i64) -> Vec<i64> {
     st.voice.rooms.get(&channel_id).map(|r| r.iter().map(|e| *e.key()).collect()).unwrap_or_default()
 }
 
+/// Présences vocales commencées avant `t` (millisecondes) : `(salon, personne)`.
+pub fn present_since(st: &AppState, t: u64) -> Vec<(i64, i64)> {
+    st.voice.rooms.iter().flat_map(|r| r.iter().filter(|e| e.joined_at <= t).map(|e| (*r.key(), *e.key())).collect::<Vec<_>>()).collect()
+}
+
 /// La personne partage-t-elle son écran ou sa caméra dans ce salon ?
 fn sharing(st: &AppState, channel_id: i64, user_id: i64) -> (bool, bool) {
     st.voice.rooms.get(&channel_id).and_then(|r| r.get(&user_id).map(|s| (s.screen, s.video))).unwrap_or((false, false))

@@ -43,6 +43,7 @@ function notifText(n: any): [ReactNode, string] {
     case 'reply': return [<Ic n="reply" />, `${who} a répondu à votre message`];
     case 'scheduled_failed': return [<Ic n="alert" />, `Message programmé non envoyé : ${d.reason}`];
     case 'reminder': return [<Ic n="alarm" />, `Rappel : ${d.note || d.preview || 'un message'}`];
+    case 'server_notice': return [<Ic n={d.tab === 'allies' ? 'handshake' : 'users'} />, String(d.text ?? '')];
     case 'identity': return [<Ic n="key" />, String(d.text ?? 'VELOX Connect')];
     case 'task_assigned': return [<Ic n="kanban" />, `${who} vous a confié « ${d.title} »`];
     case 'task_due': return [<Ic n="alarm" />, `« ${d.title} » est à terminer ${d.today ? "aujourd'hui" : 'demain'}`];
@@ -59,6 +60,7 @@ function where(n: any): string {
   if (n.kind === 'friend_request' || n.kind === 'friend_accepted') return 'Demande de contact';
   if (n.kind === 'server_invite') return 'Invitation';
   if (n.kind === 'new_login') return 'Sécurité';
+  if (n.kind === 'server_notice') return d.server_name ?? 'Serveur';
   const c: any = d.channel_id ? findChannel(d.channel_id) : null;
   if (d.server_id) {
     const s = S().servers[d.server_id]?.server.name ?? d.server_name ?? 'Serveur';
@@ -99,6 +101,10 @@ export function Inbox() {
         if (d.task_id) openTask(d.task_id);
         if (n.kind.startsWith('flame')) setS({ rightPanel: 'flame' });
       });
+    } else if (n.kind === 'server_notice' && !S().serverList.some((s: any) => s.id === d.server_id)) {
+      toast("Vous n'êtes pas sur ce serveur");
+    } else if (n.kind === 'server_notice' && d.tab) {
+      openModal('serverSettings', { serverId: d.server_id, tab: d.tab });
     } else if (d.server_id) {
       closeModal();
       navigate({ view: 'server', serverId: d.server_id });

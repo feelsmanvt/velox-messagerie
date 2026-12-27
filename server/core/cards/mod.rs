@@ -428,7 +428,7 @@ async fn image(State(st): State<AppState>, Path(code): Path<String>) -> ApiResul
         .into_response())
 }
 
-fn esc(s: &str) -> String {
+pub(crate) fn esc(s: &str) -> String {
     s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;").replace('\'', "&#39;")
 }
 

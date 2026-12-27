@@ -7,7 +7,7 @@ Elle est publique : toute personne qui a le lien peut la voir. N'y mettre ni sec
 ## Comment l'utiliser
 
 1. Une nouvelle fonctionnalité s'ajoute sur cette planche, dans une nouvelle rangée. On ne crée pas d'autre planche.
-   La planche a douze pages (menu en haut à gauche) : Nouveautés, Idées 1 à 4, Mise à jour, État des services, Compte et messages, Serveurs, Vocal et modération, Paramètres, Téléphone. Rester sous une quinzaine d'écrans par page : au-delà, la vue d'ensemble affiche des hachures.
+   La planche a treize pages (menu en haut à gauche) : Nouveautés, Idées 1 à 5, Mise à jour, État des services, Compte et messages, Serveurs, Vocal et modération, Paramètres, Téléphone. Rester sous une quinzaine d'écrans par page : au-delà, la vue d'ensemble affiche des hachures.
 2. On dessine d'abord, on recueille les avis, puis on code.
 3. Un écran qui existe déjà se copie depuis la vraie application (structure et CSS réels, 1280 × 800 sur PC, 390 × 844 sur téléphone), avec un serveur de test et des personnes inventées. On ne le redessine pas à la main.
 4. Quand le code s'écarte du dessin, on met l'écran à jour.
@@ -166,6 +166,21 @@ Elle est publique : toute personne qui a le lien peut la voir. N'y mettre ni sec
 | 37. Sur téléphone (idées 4) | 13. Regarder ensemble | `design/TelRegarder.dc.html` | codé (`apps/web/src/components/ActivityPlayer.tsx`) |
 | 37. Sur téléphone (idées 4) | 14. Tableau blanc | `design/TelTableau.dc.html` | codé (`apps/web/src/components/ActivityBoard.tsx`) |
 | 37. Sur téléphone (idées 4) | 15. Morpion | `design/TelMorpion.dc.html` | codé (`apps/web/src/components/Activities.tsx`) |
+| 38. Page publique et vitrine | 1. La page publique, sans compte | `design/PagePublique.dc.html` | codé (`apps/web/src/components/ServerPages.tsx`) |
+| 38. Page publique et vitrine | 2. La vitrine des serveurs (/server) | `design/ServeursVitrine.dc.html` | codé (`apps/web/src/components/ServerPages.tsx`) |
+| 38. Page publique et vitrine | 3. Régler sa page publique | `design/PagePubliqueReglages.dc.html` | codé (`apps/web/src/components/ServerPageSettings.tsx`) |
+| 38. Page publique et vitrine | 4. Salon galerie | `design/SalonGalerie.dc.html` | codé (`apps/web/src/components/Gallery.tsx`) |
+| 39. Candidatures et rôles | 5. Créer un formulaire | `design/CandidatureReglages.dc.html` | codé (`apps/web/src/components/Applications.tsx`) |
+| 39. Candidatures et rôles | 6. Traiter les candidatures | `design/CandidatureEquipe.dc.html` | codé (`apps/web/src/components/Applications.tsx`) |
+| 39. Candidatures et rôles | 7. Rôle pour une durée | `design/RoleTemporaire.dc.html` | codé (`apps/web/src/components/ServerRoles2.tsx`) |
+| 39. Candidatures et rôles | 8. Rôles automatiques | `design/RolesAuto.dc.html` | codé (`apps/web/src/components/ServerRoles2.tsx`) |
+| 40. Compteurs, annonces suivies et alliés | 9. Salon compteur | `design/SalonCompteur.dc.html` | codé (`apps/web/src/components/Allies.tsx`) |
+| 40. Compteurs, annonces suivies et alliés | 10. Suivre un salon d’annonces | `design/SuivreAnnonces.dc.html` | codé (`apps/web/src/components/Allies.tsx`) |
+| 40. Compteurs, annonces suivies et alliés | 11. Serveurs alliés | `design/ServeursAllies.dc.html` | codé (`apps/web/src/components/Allies.tsx`) |
+| 40. Compteurs, annonces suivies et alliés | 12. Le canal des alliés | `design/CanalAllies.dc.html` | codé (`apps/web/src/components/Allies.tsx`) |
+| 41. Les serveurs sur téléphone | 13. La page publique | `design/TelPagePublique.dc.html` | codé (`apps/web/src/components/ServerPages.tsx`) |
+| 41. Les serveurs sur téléphone | 14. Répondre à une candidature | `design/TelCandidature.dc.html` | codé (`apps/web/src/components/Applications.tsx`) |
+| 41. Les serveurs sur téléphone | 15. Salon galerie | `design/TelGalerie.dc.html` | codé (`apps/web/src/components/Gallery.tsx`) |
 
 Les rangées 4 à 11 montrent l'application telle qu'elle existe, pour recueillir des avis. Les noms et les chiffres sont inventés. Le panneau d'administration n'y figure pas : la planche est publique.
 

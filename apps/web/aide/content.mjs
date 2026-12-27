@@ -1679,10 +1679,117 @@ ${note('Au départ, seuls les rôles qui gèrent les salons peuvent créer et mo
 </ul>
 <p>Si quelqu’un modifie la note en même temps que vous, VELOX vous laisse choisir quelle version garder : rien n’est écrasé sans votre accord. Les permissions « Notes » se règlent par rôle ou par salon.</p>`,
   },
+  {
+    slug: 'page-publique', cat: 'serveurs-salons', title: 'La page publique de votre serveur',
+    summary: 'Une page lisible sans compte, à partager, avec un bouton « Rejoindre le serveur ».',
+    keywords: ['page publique', 'vitrine', 'présentation', 'lien', 'adresse', 'trouver un serveur', 'boost', 'mise en avant'],
+    related: ['inviter-rejoindre', 'boosts-serveur', 'candidatures'],
+    body: `
+<p>La page est désactivée au départ. Tous les serveurs peuvent en avoir une, gratuitement.</p>
+${steps(
+  'Ouvrez <b>Paramètres du serveur → Page publique</b> et activez la page.',
+  'Choisissez l’adresse, par exemple <code>/server/club-photo</code>, et écrivez une présentation.',
+  'Cochez ce qui s’affiche : règles, nombre de membres, noms des salons, dernière annonce.',
+  'Enregistrez, puis copiez le lien.',
+)}
+<p>Seuls les noms des salons visibles par tout le monde apparaissent. Les messages ne sont jamais montrés, sauf la dernière annonce si vous l’avez cochée.</p>
+<h2>La vitrine</h2>
+<p>La page <a href="/server">Trouver un serveur</a> réunit les serveurs qui ont activé <b>Apparaître dans la vitrine</b>. Les serveurs boostés sont placés en haut, dans <b>En avant</b>.</p>`,
+  },
+  {
+    slug: 'candidatures', cat: 'roles-permissions', title: 'Candidatures : entrer ou obtenir un rôle',
+    summary: 'Des formulaires à remplir, que votre équipe accepte ou refuse.',
+    keywords: ['candidature', 'formulaire', 'recrutement', 'modérateur', 'postuler', 'entrée', 'questions'],
+    related: ['verification-entree', 'creer-des-roles', 'page-publique'],
+    body: `
+${steps(
+  'Ouvrez <b>Paramètres du serveur → Candidatures → Formulaires</b>, puis <b>Créer un formulaire</b>.',
+  'Choisissez à quoi il sert : entrer dans le serveur, ou obtenir un rôle.',
+  'Ajoutez jusqu’à 10 questions : réponse longue, choix ou oui / non.',
+  'Choisissez le rôle qui traite les demandes et enregistrez.',
+)}
+<ul>
+  <li><b>Entrer</b> : la personne reste en dehors du serveur jusqu’à la réponse. Si vous fermez ce formulaire, plus personne ne peut entrer.</li>
+  <li><b>Obtenir un rôle</b> : les membres ouvrent le menu du serveur, puis <b>Candidater</b>.</li>
+</ul>
+<p>Les demandes arrivent dans <b>À traiter</b>. Vous pouvez joindre un message à votre réponse. Après un refus, il faut attendre 7 jours pour réessayer ; ce délai se règle.</p>
+${note('Personne ne peut accepter sa propre candidature, ni donner un rôle placé au-dessus du sien.')}`,
+  },
+  {
+    slug: 'roles-temporaires-automatiques', cat: 'roles-permissions', title: 'Rôles pour une durée et rôles automatiques',
+    summary: 'Donner un rôle jusqu’à une date, ou selon l’ancienneté et les jours actifs.',
+    keywords: ['rôle temporaire', 'durée', 'expiration', 'rôle automatique', 'ancienneté', 'actif'],
+    related: ['creer-des-roles', 'bot-niveaux', 'bot-role-arrivee'],
+    body: `
+<h2>Un rôle pour une durée</h2>
+<p>Faites un clic droit sur un membre (appui long sur téléphone), puis <b>Donner un rôle pour une durée</b>. Le rôle est retiré tout seul, dans la minute qui suit la date choisie.</p>
+<h2>Rôles automatiques</h2>
+<p>Dans <b>Paramètres du serveur → Rôles automatiques</b>, ajoutez une règle :</p>
+<ul>
+  <li><b>Ancienneté</b> : membre depuis un certain nombre de jours.</li>
+  <li><b>Jours actifs</b> : par exemple 10 jours actifs sur les 30 derniers. Un jour compte une seule fois, quel que soit le nombre de messages ou le temps passé en vocal.</li>
+</ul>
+<p>Pour les jours actifs, le rôle peut être retiré quand la personne n’est plus active. Les règles sont vérifiées une fois par jour. Seules les dates d’activité sont gardées, pendant 90 jours.</p>`,
+  },
+  {
+    slug: 'salon-galerie', cat: 'serveurs-salons', title: 'Le salon galerie',
+    summary: 'Un salon où chaque message est une photo ou une vidéo, affiché en mosaïque.',
+    keywords: ['galerie', 'photo', 'vidéo', 'image', 'mosaïque'],
+    related: ['creer-des-salons', 'discussions'],
+    body: `
+<p>En créant un salon, choisissez <b>Galerie</b>. Chaque message doit contenir au moins une photo ou une vidéo ; le texte sert de légende.</p>
+<ul>
+  <li>Filtrez les images par personne avec la liste en haut.</li>
+  <li>Touchez une image pour l’agrandir, le cœur pour l’aimer.</li>
+  <li>Le bouton de message ouvre une discussion pour donner son avis.</li>
+  <li><b>Voir comme un salon</b> affiche la liste habituelle des messages.</li>
+</ul>`,
+  },
+  {
+    slug: 'salon-compteur', cat: 'serveurs-salons', title: 'Le salon compteur',
+    summary: 'Afficher un nombre en direct dans la liste des salons.',
+    keywords: ['compteur', 'membres', 'en ligne', 'boosts', 'nombre'],
+    related: ['creer-des-salons', 'statistiques-serveur'],
+    body: `
+<p>En créant un salon, choisissez <b>Compteur</b>, puis ce qu’il compte : membres, membres en ligne, boosts, membres d’un rôle ou flamme du serveur. Vous pouvez changer le texte autour du nombre.</p>
+<p>Un compteur ne s’ouvre pas et personne ne peut y écrire. Il se met à jour toutes les 5 minutes environ. Un serveur peut en avoir 10.</p>`,
+  },
+  {
+    slug: 'suivre-annonces', cat: 'serveurs-salons', title: 'Suivre un salon d’annonces et s’allier',
+    summary: 'Recevoir les annonces d’un autre serveur dans un de vos salons.',
+    keywords: ['suivre', 'annonce', 'allié', 'alliance', 'partenaire', 'canal des alliés'],
+    related: ['creer-des-salons', 'parametres-serveur'],
+    body: `
+<h2>Suivre un salon d’annonces</h2>
+${steps(
+  'Ouvrez le salon d’annonces d’un serveur dont vous êtes membre et cliquez sur {{i:rss}} <b>Suivre ce salon</b>, en haut.',
+  'Choisissez votre serveur et le salon qui recevra les annonces.',
+)}
+<p>Il faut pouvoir gérer ce salon. Le bouton n’apparaît que si l’autre serveur a autorisé le suivi dans les réglages de son salon. Son équipe voit qui la suit et peut retirer un serveur.</p>
+<h2>Serveurs alliés</h2>
+<p>Dans <b>Paramètres du serveur → Alliés</b>, choisissez votre <b>canal des alliés</b>, puis proposez une alliance. Elle commence quand l’autre serveur accepte. Ensuite, les annonces de chaque serveur arrivent dans le canal des alliés de l’autre. L’un ou l’autre peut arrêter à tout moment.</p>
+<ul>
+  <li>Seules les annonces visibles par tout le monde sont envoyées aux alliés.</li>
+  <li>Une annonce modifiée ou supprimée l’est aussi chez les autres.</li>
+  <li>Les mentions sont retirées : une annonce reçue ne notifie personne par <code>@everyone</code>.</li>
+</ul>`,
+  },
 ];
 
 // ================================================================== Annonces / notes de version (du plus récent au plus ancien)
 export const ANNONCES = [
+  {
+    id: '2026-12-26-serveurs', date: '26 décembre 2026', tag: 'Web, PC et Android', title: 'Pages publiques, candidatures, galerie et serveurs alliés',
+    summary: 'Huit nouveautés pour présenter votre serveur et organiser votre équipe.',
+    body: `<ul>
+  <li><b><a href="/aide/a/page-publique.html">Page publique</a></b> : présentez votre serveur à une adresse simple, lisible sans compte, et retrouvez les autres dans la <a href="/server">vitrine</a>.</li>
+  <li><b><a href="/aide/a/candidatures.html">Candidatures</a></b> : un formulaire pour entrer ou pour obtenir un rôle.</li>
+  <li><b><a href="/aide/a/salon-galerie.html">Salon galerie</a></b> : photos et vidéos en mosaïque.</li>
+  <li><b><a href="/aide/a/salon-compteur.html">Salon compteur</a></b> : membres, boosts ou flamme affichés dans la liste des salons.</li>
+  <li><b><a href="/aide/a/roles-temporaires-automatiques.html">Rôles pour une durée et rôles automatiques</a></b> : retirés à la date choisie, ou donnés selon l’ancienneté et les jours actifs.</li>
+  <li><b><a href="/aide/a/suivre-annonces.html">Annonces suivies et serveurs alliés</a></b> : recevez les annonces d’autres serveurs dans vos salons.</li>
+</ul>`,
+  },
   {
     id: '2026-12-26-activites', date: '26 décembre 2026', tag: 'Web, PC et Android', title: 'Activités pendant un appel, écran annoté et sons par personne',
     summary: 'Regardez, écoutez, dessinez et jouez ensemble sans quitter l’appel.',

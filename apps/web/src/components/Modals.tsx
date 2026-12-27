@@ -5,6 +5,10 @@ import { CardLive } from './CardStudio';
 import { RaidKickModal } from './BotCards';
 import { WelcomeModal } from './ServerWelcome';
 import { CardModal, CardScan } from './CardView';
+import { joinByCode } from '../lib/join';
+import { ChannelFollows, CounterModal, FollowModal, ProposeModal } from './Allies';
+import { ApplyModal } from './Applications';
+import { MemberRolesModal } from './ServerRoles2';
 import { sendMessage } from '../lib/send';
 import { BoostModal } from './Boost';
 import { DiscordImportModal } from './DiscordImport';
@@ -65,6 +69,11 @@ export default function ModalHost() {
     case 'botModal': return <BotModal token={p.token} botId={p.botId} modal={p.modal} />;
     case 'invite': return p.code ? <JoinInvite code={p.code} /> : <CreateInvite serverId={p.serverId} />;
     case 'editChannel': return <EditChannel serverId={p.serverId} channel={p.channel} categoryId={p.categoryId} kind={p.kind} />;
+    case 'counter': return <CounterModal serverId={p.serverId} channel={p.channel} categoryId={p.categoryId} />;
+    case 'follow': return <FollowModal serverId={p.serverId} channelId={p.channelId} />;
+    case 'allyPropose': return <ProposeModal serverId={p.serverId} />;
+    case 'apply': return <ApplyModal formId={p.formId} via={p.via} key={p.formId} />;
+    case 'memberRoles': return <MemberRolesModal serverId={p.serverId} userId={p.userId} />;
     case 'createCategory': return <CreateCategory serverId={p.serverId} />;
     case 'rules': return <Rules serverId={p.serverId} />;
     case 'report': return <Report targetType={p.targetType} targetId={p.targetId} />;
@@ -140,8 +149,8 @@ function GoTo() {
       return { key: 'p' + c.id, icon: c.kind === 'group' ? 'users' : 'at', name, where: c.kind === 'group' ? 'Groupe' : 'Message privé', go: () => navigate({ view: 'home', channelId: c.id }) };
     }),
     ...Object.values(servers).flatMap((sp) => sp.channels
-      .filter((c) => c.kind !== 'category')
-      .map((c): Item => ({ key: 'c' + c.id, icon: c.kind === 'voice' || c.kind === 'stage' ? 'volume' : c.kind === 'announcement' ? 'megaphone' : c.kind === 'note' ? 'fileText' : c.kind === 'project' ? 'kanban' : 'hash', name: c.name, where: sp.server.name, go: () => navigate({ view: 'server', serverId: sp.server.id, channelId: c.id }) }))),
+      .filter((c) => c.kind !== 'category' && c.kind !== 'counter')
+      .map((c): Item => ({ key: 'c' + c.id, icon: c.kind === 'voice' || c.kind === 'stage' ? 'volume' : c.kind === 'announcement' ? 'megaphone' : c.kind === 'note' ? 'fileText' : c.kind === 'project' ? 'kanban' : c.gallery ? 'gallery' : 'hash', name: c.name, where: sp.server.name, go: () => navigate({ view: 'server', serverId: sp.server.id, channelId: c.id }) }))),
   ];
   const words = fold(q).split(/\s+/).filter(Boolean);
   const items = (words.length ? all.filter((i) => { const h = fold(i.name + ' ' + i.where); return words.every((w) => h.includes(w)); }) : all).slice(0, 40);
@@ -410,11 +419,7 @@ function JoinInvite({ code }: { code: string }) {
   useEffect(() => void api(`/invites/${encodeURIComponent(code)}`).then(setInv).catch((e) => setErr(e.message)), [code]);
   const join = async () => {
     try {
-      const sp = await api(`/invites/${encodeURIComponent(code)}/join`, { body: {} });
-      setS({ servers: { ...S().servers, [sp.server.id]: sp } });
-      await refreshServerList();
-      closeModal();
-      navigate({ view: 'server', serverId: sp.server.id });
+      await joinByCode(code);
     } catch (e: any) {
       setErr(e.message);
     }
@@ -511,6 +516,8 @@ function EditChannel({ serverId, channel, categoryId, kind }: { serverId: number
     emoji: (channel?.emoji as string | undefined) ?? '',
     temp_creator: !!channel?.temp_creator,
     date_jump: !!channel?.date_jump,
+    gallery: !!channel?.gallery,
+    followable: !!channel?.followable,
   });
   const [overwrites, setOverwrites] = useState<Overwrite[]>(() => (channel?.overwrites ?? []) as Overwrite[]);
   const [owDirty, setOwDirty] = useState(false);
@@ -534,8 +541,8 @@ function EditChannel({ serverId, channel, categoryId, kind }: { serverId: number
     <Modal title={channel ? (channel.kind === 'note' ? `Modifier la note « ${channel.name} »` : `Modifier #${channel.name}`) : onlyNotes ? 'Créer une note' : 'Créer un salon'}>
       {!channel && !onlyNotes && (
         <div className="kind-pick">
-          {([['text', <Ic n="hash" />, 'Textuel', 'Messages, images, GIFs, sondages'], ['voice', <Ic n="volume" />, 'Vocal', 'Voix, vidéo et partage d\'écran'], ['announcement', <Ic n="megaphone" />, 'Annonces', 'Seuls les modérateurs publient'], ['stage', <Ic n="stage" />, 'Scène', 'Conférences : orateurs et public'], ['note', <Ic n="fileText" />, 'Note', 'Document Markdown collaboratif'], ['project', <Ic n="kanban" />, 'Projet', 'Tâches et tableau Kanban']] as [string, React.ReactNode, string, string][]).map(([k, i, l, h]) => (
-            <button key={k} className={d.kind === k ? 'active' : ''} onClick={() => setD({ ...d, kind: k })}>
+          {([['text', <Ic n="hash" />, 'Textuel', 'Messages, images, GIFs, sondages'], ['voice', <Ic n="volume" />, 'Vocal', 'Voix, vidéo et partage d\'écran'], ['announcement', <Ic n="megaphone" />, 'Annonces', 'Seuls les modérateurs publient'], ['stage', <Ic n="stage" />, 'Scène', 'Conférences : orateurs et public'], ['note', <Ic n="fileText" />, 'Note', 'Document Markdown collaboratif'], ['project', <Ic n="kanban" />, 'Projet', 'Tâches et tableau Kanban'], ['gallery', <Ic n="gallery" />, 'Galerie', 'Photos et vidéos en mosaïque'], ['counter', <Ic n="lock" />, 'Compteur', 'Affiche un nombre, sans messages']] as [string, React.ReactNode, string, string][]).map(([k, i, l, h]) => (
+            <button key={k} className={(d.gallery ? 'gallery' : d.kind) === k ? 'active' : ''} onClick={() => (k === 'counter' ? openModal('counter', { serverId, categoryId: d.category_id }) : setD({ ...d, kind: k === 'gallery' ? 'text' : k, gallery: k === 'gallery' }))}>
               <span className="big-icon">{i}</span><b>{l}</b><small>{h}</small>
             </button>
           ))}
@@ -554,6 +561,15 @@ function EditChannel({ serverId, channel, categoryId, kind }: { serverId: number
         <Toggle checked={d.date_jump} onChange={(v) => setD({ ...d, date_jump: v })} label="Calendrier « Aller à une date »"
           hint="Ajoute un bouton calendrier en haut du salon, pour retrouver les messages d'un jour précis." />
       )}
+      {channel && d.kind === 'text' && (
+        <Toggle checked={d.gallery} onChange={(v) => setD({ ...d, gallery: v })} label="Salon galerie"
+          hint="Affiche les photos et vidéos en mosaïque. Chaque message doit en contenir une ; les avis se donnent dans une discussion." />
+      )}
+      {d.kind === 'announcement' && (
+        <Toggle checked={d.followable} onChange={(v) => setD({ ...d, followable: v })} label="Autoriser les autres serveurs à suivre ce salon"
+          hint="Ses prochaines annonces seront publiées chez eux. Vous voyez qui le suit et pouvez y mettre fin." />
+      )}
+      {channel && (d.kind === 'text' || d.kind === 'announcement') && <ChannelFollows channelId={channel.id} />}
       {d.kind !== 'voice' && d.kind !== 'note' && d.kind !== 'project' && (
         <label>Mode lent
           <select value={d.slowmode} onChange={(e) => setD({ ...d, slowmode: Number(e.target.value) })}>

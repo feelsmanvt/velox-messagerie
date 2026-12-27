@@ -2,7 +2,8 @@
 // nom, icône et nombre de membres du serveur, avec un bouton pour rejoindre sans ouvrir le lien.
 import { useEffect, useState } from 'react';
 import { api, mediaUrl } from '../lib/api';
-import { navigate, refreshServerList, S, setS, toast, useStore } from '../lib/store';
+import { joinByCode } from '../lib/join';
+import { navigate, toast, useStore } from '../lib/store';
 import { Ic } from './Icon';
 import { ServerIcon } from './Boost';
 
@@ -17,7 +18,7 @@ export function inviteCodes(text: string): string[] {
 }
 
 // Liens courts de serveurs boostés : « chat.velox-panel.org/identifiant » ou « velox/identifiant ».
-const VANITY_RESERVED = new Set(['api', 'media', 'uptime', 'aide', 'docs', 'doc', 'assets', 'invite', 'invites', 'admin', 'login', 'register', 'settings', 'app', 'static', 'download', 'status', 'health', 'discover', 'help', 'support', 'home', 'webhooks']);
+const VANITY_RESERVED = new Set(['api', 'media', 'uptime', 'aide', 'docs', 'doc', 'assets', 'invite', 'invites', 'admin', 'login', 'register', 'settings', 'app', 'static', 'download', 'status', 'health', 'discover', 'help', 'support', 'home', 'webhooks', 'server']);
 const VANITY_RE = /(?:^|[\s(])(?:https?:\/\/)?(?:chat\.velox-panel\.org|velox)\/([a-z0-9](?:[a-z0-9-]{1,30}[a-z0-9]))(?=$|[\s).,!?;:])/gi;
 
 /** Identifiants de liens courts présents dans un texte (3 au maximum). */
@@ -51,10 +52,7 @@ export function InviteEmbed({ code, quiet }: { code: string; quiet?: boolean }) 
     if (joined) return navigate({ view: 'server', serverId: sv.id });
     setBusy(true);
     try {
-      const sp = await api(`/invites/${encodeURIComponent(code)}/join`, { body: {} });
-      setS({ servers: { ...S().servers, [sp.server.id]: sp } });
-      await refreshServerList();
-      navigate({ view: 'server', serverId: sp.server.id });
+      await joinByCode(code);
     } catch (e: any) {
       toast(e.message, 'error');
     } finally {

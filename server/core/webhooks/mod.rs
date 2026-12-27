@@ -155,7 +155,7 @@ fn same(a: &str, b: &str) -> bool {
 
 /// Salon pouvant recevoir des webhooks ou un flux : texte ou annonces, de ce serveur, hors ticket,
 /// et où celui qui configure peut lui-même écrire (dérogations du salon comprises).
-async fn check_channel(st: &AppState, server_id: i64, channel_id: i64, user_id: i64) -> ApiResult<()> {
+pub(crate) async fn check_channel(st: &AppState, server_id: i64, channel_id: i64, user_id: i64) -> ApiResult<()> {
     let ok: bool = sqlx::query_scalar(
         "SELECT EXISTS(SELECT 1 FROM channels WHERE id = $1 AND server_id = $2 AND kind IN ('text','announcement') AND NOT is_ticket)",
     )

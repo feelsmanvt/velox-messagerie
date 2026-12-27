@@ -41,6 +41,7 @@ pub fn routes() -> Router<AppState> {
         .route("/channels/{id}/members", post(add_group_member))
         .route("/channels/{id}/members/{uid}", delete(remove_group_member))
         .route("/channels/{id}/messages", get(list_messages).post(send_message))
+        .route("/channels/{id}/gallery", get(gallery))
         .route("/channels/{id}/messages/{mid}", axum::routing::patch(edit_message).delete(delete_message))
         .route("/channels/{id}/messages/{mid}/reactions", get(list_reactions))
         .route("/channels/{id}/messages/{mid}/reactions/{emoji}", put(add_reaction).delete(remove_reaction))
@@ -114,6 +115,9 @@ pub async fn channel_ctx(st: &AppState, user_id: i64, channel_id: i64) -> ApiRes
             .fetch_optional(&st.db)
             .await?;
     let (kind, server_id, parent, e2ee, mut locked, mut ticket_owner, closed) = row.ok_or_else(|| AppError::not_found("Salon introuvable"))?;
+    if kind == "counter" {
+        return Err(AppError::forbidden("Un compteur ne s'ouvre pas"));
+    }
     let root_id = parent.unwrap_or(channel_id);
     let root_kind = if parent.is_some() {
         let (k, l, t): (String, Option<DateTime<Utc>>, Option<i64>) =
@@ -245,6 +249,11 @@ static MENTION_ID: Lazy<Regex> = Lazy::new(|| Regex::new(r"<@(\d{1,18})>").unwra
 static MENTION_ROLE: Lazy<Regex> = Lazy::new(|| Regex::new(r"<@&(\d{1,18})>").unwrap());
 static MENTION_NAME: Lazy<Regex> = Lazy::new(|| Regex::new(r"(?:^|[\s(])@([A-Za-z0-9_.]{2,32})").unwrap());
 
+/// Photo ou vidéo envoyée en clair.
+fn is_visual(a: &Value) -> bool {
+    a["mime"].as_str().is_some_and(|m| m.starts_with("image/") || m.starts_with("video/"))
+}
+
 fn validate_attachments(list: &[Value]) -> ApiResult<()> {
     if list.len() > 10 {
         return Err(AppError::bad_request("10 pièces jointes maximum"));
@@ -292,7 +301,7 @@ pub async fn server_write_guard(st: &AppState, sid: i64, user_id: i64) -> ApiRes
 pub async fn announce_channel(st: &AppState, sid: i64, cid: Option<i64>, user_id: i64) -> Option<i64> {
     let cid = cid?;
     let ctx = channel_ctx(st, user_id, cid).await.ok()?;
-    (ctx.server_id == Some(sid) && ctx.can(perm::SEND_MESSAGES) && !matches!(ctx.kind.as_str(), "voice" | "stage" | "note" | "project")).then_some(cid)
+    (ctx.server_id == Some(sid) && ctx.can(perm::SEND_MESSAGES) && !matches!(ctx.kind.as_str(), "voice" | "stage" | "note" | "project" | "counter")).then_some(cid)
 }
 
 /// Exclusion temporaire en cours sur ce serveur (le créateur du serveur n'est jamais exclu).
@@ -434,6 +443,13 @@ pub async fn create_message(st: &AppState, user: &AuthUser, ctx: &ChannelCtx, mu
     }
     if ctx.root_kind == "announcement" && !ctx.can(perm::MANAGE_MESSAGES) {
         return Err(AppError::forbidden("Seule l'équipe peut publier dans ce salon d'annonces"));
+    }
+    // Galerie : une photo ou une vidéo par message (les réponses se font dans une discussion).
+    if ctx.kind == "text" && ctx.server_id.is_some() && m.kind != "system" && !m.attachments.iter().any(is_visual) {
+        let gallery: bool = sqlx::query_scalar("SELECT gallery FROM channels WHERE id = $1").bind(ctx.id).fetch_one(&st.db).await?;
+        if gallery {
+            return Err(AppError::bad_request("Salon galerie : ajoutez une photo ou une vidéo"));
+        }
     }
     // Mode lent : délai minimal entre deux messages d'un même membre (l'équipe en est exemptée).
     if ctx.server_id.is_some() && !ctx.can(perm::MANAGE_MESSAGES) && !user.is_owner() {
@@ -686,11 +702,16 @@ pub async fn create_message(st: &AppState, user: &AuthUser, ctx: &ChannelCtx, mu
         // Texte lisible pour nommer un fil automatique (jamais pour un message chiffré).
         let text = if m.encrypted { String::new() } else { m.content.clone() };
         let in_thread = ctx.kind == "thread";
+        let announced = servers::announce::concerns(ctx) && ctx.ticket_owner.is_none();
         tokio::spawn(async move {
             users::award_message_xp(&st2, uid).await;
             if let Some(sid) = sid {
                 crate::community::on_server_message(&st2, sid, uid).await;
                 crate::bots::on_message(&st2, sid, cid, uid).await;
+                servers::timed_roles::active_today(&st2, sid, uid).await;
+                if announced {
+                    servers::announce::forward(&st2, sid, cid, id).await;
+                }
                 if !in_thread {
                     crate::bots::auto_thread(&st2, sid, cid, uid, id, &text).await;
                 }
@@ -725,6 +746,53 @@ pub async fn remove_system_message(st: &AppState, channel_id: i64, id: i64) {
 pub async fn post_webhook_message(st: &AppState, channel_id: i64, text: &str, hook: Value) -> ApiResult<i64> {
     // Webhooks et flux RSS : jamais de jeton de carte, quel que soit l'appelant.
     post_authorless(st, channel_id, &crate::webhooks::neutralize_tokens(text), vec![], "webhook", Some(hook), None).await
+}
+
+/// Copie d'une annonce dans le salon d'un autre serveur : supprimée avec l'original (`copy_of`).
+pub async fn post_copy(st: &AppState, channel_id: i64, original: i64, text: &str, files: Vec<Value>, hook: Value) -> ApiResult<()> {
+    let id: i64 = sqlx::query_scalar("INSERT INTO messages (channel_id, author_id, content, kind, mentions, webhook, attachments, copy_of) VALUES ($1, NULL, $2, 'webhook', '{}', $3, $4, $5) RETURNING id")
+        .bind(channel_id)
+        .bind(crate::webhooks::neutralize_tokens(text))
+        .bind(hook)
+        .bind(json!(files))
+        .bind(original)
+        .fetch_one(&st.db)
+        .await?;
+    let mut msg = load_message(st, 0, id).await?;
+    let (server_id, ids) = audience_of(st, channel_id).await?;
+    msg["server_id"] = json!(server_id);
+    st.hub.send_users(&ids, &event("MESSAGE_CREATE", msg));
+    Ok(())
+}
+
+/// Copies de ces messages chez les autres serveurs : `(copie, salon)`. À lire avant une suppression.
+pub async fn copies_of(st: &AppState, ids: &[i64]) -> Vec<(i64, i64)> {
+    sqlx::query_as("SELECT id, channel_id FROM messages WHERE copy_of = ANY($1)").bind(ids).fetch_all(&st.db).await.unwrap_or_default()
+}
+
+/// Prévient les serveurs dont les copies ont disparu avec l'original.
+pub async fn copies_gone(st: &AppState, copies: Vec<(i64, i64)>) {
+    for (id, cid) in copies {
+        if let Ok((_, ids)) = audience_of(st, cid).await {
+            st.hub.send_users(&ids, &event("MESSAGE_DELETE", json!({"id": id, "channel_id": cid})));
+        }
+    }
+}
+
+/// Annonce modifiée : ses copies suivent.
+async fn update_copies(st: &AppState, original: i64, content: &str) {
+    let text = crate::webhooks::neutralize_tokens(&servers::announce::plain(content));
+    let list: Vec<(i64, i64, DateTime<Utc>)> = sqlx::query_as("UPDATE messages SET content = $2, edited_at = now() WHERE copy_of = $1 RETURNING id, channel_id, edited_at")
+        .bind(original)
+        .bind(&text)
+        .fetch_all(&st.db)
+        .await
+        .unwrap_or_default();
+    for (id, cid, at) in list {
+        if let Ok((_, ids)) = audience_of(st, cid).await {
+            st.hub.send_users(&ids, &event("MESSAGE_UPDATE", json!({"id": id, "channel_id": cid, "content": text, "mentions": [], "edited_at": at, "encrypted": false})));
+        }
+    }
 }
 
 /// Serveur d'un salon et membres qui le voient, sans passer par un membre en particulier.
@@ -1069,6 +1137,38 @@ async fn list_messages(State(st): State<AppState>, u: AuthUser, Path(id): Path<i
 }
 
 #[derive(Deserialize)]
+struct GalleryQ {
+    before: Option<i64>,
+    author: Option<i64>,
+}
+
+/// Mosaïque d'un salon galerie : messages avec une photo ou une vidéo, du plus récent au plus ancien.
+async fn gallery(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>, Query(q): Query<GalleryQ>) -> ApiResult<Json<Value>> {
+    let ctx = channel_ctx(&st, u.id, id).await?;
+    if ctx.server_id.is_none() {
+        return Err(AppError::bad_request("Ce salon n'est pas une galerie"));
+    }
+    let visual = "m.channel_id = $2 AND EXISTS (SELECT 1 FROM jsonb_array_elements(m.attachments) x WHERE x->>'mime' LIKE 'image/%' OR x->>'mime' LIKE 'video/%')";
+    let sql = format!(
+        "SELECT coalesce(jsonb_agg(x.j ORDER BY x.id DESC), '[]'::jsonb) FROM
+            (SELECT m.id, {} AS j FROM messages m WHERE {visual} AND m.id < $3 AND ($4::bigint IS NULL OR m.author_id = $4) ORDER BY m.id DESC LIMIT 40) x",
+        *HYDRATE
+    );
+    let list: Value = sqlx::query_scalar(&sql).bind(u.id).bind(id).bind(q.before.unwrap_or(i64::MAX)).bind(q.author).fetch_one(&st.db).await?;
+    // Personnes à proposer dans le filtre, à la première page seulement.
+    let authors: Value = if q.before.is_some() {
+        Value::Null
+    } else {
+        let sql = format!(
+            "SELECT coalesce(jsonb_agg({MINI_USER_SQL} ORDER BY lower(u.username)), '[]') FROM users u
+              WHERE $1::bigint IS NOT NULL AND u.id IN (SELECT m.author_id FROM messages m WHERE {visual} LIMIT 2000)"
+        );
+        sqlx::query_scalar(&sql).bind(u.id).bind(id).fetch_one(&st.db).await?
+    };
+    Ok(Json(json!({"photos": list, "authors": authors})))
+}
+
+#[derive(Deserialize)]
 struct SendReq {
     #[serde(default)]
     content: String,
@@ -1226,6 +1326,9 @@ pub(crate) async fn edit_own_message(st: &AppState, user: &AuthUser, id: i64, mi
     } else {
         emit(st, &ctx, ev).await;
     }
+    if servers::announce::concerns(&ctx) {
+        update_copies(st, mid, &r.content).await;
+    }
     Ok(patch)
 }
 
@@ -1237,7 +1340,9 @@ async fn delete_message(State(st): State<AppState>, u: AuthUser, Path((id, mid))
         return Err(AppError::forbidden("Vous ne pouvez pas supprimer ce message"));
     }
     view_once::drop_message(&st, mid).await;
+    let copies = copies_of(&st, &[mid]).await;
     sqlx::query("DELETE FROM messages WHERE id = $1").bind(mid).execute(&st.db).await?;
+    copies_gone(&st, copies).await;
     if let (Some(sid), false) = (ctx.server_id, own) {
         servers::audit(&st, sid, u.id, "message_delete", "message", Some(mid), json!({"channel_id": id, "author_id": author})).await;
     }

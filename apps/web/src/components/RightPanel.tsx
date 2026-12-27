@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { api, mediaUrl } from '../lib/api';
 import { decryptFileUrl, decryptPayload, type EncAttachment } from '../lib/crypto';
 import { isGifSource } from '../lib/gifs';
+import { AlliesPanel } from './Allies';
 import { useAttachmentUrl, isSpoiler } from './Message';
 import { renderMarkdown } from '../lib/markdown';
 import { channelInfo } from '../lib/send';
@@ -25,16 +26,18 @@ export default function RightPanel() {
   const threadId = useStore((s) => s.threadId);
   const channelId = threadId ?? (route.view === 'server' || route.view === 'home' ? route.channelId : undefined);
   const serverId = route.view === 'server' ? route.serverId : null;
+  // Canal des alliés : les alliés prennent la place des membres.
+  const allies = useStore((s) => panel === 'members' && !!serverId && !threadId && s.servers[serverId]?.server.allies_channel_id === channelId);
   if (!panel || !channelId) return null;
   const titles: Record<string, string> = { members: 'Membres', pins: 'Messages épinglés', threads: 'Discussions', search: 'Recherche', events: 'Événements', flame: 'Flamme' };
   return (
     <aside className="right-panel">
       <div className="rp-head">
-        <b>{titles[panel]}</b>
+        <b>{allies ? 'Nos alliés' : titles[panel]}</b>
         <button className="icon-btn" onClick={() => setS({ rightPanel: null })}><Ic n="x" /></button>
       </div>
       <div className="rp-body">
-        {panel === 'members' && (serverId ? <ServerMembers serverId={serverId} /> : <PrivateMembers channelId={route.view === 'home' ? route.channelId! : channelId} />)}
+        {panel === 'members' && (allies ? <AlliesPanel serverId={serverId!} /> : serverId ? <ServerMembers serverId={serverId} /> : <PrivateMembers channelId={route.view === 'home' ? route.channelId! : channelId} />)}
         {panel === 'pins' && <Pins channelId={channelId} />}
         {panel === 'threads' && <Threads channelId={channelId} serverId={serverId} />}
         {panel === 'search' && <Search channelId={channelId} />}

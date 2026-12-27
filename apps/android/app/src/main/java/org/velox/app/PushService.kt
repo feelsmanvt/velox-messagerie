@@ -391,6 +391,7 @@ class PushService : Service() {
             "event_reminder" -> "📅 Événement" to "« ${s("title")} » commence bientôt"
             "achievement" -> "🏆 Succès débloqué" to s("name").ifBlank { "Nouveau succès" }
             "new_login" -> "Nouvelle connexion à votre compte" to "${s("device")}, ${s("place")}. Si c'était vous, vous n'avez rien à faire."
+            "server_notice" -> s("server_name").ifBlank { "VELOX" } to s("text")
             "scheduled_failed" -> "Message programmé" to "Le message n'a pas pu être envoyé"
             else -> "VELOX" to "Nouvelle notification"
         }

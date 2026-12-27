@@ -509,6 +509,18 @@ function handle(t: string, d: any) {
       if (st.route.view === 'server' && st.route.serverId === d.server_id) navigate({ view: 'home' });
       break;
     }
+    case 'APPLICATIONS_UPDATE': {
+      const sp = st.servers[d.server_id];
+      if (!sp) break;
+      if (d.applications?.pending > (sp.applications?.pending ?? 0)) toast(`Nouvelle candidature sur ${sp.server.name}`);
+      setS({ servers: { ...st.servers, [d.server_id]: { ...sp, applications: d.applications } } });
+      break;
+    }
+    case 'COUNTER_UPDATE': {
+      const sp = st.servers[d.server_id];
+      if (sp) setS({ servers: { ...st.servers, [d.server_id]: { ...sp, channels: sp.channels.map((c) => (c.id === d.channel_id ? { ...c, name: d.name } : c)) } } });
+      break;
+    }
     case 'MEMBER_JOIN':
     case 'MEMBER_LEAVE':
     case 'MEMBER_UPDATE':
@@ -559,6 +571,7 @@ function handle(t: string, d: any) {
       else if (d.kind === 'server_invite') { toast(`${d.data.username} vous invite sur « ${d.data.server_name} »`); playNotify(); }
       else if (d.kind === 'flame_proposal') { toast(`🔥 ${d.data.username} vous propose une flamme`); playNotify(); }
       else if (d.kind === 'flame_lost') toast('💀 Une flamme a été perdue…', 'error');
+      else if (d.kind === 'server_notice') { toast(String(d.data.text ?? '')); playNotify(); }
       else if (d.kind === 'identity') { toast(String(d.data.text ?? '')); playNotify(); }
       else if (d.kind === 'task_assigned') { toast(`Nouvelle tâche : ${d.data.title}`); playNotify(); }
       else if (d.kind === 'task_due') { toast(`À terminer ${d.data.today ? "aujourd'hui" : 'demain'} : ${d.data.title}`); playNotify(); }

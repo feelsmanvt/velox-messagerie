@@ -141,17 +141,15 @@ async fn purge(State(st): State<AppState>, u: AuthUser, Path(cid): Path<i64>, Js
         return Err(AppError::forbidden("Il faut la permission « Gérer les messages »"));
     }
     let n = r.count.clamp(1, 100);
-    let ids: Vec<i64> = sqlx::query_scalar(
-        "DELETE FROM messages WHERE id IN (
-            SELECT id FROM messages WHERE channel_id = $1 AND ($3::bigint IS NULL OR author_id = $3)
-            ORDER BY id DESC LIMIT $2
-         ) RETURNING id",
-    )
-    .bind(cid)
-    .bind(n)
-    .bind(r.user_id)
-    .fetch_all(&st.db)
-    .await?;
+    let ids: Vec<i64> = sqlx::query_scalar("SELECT id FROM messages WHERE channel_id = $1 AND ($3::bigint IS NULL OR author_id = $3) ORDER BY id DESC LIMIT $2")
+        .bind(cid)
+        .bind(n)
+        .bind(r.user_id)
+        .fetch_all(&st.db)
+        .await?;
+    let copies = messaging::copies_of(&st, &ids).await;
+    let ids: Vec<i64> = sqlx::query_scalar("DELETE FROM messages WHERE id = ANY($1) RETURNING id").bind(&ids).fetch_all(&st.db).await?;
+    messaging::copies_gone(&st, copies).await;
     for mid in &ids {
         messaging::emit(&st, &ctx, event("MESSAGE_DELETE", json!({"id": mid, "channel_id": cid}))).await;
     }

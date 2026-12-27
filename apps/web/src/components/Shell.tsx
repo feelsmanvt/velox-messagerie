@@ -1,6 +1,7 @@
 import { closeMasked, isConcealed, isMasked, maskedCode, openMasked, unmaskChannel, withoutMasked } from '../lib/masked';
 import { isTeam, takeOpenPassword } from './Security';
 import { takePendingCard } from '../lib/card';
+import { joinBySlug, takePendingServer } from '../lib/join';
 import { createPortal } from 'react-dom';
 import { Ic } from './Icon';
 import { uiConfirm, uiPrompt } from '../lib/dialog';
@@ -161,7 +162,10 @@ export default function Shell() {
   // Carte de profil ouverte avant la connexion ou l'inscription : l'ajout est proposé maintenant.
   useEffect(() => {
     const code = takePendingCard();
+    const slug = takePendingServer();
     if (code) openModal('card', { code });
+    // « Rejoindre » choisi sur la page publique d'un serveur.
+    else if (slug) void joinBySlug(slug).catch((e) => toast(e.message, 'error'));
     // Lien « Ce n'est pas moi » : le changement de mot de passe s'ouvre après la connexion.
     else if (takeOpenPassword()) openModal('settings', { tab: 'account' });
   }, []);
@@ -175,7 +179,7 @@ export default function Shell() {
       return;
     }
     if (!route.channelId) {
-      const first = [...sp.channels].filter((c) => c.kind !== 'voice').sort((a, b) => (a.position ?? 0) - (b.position ?? 0))[0];
+      const first = [...sp.channels].filter((c) => c.kind !== 'voice' && c.kind !== 'counter').sort((a, b) => (a.position ?? 0) - (b.position ?? 0))[0];
       if (first) navigate({ view: 'server', serverId: route.serverId, channelId: first.id });
     }
   }, [route, servers]);
@@ -690,6 +694,14 @@ function ServerSidebar({ serverId }: { serverId: number }) {
   const draggingChan = dragging?.startsWith('ch:');
 
   const chan = (c: any) => {
+    // Salon compteur : un nombre à lire, rien à ouvrir.
+    if (c.kind === 'counter') return (
+      <div key={c.id} {...bind('ch:' + c.id, 'chans')}>
+        <div className="chan chan-counter" data-channel={c.id} data-kind="counter" onContextMenu={(e) => { e.preventDefault(); if (canManage) setMenu({ x: e.clientX, y: e.clientY, items: [{ label: 'Modifier le compteur', onClick: () => openModal('counter', { serverId, channel: c }) }] }); }}>
+          <span className="chan-icon"><Ic n="lock" /></span><span className="chan-name">{c.name}</span>
+        </div>
+      </div>
+    );
     const active = route.view === 'server' && route.channelId === c.id;
     const unread = c.last_message_id && c.last_message_id > (sp.read_states[c.id] ?? 0);
     const pinged = unread ? pingCount(pings, c.id, sp.read_states[c.id]) : 0;
@@ -725,7 +737,7 @@ function ServerSidebar({ serverId }: { serverId: number }) {
             });
           }}
         >
-          <span className="chan-icon">{c.kind === 'note' ? <Ic n="fileText" /> : c.kind === 'project' ? <Ic n="kanban" /> : c.kind === 'stage' ? <Ic n="stage" /> : c.temp_creator ? <Ic n="plus" /> : c.kind === 'voice' ? <Ic n="volume" /> : c.kind === 'announcement' ? <Ic n="megaphone" /> : <Ic n="hash" />}</span>
+          <span className="chan-icon">{c.kind === 'note' ? <Ic n="fileText" /> : c.kind === 'project' ? <Ic n="kanban" /> : c.kind === 'stage' ? <Ic n="stage" /> : c.temp_creator ? <Ic n="plus" /> : c.kind === 'voice' ? <Ic n="volume" /> : c.kind === 'announcement' ? <Ic n="megaphone" /> : c.gallery ? <Ic n="gallery" /> : <Ic n="hash" />}</span>
           {c.emoji && <span className="chan-emoji"><StatusEmoji value={c.emoji} /></span>}
           <span className="chan-name">{c.name}</span>
           {(c as any).restricted && <span className="chan-lock" title="Permissions personnalisées"><Ic n="lock" /></span>}
@@ -769,6 +781,8 @@ function ServerSidebar({ serverId }: { serverId: number }) {
           {hasPerm(serverId, PERMS.MANAGE_SERVER) || hasPerm(serverId, PERMS.MANAGE_ROLES) || hasPerm(serverId, PERMS.VIEW_AUDIT_LOG) || hasPerm(serverId, PERMS.MANAGE_EMOJIS) ? (
             <button onClick={() => openModal('serverSettings', { serverId })}><Ic n="settings" /> Paramètres du serveur</button>
           ) : null}
+          {sp.applications?.review && sp.applications.pending > 0 && <button onClick={() => openModal('serverSettings', { serverId, tab: 'applications' })}><Ic n="inbox" /> Candidatures ({sp.applications.pending})</button>}
+          {sp.applications?.forms.map((f) => <button key={f.id} onClick={() => openModal('apply', { formId: f.id })}><Ic n="fileText" /> Candidater : {f.title}</button>)}
           {canManage && <button onClick={() => openModal('editChannel', { serverId })}><Ic n="plus" /> Créer un salon</button>}
           {canManage && <button onClick={() => openModal('createCategory', { serverId })}><Ic n="folderPlus" /> Créer une catégorie</button>}
           {canNote && <button onClick={() => openModal('editChannel', { serverId, kind: 'note' })}><Ic n="fileText" /> Créer une note</button>}
