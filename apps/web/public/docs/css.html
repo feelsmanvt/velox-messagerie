@@ -132,6 +132,8 @@
     <tr><td><code>--vx-verify-bg</code> / <code>--vx-verify-ok</code> / <code>--vx-verify-changed</code></td><td>Contact vérifié : fond du code, couleur « vérifié », couleur « à vérifier de nouveau »</td><td><code>--bg3</code> / <code>--ok</code> / <code>--warn</code></td></tr>
     <tr><td><code>--vx-held-bg</code></td><td>Encadré « Votre message n'est pas encore parti »</td><td><code>--bg2</code></td></tr>
     <tr><td><code>--vx-masked-bg</code></td><td>Bandeau « Conversation masquée »</td><td><code>--bg2</code></td></tr>
+    <tr><td><code>--vx-act-bg</code>, <code>--vx-board-bg</code>, <code>--vx-board-page</code>, <code>--vx-board-light</code></td><td>Activités : fond de la scène, du tableau blanc, sa page, feuille du dessin à deviner</td><td><code>#0c0c0e</code>, <code>#0c0c0e</code>, <code>#141416</code>, <code>#f7f7f5</code></td></tr>
+    <tr><td><code>--vx-duel-board</code>, <code>--vx-duel-1</code>, <code>--vx-duel-2</code></td><td>Puissance 4 et Morpion : plateau, pions des deux personnes</td><td><code>#1d3fa8</code>, <code>#ef4444</code>, <code>#facc15</code></td></tr>
     <tr><td><code>--vx-pwned-bg</code></td><td>Encadré « Ce mot de passe a déjà été volé »</td><td><code>--bg2</code></td></tr>
     <tr><td><code>--vx-role-icon-size</code> / <code>--vx-role-icon-radius</code></td><td>Image d'un rôle : taille, arrondi</td><td><code>1.25em</code> / <code>3px</code></td></tr>
     <tr><td><code>--vx-offline-bg</code> / <code>--vx-offline-text</code></td><td>Bandeau « hors ligne » : fond, texte</td><td><code>--bg3</code> / <code>--text</code></td></tr>
@@ -292,6 +294,11 @@
     <tr><td><code>.vf</code>, <code>.vf-code</code>, <code>.vf-line</code>, <code>.trust-note</code>, <code>.held</code></td><td>Vérifier un contact : la fenêtre, les 60 chiffres, la ligne sous le nom (<code>.ok</code>, <code>.changed</code>), les lignes dans la conversation, le message retenu</td></tr>
     <tr><td><code>.mask</code>, <code>.masked-bar</code>, <code>.code-input</code></td><td>Discussions masquées : la fenêtre, le bandeau, le champ du code</td></tr>
     <tr><td><code>.sec-card</code>, <code>.sec-list</code>, <code>.pwned</code></td><td>Alerte de connexion et compte en pause : la page, ses détails ; mot de passe volé</td></tr>
+    <tr><td><code>.act</code>, <code>.act-stage</code>, <code>.act-head</code>, <code>.act-side</code>, <code>.act-it</code>, <code>.act-p</code></td><td>Activité en appel : l'ensemble, la scène, la barre du haut, la colonne, une ligne de la file (<code>.on</code> = en cours), une personne (<code>.s</code> = parle)</td></tr>
+    <tr><td><code>.menu-act</code>, <code>.act-player.mini</code>, <code>.call-absent</code></td><td>Menu « Activités », petit lecteur hors de l'appel, bandeau du salon d'absence</td></tr>
+    <tr><td><code>.board</code>, <code>.board-tools</code></td><td>Tableau blanc et ses outils (<code>.on</code> = choisi)</td></tr>
+    <tr><td><code>.duel-four</code>, <code>.duel-three</code>, <code>.duel-seat</code>, <code>.quiz-a</code></td><td>Puissance 4, Morpion, une place (<code>.now</code> = à jouer), réponses du quiz (<code>.mine</code>, <code>.good</code>, <code>.bad</code>)</td></tr>
+    <tr><td><code>.annot-bar</code>, <code>.annot-pop</code></td><td>Annotations d'un écran partagé : barre, choix des personnes</td></tr>
     <tr><td><code>.role-icon</code></td><td>Icône d'un rôle (<code>.img</code> = une image)</td></tr>
     <tr><td><code>.bot-panel</code>, <code>.raid-card</code>, <code>.honor-card</code></td><td>Cartes des bots : toutes, alerte anti-raid, tableau d'honneur. Suivent <code>--vx-card-bg</code> et <code>--vx-card-radius</code></td></tr>
     <tr><td><code>.srv-welcome</code>, <code>.srv-welcome-answer</code>, <code>.srv-welcome-steps</code></td><td>Accueil guidé : la question, une réponse (<code>.on</code> = choisie), la progression</td></tr>

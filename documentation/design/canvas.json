@@ -1108,6 +1108,126 @@
    "w": 390,
    "x": 1880,
    "y": 4020
+  },
+  "ActivitesMenu.dc.html": {
+   "h": 800,
+   "page": "idees4",
+   "title": "1. Lancer une activité",
+   "w": 1280,
+   "x": 0,
+   "y": 0
+  },
+  "RegarderEnsemble.dc.html": {
+   "h": 800,
+   "page": "idees4",
+   "title": "2. Regarder une vidéo ensemble",
+   "w": 1280,
+   "x": 1360,
+   "y": 0
+  },
+  "EcouterEnsemble.dc.html": {
+   "h": 800,
+   "page": "idees4",
+   "title": "3. Écouter de la musique ensemble",
+   "w": 1280,
+   "x": 2720,
+   "y": 0
+  },
+  "TableauBlanc.dc.html": {
+   "h": 800,
+   "page": "idees4",
+   "title": "4. Tableau blanc",
+   "w": 1280,
+   "x": 4080,
+   "y": 0
+  },
+  "JeuPuissance4.dc.html": {
+   "h": 800,
+   "page": "idees4",
+   "title": "5. Puissance 4",
+   "w": 1280,
+   "x": 0,
+   "y": 1340
+  },
+  "JeuDessin.dc.html": {
+   "h": 800,
+   "page": "idees4",
+   "title": "6. Dessin à deviner",
+   "w": 1280,
+   "x": 1360,
+   "y": 1340
+  },
+  "JeuQuiz.dc.html": {
+   "h": 800,
+   "page": "idees4",
+   "title": "7. Quiz",
+   "w": 1280,
+   "x": 2720,
+   "y": 1340
+  },
+  "AnnoterEcran.dc.html": {
+   "h": 800,
+   "page": "idees4",
+   "title": "8. Annoter un écran partagé",
+   "w": 1280,
+   "x": 4080,
+   "y": 1340
+  },
+  "SalonAbsence.dc.html": {
+   "h": 800,
+   "page": "idees4",
+   "title": "9. Salon d’absence",
+   "w": 1280,
+   "x": 0,
+   "y": 2680
+  },
+  "EnJeu.dc.html": {
+   "h": 800,
+   "page": "idees4",
+   "title": "10. Affichage en jeu sur PC",
+   "w": 1280,
+   "x": 1360,
+   "y": 2680
+  },
+  "EnJeuReglages.dc.html": {
+   "h": 800,
+   "page": "idees4",
+   "title": "11. Régler l’affichage en jeu",
+   "w": 1280,
+   "x": 2720,
+   "y": 2680
+  },
+  "SonPersonnel.dc.html": {
+   "h": 800,
+   "page": "idees4",
+   "title": "12. Un son différent selon la personne",
+   "w": 1280,
+   "x": 4080,
+   "y": 2680
+  },
+  "TelRegarder.dc.html": {
+   "h": 844,
+   "page": "idees4",
+   "title": "13. Regarder ensemble",
+   "w": 390,
+   "x": 0,
+   "y": 4020
+  },
+  "TelTableau.dc.html": {
+   "h": 844,
+   "page": "idees4",
+   "title": "14. Tableau blanc",
+   "w": 390,
+   "x": 470,
+   "y": 4020
+  },
+  "TelMorpion.dc.html": {
+   "h": 844,
+   "page": "idees4",
+   "title": "15. Morpion",
+   "w": 390,
+   "x": 940,
+   "y": 4020
   }
  },
  "createdOnFiles": {
@@ -1358,6 +1478,42 @@
    "w": 240,
    "x": 0,
    "y": 3760
+  },
+  "t34": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "idees4",
+   "text": "34\\. Regarder, écouter et dessiner ensemble",
+   "w": 240,
+   "x": 0,
+   "y": -260
+  },
+  "t35": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "idees4",
+   "text": "35\\. Jeux et écran partagé",
+   "w": 240,
+   "x": 0,
+   "y": 1080
+  },
+  "t36": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "idees4",
+   "text": "36\\. Absence, affichage en jeu et sons",
+   "w": 240,
+   "x": 0,
+   "y": 2420
+  },
+  "t37": {
+   "kind": "title1",
+   "maxW": 1360,
+   "page": "idees4",
+   "text": "37\\. Sur téléphone",
+   "w": 240,
+   "x": 0,
+   "y": 3760
   }
  },
  "order": [
@@ -1521,7 +1677,22 @@
   "TelVerrouReglages.dc.html",
   "TelRecents.dc.html",
   "TelVerifier.dc.html",
-  "TelAlerte.dc.html"
+  "TelAlerte.dc.html",
+  "ActivitesMenu.dc.html",
+  "RegarderEnsemble.dc.html",
+  "EcouterEnsemble.dc.html",
+  "TableauBlanc.dc.html",
+  "JeuPuissance4.dc.html",
+  "JeuDessin.dc.html",
+  "JeuQuiz.dc.html",
+  "AnnoterEcran.dc.html",
+  "SalonAbsence.dc.html",
+  "EnJeu.dc.html",
+  "EnJeuReglages.dc.html",
+  "SonPersonnel.dc.html",
+  "TelRegarder.dc.html",
+  "TelTableau.dc.html",
+  "TelMorpion.dc.html"
  ],
  "pages": [
   {
@@ -1539,6 +1710,10 @@
   {
    "id": "idees3",
    "name": "Idées 3"
+  },
+  {
+   "id": "idees4",
+   "name": "Idées 4"
   },
   {
    "id": "maj",

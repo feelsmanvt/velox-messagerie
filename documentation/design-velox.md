@@ -7,7 +7,7 @@ Elle est publique : toute personne qui a le lien peut la voir. N'y mettre ni sec
 ## Comment l'utiliser
 
 1. Une nouvelle fonctionnalité s'ajoute sur cette planche, dans une nouvelle rangée. On ne crée pas d'autre planche.
-   La planche a onze pages (menu en haut à gauche) : Nouveautés, Idées 1 à 3, Mise à jour, État des services, Compte et messages, Serveurs, Vocal et modération, Paramètres, Téléphone. Rester sous une quinzaine d'écrans par page : au-delà, la vue d'ensemble affiche des hachures.
+   La planche a douze pages (menu en haut à gauche) : Nouveautés, Idées 1 à 4, Mise à jour, État des services, Compte et messages, Serveurs, Vocal et modération, Paramètres, Téléphone. Rester sous une quinzaine d'écrans par page : au-delà, la vue d'ensemble affiche des hachures.
 2. On dessine d'abord, on recueille les avis, puis on code.
 3. Un écran qui existe déjà se copie depuis la vraie application (structure et CSS réels, 1280 × 800 sur PC, 390 × 844 sur téléphone), avec un serveur de test et des personnes inventées. On ne le redessine pas à la main.
 4. Quand le code s'écarte du dessin, on met l'écran à jour.
@@ -151,6 +151,21 @@ Elle est publique : toute personne qui a le lien peut la voir. N'y mettre ni sec
 | 33. Sur téléphone (idées 3) | 12. Écran protégé | `design/TelRecents.dc.html` | codé (`apps/android/app/src/main/java/org/velox/app/MainActivity.kt`) |
 | 33. Sur téléphone (idées 3) | 13. Vérifier un contact | `design/TelVerifier.dc.html` | codé (`apps/web/src/components/Verify.tsx`) |
 | 33. Sur téléphone (idées 3) | 14. Alerte de nouvelle connexion | `design/TelAlerte.dc.html` | codé (`apps/android/app/src/main/java/org/velox/app/Notifications.kt`) |
+| 34. Regarder, écouter et dessiner ensemble | 1. Lancer une activité | `design/ActivitesMenu.dc.html` | codé (`apps/web/src/components/Activities.tsx`) |
+| 34. Regarder, écouter et dessiner ensemble | 2. Regarder une vidéo ensemble | `design/RegarderEnsemble.dc.html` | codé (`apps/web/src/components/ActivityPlayer.tsx`) |
+| 34. Regarder, écouter et dessiner ensemble | 3. Écouter de la musique ensemble | `design/EcouterEnsemble.dc.html` | codé (`apps/web/src/components/Activities.tsx`) |
+| 34. Regarder, écouter et dessiner ensemble | 4. Tableau blanc | `design/TableauBlanc.dc.html` | codé (`apps/web/src/components/ActivityBoard.tsx`) |
+| 35. Jeux et écran partagé | 5. Puissance 4 | `design/JeuPuissance4.dc.html` | codé (`apps/web/src/components/Activities.tsx`) |
+| 35. Jeux et écran partagé | 6. Dessin à deviner | `design/JeuDessin.dc.html` | codé (`apps/web/src/components/Activities.tsx`) |
+| 35. Jeux et écran partagé | 7. Quiz | `design/JeuQuiz.dc.html` | codé (`apps/web/src/components/Activities.tsx`) |
+| 35. Jeux et écran partagé | 8. Annoter un écran partagé | `design/AnnoterEcran.dc.html` | codé (`apps/web/src/components/Annotate.tsx`) |
+| 36. Absence, affichage en jeu et sons | 9. Salon d’absence | `design/SalonAbsence.dc.html` | codé (`apps/web/src/components/ServerSettings.tsx`) |
+| 36. Absence, affichage en jeu et sons | 10. Affichage en jeu sur PC | `design/EnJeu.dc.html` | codé (`apps/desktop/src-tauri/src/overlay.rs`) |
+| 36. Absence, affichage en jeu et sons | 11. Régler l’affichage en jeu | `design/EnJeuReglages.dc.html` | codé (`apps/web/src/components/OverlaySettings.tsx`) |
+| 36. Absence, affichage en jeu et sons | 12. Un son différent selon la personne | `design/SonPersonnel.dc.html` | codé (`apps/web/src/components/PersonSounds.tsx`) |
+| 37. Sur téléphone (idées 4) | 13. Regarder ensemble | `design/TelRegarder.dc.html` | codé (`apps/web/src/components/ActivityPlayer.tsx`) |
+| 37. Sur téléphone (idées 4) | 14. Tableau blanc | `design/TelTableau.dc.html` | codé (`apps/web/src/components/ActivityBoard.tsx`) |
+| 37. Sur téléphone (idées 4) | 15. Morpion | `design/TelMorpion.dc.html` | codé (`apps/web/src/components/Activities.tsx`) |
 
 Les rangées 4 à 11 montrent l'application telle qu'elle existe, pour recueillir des avis. Les noms et les chiffres sont inventés. Le panneau d'administration n'y figure pas : la planche est publique.
 

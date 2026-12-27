@@ -8,6 +8,9 @@ import { flipCamera, joinVoice, leaveVoice, reloadMic, toggleDeafen, toggleMute,
 import { Avatar } from './ui';
 import { applySink, trackCtx } from '../lib/audioOut';
 import { create } from 'zustand';
+import { useAct } from '../lib/callActivity';
+import { ActivityMenu, ActivityStage } from './Activities';
+import { AnnotBar, AnnotLayer } from './Annotate';
 
 /** L'appel en grand est-il à l'écran ? Sinon (discussion affichée en dessous, autre page), la mini-fenêtre prend le relais. */
 const useStageVisible = create<{ visible: boolean }>(() => ({ visible: false }));
@@ -171,7 +174,12 @@ function Tile({ userId, streams, local }: { userId: number; streams: MediaStream
       {volOpen && !local && <div className="vtile-vol-pop"><VolumeSlider userId={userId} /></div>}
       {!local && videos.filter((s) => s.getAudioTracks().length).slice(0, 1).map((s) => <StreamMuteButton key={s.id} stream={s} />)}
       {videos.length ? (
-        videos.map((s) => <StreamVideo key={s.id} stream={s} muted mirror={local && s === useVoice.getState().cameraStream && useVoice.getState().facing === 'user'} />)
+        videos.map((s) => (
+          <div key={s.id} className="vstream">
+            <StreamVideo stream={s} muted mirror={local && s === useVoice.getState().cameraStream && useVoice.getState().facing === 'user'} />
+            <AnnotLayer sharer={userId} stream={s} />
+          </div>
+        ))
       ) : (
         <Avatar user={user} size={84} />
       )}
@@ -235,6 +243,9 @@ function CallDock({ compact }: { compact?: boolean }) {
   const v = useVoice();
   const [open, setOpen] = useState(false);
   const [board, setBoard] = useState(false);
+  const menu = useAct((s) => s.menu);
+  const activity = useAct((s) => s.act?.kind);
+  const people = useAct((s) => s.people);
   const inServer = useStore((s) => !!v.channelId && Object.values(s.servers).some((sp) => sp.channels.some((c) => c.id === v.channelId)));
   const [noise, setNoise] = useState(settings().noiseMode);
   const [echoGuard, setEchoGuard] = useState(settings().echoGuard === true);
@@ -259,6 +270,7 @@ function CallDock({ compact }: { compact?: boolean }) {
       <button className="call-handle" onClick={() => setOpen(!open)} aria-label={open ? 'Fermer les réglages' : "Réglages de l'appel"} />
       <ConnBadge />
       {board && v.channelId && <SoundboardPanel channelId={v.channelId} onClose={() => setBoard(false)} />}
+      {menu && <ActivityMenu onClose={() => useAct.setState({ menu: false })} />}
       <PttButton />
       <div className="call-btns">
         <button className={v.video ? 'on' : ''} onClick={() => void toggleVideo()} title={v.camPending ? 'Démarrage de la caméra…' : 'Caméra'}>{v.camPending ? <span className="spin"><Ic n="loader" /></span> : <Ic n={v.video ? 'video' : 'videoOff'} />}</button>
@@ -270,6 +282,7 @@ function CallDock({ compact }: { compact?: boolean }) {
         <button className={v.muted ? 'off' : ''} onClick={toggleMute} title="Micro"><Ic n={v.muted ? 'micOff' : 'mic'} /></button>
         <button className={v.screen ? 'on' : ''} onClick={() => void toggleScreen()} title={v.screen ? "Réglages ou arrêt du partage d'écran" : "Partager votre écran"}><Ic n={v.screen ? 'screen' : 'screenOff'} /></button>
         <button className={v.deafened ? 'off' : ''} onClick={toggleDeafen} title="Son"><Ic n={v.deafened ? 'deafened' : 'headphones'} /></button>
+        <button data-activities className={activity ? 'on' : ''} onClick={() => useAct.setState(activity ? { people: !people } : { menu: !menu })} title={!activity ? 'Activités' : people ? "Afficher l'activité" : 'Afficher les personnes'} aria-label={!activity ? 'Activités' : people ? "Afficher l'activité" : 'Afficher les personnes'}><Ic n={activity && !people ? 'users' : 'shapes'} /></button>
         {inServer && <button className={board ? 'on' : ''} onClick={() => setBoard(!board)} title="Soundboard"><Ic n="music" /></button>}
         <button className="hang" onClick={() => void leaveVoice()} title="Raccrocher"><Ic n="hangup" /></button>
       </div>
@@ -333,6 +346,8 @@ function CallStage({ channelId, compact }: { channelId: number; compact?: boolea
     navigate(sid && text ? { view: 'server', serverId: sid, channelId: text.id } : { view: 'home' });
   };
   const count = (showMe ? 1 : 0) + others.length;
+  const playing = useAct((s) => !!s.act && !s.people);
+  const absent = useAct((s) => s.absent);
   const isStage = useStore((s) => Object.values(s.servers).some((sp) => sp.channels.some((c) => c.id === channelId && c.kind === 'stage')));
   const stageRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -354,12 +369,20 @@ function CallStage({ channelId, compact }: { channelId: number; compact?: boolea
         {compact && <button className="icon-btn" onClick={toChat} title="Discussion"><Ic n="message" /></button>}
       </div>
       {isStage && <StagePanel channelId={channelId} />}
-      <div className={`call-grid n${Math.min(count, 4)}`} hidden={isStage && !count}>
+      {absent?.to === channelId && (
+        <div className="call-absent" role="status">
+          <Ic n="moon" /><span><b>Aucune activité depuis {absent.minutes} min : vous êtes dans {absent.name}.</b><small>Votre micro est coupé.</small></span>
+          <button className="primary" onClick={() => void joinVoice(absent.from)}>Revenir dans {absent.from_name}</button>
+        </div>
+      )}
+      <AnnotBar channelId={channelId} />
+      {playing && <ActivityStage />}
+      <div className={`call-grid n${Math.min(count, 4)}`} hidden={playing || (isStage && !count)}>
         {showMe && <Tile userId={me.id} streams={myStreams} local />}
         {others.map((p) => <Tile key={p.user_id} userId={p.user_id} streams={v.remote[p.user_id] ?? []} />)}
         {!count && <p className="hint">Aucun participant avec la caméra.</p>}
       </div>
-      {participants.length <= 1 && <div className="call-alone"><Ic n="userPlus" /><span><b>Vous êtes seul dans l'appel</b><small>L'appel reste ouvert, sans limite de temps.</small></span></div>}
+      {participants.length <= 1 && !playing && <div className="call-alone"><Ic n="userPlus" /><span><b>Vous êtes seul dans l'appel</b><small>L'appel reste ouvert, sans limite de temps.</small></span></div>}
       <CallDock compact={compact} />
       <ScreenSharePicker />
     </div>

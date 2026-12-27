@@ -77,5 +77,6 @@ pub async fn tick(st: &AppState) {
 pub async fn slow_tick(st: &AppState) {
     uploads::cleanup(st).await;
     projects::due_reminders(st).await;
+    crate::voice::absence::sweep(st).await;
     let _ = crate::auth::purge_unverified(st, None, 24 * 60).await;
 }

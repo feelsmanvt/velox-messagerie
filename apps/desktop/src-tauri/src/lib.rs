@@ -10,6 +10,7 @@
 
 mod activity;
 mod discord;
+mod overlay;
 #[cfg(windows)]
 mod shortcut_icon;
 mod update;
@@ -131,6 +132,8 @@ pub fn run() {
             detect_activity,
             set_zoom,
             set_discord_presence,
+            overlay::overlay_show,
+            overlay::overlay_hide,
             update::ui_update_check,
             update::ui_update_apply,
             update::ui_update_ok,

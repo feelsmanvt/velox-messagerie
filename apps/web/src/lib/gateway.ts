@@ -13,6 +13,7 @@ import { logNet, recordLatency, setWsState } from './devtools';
 import { plainPreview } from './markdown';
 import { settings } from './settings';
 import { consumeOpenParam, listenPushClicks } from './push';
+import { alive, initCallActivity, onAbsent, onActivity, onActOp, onAnnot } from './callActivity';
 import { playNotify, startRinging, stopRinging } from './sounds';
 import { effectivePref } from './notifPrefs';
 import {
@@ -48,7 +49,7 @@ function catchUpRing(voiceStates: Record<number, any[]>, meId: number | undefine
     if (!first?.state?.joined_at || now - first.state.joined_at > 120_000) continue;
     const u = getUser(first.user_id);
     setS({ incomingCall: { channel_id: pc.id, from: first.user_id, username: u?.username ?? '', video: !!first.state.video } });
-    startRinging();
+    startRinging(first.user_id);
     return;
   }
 }
@@ -68,6 +69,7 @@ export function gatewaySend(op: string, d: unknown) {
 
 export function connectGateway(logout: () => void) {
   onLogout = logout;
+  initCallActivity();
   stopped = false;
   open();
 }
@@ -279,7 +281,7 @@ async function notifyMessage(m: any) {
   if (st.presences[me.id] === 'dnd') return;
   const s = settings();
   const masked = isMasked(m.channel_id);
-  if (pref.sound) playNotify();
+  if (pref.sound) playNotify(m.author_id);
   const android = (window as any).VeloxAndroid;
   if (!s.desktopNotifications) return;
   if (!android && (!('Notification' in window) || Notification.permission !== 'granted')) return;
@@ -564,6 +566,7 @@ function handle(t: string, d: any) {
       break;
     case 'VOICE_JOINED':
       onVoiceJoined(d);
+      alive(true);
       setS({ voiceStates: { ...st.voiceStates, [d.channel_id]: d.participants } });
       break;
     case 'VOICE_STATE_UPDATE': {
@@ -582,6 +585,18 @@ function handle(t: string, d: any) {
       }
       break;
     }
+    case 'VOICE_ACTIVITY':
+      onActivity(d);
+      break;
+    case 'VOICE_ACT_OP':
+      onActOp(d);
+      break;
+    case 'VOICE_ANNOT':
+      onAnnot(d);
+      break;
+    case 'VOICE_ABSENT':
+      void onAbsent(d);
+      break;
     case 'VOICE_SIGNAL':
       void onVoiceSignal(d);
       break;
@@ -614,7 +629,7 @@ function handle(t: string, d: any) {
       if (useVoice.getState().channelId === d.channel_id) break;
       if (st.presences[st.me?.id ?? 0] === 'dnd') break;
       setS({ incomingCall: d });
-      startRinging();
+      startRinging(d.from);
       break;
     case 'CALL_DECLINED':
       if (d.user_id !== st.me?.id) toast(`${displayName(getUser(d.user_id))} a refusé l'appel`);

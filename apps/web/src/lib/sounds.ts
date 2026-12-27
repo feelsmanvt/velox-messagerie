@@ -79,15 +79,21 @@ export function playSound(name: string, customUrl?: string) {
   }
 }
 
-export function playNotify() {
+/** Sons choisis pour une personne ; absent : les sons habituels. */
+export type PersonSound = { call?: string; callUrl?: string; callName?: string; msg?: string; msgUrl?: string; msgName?: string };
+
+export function playNotify(userId?: number) {
   const s = settings();
+  const p = userId ? s.personSounds?.[userId] : undefined;
+  if (p?.msg) return playSound(p.msg, p.msgUrl);
   playSound(s.notifySound, s.customNotifyUrl);
 }
 
-export function startRinging() {
+export function startRinging(userId?: number) {
   stopRinging();
   const s = settings();
-  const ring = () => playSound(s.callSound, s.customCallUrl);
+  const p = userId ? s.personSounds?.[userId] : undefined;
+  const ring = () => (p?.call ? playSound(p.call, p.callUrl) : playSound(s.callSound, s.customCallUrl));
   ring();
   ringTimer = window.setInterval(ring, 2500);
 }

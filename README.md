@@ -107,6 +107,11 @@ Caddy obtient automatiquement le certificat HTTPS. Ports à ouvrir : 80/443 (tcp
 * **Alerte de nouvelle connexion** : mail et notification, « Ce n'est pas moi » déconnecte l'appareil et exige un code par mail jusqu'au changement de mot de passe. Module : `server/core/auth/guard.rs`.
 * **Mot de passe déjà volé** : liste publique Have I Been Pwned lue par le serveur, qui n'en reçoit que 5 caractères d'empreinte (`PWNED_API_URL` pour une autre source).
 * **Compte en pause** : par l'Owner ou l'équipe, avec raison et date de retour.
+* **Activités pendant un appel** : vidéo et musique en commun (fichiers ou lecteur officiel YouTube, sans clé), tableau blanc, Puissance 4, Morpion, Dessin à deviner et Quiz. Contenu chiffré en appel privé, rien n'est gardé après l'appel. Module : `server/core/voice/activity.rs`.
+* **Écran partagé annoté** : la personne qui partage choisit qui peut dessiner ; traits signés, effacés après 8 secondes.
+* **Salon d'absence** : déplace les personnes inactives en vocal après 5 à 60 minutes, micro coupé.
+* **Sons par personne** : sonnerie et son de message au choix pour chaque contact.
+* **Affichage en jeu** (Windows, avec la prochaine version PC) : qui parle, dans une fenêtre transparente au-dessus du jeu, sans rien modifier dans le jeu.
 * **Android** : verrouillage par code, empreinte ou visage, et écran protégé (à partir de la 0.1.17).
 * **Discussions** ouvertes depuis un message : à droite du salon sur PC, fermeture automatique après 1 h, 1 jour, 3 jours ou 1 semaine sans message ; une discussion fermée reste lisible et peut être rouverte.
 * **Traduction et texte des messages vocaux** (facultatif, gratuit, sans service extérieur) : LibreTranslate et whisper.cpp installés à côté de VELOX, via `TRANSLATE_URL` / `TRANSCRIBE_URL`. Installation : `documentation/traduction-et-transcription.md`. Dans une conversation chiffrée, l'accord est demandé avant d'envoyer le contenu au serveur.

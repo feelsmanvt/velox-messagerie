@@ -152,6 +152,7 @@ async fn complete(State(st): State<AppState>, u: AuthUser, Path(id): Path<String
     }
     let name = format!("{}.{}", Uuid::new_v4().simple(), p.ext);
     tokio::fs::rename(&p.path, st.cfg.media_dir.join(&name)).await.map_err(|_| AppError::internal())?;
+    crate::media::note_recent(&name, u.id);
     Ok(Json(json!({ "url": format!("/media/{name}"), "name": p.name, "size": p.size, "mime": p.mime })))
 }
 

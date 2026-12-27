@@ -86,6 +86,8 @@ export type Settings = {
   micLabel: string;
   /** Volume par personne dans les appels (1 = 100 %, de 0 à 4). */
   userVolumes: Record<string, number>;
+  /** Sonnerie et son de message par personne. */
+  personSounds: Record<string, import('./sounds').PersonSound>;
   /** Anti-écho renforcé : baisse le micro quand l'autre parle (en plus de l'annulation d'écho). */
   echoGuard: boolean;
   /** Langue de l'interface (fr, en, ja, es). */
@@ -147,6 +149,7 @@ export const DEFAULTS: Settings = {
   micDeviceId: '',
   micLabel: '',
   userVolumes: {},
+  personSounds: {},
   echoGuard: false,
   language: 'fr',
   mutedChannels: [],

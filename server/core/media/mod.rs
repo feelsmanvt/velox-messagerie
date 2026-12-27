@@ -104,6 +104,21 @@ pub(crate) fn sniff_ok(mime: &str, data: &[u8]) -> bool {
     }
 }
 
+/// Fichiers envoyés depuis moins d'une heure : (compte, instant). Sert à prouver qu'une personne est
+/// bien à l'origine d'un fichier avant de le relier à une activité d'appel, qui l'effacera.
+static RECENT: once_cell::sync::Lazy<dashmap::DashMap<String, (i64, Instant)>> = once_cell::sync::Lazy::new(dashmap::DashMap::new);
+
+pub(crate) fn note_recent(name: &str, user_id: i64) {
+    if RECENT.len() > 5000 {
+        RECENT.retain(|_, v| v.1.elapsed() < Duration::from_secs(3600));
+    }
+    RECENT.insert(name.to_string(), (user_id, Instant::now()));
+}
+
+pub(crate) fn take_recent(name: &str, user_id: i64) -> bool {
+    RECENT.remove_if(name, |_, v| v.0 == user_id && v.1.elapsed() < Duration::from_secs(3600)).is_some()
+}
+
 async fn upload(State(st): State<AppState>, u: AuthUser, mut mp: Multipart) -> ApiResult<Json<Value>> {
     st.actions.check(&st.db, u.id, "upload")?;
     let max = st.cfg.max_upload_mb * 1024 * 1024;
@@ -129,6 +144,7 @@ async fn upload(State(st): State<AppState>, u: AuthUser, mut mp: Multipart) -> A
             crate::security::release_upload(&st, quota).await;
             return Err(AppError::internal());
         }
+        note_recent(&name, u.id);
         return Ok(Json(json!({
             "url": format!("/media/{name}"),
             "name": original,

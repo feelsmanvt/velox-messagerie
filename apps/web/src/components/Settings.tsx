@@ -1,3 +1,5 @@
+import { canOverlay } from '../lib/overlay';
+import { OverlaySettings } from './OverlaySettings';
 import { OfflineSettings } from './Offline';
 import { PasskeySection } from './Passkeys';
 import { LockTab, ProtectedNote, PwnedNote } from './Security';
@@ -25,7 +27,7 @@ import { logout } from '../lib/session';
 import { deviceZoom, discordPresence, isDesktopApp, setDiscordPresence, zoomSupported, DEFAULTS, FONTS, setDeviceZoom, settings, THEMES, updateSettings, useSettings } from '../lib/settings';
 import { playSound, SOUNDS } from '../lib/sounds';
 import { LANGUAGES } from '../lib/i18n';
-import { S, setS, toast, useStore } from '../lib/store';
+import { openModal, getUser, displayName, S, setS, toast, useStore } from '../lib/store';
 import { Avatar, Badge, copy, fmtDate, Modal, Toggle } from './ui';
 import { canPickOutput, reapplySinks } from '../lib/audioOut';
 import { AchievementBadge, PlusBadge } from './Badges';
@@ -905,12 +907,14 @@ function VoiceTab() {
         </div>
       )}
       <p className="hint">La suppression du bruit s'applique tout de suite, même pendant un appel.</p>
+      {canOverlay() && <OverlaySettings />}
     </div>
   );
 }
 
 function SoundsTab() {
   const s = useSettings();
+  const people = Object.keys(s.personSounds ?? {}).map(Number);
   const uploadCustom = async (key: 'customNotifyUrl' | 'customCallUrl', file?: File) => {
     if (!file) return;
     if (file.size > 1024 * 1024) return toast('Son trop lourd (1 Mo max)', 'error');
@@ -945,6 +949,10 @@ function SoundsTab() {
           <label className="btn">Importer…<input hidden type="file" accept="audio/*" onChange={(e) => void uploadCustom('customCallUrl', e.target.files?.[0])} /></label>
         </div>
       </label>
+      <h4>Sons par personne</h4>
+      {people.length ? (
+        <div className="quiz-list">{people.map((id) => <div key={id}><span><b>{displayName(getUser(id))}</b></span><button className="small" onClick={() => openModal('personSounds', { userId: id })}>Modifier</button></div>)}</div>
+      ) : <p className="hint">Clic droit sur une conversation privée (ou appui long), puis « Sons de… ».</p>}
     </div>
   );
 }

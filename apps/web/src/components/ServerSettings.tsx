@@ -85,6 +85,31 @@ async function pickUpload(accept: string, crop?: CropKind): Promise<string | nul
   });
 }
 
+/** Salon d'absence : personnes inactives en vocal. Enregistré tout de suite. */
+function Absence({ serverId }: { serverId: number }) {
+  const voices = useStore((s) => s.servers[serverId])!.channels.filter((c) => c.kind === 'voice');
+  const [d, setD] = useState<{ channel_id: number | null; minutes: number } | null>(null);
+  useEffect(() => void api(`/servers/${serverId}/absence`).then(setD, () => {}), [serverId]);
+  if (!d) return null;
+  const save = async (n: Partial<typeof d>) => {
+    const next = { ...d, ...n };
+    setD(next);
+    try { setD(await api(`/servers/${serverId}/absence`, { method: 'PUT', body: next })); } catch (e: any) { setD(d); toast(e.message, 'error'); }
+  };
+  return (
+    <>
+      <Toggle checked={!!d.channel_id} onChange={(on) => (on && !voices.length ? toast("Créez d'abord un salon vocal, par exemple « Pause »", 'error') : void save({ channel_id: on ? voices[voices.length - 1].id : null }))} label="Salon d'absence" hint="Les personnes inactives en vocal sont déplacées dans ce salon, micro coupé." />
+      {!!d.channel_id && (
+        <div className="absence-set">
+          <label>Salon<select value={d.channel_id} onChange={(e) => void save({ channel_id: Number(e.target.value) })}>{voices.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+          <label>Déplacer après<select value={d.minutes} onChange={(e) => void save({ minutes: Number(e.target.value) })}>{[5, 15, 30, 60].map((m) => <option key={m} value={m}>{m} minutes sans activité</option>)}</select></label>
+          <small className="hint">Parler, écrire, toucher l'écran ou jouer compte comme une activité. Une personne qui partage son écran ou sa caméra, ou qui participe à une activité, n'est jamais déplacée.</small>
+        </div>
+      )}
+    </>
+  );
+}
+
 function Overview({ serverId }: { serverId: number }) {
   const sp = useStore((s) => s.servers[serverId])!;
   const sv = sp.server;
@@ -134,6 +159,7 @@ function Overview({ serverId }: { serverId: number }) {
       <label>Description<textarea rows={2} maxLength={300} value={d.description} onChange={(e) => setD({ ...d, description: e.target.value })} /></label>
       <Toggle checked={d.is_public} onChange={(v) => setD({ ...d, is_public: v })} label="Serveur public" hint="Visible dans « Découvrir » et accessible sans invitation." />
       <VerificationLevel serverId={serverId} />
+      <Absence serverId={serverId} />
       <label>Tags (séparés par des virgules, 5 max.)<input value={d.tags} onChange={(e) => setD({ ...d, tags: e.target.value })} placeholder="jeux, communauté" /></label>
       <label>Message de bienvenue (utilisez {'{user}'} pour mentionner le nouveau membre)
         <input value={d.welcome_message} onChange={(e) => setD({ ...d, welcome_message: e.target.value })} placeholder="Bienvenue {user} !" />

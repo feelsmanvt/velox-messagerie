@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>VELOX en jeu</title>
+<style>
+  html, body { margin: 0; background: transparent; overflow: hidden; font-family: Inter, system-ui, 'Segoe UI', sans-serif; user-select: none; }
+  #list { display: flex; flex-direction: column; gap: 6px; padding: 4px; }
+  #list.right { align-items: flex-end; }
+  .p { display: flex; align-items: center; gap: 8px; opacity: .6; }
+  .right .p { flex-direction: row-reverse; }
+  .p.on { opacity: 1; }
+  .a { width: var(--s); height: var(--s); border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: calc(var(--s) * .38); overflow: hidden; flex-shrink: 0; }
+  .a img { width: 100%; height: 100%; object-fit: cover; }
+  .p.on .a { box-shadow: 0 0 0 2px #22c55e; }
+  .n { background: rgb(0 0 0 / .62); color: #fff; padding: 3px 10px; border-radius: 7px; font-size: calc(var(--s) * .44); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 190px; }
+  .m::after { content: ' (muet)'; opacity: .7; font-weight: 400; }
+</style>
+</head>
+<body><div id="list"></div><script src="/overlay.js"></script></body>
+</html>

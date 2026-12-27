@@ -212,6 +212,7 @@ fn spawn_background_tasks(st: AppState) {
     // Messages programmés + messages éphémères : toutes les 5 s
     let s = st.clone();
     tokio::spawn(async move {
+        voice::activity::cleanup_at_start(&s).await;
         let mut t = tokio::time::interval(Duration::from_secs(5));
         loop {
             t.tick().await;

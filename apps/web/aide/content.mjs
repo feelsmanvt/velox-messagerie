@@ -1380,6 +1380,57 @@ ${steps(
 <p>Emplacements : 8 sons, puis 16, 24 et 48 avec les niveaux de boost. Pour ne plus entendre les sons des autres, cochez <b>Couper les sons des autres</b> dans le panneau. Il faut pouvoir parler dans le salon pour jouer un son.</p>`,
   },
   {
+    slug: 'activites-en-appel', cat: 'appels', title: 'Regarder, écouter, dessiner et jouer ensemble',
+    summary: 'Les activités à lancer pendant un appel, et les annotations sur un écran partagé.',
+    keywords: ['activité', 'youtube', 'vidéo', 'musique', 'tableau blanc', 'dessin', 'jeu', 'puissance 4', 'morpion', 'quiz', 'annoter', 'pointeur', 'partage d’écran'],
+    related: ['soundboard', 'salons-vocaux'],
+    body: `
+<p>Pendant un appel, cliquez sur {{i:shapes}} <b>Activités</b> dans la barre du bas. Une seule activité à la fois : tout l’appel la voit et peut y participer.</p>
+<h2>Vidéo et musique</h2>
+<ul>
+  <li>Collez un lien YouTube ou envoyez un fichier (150 Mo au maximum en appel privé). La file est commune.</li>
+  <li>Tout le monde peut mettre en pause, avancer et passer au titre suivant. Le volume, lui, ne change que pour vous.</li>
+  <li>YouTube s’affiche avec son lecteur officiel : Google voit l’adresse IP des personnes qui regardent. Certaines vidéos n’autorisent pas la lecture ailleurs que sur YouTube.</li>
+  <li>Sur l’application Android, les vidéos YouTube s’ouvrent en dehors de VELOX.</li>
+</ul>
+<h2>Tableau blanc</h2>
+<p>Crayon, formes, flèches, texte et notes. Le tableau est effacé quand tout le monde a quitté l’appel : enregistrez-le en image ou envoyez-le dans une discussion avant de partir.</p>
+<h2>Jeux</h2>
+<ul>
+  <li><b>Puissance 4</b> et <b>Morpion</b> : qui gagne reste, la personne suivante prend la place.</li>
+  <li><b>Dessin à deviner</b> : de 2 à 12 personnes, trois manches.</li>
+  <li><b>Quiz</b> : utilisez un quiz fourni ou créez les vôtres et gardez-les.</li>
+</ul>
+<h2>Annoter un écran partagé</h2>
+<p>Au départ, personne ne peut dessiner sur votre écran. Pendant votre partage, choisissez <b>Tout le monde</b> ou <b>Personnes choisies</b>. Chaque trait porte le nom de la personne et s’efface après 8 secondes ; <b>Tout effacer</b> retire tout d’un coup.</p>
+${note('En appel privé, les titres, les dessins et les messages d’une activité sont chiffrés. Les coups joués dans un jeu passent par le serveur, qui fait l’arbitre.')}`,
+  },
+  {
+    slug: 'salon-absence', cat: 'appels', title: 'Le salon d’absence',
+    summary: 'Déplacer automatiquement les personnes inactives en vocal.',
+    keywords: ['afk', 'absence', 'inactif', 'pause', 'vocal'],
+    related: ['salons-vocaux'],
+    body: `
+${steps(
+  'Créez un salon vocal, par exemple « Pause ».',
+  'Dans <b>Paramètres du serveur → Vue d’ensemble</b>, activez <b>Salon d’absence</b>.',
+  'Choisissez le salon et le délai : 5, 15, 30 ou 60 minutes.',
+)}
+<p>Parler, écrire, toucher l’écran ou jouer compte comme une activité. Une personne qui partage son écran ou sa caméra, ou qui participe à une activité, n’est jamais déplacée. Une fois dans le salon d’absence, votre micro est coupé et un bouton vous ramène dans le salon d’avant.</p>`,
+  },
+  {
+    slug: 'sons-par-personne', cat: 'appels', title: 'Un son différent selon la personne',
+    summary: 'Choisir la sonnerie et le son de message d’une personne.',
+    keywords: ['sonnerie', 'son', 'notification', 'personnaliser'],
+    related: ['soundboard'],
+    body: `
+${steps(
+  'Faites un clic droit sur une conversation privée (appui long sur téléphone), puis <b>Sons de…</b>.',
+  'Choisissez le son des appels et celui des messages, ou importez votre fichier.',
+)}
+<p>Vous seul entendez ces sons. <b>Ne pas déranger</b> les coupe tous. Quand l’application est fermée, le téléphone ou l’ordinateur garde son propre son de notification.</p>`,
+  },
+  {
     slug: 'appuyer-pour-parler', cat: 'appels', title: 'Appuyer pour parler',
     summary: 'Le micro ne s’ouvre que lorsque vous maintenez une touche.',
     keywords: ['push to talk', 'ptt', 'appuyer pour parler', 'touche', 'micro'],
@@ -1632,6 +1683,17 @@ ${note('Au départ, seuls les rôles qui gèrent les salons peuvent créer et mo
 
 // ================================================================== Annonces / notes de version (du plus récent au plus ancien)
 export const ANNONCES = [
+  {
+    id: '2026-12-26-activites', date: '26 décembre 2026', tag: 'Web, PC et Android', title: 'Activités pendant un appel, écran annoté et sons par personne',
+    summary: 'Regardez, écoutez, dessinez et jouez ensemble sans quitter l’appel.',
+    body: `<ul>
+  <li><b><a href="/aide/a/activites-en-appel.html">Activités</a></b> : vidéo ou musique en commun, tableau blanc, Puissance 4, Morpion, Dessin à deviner et Quiz.</li>
+  <li><b><a href="/aide/a/activites-en-appel.html">Écran annoté</a></b> : la personne qui partage choisit qui peut dessiner dessus.</li>
+  <li><b><a href="/aide/a/salon-absence.html">Salon d’absence</a></b> : les personnes inactives en vocal y sont déplacées, micro coupé.</li>
+  <li><b><a href="/aide/a/sons-par-personne.html">Sons par personne</a></b> : une sonnerie et un son de message différents selon la personne.</li>
+  <li><b>Affichage en jeu</b> sur PC, avec la prochaine version de l’application Windows : qui parle, affiché par-dessus votre jeu.</li>
+</ul>`,
+  },
   {
     id: '2026-12-26-securite', date: '26 décembre 2026', tag: 'Web, PC et Android', title: 'Contacts vérifiés, discussions masquées et alerte de connexion',
     summary: 'Sept nouveautés pour mieux protéger vos messages privés et votre compte.',

@@ -1,3 +1,6 @@
+import { BoardSendModal } from './Activities';
+import { PersonSoundsModal } from './PersonSounds';
+import { QuizModal } from './QuizModal';
 import { CardLive } from './CardStudio';
 import { RaidKickModal } from './BotCards';
 import { WelcomeModal } from './ServerWelcome';
@@ -105,6 +108,9 @@ export default function ModalHost() {
     case 'reminder': return <ReminderModal message={p.message} />;
     case 'reminders': return <RemindersModal />;
     case 'search': return <GlobalSearch serverId={p.serverId} />;
+    case 'quizzes': return <QuizModal manage={p.manage} />;
+    case 'boardSend': return <BoardSendModal blob={p.blob} name={p.name} />;
+    case 'personSounds': return <PersonSoundsModal userId={p.userId} key={p.userId} />;
     case 'verify': return <VerifyModal userId={p.userId} key={p.userId} />;
     case 'mask': return <MaskModal channelId={p.channelId} name={p.name} />;
     case 'loginAlert': return <LoginAlertModal data={p.data} />;

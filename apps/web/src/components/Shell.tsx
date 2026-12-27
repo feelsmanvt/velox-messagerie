@@ -31,6 +31,7 @@ import ModalHost from './Modals';
 import RightPanel from './RightPanel';
 import { MemberMenu } from './MemberRoles';
 import { Avatar, Boundary, ContextMenu, copy, MenuItem, PRESENCE_LABEL, StatusEmoji, useMedia, useNarrow } from './ui';
+import { ActivityPlayer } from './ActivityPlayer';
 import VoiceRoom, { CallMini, ConnBadge, goToCall, RemoteAudio } from './VoiceRoom';
 import NotesView from './Notes';
 import { ProjectView } from './Project';
@@ -275,6 +276,7 @@ export default function Shell() {
       <IncomingCall />
       <RemoteAudio />
       <CallMini />
+      <ActivityPlayer />
       <DevTools />
       <PerfOverlay />
       {toastMsg && <div className={`toast ${toastMsg.kind ?? ''} ${toastMsg.top ? 'top' : ''}`} role="status">{toastMsg.text}</div>}
@@ -576,6 +578,7 @@ function HomeSidebar() {
       { label: 'Voir le profil', onClick: () => other && openModal('profile', { userId: other.id }), hidden: !other },
       { label: isMuted ? 'Réactiver les notifications' : 'Couper les notifications', onClick: () => void setPref(channelKey(c.id), { ...getPref(channelKey(c.id)), level: isMuted ? undefined : 'none' }) },
       { label: 'Notifications…', onClick: () => openModal('notifPrefs', { kind: 'dm', id: c.id, name: label(c) }) },
+      { label: other ? `Sons de ${displayName(other)}…` : '', onClick: () => openModal('personSounds', { userId: other.id }), hidden: !other },
       { label: 'Vérifier ce contact', onClick: () => openModal('verify', { userId: other.id }), hidden: !other || !c.e2ee },
       isMasked(c.id) ? { label: 'Ne plus masquer', onClick: () => void unmaskChannel(c.id) } : { label: 'Masquer la conversation…', onClick: () => openModal('mask', { channelId: c.id, name: label(c) }) },
       { label: 'Fermer la conversation', hidden: isMasked(c.id), onClick: () => {

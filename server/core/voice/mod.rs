@@ -8,6 +8,10 @@
 //!
 //! Contient aussi l'IA « locale » : traduction (LibreTranslate) et transcription (whisper.cpp).
 
+pub mod absence;
+pub mod activity;
+mod annotate;
+
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use axum::{
@@ -35,6 +39,8 @@ pub fn routes() -> Router<AppState> {
         .route("/ai/translate", post(translate))
         .route("/ai/transcribe", post(transcribe).layer(crate::config::upload_body_limit()))
         .route("/ai/status", get(ai_status))
+        .merge(activity::routes())
+        .merge(absence::routes())
 }
 
 #[derive(Clone, Serialize, Default)]
@@ -79,6 +85,11 @@ pub fn current_room(st: &AppState, user_id: i64) -> Option<i64> {
 /// Personnes présentes dans un salon vocal.
 pub fn room_members(st: &AppState, channel_id: i64) -> Vec<i64> {
     st.voice.rooms.get(&channel_id).map(|r| r.iter().map(|e| *e.key()).collect()).unwrap_or_default()
+}
+
+/// La personne partage-t-elle son écran ou sa caméra dans ce salon ?
+fn sharing(st: &AppState, channel_id: i64, user_id: i64) -> (bool, bool) {
+    st.voice.rooms.get(&channel_id).and_then(|r| r.get(&user_id).map(|s| (s.screen, s.video))).unwrap_or((false, false))
 }
 
 /// Dans une scène, seuls les orateurs parlent (vrai pour tout autre salon).
@@ -189,6 +200,7 @@ pub async fn leave(st: &AppState, user_id: i64) -> Option<i64> {
     let (_, ch) = st.voice.user_room.remove(&user_id)?;
     st.voice.conn.remove(&user_id);
     st.voice.offline.remove(&user_id);
+    absence::forget(user_id);
     if let Some(sfu) = st.sfu.get() {
         sfu.leave(st, ch, user_id).await;
     }
@@ -220,6 +232,8 @@ pub async fn leave(st: &AppState, user_id: i64) -> Option<i64> {
             });
         }
     }
+    activity::on_leave(st, ch, user_id);
+    annotate::on_leave(st, ch, user_id);
     emit_state(st, ch, user_id, None).await;
     Some(ch)
 }
@@ -394,6 +408,8 @@ pub async fn handle_op(st: &AppState, user: &AuthUser, conn_id: u64, op: &str, d
             );
             emit_state(st, ch, user.id, Some(state)).await;
             crate::features::botaudio::on_join(st, ch, user.id);
+            activity::on_join(st, ch, user.id);
+            annotate::on_join(st, ch, user.id);
             crate::users::unlock_achievement(st, user.id, "first_voice").await;
             // Trop d'appels lancés en peu de temps : on rejoint, mais sans faire sonner ni publier de message.
             if was_empty && !rejoin && ctx.is_private() && st.actions.check(&st.db, user.id, "call_ring").is_ok() {
@@ -443,9 +459,15 @@ pub async fn handle_op(st: &AppState, user: &AuthUser, conn_id: u64, op: &str, d
                 })
             });
             if let Some(s) = state {
+                if !s.screen {
+                    annotate::close(st, ch, user.id);
+                }
                 emit_state(st, ch, user.id, Some(s)).await;
             }
         }
+        "VOICE_ACT" => activity::handle(st, user, d).await,
+        "VOICE_ANNOT" => annotate::handle(st, user, d),
+        "VOICE_ALIVE" => absence::alive(st, user.id),
         "VOICE_SIGNAL" => {
             let (Some(to), data) = (d["to"].as_i64(), &d["data"]) else { return };
             if data.to_string().len() > 64 * 1024 {
