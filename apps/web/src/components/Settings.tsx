@@ -35,6 +35,7 @@ import { AchievementBadge, PlusBadge } from './Badges';
 import { DevPortal, ThemeGallery } from './Features';
 import CardStudio from './CardStudio';
 import ConnectedSites from './ConnectedSites';
+import { DiscordLinkRow } from './DiscordLink';
 import IdentityDev from './IdentityDev';
 import { PttSettings } from './Voice2';
 
@@ -694,6 +695,7 @@ function PrivacyTab() {
       }} label="Afficher mon activité (rich presence)" hint="Jeu, musique ou application en cours, visible par vos contacts." />
       <Toggle checked={s.shareActivity} onChange={async (v) => { await updateSettings({ shareActivity: v }); refreshActivity(); }} label="Détecter automatiquement mon activité" hint="Sur l'application Windows uniquement. Aucune donnée n'est envoyée si désactivé." />
       {isDesktopApp() && <Toggle checked={discord} onChange={(v) => { setDiscordPresence(v); setDiscord(v); }} label="Afficher VELOX sur mon profil Discord" hint="Tant que l'application est ouverte, Discord affiche « Joue à VELOX » avec un bouton « Rejoindre VELOX ». Passe par Discord installé sur ce PC : aucune donnée n'est envoyée à VELOX. Réglage de cet ordinateur." />}
+      <DiscordLinkRow />
       <Toggle checked={s.linkPreviews !== false} onChange={(v) => void updateSettings({ linkPreviews: v })} label="Aperçus des liens" hint="Affiche une carte sous les liens (YouTube, TikTok, sites). Le lien est lu par le serveur VELOX, jamais par votre appareil : les sites ne voient pas votre adresse IP. Dans les conversations chiffrées, le serveur voit donc les liens prévisualisés." />
       <Toggle checked={s.privacyMode} onChange={(v) => void updateSettings({ privacyMode: v })} label="Mode confidentialité" hint="Floute les messages et aperçus jusqu'au survol. Raccourci : Ctrl+Maj+P." />
       <Toggle checked={!s.showPreviews} onChange={(v) => void updateSettings({ showPreviews: !v })} label="Masquer le contenu des notifications" hint="Désactivé (par défaut) : la notification montre la personne, sa photo et le texte du message. Activé : seulement « Nouveau message », sans le texte. Le mode confidentialité masque aussi l'expéditeur." />

@@ -115,13 +115,12 @@ function Scanner({ onText }: { onText: (t: string) => string | null }) {
   return <div className="idc-scan"><div className="idc-cam"><video ref={video} muted playsInline /><i aria-hidden="true" /></div><p className="hint" role="status">{hint}</p></div>;
 }
 
-/** Ligne sous le nom de la conversation. */
-export function TrustLine({ userId }: { userId: number | null }) {
+/** Bouton du profil : vérifier la personne, ou revoir la vérification. */
+export function VerifyButton({ userId }: { userId: number }) {
   const t = useTrust(userId);
-  if (!userId) return <small className="e2ee-line"><Ic n="lock" /> Chiffré de bout en bout</small>;
   return (
-    <button type="button" className={`e2ee-line vf-line ${t.state}`} title="Vérifier ce contact" onClick={() => openModal('verify', { userId })}>
-      <Ic n={t.state === 'changed' ? 'alert' : t.state === 'ok' ? 'shield' : 'lock'} /> {t.state === 'ok' ? 'Contact vérifié · chiffré de bout en bout' : t.state === 'changed' ? 'À vérifier de nouveau · chiffré de bout en bout' : 'Chiffré de bout en bout'}
+    <button type="button" className={`vf-btn ${t.state}`} title="Comparer vos codes de sécurité" onClick={() => openModal('verify', { userId })}>
+      <Ic n={t.state === 'changed' ? 'alert' : t.state === 'ok' ? 'shield' : 'lock'} /> {t.state === 'ok' ? 'Contact vérifié' : t.state === 'changed' ? 'À vérifier de nouveau' : 'Vérifier ce contact'}
     </button>
   );
 }

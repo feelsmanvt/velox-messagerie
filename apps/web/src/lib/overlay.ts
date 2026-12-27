@@ -10,7 +10,8 @@ export type Corner = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
 export type OverlayPrefs = { on: boolean; corner: Corner; size: 'small' | 'medium' | 'large'; talkingOnly: boolean };
 export const OVERLAY_SIZES = { small: 26, medium: 34, large: 44 };
 const KEY = 'velox-overlay';
-const DEF: OverlayPrefs = { on: false, corner: 'top-left', size: 'medium', talkingOnly: false };
+/** Activé de base ; le choix de la personne est gardé. */
+const DEF: OverlayPrefs = { on: true, corner: 'top-left', size: 'medium', talkingOnly: false };
 const read = (): OverlayPrefs => { try { return { ...DEF, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }; } catch { return DEF; } };
 export const useOverlay = create<OverlayPrefs & { /** Application trop ancienne pour cette fenêtre. */ old: boolean }>(() => ({ ...read(), old: false }));
 export function setOverlay(p: Partial<OverlayPrefs>) {
@@ -29,7 +30,8 @@ let sentAt = 0;
 function push() {
   const o = useOverlay.getState();
   const v = useVoice.getState();
-  if (!o.on || !v.channelId) {
+  // VELOX au premier plan : l'appel est déjà à l'écran.
+  if (!o.on || !v.channelId || document.hasFocus()) {
     if (shown) { shown = false; last = ''; void invoke('overlay_hide').catch(() => {}); }
     return;
   }
@@ -57,6 +59,8 @@ export function startOverlay() {
   started = true;
   useVoice.subscribe(push);
   useStore.subscribe((s, p) => s.voiceStates !== p.voiceStates && push());
+  window.addEventListener('focus', push);
+  window.addEventListener('blur', push);
   // Rappel régulier : la fenêtre s'efface seule si VELOX ne répond plus.
   window.setInterval(push, 3000);
 }

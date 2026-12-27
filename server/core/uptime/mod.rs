@@ -139,7 +139,9 @@ async fn probe(st: &AppState, id: &str) -> Result<Option<i32>, String> {
             }
             "media" => files(&st.cfg.media_dir).await.map_err(|e| e.to_string())?,
             "voice" => {
-                st.sfu.get().ok_or("relais vocal non démarré")?;
+                if !st.sfu.get().ok_or("relais vocal non démarré")?.probe().await {
+                    return Err("le relais vocal ne lit plus les paquets".to_string());
+                }
                 return Ok(false);
             }
             _ => return Err("service inconnu".to_string()),

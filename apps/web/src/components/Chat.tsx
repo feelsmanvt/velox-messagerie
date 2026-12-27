@@ -26,7 +26,8 @@ import { EmojiPicker, GifPicker, StickerPicker } from './Pickers';
 import { useDockHeight } from '../lib/keyboard';
 import { isGifSource } from '../lib/gifs';
 import { heldBy, sendAnyway } from '../lib/verify';
-import { HeldBanner, TrustLine, useTrustNotes } from './Verify';
+import { FollowButton } from './Allies';
+import { HeldBanner, useTrustNotes } from './Verify';
 import { MaskedBar } from './Masked';
 import { Avatar, Empty, fmtDuration, useNarrow, useOutsideClose } from './ui';
 import { VoicePlayer } from './VoicePlayer';
@@ -102,8 +103,9 @@ export default function ChatView({ channelId, side }: { channelId: number; /** D
         <div className="chat-title">
           <b onClick={() => other && openModal('profile', { userId: other.id })}>{title}</b>
           {isThread && <ThreadOrigin id={channelId} />}
+          {!isThread && serverChannel?.kind === 'announcement' && <FollowButton serverId={serverId!} channel={serverChannel} />}
           {serverChannel?.topic && <small>{serverChannel.topic}</small>}
-          {pc && (pc.e2ee ? <TrustLine userId={other?.id ?? null} /> : <small className="e2ee-line">Conversation avec un bot : non chiffrée</small>)}
+          {pc && !pc.e2ee && <small className="e2ee-line">Conversation avec un bot : non chiffrée</small>}
         </div>
         {isThread ? (
           <div className="chat-tools">
@@ -124,7 +126,6 @@ export default function ChatView({ channelId, side }: { channelId: number; /** D
             </>
           )}
           {translateButton}
-          {serverChannel?.kind === 'announcement' && serverChannel.followable && <button className="icon-btn" title="Suivre ce salon dans un autre serveur" aria-label="Suivre ce salon dans un autre serveur" onClick={() => openModal('follow', { serverId, channelId })}><Ic n="rss" /></button>}
           {gallery && asChat && <button className="icon-btn" title="Voir en galerie" aria-label="Voir en galerie" onClick={() => setAsChat(false)}><Ic n="gallery" /></button>}
           <button className={`icon-btn ${rp === 'threads' ? 'active' : ''}`} title="Discussions" onClick={() => togglePanel('threads')}><Ic n="thread" /></button>
           <button className={`icon-btn ${notifLevel === 'none' ? 'muted-bell' : ''}`} title="Notifications de cette conversation" onClick={() => openModal('notifPrefs', { kind: pc ? 'dm' : 'channel', id: channelId, serverId: serverId ?? null, name: pc ? title : '#' + (serverChannel?.name ?? '') })}><Ic n={notifLevel === 'none' ? 'bellOff' : 'bell'} /></button>
@@ -443,7 +444,7 @@ function Composer({ channelId, serverId, replyTo, clearReply, editing, clearEdit
   const [text, setText] = useState(() => sessionStorage.getItem('draft.' + channelId) ?? '');
   const [files, setFiles] = useState<OutFile[]>([]);
   const [retouch, setRetouch] = useState<OutFile | null>(null);
-  const formulas = useMemo(() => (text.includes('$$') ? formulasIn(text) : []), [text]);
+  const formulas = useMemo(() => (text.includes('$') ? formulasIn(text) : []), [text]);
   const canViewOnce = !serverId && channelInfo(channelId).e2ee;
   const [picker, setPicker] = useState<'emoji' | 'gif' | 'sticker' | null>(null);
   const [expiry, setExpiry] = useState<number | null>(null);

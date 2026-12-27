@@ -1,5 +1,8 @@
 import { closeMasked, isConcealed, isMasked, maskedCode, openMasked, unmaskChannel, withoutMasked } from '../lib/masked';
 import { isTeam, takeOpenPassword } from './Security';
+import { onTeam, PauseChatView, PauseEntries } from './PauseChats';
+import { activityName, askStop } from './Activities';
+import { useAct } from '../lib/callActivity';
 import { takePendingCard } from '../lib/card';
 import { joinBySlug, takePendingServer } from '../lib/join';
 import { createPortal } from 'react-dom';
@@ -240,6 +243,7 @@ export default function Shell() {
       <ChatView channelId={threadId ?? route.channelId} key={threadId ?? route.channelId} />
     </div>
   );
+  else if (route.view === 'home' && route.pause && onTeam()) main = <PauseChatView id={route.pause} key={route.pause} />;
   else if (route.view === 'home') main = <FriendsHome />;
   else main = <div className="center-msg">Chargement…</div>;
   return main;
@@ -248,7 +252,7 @@ export default function Shell() {
   const sidebar = useMemo(() => !s.hideSidebar && <Sidebar />, [me, route]);
   const rail = useMemo(() => <ServerRail />, [me, route]);
 
-  const chatOpen = (route.view === 'server' || route.view === 'home') && route.channelId;
+  const chatOpen = (route.view === 'server' || route.view === 'home') && (route.channelId || (route.view === 'home' && route.pause));
   chatOpenRef.current = !!chatOpen;
 
   return (
@@ -553,13 +557,12 @@ function HomeSidebar() {
   const me = useStore((s) => s.me);
   const presences = useStore((s) => s.presences);
   const maskedOpen = useStore((s) => s.maskedOpen);
-  const [filter, setFilter] = useState(maskedCode);
+  const [filter, setFilter] = useState('');
   const search = (v: string) => {
     setFilter(v);
-    if (S().maskedOpen && v !== maskedCode()) closeMasked();
-    else if (/^\d{6}$/.test(v)) void openMasked(v);
+    if (!S().maskedOpen && /^\d{6}$/.test(v)) void openMasked(v);
   };
-  useEffect(() => { if (!maskedOpen) setFilter((f) => (/^\d{6}$/.test(f) ? '' : f)); }, [maskedOpen]);
+  useEffect(() => setFilter(''), [maskedOpen]);
   const label = (c: any) => {
     if (c.kind === 'group') return c.name || c.members.filter((m: any) => m.id !== me?.id).map(displayName).join(', ') || 'Groupe vide';
     return displayName(c.members.find((m: any) => m.id !== me?.id) ?? c.members[0]);
@@ -568,7 +571,7 @@ function HomeSidebar() {
   const [dmMenu, setDmMenu] = useState<{ x: number; y: number; c: any } | null>(null);
   const hidden = st.hiddenDms ?? {};
   // Un MP fermé réapparaît dès qu'un nouveau message y arrive (ou s'il est ouvert).
-  const list = maskedOpen ? pcs.filter((c) => isMasked(c.id)) : withoutMasked(pcs).filter((c) => {
+  const list = maskedOpen ? pcs.filter((c) => isMasked(c.id) && label(c).toLowerCase().includes(filter.toLowerCase())) : withoutMasked(pcs).filter((c) => {
     const h = hidden[c.id];
     const isActive = route.view === 'home' && route.channelId === c.id;
     if (h !== undefined && (c.last_message_id ?? 0) <= h && !isActive && !filter) return false;
@@ -608,7 +611,7 @@ function HomeSidebar() {
       <div className="side-search">
         <input type="search" name="dm-filter" autoComplete="off" placeholder="Rechercher une conversation" value={filter} onChange={(e) => search(e.target.value)} />
       </div>
-      <button className={`side-link ${route.view === 'home' && !route.channelId ? 'active' : ''}`} onClick={() => navigate({ view: 'home' })}><Ic n="users" /> Amis</button>
+      <button className={`side-link ${route.view === 'home' && !route.channelId && !route.pause ? 'active' : ''}`} onClick={() => navigate({ view: 'home' })}><Ic n="users" /> Amis</button>
       <button className="side-link" onClick={() => openModal('bookmarks')}><Ic n="bookmark" /> Messages enregistrés</button>
       <button className="side-link" onClick={() => openModal('flames')}><Ic n="flame" /> Mes flammes</button>
       <button className="side-link" onClick={() => openModal('scheduled')}><Ic n="alarm" /> Messages programmés</button>
@@ -617,9 +620,10 @@ function HomeSidebar() {
       <button className="side-link" onClick={() => openModal('shop')}><Ic n="shop" /> Boutique</button>
       <div className="side-title">
         {maskedOpen ? 'Discussions masquées' : 'Messages privés'}
-        {maskedOpen ? <button className="icon-btn" title="Cacher de nouveau" aria-label="Cacher de nouveau" onClick={closeMasked}><Ic n="lock" /></button>
+        {maskedOpen ? <button className="small" onClick={closeMasked}><Ic n="lock" /> Fermer</button>
           : <button className="icon-btn" title="Nouveau groupe" onClick={() => openModal('newGroup')}><Ic n="plus" /></button>}
       </div>
+      {!maskedOpen && <PauseEntries />}
       {list.map((c) => {
         const other = c.kind === 'dm' ? c.members.find((m: any) => m.id !== me?.id) : null;
         const unread = c.last_message_id && c.last_message_id > (c.last_read_id ?? 0);
@@ -640,7 +644,8 @@ function HomeSidebar() {
           </button>
         );
       })}
-      {maskedOpen && <p className="hint pad">Elles se cachent de nouveau quand vous effacez le code ou quittez VELOX.</p>}
+      {maskedOpen && <p className="hint pad">Elles se cachent de nouveau quand vous les fermez ou quittez VELOX.</p>}
+      {!maskedOpen && !!st.maskedDms?.length && <button className="side-link masked-link" onClick={() => openModal('maskedOpen')}><Ic n="lock" /> Discussions masquées</button>}
       {!list.length && !maskedOpen && <p className="hint pad">Aucune conversation. Ouvrez le profil d'un membre pour lui écrire.</p>}
     </div>
   );
@@ -831,6 +836,7 @@ function ServerSidebar({ serverId }: { serverId: number }) {
 
 function VoiceStatus() {
   const v = useVoice();
+  const activity = useAct((s) => s.act?.kind);
   const channelName = useStore((s) => {
     if (!v.channelId) return '';
     for (const sp of Object.values(s.servers)) {
@@ -845,9 +851,10 @@ function VoiceStatus() {
     <BotAudioBar />
     <div className="voice-status">
       <button className="voice-status-open" title="Revenir à l'appel" onClick={() => { goToCall(); document.dispatchEvent(new CustomEvent('velox:close-nav')); }}>
-        <b className={`voice-conn ${v.conn}`}><ConnBadge withText={false} /> {v.conn === 'connected' ? 'Connecté en vocal' : v.conn === 'waiting' ? 'En vocal, en attente des autres' : v.conn === 'lost' ? 'Connexion perdue…' : 'Connexion…'}</b>
+        <b className={`voice-conn ${v.conn}`}><ConnBadge withText={false} /> {v.conn === 'connected' ? 'Connecté en vocal' : v.conn === 'waiting' ? 'En vocal, en attente des autres' : v.conn === 'lost' ? 'Connexion perdue…' : v.stuck ? "L'appel ne se connecte pas" : 'Connexion…'}</b>
         <small>{channelName}</small>
       </button>
+      {activity && <button className="icon-btn" data-stop-activity title={`Arrêter l'activité : ${activityName(activity)}`} aria-label={`Arrêter l'activité : ${activityName(activity)}`} onClick={() => void askStop()}><Ic n="shapes" /><Ic n="x" /></button>}
       <button className="icon-btn danger" title="Raccrocher" onClick={() => void leaveVoice()}><Ic n="hangup" /></button>
     </div>
     </>

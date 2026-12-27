@@ -14,6 +14,7 @@ import { plainPreview } from './markdown';
 import { settings } from './settings';
 import { consumeOpenParam, listenPushClicks } from './push';
 import { alive, initCallActivity, onAbsent, onActivity, onActOp, onAnnot } from './callActivity';
+import { loadPauseChats } from '../components/PauseChats';
 import { playNotify, startRinging, stopRinging } from './sounds';
 import { effectivePref } from './notifPrefs';
 import {
@@ -336,6 +337,7 @@ function handle(t: string, d: any) {
   switch (t) {
     case 'READY': {
       startWidgetSync();
+      void loadPauseChats();
       startNotifKeySync();
       retry = 0;
       setWsState('connecté');
@@ -374,8 +376,13 @@ function handle(t: string, d: any) {
     }
     case 'ACCOUNT_PAUSED':
       stopped = true;
-      setS({ paused: { reason: d.reason ?? '', until: d.until ?? null } });
+      setS({ paused: { reason: d.reason ?? '', until: d.until ?? null, contact: d.contact ?? null } });
       onLogout?.();
+      break;
+    case 'PAUSE_CHAT':
+      void loadPauseChats();
+      window.dispatchEvent(new CustomEvent('velox:pause-chat', { detail: d.id }));
+      if (d.message && (st.pauseChats.find((c: any) => c.id === d.id)?.taken_by?.id === st.me?.id)) playNotify();
       break;
     case 'ACCOUNT_PROTECTED':
       if (st.me) setS({ me: { ...st.me, login_protected: d.protected } as any });
@@ -571,7 +578,7 @@ function handle(t: string, d: any) {
       else if (d.kind === 'server_invite') { toast(`${d.data.username} vous invite sur « ${d.data.server_name} »`); playNotify(); }
       else if (d.kind === 'flame_proposal') { toast(`🔥 ${d.data.username} vous propose une flamme`); playNotify(); }
       else if (d.kind === 'flame_lost') toast('💀 Une flamme a été perdue…', 'error');
-      else if (d.kind === 'server_notice') { toast(String(d.data.text ?? '')); playNotify(); }
+      else if (d.kind === 'server_notice' || d.kind === 'pause_chat') { toast(String(d.data.text ?? '')); playNotify(); }
       else if (d.kind === 'identity') { toast(String(d.data.text ?? '')); playNotify(); }
       else if (d.kind === 'task_assigned') { toast(`Nouvelle tâche : ${d.data.title}`); playNotify(); }
       else if (d.kind === 'task_due') { toast(`À terminer ${d.data.today ? "aujourd'hui" : 'demain'} : ${d.data.title}`); playNotify(); }

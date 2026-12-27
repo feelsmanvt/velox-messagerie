@@ -61,6 +61,8 @@ pub struct Config {
     pub discord_cdn: String,
     /// Adresse de retour OAuth2, à déclarer sur le portail Discord (par défaut PUBLIC_URL/api/discord-import/oauth/callback).
     pub discord_redirect_uri: String,
+    /// Autorisations demandées pour lier un compte Discord (« Se connecter au compte » sur l'activité).
+    pub discord_link_scopes: String,
     /// VELOX Connect : clés privées RSA (PEM PKCS#8), séparées par des virgules. La première signe,
     /// les suivantes restent publiées pendant une rotation. Vide : VELOX Connect est désactivé.
     pub identity_keys: Vec<PathBuf>,
@@ -144,6 +146,7 @@ impl Config {
             discord_api: opt("DISCORD_API_BASE").unwrap_or_else(|| "https://discord.com/api/v10".into()),
             discord_client_secret: opt("DISCORD_IMPORT_CLIENT_SECRET"),
             discord_cdn: opt("DISCORD_CDN_BASE").unwrap_or_else(|| "https://cdn.discordapp.com".into()),
+            discord_link_scopes: opt("DISCORD_LINK_SCOPES").unwrap_or_else(|| "identify openid sdk.social_layer_presence".into()),
             discord_redirect_uri: opt("DISCORD_IMPORT_REDIRECT_URI").unwrap_or_else(|| {
                 format!("{}/api/discord-import/oauth/callback", opt("PUBLIC_URL").unwrap_or_else(|| "http://localhost:5173".into()).trim_end_matches('/'))
             }),

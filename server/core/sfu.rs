@@ -14,8 +14,9 @@
 
 use std::{
     collections::HashMap,
+    net::SocketAddr,
     sync::{
-        atomic::{AtomicBool, Ordering},
+        atomic::{AtomicBool, AtomicU64, Ordering},
         Arc, Weak,
     },
     time::Duration,
@@ -43,9 +44,60 @@ use webrtc::{
         track_local::{track_local_static_rtp::TrackLocalStaticRTP, TrackLocal, TrackLocalWriter},
         track_remote::TrackRemote,
     },
+    util::{Conn, Error as UtilError},
 };
 
+type UtilResult<T> = Result<T, UtilError>;
+
 use crate::{config::Config, notifications::event, state::AppState};
+
+/// Port UDP du relais. Sous Windows, un paquet envoyé à un participant qui vient de partir fait échouer la
+/// lecture suivante (erreur 10054) et la bibliothèque arrête alors tout le relais, pour tout le monde.
+/// Aucune erreur de lecture n'est donc transmise. `heard` compte les paquets reçus (voir `Sfu::probe`).
+struct RelaySocket(tokio::net::UdpSocket, Arc<AtomicU64>);
+
+#[async_trait::async_trait]
+impl Conn for RelaySocket {
+    async fn recv_from(&self, buf: &mut [u8]) -> UtilResult<(usize, SocketAddr)> {
+        loop {
+            match self.0.recv_from(buf).await {
+                Ok(r) => {
+                    self.1.fetch_add(1, Ordering::Relaxed);
+                    return Ok(r);
+                }
+                Err(e) if e.kind() == std::io::ErrorKind::ConnectionReset => {}
+                Err(e) => {
+                    tracing::warn!("relais vocal : lecture impossible, nouvel essai : {e}");
+                    tokio::time::sleep(Duration::from_millis(200)).await;
+                }
+            }
+        }
+    }
+    async fn connect(&self, addr: SocketAddr) -> UtilResult<()> {
+        Ok(self.0.connect(addr).await?)
+    }
+    async fn recv(&self, buf: &mut [u8]) -> UtilResult<usize> {
+        Ok(self.recv_from(buf).await?.0)
+    }
+    async fn send(&self, buf: &[u8]) -> UtilResult<usize> {
+        Ok(self.0.send(buf).await?)
+    }
+    async fn send_to(&self, buf: &[u8], target: SocketAddr) -> UtilResult<usize> {
+        Ok(self.0.send_to(buf, target).await?)
+    }
+    fn local_addr(&self) -> UtilResult<SocketAddr> {
+        Ok(self.0.local_addr()?)
+    }
+    fn remote_addr(&self) -> Option<SocketAddr> {
+        None
+    }
+    async fn close(&self) -> UtilResult<()> {
+        Ok(())
+    }
+    fn as_any(&self) -> &(dyn std::any::Any + Send + Sync) {
+        self
+    }
+}
 
 /// Piste redistribuée : flux reçu d'un participant, renvoyé à tous les autres.
 struct Forward {
@@ -85,6 +137,8 @@ struct Room {
 }
 
 pub struct Sfu {
+    port: u16,
+    heard: Arc<AtomicU64>,
     api: API,
     rooms: Mutex<HashMap<i64, Arc<Room>>>,
 }
@@ -100,14 +154,33 @@ impl Sfu {
         let registry = register_default_interceptors(Registry::new(), &mut media)?;
 
         let socket = tokio::net::UdpSocket::bind(("0.0.0.0", cfg.sfu_udp_port)).await?;
+        let heard = Arc::new(AtomicU64::new(0));
         let mut se = SettingEngine::default();
-        se.set_udp_network(UDPNetwork::Muxed(UDPMuxDefault::new(UDPMuxParams::new(socket))));
+        se.set_udp_network(UDPNetwork::Muxed(UDPMuxDefault::new(UDPMuxParams::new(RelaySocket(socket, heard.clone())))));
         if let Some(ip) = &cfg.sfu_public_ip {
             se.set_nat_1to1_ips(vec![ip.clone()], RTCIceCandidateType::Host);
         }
         let api = APIBuilder::new().with_media_engine(media).with_interceptor_registry(registry).with_setting_engine(se).build();
         tracing::info!("SFU actif sur le port UDP {}", cfg.sfu_udp_port);
-        Ok(Arc::new(Self { api, rooms: Mutex::new(HashMap::new()) }))
+        if cfg.sfu_public_ip.is_none() {
+            tracing::warn!("SFU_PUBLIC_IP absent : le relais vocal n'annonce que des adresses locales, injoignables depuis Internet");
+        }
+        Ok(Arc::new(Self { port: cfg.sfu_udp_port, heard, api, rooms: Mutex::new(HashMap::new()) }))
+    }
+
+    /// Le relais lit-il encore les paquets ? On lui en envoie un depuis cette machine.
+    /// Ne dit pas si le port est ouvert depuis Internet.
+    pub async fn probe(&self) -> bool {
+        let before = self.heard.load(Ordering::Relaxed);
+        let Ok(s) = tokio::net::UdpSocket::bind(("127.0.0.1", 0)).await else { return false };
+        for _ in 0..10 {
+            let _ = s.send_to(b"velox", ("127.0.0.1", self.port)).await;
+            tokio::time::sleep(Duration::from_millis(100)).await;
+            if self.heard.load(Ordering::Relaxed) != before {
+                return true;
+            }
+        }
+        false
     }
 
     /// Ce participant est-il relié au SFU dans ce salon ?

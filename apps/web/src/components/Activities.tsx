@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ACTIVITIES, act, addFile, addLink, sendChat, startActivity, stopActivity, trackImage, useAct, type ActKind, type Track } from '../lib/callActivity';
 import { useDests } from '../lib/dests';
+import { uiConfirm } from '../lib/dialog';
 import { sendMessage } from '../lib/send';
 import { closeModal, displayName, EMPTY_ARR, getUser, openModal, S, toast, useStore } from '../lib/store';
 import { useVoice } from '../lib/voice';
@@ -15,9 +16,28 @@ const meId = () => S().me?.id ?? 0;
 const list = (ids: number[]) => ids.map(nameOf).join(', ').replace(/, ([^,]*)$/, ' et $1');
 const kindOf = (k: ActKind) => ACTIVITIES.find((a) => a.kind === k)!;
 
+/** Arrête l'activité ; demande d'abord si d'autres personnes sont dans l'appel. */
+export async function askStop() {
+  const a = useAct.getState().act;
+  if (!a) return;
+  const others = (S().voiceStates[a.channel_id] ?? []).some((p) => p.user_id !== meId());
+  if (others && !(await uiConfirm(`Arrêter « ${kindOf(a.kind).label} » pour tout le monde ?`))) return;
+  stopActivity();
+}
+export const activityName = (k: ActKind) => kindOf(k).label;
+
 export function ActivityMenu({ onClose }: { onClose: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   useOutsideClose(ref, true, onClose);
+  const running = useAct((s) => s.act?.kind);
+  const people = useAct((s) => s.people);
+  if (running) return (
+    <div className="menu-act running" ref={ref} role="dialog" aria-label="Activité en cours">
+      <b>Activité en cours : {kindOf(running).label}</b>
+      <button onClick={() => { onClose(); useAct.setState({ people: !people }); }}><Ic n={people ? kindOf(running).icon : 'users'} /> {people ? "Afficher l'activité" : 'Afficher les personnes'}</button>
+      <button className="danger" onClick={() => { onClose(); void askStop(); }}><Ic n="stop" /> Arrêter l'activité</button>
+    </div>
+  );
   return (
     <div className="menu-act" ref={ref} role="dialog" aria-label="Lancer une activité">
       <b>Lancer une activité</b>
@@ -46,7 +66,7 @@ function Head({ kind, extra }: { kind: ActKind; extra?: ReactNode }) {
   return (
     <div className="act-head">
       <Ic n={k.icon} /><b>{k.label}</b><span className="sp" />{extra}
-      <button className="small" onClick={stopActivity}>Arrêter</button>
+      <button className="small danger" onClick={() => void askStop()}><Ic n="stop" /> Arrêter</button>
     </div>
   );
 }

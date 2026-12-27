@@ -44,6 +44,8 @@ type VoiceUI = {
   /** État de la connexion à l'appel, affiché par une petite icône :
    *  connecting = en cours, connected = relié aux autres, waiting = seul dans l'appel, lost = coupé (reconnexion). */
   conn: 'connecting' | 'connected' | 'waiting' | 'lost';
+  /** La connexion n'aboutit pas depuis plus de 15 secondes. */
+  stuck: boolean;
   /** Caméra demandée, en cours de démarrage (le bouton réagit tout de suite). */
   camPending: boolean;
   /** Caméra utilisée : avant (user, image en miroir) ou arrière (environment). */
@@ -76,6 +78,7 @@ export const useVoice = create<VoiceUI>(() => ({
   speaking: {},
   rev: 0,
   conn: 'connecting',
+  stuck: false,
   camPending: false,
   facing: 'user',
   camCount: 0,
@@ -279,6 +282,9 @@ function signal(to: number, data: any) {
 
 let joined = false;
 let connTimer: number | undefined;
+/** Début de la tentative en cours, pour ne pas laisser « Connexion… » tourner sans fin. */
+let tryingSince = 0;
+const STUCK_AFTER = 15_000;
 
 function computeConn(): VoiceUI['conn'] {
   if (!gatewayOpen()) return 'lost';
@@ -295,7 +301,9 @@ function updateConn() {
   const v = useVoice.getState();
   if (!v.channelId) return;
   const c = computeConn();
-  if (c !== v.conn) useVoice.setState({ conn: c });
+  tryingSince = c === 'connecting' ? tryingSince || Date.now() : 0;
+  const stuck = !!tryingSince && Date.now() - tryingSince > STUCK_AFTER;
+  if (c !== v.conn || stuck !== v.stuck) useVoice.setState({ conn: c, stuck });
 }
 
 function startConnWatch() {
@@ -368,6 +376,9 @@ export function onVoiceJoined(d: { channel_id: number; participants: { user_id: 
   queueMicrotask(updateConn);
   if (mode === 'sfu') {
     // Une seule connexion : le client publie ses pistes, le serveur relaie celles des autres.
+    // Le serveur vient d'en créer une neuve : celle d'avant une coupure ne pourrait plus aboutir.
+    closePeer(SFU);
+    sfuStreams.clear();
     makePeer(SFU);
     return;
   }
@@ -396,7 +407,7 @@ export async function joinVoice(channelId: number, withVideo = false) {
   await leaveVoice();
   // L'écran d'appel s'ouvre tout de suite (icône « connexion… ») ; le micro s'ouvre pendant ce temps.
   joined = false;
-  useVoice.setState({ channelId, localStream: null, muted: false, deafened: false, video: false, screen: false, conn: 'connecting' });
+  useVoice.setState({ channelId, localStream: null, muted: false, deafened: false, video: false, screen: false, conn: 'connecting', stuck: false });
   startConnWatch();
   let localStream: MediaStream;
   // Android : passer en mode « communication » AVANT d'ouvrir le micro. Changer de mode audio
@@ -453,10 +464,19 @@ async function openMic(): Promise<MediaStream> {
   return m.stream;
 }
 
+/** Nouvel essai demandé par la personne. */
+export async function retryVoice() {
+  const id = useVoice.getState().channelId;
+  if (!id) return;
+  await leaveVoice();
+  await joinVoice(id);
+}
+
 export async function leaveVoice() {
   const v = useVoice.getState();
   if (!v.channelId) return;
   joined = false;
+  tryingSince = 0;
   clearInterval(connTimer);
   gatewaySend('VOICE_LEAVE', {});
   peers.forEach((_, id) => closePeer(id));

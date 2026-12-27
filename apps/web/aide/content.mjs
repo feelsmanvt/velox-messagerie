@@ -297,7 +297,7 @@ ${note('Un rôle qui donne des permissions de modération, ou placé au-dessus d
   <tr><td><code>**gras**</code> · <code>*italique*</code> · <code>__souligné__</code> · <code>~~barré~~</code></td><td>Mise en forme du texte</td></tr>
   <tr><td><code>&#96;code&#96;</code> · <code>||spoiler||</code> · <code>&gt; citation</code></td><td>Code, texte caché à révéler, citation</td></tr>
   <tr><td><code>&#96;&#96;&#96;js</code> puis votre code, puis <code>&#96;&#96;&#96;</code></td><td>Bloc de code en couleurs, avec un bouton <b>Copier</b>. Remplacez <code>js</code> par votre langage (<code>python</code>, <code>rust</code>, <code>css</code>…)</td></tr>
-  <tr><td><code>$$x = \\frac{a}{b}$$</code></td><td>Formule mathématique, dans une phrase ou seule sur sa ligne. Un aperçu s’affiche avant l’envoi</td></tr>
+  <tr><td><code>$$x = \\frac{a}{b}$$</code></td><td>Formule mathématique, dans une phrase ou seule sur sa ligne. <code>$x$</code> marche aussi dans une phrase, sans espace contre les signes. Un aperçu s’affiche avant l’envoi</td></tr>
   <tr><td><code>@pseudo</code> · <code>@rôle</code> · <code>@everyone</code></td><td>Mentionne une personne, tous les membres d’un rôle, ou tout le serveur (si vous en avez le droit)</td></tr>
   <tr><td><code>/</code></td><td>Ouvre la liste des <a href="/aide/a/commandes.html">commandes</a></td></tr>
 </table>
@@ -959,7 +959,7 @@ ${fig('mp-chiffre', 'Une conversation privée : la mention « Chiffré de bout e
 <p>En haut d’une conversation à deux, cliquez sur <b>Chiffré de bout en bout</b>. Comparez le code de 60 chiffres avec celui affiché chez votre contact, en personne ou pendant un appel, puis choisissez <b>Les codes sont identiques</b>. Sur téléphone, scannez son QR code : la vérification est automatique. S’ils sont identiques, personne ne lit vos messages à votre place.</p>
 <p>Si le code d’un contact vérifié change, votre prochain message attend votre accord. C’est normal après une réinitialisation de son compte ; vérifiez-le de nouveau avant d’écrire quelque chose de sensible.</p>
 <h2>Masquer une conversation</h2>
-<p>Clic droit sur la conversation (ou appui long), puis <b>Masquer la conversation</b>. Choisissez un code de 6 chiffres : le même sert pour toutes. La conversation quitte la liste et la recherche, et ses notifications disent seulement « Nouveau message ». Pour la retrouver, tapez ce code dans <b>Rechercher une conversation</b>. Elle se cache de nouveau quand vous effacez le code ou quittez VELOX. Code oublié ? Votre mot de passe permet d’en choisir un autre.</p>
+<p>Clic droit sur la conversation (ou appui long), puis <b>Masquer la conversation</b>. Choisissez un code de 6 chiffres : le même sert pour toutes. La conversation quitte la liste et la recherche, et ses notifications disent seulement « Nouveau message ». Pour la retrouver, cliquez sur <b>Discussions masquées</b>, en bas de vos messages privés, et tapez ce code. Elle se cache de nouveau quand vous cliquez sur <b>Fermer</b> ou quittez VELOX. Code oublié ? Votre mot de passe permet d’en choisir un autre.</p>
 <p>Masquer cache la conversation sur vos écrans, ce n’est pas un chiffrement de plus.</p>
 ${note('Conséquence du chiffrement : si vous perdez votre mot de passe, l’historique de vos messages privés ne peut pas être récupéré. La modération ne peut pas non plus lire un message privé signalé.', true)}`,
   },
@@ -1079,7 +1079,7 @@ ${fig('2fa', 'Activation de la 2FA : QR code à scanner puis code à 6 chiffres 
   {
     slug: 'appareils-connexions', cat: 'securite', title: 'Mot de passe, appareils et historique des connexions',
     summary: 'Changer de mot de passe, voir les appareils connectés, les déconnecter et vérifier les connexions récentes.',
-    keywords: ['mot de passe', 'appareils', 'sessions', 'déconnecter', 'historique', 'connexion', 'piratage', 'compromis', 'alerte', 'ce n’est pas moi', 'volé', 'fuite', 'pause'],
+    keywords: ['mot de passe', 'appareils', 'sessions', 'déconnecter', 'historique', 'connexion', 'piratage', 'compromis', 'alerte', 'ce n’est pas moi', 'discord', 'lier', 'volé', 'fuite', 'pause'],
     related: ['double-authentification', 'confidentialite-donnees'],
     body: `
 <h2>Changer de mot de passe</h2>
@@ -1092,8 +1092,11 @@ ${fig('2fa', 'Activation de la 2FA : QR code à scanner puis code à 6 chiffres 
 <p>Quand votre compte s’ouvre sur un appareil inconnu, vous recevez une notification et un mail. Si c’était vous, vous n’avez rien à faire. Sinon, choisissez <b>Ce n’est pas moi</b> et confirmez : cet appareil est déconnecté, et chaque connexion demande un code reçu par mail jusqu’à ce que vous changiez de mot de passe.</p>
 <h2>Mot de passe déjà volé</h2>
 <p>À l’inscription et au changement de mot de passe, VELOX vous prévient si le mot de passe choisi figure dans une fuite connue d’un autre site (liste publique Have I Been Pwned). Votre mot de passe n’est jamais envoyé : seulement 5 caractères d’une empreinte. Vous pouvez continuer, mais un autre serait plus sûr.</p>
+<h2>Lier son compte Discord</h2>
+<p>Sur Discord, l’activité VELOX peut proposer <b>Se connecter au compte</b>. Vous pouvez aussi ouvrir <b>Paramètres → Confidentialité → Compte Discord → Lier</b>. VELOX garde seulement votre identifiant et votre pseudo Discord, et ne les affiche pas sur votre profil. <b>Délier</b> les efface.</p>
 <h2>Compte en pause</h2>
 <p>L’équipe VELOX peut mettre un compte en pause. La page de connexion affiche alors la raison et la date de retour. Vos messages, vos amis et vos serveurs sont gardés.</p>
+<p>Vous pouvez écrire à l’équipe depuis cette même page. Une personne prend votre demande en charge et vous répond là. Cette discussion n’est pas chiffrée de bout en bout et elle est effacée 30 jours après sa fin.</p>
 ${note('Une connexion que vous ne reconnaissez pas ? Changez immédiatement votre mot de passe, déconnectez les autres appareils et activez la <a href="/aide/a/double-authentification.html">double authentification</a>.', true)}`,
   },
   {
@@ -1746,13 +1749,15 @@ ${note('Personne ne peut accepter sa propre candidature, ni donner un rôle plac
 </ul>`,
   },
   {
-    slug: 'salon-compteur', cat: 'serveurs-salons', title: 'Le salon compteur',
+    slug: 'salon-compteur', cat: 'serveurs-salons', title: 'Les bots Compteurs et Comptage',
     summary: 'Afficher un nombre en direct dans la liste des salons.',
-    keywords: ['compteur', 'membres', 'en ligne', 'boosts', 'nombre'],
+    keywords: ['compteur', 'comptage', 'compter', 'bot', 'membres', 'en ligne', 'boosts', 'nombre'],
     related: ['creer-des-salons', 'statistiques-serveur'],
     body: `
-<p>En créant un salon, choisissez <b>Compteur</b>, puis ce qu’il compte : membres, membres en ligne, boosts, membres d’un rôle ou flamme du serveur. Vous pouvez changer le texte autour du nombre.</p>
-<p>Un compteur ne s’ouvre pas et personne ne peut y écrire. Il se met à jour toutes les 5 minutes environ. Un serveur peut en avoir 10.</p>`,
+<p>Ouvrez <b>Paramètres du serveur → Bots → Compteurs</b>, activez le bot, puis cliquez sur <b>Ajouter un compteur</b>. Choisissez ce qu’il compte : membres, membres en ligne, boosts, membres d’un rôle ou flamme du serveur. Vous pouvez changer le texte autour du nombre.</p>
+<p>Un compteur ne s’ouvre pas et personne ne peut y écrire. Il se met à jour toutes les 5 minutes environ. Un serveur peut en avoir 10. Si vous coupez le bot, les compteurs disparaissent de la liste et reviennent quand vous le rallumez.</p>
+<h2>Compter ensemble</h2>
+<p>Le bot <b>Comptage</b>, au même endroit, sert à autre chose : dans le salon choisi, les membres écrivent 1, 2, 3… un nombre par message. En cas d’erreur, le compte repart à 1, ou bien le message est refusé, selon le réglage. La même personne ne peut pas compter deux fois de suite, sauf si vous l’autorisez.</p>`,
   },
   {
     slug: 'suivre-annonces', cat: 'serveurs-salons', title: 'Suivre un salon d’annonces et s’allier',
@@ -1762,10 +1767,10 @@ ${note('Personne ne peut accepter sa propre candidature, ni donner un rôle plac
     body: `
 <h2>Suivre un salon d’annonces</h2>
 ${steps(
-  'Ouvrez le salon d’annonces d’un serveur dont vous êtes membre et cliquez sur {{i:rss}} <b>Suivre ce salon</b>, en haut.',
+  'Ouvrez le salon d’annonces d’un serveur dont vous êtes membre et cliquez sur {{i:rss}} <b>Suivre</b>, à droite de son nom.',
   'Choisissez votre serveur et le salon qui recevra les annonces.',
 )}
-<p>Il faut pouvoir gérer ce salon. Le bouton n’apparaît que si l’autre serveur a autorisé le suivi dans les réglages de son salon. Son équipe voit qui la suit et peut retirer un serveur.</p>
+<p>Il faut pouvoir gérer ce salon. L’autre serveur doit avoir autorisé le suivi. Dans votre propre serveur, le même bouton vous propose de l’autoriser. Son équipe voit qui la suit et peut retirer un serveur.</p>
 <h2>Serveurs alliés</h2>
 <p>Dans <b>Paramètres du serveur → Alliés</b>, choisissez votre <b>canal des alliés</b>, puis proposez une alliance. Elle commence quand l’autre serveur accepte. Ensuite, les annonces de chaque serveur arrivent dans le canal des alliés de l’autre. L’un ou l’autre peut arrêter à tout moment.</p>
 <ul>
@@ -1785,7 +1790,7 @@ export const ANNONCES = [
   <li><b><a href="/aide/a/page-publique.html">Page publique</a></b> : présentez votre serveur à une adresse simple, lisible sans compte, et retrouvez les autres dans la <a href="/server">vitrine</a>.</li>
   <li><b><a href="/aide/a/candidatures.html">Candidatures</a></b> : un formulaire pour entrer ou pour obtenir un rôle.</li>
   <li><b><a href="/aide/a/salon-galerie.html">Salon galerie</a></b> : photos et vidéos en mosaïque.</li>
-  <li><b><a href="/aide/a/salon-compteur.html">Salon compteur</a></b> : membres, boosts ou flamme affichés dans la liste des salons.</li>
+  <li><b><a href="/aide/a/salon-compteur.html">Bots Compteurs et Comptage</a></b> : membres, boosts ou flamme affichés dans la liste des salons, et un salon où l’on compte ensemble.</li>
   <li><b><a href="/aide/a/roles-temporaires-automatiques.html">Rôles pour une durée et rôles automatiques</a></b> : retirés à la date choisie, ou donnés selon l’ancienneté et les jours actifs.</li>
   <li><b><a href="/aide/a/suivre-annonces.html">Annonces suivies et serveurs alliés</a></b> : recevez les annonces d’autres serveurs dans vos salons.</li>
 </ul>`,
@@ -1798,7 +1803,7 @@ export const ANNONCES = [
   <li><b><a href="/aide/a/activites-en-appel.html">Écran annoté</a></b> : la personne qui partage choisit qui peut dessiner dessus.</li>
   <li><b><a href="/aide/a/salon-absence.html">Salon d’absence</a></b> : les personnes inactives en vocal y sont déplacées, micro coupé.</li>
   <li><b><a href="/aide/a/sons-par-personne.html">Sons par personne</a></b> : une sonnerie et un son de message différents selon la personne.</li>
-  <li><b>Affichage en jeu</b> sur PC, avec la prochaine version de l’application Windows : qui parle, affiché par-dessus votre jeu.</li>
+  <li><b>Affichage en jeu</b> sur PC, avec la prochaine version de l’application Windows : qui parle, affiché par-dessus votre jeu. Activé de base : pour le couper, ouvrez les options pendant l’appel.</li>
 </ul>`,
   },
   {

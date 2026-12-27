@@ -6,6 +6,7 @@ import { uiConfirm } from '../lib/dialog';
 import { usePwned } from '../lib/pwned';
 import { openModal, S, setS, toast, useStore } from '../lib/store';
 import { Ic } from './Icon';
+import { PausedContact } from './PauseChats';
 import { Avatar, Empty, Modal, Spinner, Toggle } from './ui';
 
 export const isSecurityPage = () => location.pathname.replace(/\/$/, '') === '/securite';
@@ -132,7 +133,7 @@ export function PausedPage() {
           {p.reason && <><dt>Raison</dt><dd>{p.reason}</dd></>}
           <dt>Retour automatique</dt><dd>{p.until ? fmt(p.until) : 'Sans date pour le moment'}</dd>
         </dl>
-        <a className="btn big" href={contact ? `mailto:${contact}` : 'https://chat.velox-panel.org/aide/'} target="_blank" rel="noreferrer">Contacter l'équipe</a>
+        {p.contact ? <PausedContact token={p.contact} /> : <a className="btn big" href={contact ? `mailto:${contact}` : 'https://chat.velox-panel.org/aide/'} target="_blank" rel="noreferrer">Contacter l'équipe</a>}
         <button className="link" onClick={() => setS({ paused: null })}>Se connecter avec un autre compte</button>
       </main>
     </div>

@@ -689,7 +689,8 @@ pub async fn server_payload(st: &AppState, server_id: i64, user_id: i64) -> ApiR
         'overwrites', CASE WHEN $4 THEN (SELECT coalesce(jsonb_agg(jsonb_build_object('kind', o.kind, 'target_id', o.target_id, 'allow', o.allow, 'deny', o.deny)), '[]')
                                          FROM channel_overwrites o WHERE o.channel_id = c.id) END,
         'last_message_id', (SELECT max(id) FROM messages WHERE channel_id = c.id)) ORDER BY c.position, c.id)
-        FROM channels c WHERE server_id = $1 AND kind <> 'thread' AND (NOT c.is_ticket OR c.ticket_owner = $2 OR $3)
+        FROM channels c WHERE server_id = $1 AND kind <> 'thread'
+          AND (kind <> 'counter' OR EXISTS(SELECT 1 FROM server_bots b WHERE b.server_id = $1 AND b.bot = 'counters' AND b.enabled)) AND (NOT c.is_ticket OR c.ticket_owner = $2 OR $3)
           AND ($5 = 1073741823 OR NOT EXISTS(SELECT 1 FROM server_members m WHERE m.server_id = $1 AND m.user_id = $2 AND m.onboarding = 'required'))
           AND (NOT EXISTS(SELECT 1 FROM channel_overwrites o WHERE o.channel_id = c.id) OR channel_perms(c.server_id, c.id, $2) & 1 <> 0)")
         .bind(server_id).bind(user_id).bind(crate::bots::ticket_staff(st, server_id, user_id).await?).bind(perms & (perm::MANAGE_ROLES | perm::MANAGE_CHANNELS) != 0).bind(perms)

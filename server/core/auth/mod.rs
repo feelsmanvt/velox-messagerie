@@ -3,6 +3,7 @@
 
 mod guard;
 pub mod passkeys;
+pub mod pause_chat;
 
 use std::{net::SocketAddr, time::Instant};
 
@@ -54,6 +55,7 @@ pub fn routes() -> Router<AppState> {
         .route("/me/email/2fa", post(email_2fa_toggle))
         .merge(passkeys::routes())
         .merge(guard::routes())
+        .merge(pause_chat::routes())
 }
 
 // ------------------------------------------------------------------ Extracteur d'utilisateur authentifié
@@ -117,7 +119,7 @@ pub async fn authenticate_token(st: &AppState, token: &str) -> ApiResult<AuthUse
         }
     }
     if let Some(until) = paused {
-        return Err(guard::paused_error(until, pause_reason));
+        return Err(guard::paused_error(until, pause_reason, None));
     }
     let _ = sqlx::query("UPDATE sessions SET last_seen = now() WHERE id = $1 AND last_seen < now() - interval '1 minute'")
         .bind(sid)
@@ -540,7 +542,8 @@ async fn login(
     };
     let _ = hash;
     st.login_guard.success(&key);
-    guard::check_paused(&st, user_id).await?;
+    // Compte en pause : refusé à l'ouverture de la session (create_session), donc après la double authentification,
+    // car la réponse contient de quoi écrire à l'équipe au nom de ce compte.
 
     // Adresse e-mail pas encore confirmée (comptes créés avec la vérification) : on la confirme d'abord.
     let (verify_pending, email_2fa): (bool, bool) = sqlx::query_as(

@@ -146,9 +146,14 @@ export function toMathML(src: string, block = false): string | null {
   }
 }
 
-/** Formules `$$…$$` d'un texte, hors code, pour l'aperçu avant l'envoi. */
+/** Code en ligne (laissé tel quel), `$$…$$` ou `$…$` sans espace contre les signes : « 5 $ et 10 $ » reste du texte. */
+export const FORMULA = /`[^`\n]+`|\$\$([^$]{1,1000}?)\$\$|\$([^\s$](?:[^$\n]{0,198}[^\s$])?)\$(?![\w$])/g;
+/** Le premier $ n'est pas collé à un mot ni précédé d'un prix (« 10$/mois et 20$/an », « 10 $, 20$ »). */
+export const loneDollar = (text: string, at: number) => !/(?:[\w$]|\d\s)$/.test(text.slice(Math.max(0, at - 2), at));
+
+/** Formules `$$…$$` et `$…$` d'un texte, hors code, pour l'aperçu avant l'envoi. */
 export function formulasIn(text: string): string[] {
   const out: string[] = [];
-  text.replace(/```[\s\S]*?```|`[^`\n]+`|\$\$([^$]{1,1000}?)\$\$/g, (all, f) => { if (f?.trim()) out.push(f); return all; });
+  text.replace(/```[\s\S]*?```/g, '').replace(FORMULA, (all, long, short, at: number, whole: string) => { const f = long ?? (loneDollar(whole, at) ? short : ''); if (f?.trim()) out.push(f); return all; });
   return out.slice(0, 5);
 }

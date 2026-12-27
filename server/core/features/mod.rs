@@ -80,5 +80,6 @@ pub async fn slow_tick(st: &AppState) {
     crate::voice::absence::sweep(st).await;
     crate::servers::timed_roles::tick(st).await;
     crate::servers::counters::tick(st).await;
+    crate::auth::pause_chat::tick(st).await;
     let _ = crate::auth::purge_unverified(st, None, 24 * 60).await;
 }

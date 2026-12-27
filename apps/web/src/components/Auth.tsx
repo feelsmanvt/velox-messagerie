@@ -269,7 +269,7 @@ export default function Auth({ onAuthed, onPick }: { onAuthed: () => void; onPic
         {mode === 'login' && passkeysSupported() && (
           <>
             <div className="auth-or"><span>ou</span></div>
-            <button type="button" className="big" disabled={busy} onClick={() => void passkey()}><Ic n="fingerprint" /> Empreinte, visage ou code de l'appareil</button>
+            <button type="button" className="big passkey-btn" disabled={busy} onClick={() => void passkey()}><Ic n="fingerprint" /> Empreinte, visage ou code de l'appareil</button>
           </>
         )}
       </form>

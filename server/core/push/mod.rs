@@ -172,6 +172,7 @@ pub fn notification_payload(kind: &str, d: &Value) -> Value {
         "task_due" => ("Tâche à terminer".to_string(), format!("« {} » est à rendre {}", s("title"), if d["today"] == true { "aujourd'hui" } else { "demain" })),
         "warn" => (format!("⚠️ Avertissement : {}", s("server_name")), s("reason")),
         "server_notice" => (s("server_name"), s("text")),
+        "pause_chat" => ("Compte en pause".to_string(), s("text")),
         "identity" => ("VELOX Connect".to_string(), s("text")),
         "new_login" => ("Nouvelle connexion à votre compte".to_string(), format!("{}, {}. Si c'était vous, vous n'avez rien à faire.", s("device"), s("place"))),
         "gift" => ("🎁 Cadeau de l'équipe VELOX".to_string(), format!("Vous avez reçu : {}", s("name"))),

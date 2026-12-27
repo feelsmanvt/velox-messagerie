@@ -46,6 +46,7 @@ hmac = "0.12"
 sha1 = "0.10"
 # Relais média (SFU) des salons vocaux
 webrtc = "0.14"
+async-trait = "0.1"
 bytes = "1"
 ammonia = "4.2.6"
 # Signature RS256 de VELOX Connect (déjà présent par rustls)

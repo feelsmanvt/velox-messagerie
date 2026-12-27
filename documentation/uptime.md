@@ -7,7 +7,7 @@
    - `ws` : ouverture d'une connexion WebSocket sur `/api/ws`.
    - `db` : `SELECT 1`.
    - `media` : écriture, lecture puis suppression d'un petit fichier dans le dossier des médias.
-   - `voice` : le relais vocal est démarré (caché si `SFU_ENABLED=false`). La qualité des appels n'est pas mesurée.
+   - `voice` : le relais vocal lit bien les paquets reçus sur son port (il s'en envoie un à lui-même ; caché si `SFU_ENABLED=false`). Ce test reste dans la machine : il ne dit pas si le port UDP est ouvert depuis Internet, ni si `SFU_PUBLIC_IP` est juste.
 3. **Règles**
    - Un échec est revérifié 3 secondes plus tard avant d'être compté.
    - Maintenance activée dans l'administration : affichée en bleu, jamais comptée comme une panne.

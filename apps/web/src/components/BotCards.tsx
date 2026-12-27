@@ -5,7 +5,7 @@ import { api, mediaUrl } from '../lib/api';
 import { uiConfirm } from '../lib/dialog';
 import { renderMarkdown } from '../lib/markdown';
 import { openChannel } from '../lib/open';
-import { closeModal, displayName, openModal, toast } from '../lib/store';
+import { closeModal, displayName, openModal, refreshServer, toast, useStore } from '../lib/store';
 import { Ic } from './Icon';
 import { EmojiPicker } from './Pickers';
 import { SpoilerImage } from './Spoiler';
@@ -137,6 +137,60 @@ export function HonorSettings({ state, channels, onSave }: CardProps) {
 }
 
 const Emoji = ({ e }: { e: string }) => (e.startsWith('<:') ? <span dangerouslySetInnerHTML={{ __html: renderMarkdown(e) }} /> : <>{e}</>);
+
+export function CountersCard({ serverId, state, onSave }: { serverId: number; state: BotState; onSave: (s: BotState) => Promise<void> | void }) {
+  const channels = useStore((s) => s.servers[serverId]?.channels);
+  const list = (channels ?? []).filter((c: any) => c.kind === 'counter');
+  return (
+    <section className="bot-card" data-bot="counters">
+      <header><Ic n="chart" /><div><b>Compteurs</b><small>Affiche des nombres en haut de la liste des salons : membres, personnes en ligne, boosts…</small></div>
+        <Toggle checked={state.enabled} onChange={async (v) => { await onSave({ ...state, enabled: v }); await refreshServer(serverId); }} label="" /></header>
+      {state.enabled && (
+        <div className="bot-body">
+          {list.map((c: any) => (
+            <div key={c.id} className="counter-line"><span>{c.name}</span><button className="small" onClick={() => openModal('counter', { serverId, channel: c })}>Modifier</button></div>
+          ))}
+          <div><button onClick={() => openModal('counter', { serverId })}><Ic n="plus" /> Ajouter un compteur</button></div>
+          <small className="muted">Si vous coupez le bot, les compteurs disparaissent de la liste et reviennent quand vous le rallumez.</small>
+        </div>
+      )}
+    </section>
+  );
+}
+
+export function CountingCard({ serverId, state, channels, onSave }: { serverId: number; state: BotState & { state?: { count: number; best: number } }; channels: any[]; onSave: (s: BotState) => Promise<void> | void }) {
+  const c = state.config ?? {};
+  const set = (patch: any) => onSave({ ...state, config: { ...c, ...patch } });
+  const [now, setNow] = useState(state.state ?? { count: 0, best: 0 });
+  const reset = async () => {
+    if (!(await uiConfirm('Recommencer le compte à 1 ?'))) return;
+    try { setNow(await api(`/servers/${serverId}/counting/reset`, { body: {} })); toast('Le compte recommence à 1'); } catch (e: any) { toast(e.message, 'error'); }
+  };
+  return (
+    <section className="bot-card" data-bot="counting">
+      <header><Ic n="hash" /><div><b>Comptage</b><small>Les membres comptent ensemble dans un salon : 1, 2, 3… un nombre par message.</small></div>
+        <Toggle checked={state.enabled} onChange={(v) => void onSave({ ...state, enabled: v })} label="" /></header>
+      {state.enabled && (
+        <div className="bot-body">
+          <label>Salon du comptage
+            <select value={c.channel_id ?? ''} onChange={(e) => { setNow({ ...now, count: 0 }); void set({ channel_id: e.target.value ? Number(e.target.value) : null }); }}>
+              <option value="">Choisir un salon…</option>
+              {channels.filter((x: any) => x.kind === 'text' && !x.gallery).map((x: any) => <option key={x.id} value={x.id}>#{x.name}</option>)}
+            </select>
+          </label>
+          <label>Si quelqu'un se trompe
+            <select value={c.mode ?? 'reset'} onChange={(e) => void set({ mode: e.target.value })}>
+              <option value="reset">On recommence à 1</option>
+              <option value="strict">Le message est refusé, le compte continue</option>
+            </select>
+          </label>
+          <Toggle checked={!!c.twice} onChange={(v) => void set({ twice: v })} label="La même personne peut compter deux fois de suite" />
+          <div className="counter-line"><span>Compte actuel : <b>{now.count}</b> · Record : <b>{now.best}</b></span><button className="small" onClick={() => void reset()}>Recommencer à 1</button></div>
+        </div>
+      )}
+    </section>
+  );
+}
 
 // ------------------------------------------------------------------ Alerte dans le salon
 

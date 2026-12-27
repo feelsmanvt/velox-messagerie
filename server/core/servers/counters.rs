@@ -1,4 +1,4 @@
-//! Salons compteurs : une ligne verrouillée de la liste des salons, dont le nom montre un nombre.
+//! Bot Compteurs : une ligne verrouillée de la liste des salons, dont le nom montre un nombre.
 //! Personne ne peut les ouvrir ni y écrire (refusé dans `channel_ctx`).
 
 use axum::{
@@ -74,6 +74,9 @@ fn spaced(n: i64) -> String {
 async fn create(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>, Json(r): Json<CounterReq>) -> ApiResult<Json<Value>> {
     require_perm(&st, id, u.id, perm::MANAGE_CHANNELS).await?;
     check_channel_room(&st, id).await?;
+    if crate::bots::config(&st, id, "counters").await.is_none() {
+        return Err(AppError::bad_request("Activez d'abord le bot Compteurs"));
+    }
     let n: i64 = sqlx::query_scalar("SELECT count(*) FROM channels WHERE server_id = $1 AND kind = 'counter'").bind(id).fetch_one(&st.db).await?;
     if n >= MAX_COUNTERS {
         return Err(AppError::bad_request("10 compteurs au plus par serveur"));
@@ -117,7 +120,8 @@ async fn update(State(st): State<AppState>, u: AuthUser, Path((id, cid)): Path<(
 /// Toutes les minutes : compteurs pas revus depuis 5 minutes. Seul un nombre changé est envoyé.
 pub async fn tick(st: &AppState) {
     let due: Vec<(i64, i64, String, Value)> = sqlx::query_as(
-        "UPDATE channels SET counter_at = now() WHERE id IN (SELECT id FROM channels WHERE kind = 'counter' AND counter_at < now() - interval '295 seconds' ORDER BY counter_at LIMIT 200)
+        "UPDATE channels SET counter_at = now() WHERE id IN (SELECT id FROM channels WHERE kind = 'counter' AND counter_at < now() - interval '295 seconds'
+            AND EXISTS(SELECT 1 FROM server_bots b WHERE b.server_id = channels.server_id AND b.bot = 'counters' AND b.enabled) ORDER BY counter_at LIMIT 200)
          RETURNING id, server_id, name, counter",
     )
     .fetch_all(&st.db)

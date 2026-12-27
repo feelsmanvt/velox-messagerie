@@ -52,7 +52,7 @@ type Opts = { method?: string; body?: unknown; form?: FormData; raw?: boolean };
 
 let onUnauthorized: (() => void) | null = null;
 let onMaintenance: ((msg: string) => void) | null = null;
-let onPaused: ((p: { reason: string; until: string | null }) => void) | null = null;
+let onPaused: ((p: { reason: string; until: string | null; contact?: string | null }) => void) | null = null;
 /** Compte en pause : la page qui l'explique s'affiche, quel que soit le moyen de connexion. */
 export const onAccountPaused = (f: typeof onPaused) => { onPaused = f; };
 

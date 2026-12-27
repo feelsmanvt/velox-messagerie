@@ -534,6 +534,8 @@ async fn export_data(State(st): State<AppState>, u: AuthUser) -> ApiResult<Respo
     let identity = crate::identity::export(&st, u.id).await?;
     let cards = agg("SELECT jsonb_agg(to_jsonb(c)) FROM profile_cards c WHERE user_id = $1").await?;
 
+    let discord = agg("SELECT jsonb_agg(to_jsonb(d) - 'user_id') FROM discord_links d WHERE user_id = $1").await?;
+
     let archive = json!({
         "format": "velox-export-v1",
         "generated_at": chrono::Utc::now(),
@@ -552,6 +554,7 @@ async fn export_data(State(st): State<AppState>, u: AuthUser) -> ApiResult<Respo
         "notifications": notifications,
         "identity": identity,
         "profile_cards": cards,
+        "discord": discord,
     });
     let body = serde_json::to_vec_pretty(&archive).map_err(|_| AppError::internal())?;
     Ok((

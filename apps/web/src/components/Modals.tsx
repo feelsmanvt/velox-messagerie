@@ -51,8 +51,8 @@ import { openDm } from './Friends';
 import SettingsModal from './Settings';
 import ServerSettings, { inviteLink } from './ServerSettings';
 import { LoginAlertModal, PauseAdmin } from './Security';
-import { MaskModal } from './Masked';
-import { VerifyModal } from './Verify';
+import { MaskedOpenModal, MaskModal } from './Masked';
+import { VerifyButton, VerifyModal } from './Verify';
 import { isConcealed, withoutMasked } from '../lib/masked';
 import { Avatar, Badge, copy, Empty, fmtDate, fmtTime, Modal, UserBadges, PRESENCE_LABEL, StatusEmoji, Toggle } from './ui';
 import { AchievementBadge, PlusBadge } from './Badges';
@@ -122,8 +122,9 @@ export default function ModalHost() {
     case 'personSounds': return <PersonSoundsModal userId={p.userId} key={p.userId} />;
     case 'verify': return <VerifyModal userId={p.userId} key={p.userId} />;
     case 'mask': return <MaskModal channelId={p.channelId} name={p.name} />;
+    case 'maskedOpen': return <MaskedOpenModal />;
     case 'loginAlert': return <LoginAlertModal data={p.data} />;
-    case 'pauseAdmin': return <Modal title="Mettre un compte en pause" wide><PauseAdmin /></Modal>;
+    case 'pauseAdmin': return <Modal title="Mettre un compte en pause" wide><PauseAdmin user={p.user} /></Modal>;
     case 'shop': return <ShopModal />;
     case 'serverProfile': return <ServerProfileModal serverId={p.serverId} />;
     default: return null;
@@ -270,6 +271,7 @@ function Profile({ userId, serverId: sid }: { userId: number; serverId?: number 
             <div className="row wrap">{u.mutual_servers.map((id: number) => servers[id] && <Badge key={id}>{servers[id].server.name}</Badge>)}</div>
           </>
         )}
+        {!isMe && !u.bot && <VerifyButton userId={userId} />}
         <small className="hint">Membre de VELOX depuis le {fmtDate(u.created_at)}</small>
         {!isMe && <UserNote userId={userId} />}
         {canMod && (
@@ -541,8 +543,8 @@ function EditChannel({ serverId, channel, categoryId, kind }: { serverId: number
     <Modal title={channel ? (channel.kind === 'note' ? `Modifier la note « ${channel.name} »` : `Modifier #${channel.name}`) : onlyNotes ? 'Créer une note' : 'Créer un salon'}>
       {!channel && !onlyNotes && (
         <div className="kind-pick">
-          {([['text', <Ic n="hash" />, 'Textuel', 'Messages, images, GIFs, sondages'], ['voice', <Ic n="volume" />, 'Vocal', 'Voix, vidéo et partage d\'écran'], ['announcement', <Ic n="megaphone" />, 'Annonces', 'Seuls les modérateurs publient'], ['stage', <Ic n="stage" />, 'Scène', 'Conférences : orateurs et public'], ['note', <Ic n="fileText" />, 'Note', 'Document Markdown collaboratif'], ['project', <Ic n="kanban" />, 'Projet', 'Tâches et tableau Kanban'], ['gallery', <Ic n="gallery" />, 'Galerie', 'Photos et vidéos en mosaïque'], ['counter', <Ic n="lock" />, 'Compteur', 'Affiche un nombre, sans messages']] as [string, React.ReactNode, string, string][]).map(([k, i, l, h]) => (
-            <button key={k} className={(d.gallery ? 'gallery' : d.kind) === k ? 'active' : ''} onClick={() => (k === 'counter' ? openModal('counter', { serverId, categoryId: d.category_id }) : setD({ ...d, kind: k === 'gallery' ? 'text' : k, gallery: k === 'gallery' }))}>
+          {([['text', <Ic n="hash" />, 'Textuel', 'Messages, images, GIFs, sondages'], ['voice', <Ic n="volume" />, 'Vocal', 'Voix, vidéo et partage d\'écran'], ['announcement', <Ic n="megaphone" />, 'Annonces', 'Seuls les modérateurs publient'], ['stage', <Ic n="stage" />, 'Scène', 'Conférences : orateurs et public'], ['note', <Ic n="fileText" />, 'Note', 'Document Markdown collaboratif'], ['project', <Ic n="kanban" />, 'Projet', 'Tâches et tableau Kanban'], ['gallery', <Ic n="gallery" />, 'Galerie', 'Photos et vidéos en mosaïque']] as [string, React.ReactNode, string, string][]).map(([k, i, l, h]) => (
+            <button key={k} className={(d.gallery ? 'gallery' : d.kind) === k ? 'active' : ''} onClick={() => setD({ ...d, kind: k === 'gallery' ? 'text' : k, gallery: k === 'gallery' })}>
               <span className="big-icon">{i}</span><b>{l}</b><small>{h}</small>
             </button>
           ))}

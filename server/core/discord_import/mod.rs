@@ -19,6 +19,8 @@
 //!  - emojis et stickers (images téléchargées depuis le CDN de Discord et enregistrées dans les médias
 //!    VELOX ; stickers animés Lottie ignorés), sans doublon de nom et dans la limite de 200 par type.
 
+pub mod link;
+
 use std::time::{Duration, Instant};
 
 use axum::{
@@ -751,6 +753,10 @@ async fn oauth_finish(st: &AppState, q: CallbackQ) -> Result<(String, String), S
     }
     let state = q.state.unwrap_or_default();
     let (user_id, guild_id) = read_state(st, &state).ok_or("Lien expiré ou invalide : relancez la vérification depuis VELOX.")?;
+    // Une demande de liaison de compte (`link`) ne sert pas ici.
+    if !guild_id.bytes().all(|b| b.is_ascii_digit()) {
+        return Err("Lien invalide : relancez la vérification depuis VELOX.".into());
+    }
     let code = q.code.ok_or("Réponse de Discord incomplète.")?;
     // Un lien ne sert qu'une fois, et les échanges avec Discord sont limités par compte.
     if !use_state_once(&state) {

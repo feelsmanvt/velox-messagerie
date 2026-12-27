@@ -31,7 +31,7 @@ export async function loadConfig() {
 
 export async function boot() {
   setApiHandlers({ unauthorized: () => { if (useStore.getState().me) void logout(); }, maintenance: (message) => setS({ maintenance: { enabled: true, message } }) });
-  onAccountPaused((p) => setS({ paused: { reason: p.reason ?? '', until: p.until ?? null } }));
+  onAccountPaused((p) => setS({ paused: { reason: p.reason ?? '', until: p.until ?? null, contact: p.contact ?? null } }));
   await loadConfig();
   if (!getToken()) return setPhase('auth');
   try {

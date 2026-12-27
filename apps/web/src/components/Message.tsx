@@ -36,6 +36,9 @@ const QUICK_REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🔥', '', '
 
 // ------------------------------------------------------------------ Déchiffrement
 
+/** Message fait d'un seul bloc de code : affiché sans bulle autour. */
+const ONLY_CODE = /^\s*```(?:(?!```)[\s\S])*```\s*$/;
+
 export function useDecrypted(m: Message): { payload: PlainPayload | null; error: string | null } {
   const locked = useStore((s) => s.e2eeLocked);
   const [state, setState] = useState<{ payload: PlainPayload | null; error: string | null }>(() =>
@@ -474,7 +477,7 @@ function MessageItem({ m, grouped, onReply, onEdit, serverId, readBy }: Props) {
           ) : m.encrypted && !payload ? (
             <div className="msg-content muted"><Ic n="lock" /> Déchiffrement…</div>
           ) : (
-            text && <div className={`msg-content ${big ? 'jumbo' : ''}`} onClick={(e) => void giveBack(e, m)} dangerouslySetInnerHTML={{ __html: (m.webhook ? null : renderCommand(text, m.author_id ?? 0, !!m.reply_to_id || !!m.reply_to || answered)) ?? renderMarkdown(text) }} />
+            text && <div className={`msg-content ${big ? 'jumbo' : ''} ${ONLY_CODE.test(text) ? 'only-code' : ''}`} onClick={(e) => void giveBack(e, m)} dangerouslySetInnerHTML={{ __html: (m.webhook ? null : renderCommand(text, m.author_id ?? 0, !!m.reply_to_id || !!m.reply_to || answered)) ?? renderMarkdown(text) }} />
           )}
           {m.edited_at && <span className="edited">(modifié)</span>}
           {m.webhook?.source === 'ally_own' && !!m.webhook.also?.length && <small className="hint">Votre annonce, envoyée aussi à {new Intl.ListFormat('fr').format(m.webhook.also)}</small>}

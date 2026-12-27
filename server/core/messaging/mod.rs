@@ -590,6 +590,10 @@ pub async fn create_message(st: &AppState, user: &AuthUser, ctx: &ChannelCtx, mu
     .filter(|a| audience.contains(a));
 
     let expires = m.expires_in.filter(|s| *s > 0).map(|s| Utc::now() + chrono::Duration::seconds(s.min(60 * 60 * 24 * 30)));
+    // Bot Comptage : en dernier, le nombre est pris au moment de l'envoi.
+    if let (Some(sid), true) = (ctx.server_id, m.kind != "system") {
+        crate::bots::counting::before(st, sid, ctx.id, user.id, &m.content).await?;
+    }
     let (id,): (i64,) = sqlx::query_as(
         "INSERT INTO messages (channel_id, author_id, content, encrypted, kind, reply_to_id, attachments, mentions, poll_id, sticker_id, expires_at, components, checklist_id)
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING id",
@@ -706,6 +710,7 @@ pub async fn create_message(st: &AppState, user: &AuthUser, ctx: &ChannelCtx, mu
         tokio::spawn(async move {
             users::award_message_xp(&st2, uid).await;
             if let Some(sid) = sid {
+                crate::bots::counting::after(&st2, sid, cid, uid, &text).await;
                 crate::community::on_server_message(&st2, sid, uid).await;
                 crate::bots::on_message(&st2, sid, cid, uid).await;
                 servers::timed_roles::active_today(&st2, sid, uid).await;

@@ -93,6 +93,7 @@ async fn main() -> anyhow::Result<()> {
         .merge(servers::routes())
         .merge(bots::routes())
         .merge(discord_import::routes())
+        .merge(discord_import::link::routes())
         .merge(moderation::routes())
         .merge(messaging::routes())
         .merge(flames::routes())
@@ -272,8 +273,14 @@ fn spawn_background_tasks(st: AppState) {
 /// Derrière Cloudflare : la page, le service worker et le manifeste ne doivent jamais être
 /// mis en cache (sinon une mise à jour ne serait pas vue) ; les fichiers /assets/ sont
 /// nommés par empreinte et peuvent l'être un an.
-async fn cache_policy(req: axum::extract::Request, next: middleware::Next) -> axum::response::Response {
+async fn cache_policy(mut req: axum::extract::Request, next: middleware::Next) -> axum::response::Response {
     let path = req.uri().path().to_string();
+    // Le repli répond 404 même quand la page n'a pas changé (« 304 » sans contenu) : sans ces en-têtes,
+    // rouvrir un lien (/invite/…, /oauth/authorize…) renvoie toujours la page entière, jamais une page blanche.
+    if is_app_route(&path) {
+        req.headers_mut().remove(header::IF_MODIFIED_SINCE);
+        req.headers_mut().remove(header::IF_NONE_MATCH);
+    }
     let mut res = next.run(req).await;
     if path.starts_with("/api") || path.starts_with("/media") {
         return res;
@@ -396,7 +403,7 @@ fn percent_encode(s: &str) -> String {
 fn is_app_route(path: &str) -> bool {
     let p = path.trim_end_matches('/');
     // « /securite » : lien « Ce n'est pas moi » du mail de nouvelle connexion.
-    if p == identity::AUTHORIZE_PATH || p == "/securite" {
+    if p == identity::AUTHORIZE_PATH || p == "/securite" || p == discord_import::link::PAGE {
         return true;
     }
     if let Some(code) = p.strip_prefix("/invite/") {
@@ -455,6 +462,8 @@ mod tests {
         assert_eq!(super::percent_encode("é a.pdf"), "%C3%A9%20a.pdf");
         assert!(super::is_app_route("/invite/abcd2345"));
         assert!(super::is_app_route("/club-test"));
+        assert!(super::is_app_route("/connexion/discord"));
+        assert!(!super::is_app_route("/connexion/autre"));
         assert!(!super::is_app_route("/api"));
         assert!(!super::is_app_route("/server"));
         assert!(!super::is_app_route("/aide/index.html"));

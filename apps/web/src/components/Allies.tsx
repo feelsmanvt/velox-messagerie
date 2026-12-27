@@ -30,6 +30,22 @@ function useManaged(except: number) {
   return { ready, managed: list.filter((s: any) => s.id !== except && servers[s.id] && hasPerm(s.id, PERMS.MANAGE_CHANNELS)) };
 }
 
+/** À droite du nom d'un salon d'annonces. Suivi fermé : l'équipe peut l'ouvrir d'ici. */
+export function FollowButton({ serverId, channel }: { serverId: number; channel: any }) {
+  const follow = async () => {
+    if (!channel.followable) {
+      if (!hasPerm(serverId, PERMS.MANAGE_CHANNELS)) return toast("L'équipe de ce serveur n'autorise pas le suivi de ce salon");
+      if (!(await uiConfirm(`Autoriser les autres serveurs à suivre #${channel.name} ? Vous voyez qui le suit et pouvez y mettre fin.`))) return;
+      try {
+        await api(`/servers/${serverId}/channels/${channel.id}`, { method: 'PATCH', body: { followable: true } });
+        await refreshServer(serverId);
+      } catch (e: any) { return toast(e.message, 'error'); }
+    }
+    openModal('follow', { serverId, channelId: channel.id });
+  };
+  return <button className="follow-btn" aria-label="Suivre" title="Suivre : recevoir ces annonces dans un salon de votre serveur" onClick={() => void follow()}><Ic n="rss" /> <span>Suivre</span></button>;
+}
+
 export function FollowModal({ serverId, channelId }: { serverId: number; channelId: number }) {
   const sp = useStore((s) => s.servers[serverId]);
   const { ready, managed } = useManaged(serverId);
@@ -190,7 +206,7 @@ export function AlliesPanel({ serverId }: { serverId: number }) {
   );
 }
 
-// ------------------------------------------------------------------ Salon compteur
+// ------------------------------------------------------------------ Compteurs (bot)
 
 const WHAT: [string, string, string][] = [['members', 'Membres', 'Membres : {n}'], ['online', 'Personnes en ligne', 'En ligne : {n}'], ['boosts', 'Boosts', 'Boosts : {n}'], ['role', "Membres d'un rôle", 'Rôle : {n}'], ['flame', 'Jours de flamme', 'Flamme : {n} jours']];
 
@@ -218,7 +234,7 @@ export function CounterModal({ serverId, channel, categoryId }: { serverId: numb
     await api(`/servers/${serverId}/channels/${channel.id}`, { method: 'DELETE' }).then(async () => { await refreshServer(serverId); closeModal(); }, (e) => toast(e.message, 'error'));
   };
   return (
-    <Modal title={channel ? 'Modifier le salon compteur' : 'Créer un salon compteur'} footer={<>{channel && <button className="danger" onClick={() => void remove()}>Supprimer</button>}<span className="grow" /><button onClick={closeModal}>Annuler</button><button className="primary" disabled={busy || !d.text.includes('[nombre]') || (d.what === 'role' && !d.role_id)} onClick={() => void save()}>{channel ? 'Enregistrer' : 'Créer le salon'}</button></>}>
+    <Modal title={channel ? 'Modifier le compteur' : 'Ajouter un compteur'} footer={<>{channel && <button className="danger" onClick={() => void remove()}>Supprimer</button>}<span className="grow" /><button onClick={closeModal}>Annuler</button><button className="primary" disabled={busy || !d.text.includes('[nombre]') || (d.what === 'role' && !d.role_id)} onClick={() => void save()}>{channel ? 'Enregistrer' : 'Ajouter'}</button></>}>
       <label>Ce qu'il compte<select value={d.what} onChange={(e) => { const w = WHAT.find((x) => x[0] === e.target.value)!; const auto = WHAT.some((x) => x[2].replace('{n}', '[nombre]') === d.text); setD({ ...d, what: w[0], text: auto ? w[2].replace('{n}', '[nombre]') : d.text }); }}>{WHAT.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
       {d.what === 'role' && <label>Rôle<select value={d.role_id ?? ''} onChange={(e) => { const r = roles.find((x: any) => x.id === Number(e.target.value)); setD({ ...d, role_id: r?.id ?? null, text: d.text === 'Rôle : [nombre]' && r ? `${r.name.slice(0, 30)} : [nombre]` : d.text }); }}><option value="">Choisir un rôle</option>{roles.map((r: any) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></label>}
       <label>Nom affiché<input value={d.text} maxLength={48} onChange={(e) => setD({ ...d, text: e.target.value })} /><small className="hint">[nombre] est remplacé par le compte.</small></label>

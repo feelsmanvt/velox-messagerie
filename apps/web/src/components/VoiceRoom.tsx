@@ -4,11 +4,12 @@ import { displayName, getUser, navigate, S, setS, toast, useStore, EMPTY_ARR } f
 import { settings, updateSettings, useSettings } from '../lib/settings';
 import { PttButton, SoundboardPanel, StagePanel } from './Voice2';
 import { ScreenSharePicker } from './ScreenShare';
-import { flipCamera, joinVoice, leaveVoice, reloadMic, toggleDeafen, toggleMute, toggleScreen, toggleVideo, useVoice } from '../lib/voice';
+import { flipCamera, joinVoice, retryVoice, leaveVoice, reloadMic, toggleDeafen, toggleMute, toggleScreen, toggleVideo, useVoice } from '../lib/voice';
 import { Avatar } from './ui';
 import { applySink, trackCtx } from '../lib/audioOut';
 import { create } from 'zustand';
 import { useAct } from '../lib/callActivity';
+import { canOverlay, setOverlay, useOverlay } from '../lib/overlay';
 import { ActivityMenu, ActivityStage } from './Activities';
 import { AnnotBar, AnnotLayer } from './Annotate';
 
@@ -245,7 +246,7 @@ function CallDock({ compact }: { compact?: boolean }) {
   const [board, setBoard] = useState(false);
   const menu = useAct((s) => s.menu);
   const activity = useAct((s) => s.act?.kind);
-  const people = useAct((s) => s.people);
+  const overlay = useOverlay((o) => o.on);
   const inServer = useStore((s) => !!v.channelId && Object.values(s.servers).some((sp) => sp.channels.some((c) => c.id === v.channelId)));
   const [noise, setNoise] = useState(settings().noiseMode);
   const [echoGuard, setEchoGuard] = useState(settings().echoGuard === true);
@@ -282,7 +283,7 @@ function CallDock({ compact }: { compact?: boolean }) {
         <button className={v.muted ? 'off' : ''} onClick={toggleMute} title="Micro"><Ic n={v.muted ? 'micOff' : 'mic'} /></button>
         <button className={v.screen ? 'on' : ''} onClick={() => void toggleScreen()} title={v.screen ? "Réglages ou arrêt du partage d'écran" : "Partager votre écran"}><Ic n={v.screen ? 'screen' : 'screenOff'} /></button>
         <button className={v.deafened ? 'off' : ''} onClick={toggleDeafen} title="Son"><Ic n={v.deafened ? 'deafened' : 'headphones'} /></button>
-        <button data-activities className={activity ? 'on' : ''} onClick={() => useAct.setState(activity ? { people: !people } : { menu: !menu })} title={!activity ? 'Activités' : people ? "Afficher l'activité" : 'Afficher les personnes'} aria-label={!activity ? 'Activités' : people ? "Afficher l'activité" : 'Afficher les personnes'}><Ic n={activity && !people ? 'users' : 'shapes'} /></button>
+        <button data-activities className={activity ? 'on' : ''} onClick={() => useAct.setState({ menu: !menu })} title={activity ? 'Activité en cours' : 'Activités'} aria-label={activity ? 'Activité en cours' : 'Activités'}><Ic n="shapes" /></button>
         {inServer && <button className={board ? 'on' : ''} onClick={() => setBoard(!board)} title="Soundboard"><Ic n="music" /></button>}
         <button className="hang" onClick={() => void leaveVoice()} title="Raccrocher"><Ic n="hangup" /></button>
       </div>
@@ -305,6 +306,12 @@ function CallDock({ compact }: { compact?: boolean }) {
             <Ic n="waves" /><span><b>Anti-écho renforcé</b><small>Baisse votre micro quand l'autre parle</small></span>
             <input type="checkbox" className="switch" checked={echoGuard} onChange={async (e) => { setEchoGuard(e.target.checked); await updateSettings({ echoGuard: e.target.checked }); await reloadMic(); }} />
           </label>
+          {canOverlay() && (
+            <label className="call-row">
+              <Ic n="game" /><span><b>Affichage en jeu</b><small>Montre qui parle au-dessus de votre jeu</small></span>
+              <input type="checkbox" className="switch" checked={overlay} onChange={(e) => setOverlay({ on: e.target.checked })} />
+            </label>
+          )}
           <button className="call-row" onClick={() => void browserPip()}>
             <Ic n="pip" /><span><b>Fenêtre flottante</b><small>Garder la vidéo au premier plan</small></span><Ic n="right" />
           </button>
@@ -480,6 +487,13 @@ const CONN_LABEL = { connecting: 'Connexion…', connected: 'Connecté', waiting
 /** Petite icône d'état de la connexion à l'appel. */
 export function ConnBadge({ withText = true }: { withText?: boolean }) {
   const conn = useVoice((v) => v.conn);
+  const stuck = useVoice((v) => v.stuck);
+  if (stuck && withText) return (
+    <span className="conn-badge stuck" role="alert">
+      <Ic n="wifiOff" /><span>L'appel ne se connecte pas</span>
+      <button className="small" onClick={() => void retryVoice()}>Réessayer</button>
+    </span>
+  );
   const icon = conn === 'connecting' ? 'loader' : conn === 'lost' ? 'wifiOff' : 'wifi';
   return (
     <span className={`conn-badge ${conn}`} title={CONN_LABEL[conn]} role="status" aria-label={CONN_LABEL[conn]}>

@@ -10,7 +10,7 @@ import { EmojiPicker } from './Pickers';
 import { renderMarkdown } from '../lib/markdown';
 import { Avatar, Empty, Modal, Toggle, StatusEmoji } from './ui';
 import { ServerApps } from './Features';
-import { HonorCard, HonorSettings, RaidCard, RaidSettings, RaidStopCard } from './BotCards';
+import { CountersCard, CountingCard, HonorCard, HonorSettings, RaidCard, RaidSettings, RaidStopCard } from './BotCards';
 
 type BotState = { enabled: boolean; config: any };
 
@@ -272,6 +272,8 @@ export function BotsTab({ serverId }: { serverId: number }) {
       <AutoModCard state={bots.automod ?? { enabled: false, config: {} }} channels={boostChannels} roles={roles} onSave={(next) => void save('automod', next)} />
       <RaidSettings serverId={serverId} state={bots.raid ?? { enabled: false, config: {} }} channels={boostChannels} roles={roles} onSave={(next) => save('raid', next)} />
       <HonorSettings state={bots.honor ?? { enabled: false, config: {} }} channels={boostChannels} roles={roles} onSave={(next) => save('honor', next)} />
+      <CountersCard serverId={serverId} state={bots.counters ?? { enabled: false, config: {} }} onSave={(next) => save('counters', next)} />
+      <CountingCard serverId={serverId} state={bots.counting ?? { enabled: false, config: {} }} channels={boostChannels} onSave={(next) => save('counting', next)} />
       <ServerApps serverId={serverId} />
     </div>
   );

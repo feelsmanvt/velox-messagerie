@@ -229,9 +229,9 @@ pub(super) async fn needs_mail_code(st: &AppState, user_id: i64) -> ApiResult<bo
 // ------------------------------------------------------------------ Compte en pause
 
 /// Refus avec de quoi afficher la page « Votre compte est en pause ».
-pub(super) fn paused_error(until: DateTime<Utc>, reason: Option<String>) -> AppError {
+pub(super) fn paused_error(until: DateTime<Utc>, reason: Option<String>, contact: Option<String>) -> AppError {
     let end = (until.year() < 9999).then_some(until);
-    AppError::new(axum::http::StatusCode::FORBIDDEN, "paused", "Votre compte est en pause").details(json!({ "reason": reason.unwrap_or_default(), "until": end }))
+    AppError::new(axum::http::StatusCode::FORBIDDEN, "paused", "Votre compte est en pause").details(json!({ "reason": reason.unwrap_or_default(), "until": end, "contact": contact }))
 }
 
 pub(super) async fn check_paused(st: &AppState, user_id: i64) -> ApiResult<()> {
@@ -241,13 +241,13 @@ pub(super) async fn check_paused(st: &AppState, user_id: i64) -> ApiResult<()> {
             .fetch_optional(&st.db)
             .await?;
     match row {
-        Some((until, reason)) => Err(paused_error(until, reason)),
+        Some((until, reason)) => Err(paused_error(until, reason, super::pause_chat::token(st, user_id))),
         None => Ok(()),
     }
 }
 
 /// Owner, ou membre de l'équipe VELOX (grade d'équipe).
-async fn team(st: &AppState, u: &AuthUser) -> ApiResult<()> {
+pub(super) async fn team(st: &AppState, u: &AuthUser) -> ApiResult<()> {
     if u.is_owner() {
         return Ok(());
     }
@@ -331,7 +331,7 @@ async fn pause(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>, Jso
     sqlx::query("UPDATE sessions SET revoked = TRUE WHERE user_id = $1").bind(id).execute(&st.db).await?;
     let end = r.days.map(|_| until);
     // Les appareils ouverts affichent la page de pause avant d'être coupés.
-    st.hub.send_user(id, &event("ACCOUNT_PAUSED", json!({ "reason": reason, "until": end })));
+    st.hub.send_user(id, &event("ACCOUNT_PAUSED", json!({ "reason": reason, "until": end, "contact": super::pause_chat::token(&st, id) })));
     st.hub.disconnect_user(id);
     crate::identity::suspend_user(&st, id).await?;
     for b in crate::features::botapi::owned_bots(&st, id).await {
@@ -344,6 +344,7 @@ async fn pause(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>, Jso
 async fn unpause(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>) -> ApiResult<Json<Value>> {
     pause_target(&st, &u, id).await?;
     sqlx::query("UPDATE users SET paused_until = NULL, pause_reason = NULL WHERE id = $1").bind(id).execute(&st.db).await?;
+    super::pause_chat::finish(&st, id).await?;
     security::log_event(&st.db, "admin_unpause", Some(id), "", json!({ "by": u.id }));
     Ok(Json(json!({ "ok": true })))
 }

@@ -1,7 +1,7 @@
 // Rendu Markdown sûr : tout le texte est échappé AVANT la mise en forme ; seules des balises
 // produites par ce module peuvent apparaître dans le HTML final.
 
-import { toMathML } from './mathml';
+import { FORMULA, loneDollar, toMathML } from './mathml';
 import { highlight } from './noteMarkdown';
 import { API_BASE, mediaUrl } from './api';
 import { displayName, getUser, S } from './store';
@@ -111,9 +111,10 @@ export function renderMarkdown(src: string): string {
     blocks.push(codeCard(lang, code.replace(/\n$/, '')));
     return `\u0001${blocks.length - 1}\u0001`;
   });
-  // Formules $$…$$ : seules sur leur ligne, elles sont centrées en grand ; sinon elles suivent la phrase.
+  // Formules $$…$$ (ou $…$ dans une phrase) : seules sur leur ligne, elles sont centrées en grand ; sinon elles suivent la phrase.
   const maths: string[] = [];
-  text = text.replace(/`[^`\n]+`|\$\$([^$]{1,1000}?)\$\$/g, (all, f, at: number, whole: string) => {
+  text = text.replace(FORMULA, (all, long, short, at: number, whole: string) => {
+    const f = long ?? (loneDollar(whole, at) ? short : '');
     if (!f?.trim()) return all;
     const alone = /(^|\n)[ \t]*$/.test(whole.slice(0, at)) && /^[ \t]*(\n|$)/.test(whole.slice(at + all.length));
     const ml = toMathML(f, alone);

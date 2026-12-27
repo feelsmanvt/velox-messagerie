@@ -59,7 +59,7 @@ export type Channel = { id: number; kind: string; name: string; topic?: string; 
 export type ServerFlame = { count: number; best: number; today: string; lit_today: boolean; posters_today: number; threshold: number; shields_left: number; shields_per_month: number };
 export type ServerPayload = { server: any; categories: any[]; channels: Channel[]; roles: any[]; emojis: any[]; me: any; permissions: number; read_states: Record<string, number>; flame?: ServerFlame | null; applications?: { forms: { id: number; title: string }[]; review: boolean; pending: number } | null };
 export type Route =
-  | { view: 'home'; channelId?: number }
+  | { view: 'home'; channelId?: number; /** Équipe : discussion avec un compte en pause. */ pause?: number }
   | { view: 'server'; serverId: number; channelId?: number }
   | { view: 'discover' }
   | { view: 'admin' };
@@ -102,7 +102,9 @@ type Store = {
   /** Discussions masquées affichées : leur code vient d'être tapé. */
   maskedOpen: boolean;
   /** Compte mis en pause par l'équipe VELOX. */
-  paused: { reason: string; until: string | null } | null;
+  paused: { reason: string; until: string | null; contact?: string | null } | null;
+  /** Équipe VELOX : discussions ouvertes avec des comptes en pause. */
+  pauseChats: any[];
   threadInfo: Record<number, any>;
   /** Commandes des bots par serveur (slash, message, user), pour l'autocomplétion et les menus « Applications ». */
   appCmds: Record<number, any[]>;
@@ -120,6 +122,7 @@ export const useStore = create<Store>((set) => ({
   route: { view: 'home' },
   maskedOpen: false,
   paused: null,
+  pauseChats: [],
   threadId: null,
   servers: {},
   serverList: [],

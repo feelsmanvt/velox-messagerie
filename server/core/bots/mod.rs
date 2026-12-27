@@ -11,9 +11,12 @@
 //!  - `autorole` : rôle donné automatiquement à chaque nouveau membre.
 //!  - `raid`     : prévient l'équipe quand trop de comptes arrivent d'un coup (voir `raid.rs`).
 //!  - `honor`    : tableau d'honneur, les messages les plus aimés dans un salon à part (voir `honor.rs`).
+//!  - `counters` : compteurs affichés dans la liste des salons (voir `servers/counters.rs`).
+//!  - `counting` : les membres comptent ensemble dans un salon, un nombre par message (voir `counting.rs`).
 //! Les messages des bots sont des messages système contenant un jeton (`[[levelup:…]]`,
 //! `[[giveaway:id]]`…) que chaque client affiche dans sa propre langue.
 
+pub mod counting;
 pub mod honor;
 pub mod raid;
 
@@ -35,7 +38,7 @@ use crate::{
     users::MINI_USER_SQL,
 };
 
-const BOTS: [&str; 11] = ["xp", "tickets", "giveaway", "autothread", "roles", "boost", "grades", "autorole", "automod", "raid", "honor"];
+const BOTS: [&str; 13] = ["xp", "tickets", "giveaway", "autothread", "roles", "boost", "grades", "autorole", "automod", "raid", "honor", "counters", "counting"];
 
 /// Message de remerciement par défaut du bot `boost`.
 pub const BOOST_THANKS_DEFAULT: &str = "🚀 Merci {user} d'avoir boosté **{server}** ! Le serveur compte maintenant **{boosts} boosts** (niveau {level}).";
@@ -60,6 +63,7 @@ pub fn routes() -> Router<AppState> {
         .route("/servers/{id}/autorole/apply", post(autorole_apply))
         .merge(raid::routes())
         .merge(honor::routes())
+        .merge(counting::routes())
 }
 
 /// Configuration d'un bot s'il est activé sur ce serveur.
@@ -86,6 +90,7 @@ async fn list_bots(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>)
         let r = rows.iter().find(|r| r.0 == b);
         out.insert(b.into(), json!({ "enabled": r.is_some_and(|r| r.1), "config": r.map(|r| r.2.clone()).unwrap_or(json!({})) }));
     }
+    out["counting"]["state"] = counting::summary(&st, id).await?;
     Ok(Json(Value::Object(out)))
 }
 
@@ -121,6 +126,16 @@ async fn set_bot(State(st): State<AppState>, u: AuthUser, Path((id, bot)): Path<
     }
     if bot == "honor" {
         honor::sanitize(&mut cfg)?;
+    }
+    if bot == "counters" {
+        cfg = json!({});
+    }
+    if bot == "counting" {
+        counting::sanitize(&st, id, &mut cfg).await?;
+        // Nouveau salon : le compte reprend à 1.
+        if cfg["channel_id"] != stored["channel_id"] {
+            sqlx::query("UPDATE counting_state SET count = 0, last_user = NULL WHERE server_id = $1").bind(id).execute(&st.db).await?;
+        }
     }
     if bot == "automod" {
         crate::features::automod::sanitize(&mut cfg)?;

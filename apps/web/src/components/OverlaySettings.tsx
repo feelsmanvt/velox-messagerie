@@ -12,7 +12,7 @@ export function OverlaySettings() {
     <>
       <h3>Affichage en jeu</h3>
       <p className="hint">Une petite fenêtre montre qui parle au-dessus de votre jeu.</p>
-      <Toggle checked={o.on} onChange={(on) => setOverlay({ on })} label="Afficher qui parle au-dessus du jeu" hint="Seulement pendant un appel. Les clics passent au travers." />
+      <Toggle checked={o.on} onChange={(on) => setOverlay({ on })} label="Afficher qui parle au-dessus du jeu" hint="Seulement pendant un appel, quand VELOX n'est pas au premier plan. Les clics passent au travers." />
       {o.on && o.old && <p className="hint" role="alert">Cette option demande la prochaine version de l'application PC.</p>}
       <div className="overlay-set">
         <div>Position
