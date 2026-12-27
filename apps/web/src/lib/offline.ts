@@ -105,7 +105,7 @@ function schedule() {
       for (const id of ids) {
         // Compte changé entre-temps : ses messages ne sont pas rangés sous un autre compte.
         if (S().me?.id !== uid) return;
-        const list = S().messages[id];
+        const list = S().past[id] ? null : S().messages[id]; // ancienne date affichée : pas les derniers messages
         if (list) await saveChannel(uid, id, list);
       }
       if (S().me?.id === uid) await saveState(uid);

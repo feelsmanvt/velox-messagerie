@@ -346,7 +346,7 @@ async fn audit_logs(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>
     let actors = users::mini_users(&st, &actor_ids).await?;
     // Noms des rôles et salons (y compris supprimés : on garde alors le nom enregistré dans les détails).
     let roles: Value = sqlx::query_scalar(
-        "SELECT coalesce(jsonb_object_agg(id::text, jsonb_build_object('name', name, 'color', color, 'icon', icon)), '{}') FROM roles WHERE server_id = $1",
+        "SELECT coalesce(jsonb_object_agg(id::text, jsonb_build_object('name', name, 'color', color, 'icon', icon, 'icon_url', icon_url)), '{}') FROM roles WHERE server_id = $1",
     )
     .bind(id)
     .fetch_one(&st.db)
@@ -671,7 +671,7 @@ pub async fn server_payload(st: &AppState, server_id: i64, user_id: i64) -> ApiR
     let categories = agg("SELECT jsonb_agg(c ORDER BY c.position, c.id) FROM categories c WHERE server_id = $1").await?;
     // Les salons de ticket ne sont listés que pour leur auteur, le créateur du serveur et les rôles choisis.
     let channels: Value = sqlx::query_scalar::<_, Option<Value>>("SELECT jsonb_agg(jsonb_build_object('id', c.id, 'server_id', c.server_id, 'category_id', c.category_id, 'kind', c.kind,
-        'name', c.name, 'topic', c.topic, 'position', c.position, 'slowmode', c.slowmode, 'emoji', c.emoji, 'ticket_owner', CASE WHEN c.is_ticket THEN COALESCE(c.ticket_owner, -1) END,
+        'name', c.name, 'topic', c.topic, 'position', c.position, 'slowmode', c.slowmode, 'emoji', c.emoji, 'date_jump', c.date_jump, 'ticket_owner', CASE WHEN c.is_ticket THEN COALESCE(c.ticket_owner, -1) END,
         'forum_tags', c.forum_tags, 'temp_creator', c.temp_creator, 'temp_owner', c.temp_owner,
         'restricted', EXISTS(SELECT 1 FROM channel_overwrites o WHERE o.channel_id = c.id),
         'permissions', CASE WHEN EXISTS(SELECT 1 FROM channel_overwrites o WHERE o.channel_id = c.id) THEN channel_perms(c.server_id, c.id, $2) ELSE $5 END,
@@ -1156,6 +1156,8 @@ struct RoleReq {
     name: Option<String>,
     color: Option<String>,
     icon: Option<String>,
+    /// Image envoyée sur VELOX, affichée à la place de l'émoji (vide = retirer).
+    icon_url: Option<String>,
     permissions: Option<i64>,
     position: Option<i32>,
     hoist: Option<bool>,
@@ -1163,6 +1165,17 @@ struct RoleReq {
     gradient: Option<Vec<String>>,
     /// Animation de l'icône du rôle (vide = aucune). Boost niveau 2.
     icon_anim: Option<String>,
+}
+
+/// Image d'icône : un fichier image envoyé sur VELOX (pas d'adresse externe, pas d'autre type de fichier).
+fn check_role_image(u: &Option<String>) -> ApiResult<()> {
+    crate::media::check_own(u, None)?;
+    match u.as_deref().filter(|u| !u.is_empty()) {
+        Some(u) if !["png", "jpg", "gif", "webp", "apng", "avif"].iter().any(|e| u.ends_with(&format!(".{e}"))) => {
+            Err(AppError::bad_request("L'icône d'un rôle doit être une image"))
+        }
+        _ => Ok(()),
+    }
 }
 
 /// Dégradé et animation d'icône : contrôlés, et réservés aux serveurs boostés (niveau 2).
@@ -1195,6 +1208,7 @@ async fn create_role(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64
     let my = require_perm(&st, id, u.id, perm::MANAGE_ROLES).await?;
     check_role_color(&r.color)?;
     check_len(&r.icon, 16, "Icône du rôle")?;
+    check_role_image(&r.icon_url)?;
     check_room(&st, id, "roles", 500, "rôles").await?;
     let (gradient, anim) = role_style(&st, id, &r).await?;
     let p = r.permissions.unwrap_or(perm::DEFAULT) & my & perm::ALL;
@@ -1202,11 +1216,11 @@ async fn create_role(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64
     let (maxpos,): (Option<i32>,) = sqlx::query_as("SELECT max(position) FROM roles WHERE server_id = $1").bind(id).fetch_one(&st.db).await?;
     let pos = r.position.unwrap_or(1).clamp(1, (top - 1).max(1).min(maxpos.unwrap_or(0) + 1));
     let v: Value = sqlx::query_scalar(
-        "INSERT INTO roles (server_id, name, color, icon, permissions, position, hoist, gradient, icon_anim)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,NULLIF($8, '{}'::text[]),NULLIF($9, '')) RETURNING to_jsonb(roles)",
+        "INSERT INTO roles (server_id, name, color, icon, permissions, position, hoist, gradient, icon_anim, icon_url)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,NULLIF($8, '{}'::text[]),NULLIF($9, ''),NULLIF($10, '')) RETURNING to_jsonb(roles)",
     )
     .bind(id).bind(r.name.unwrap_or_else(|| "Nouveau rôle".into()).chars().take(32).collect::<String>())
-    .bind(r.color).bind(r.icon).bind(p).bind(pos).bind(r.hoist.unwrap_or(false)).bind(gradient).bind(anim)
+    .bind(r.color).bind(r.icon).bind(p).bind(pos).bind(r.hoist.unwrap_or(false)).bind(gradient).bind(anim).bind(r.icon_url)
     .fetch_one(&st.db).await?;
     audit(&st, id, u.id, "role_create", "role", v["id"].as_i64(), v.clone()).await;
     broadcast_server(&st, id, event("SERVER_UPDATE", json!({"server_id": id}))).await;
@@ -1217,6 +1231,7 @@ async fn update_role(State(st): State<AppState>, u: AuthUser, Path((id, rid)): P
     let my = require_perm(&st, id, u.id, perm::MANAGE_ROLES).await?;
     check_role_color(&r.color)?;
     check_len(&r.icon, 16, "Icône du rôle")?;
+    check_role_image(&r.icon_url)?;
     r.name = check_name(r.name.take(), 32)?;
     let (gradient, anim) = role_style(&st, id, &r).await?;
     let top = top_role_position(&st, id, u.id).await?;
@@ -1230,7 +1245,8 @@ async fn update_role(State(st): State<AppState>, u: AuthUser, Path((id, rid)): P
             icon = COALESCE($5, icon), permissions = COALESCE($6, permissions),
             position = CASE WHEN is_default THEN 0 ELSE COALESCE($7, position) END, hoist = COALESCE($8, hoist),
             gradient = CASE WHEN $9::text[] IS NULL THEN gradient ELSE NULLIF($9, '{}'::text[]) END,
-            icon_anim = CASE WHEN $10::text IS NULL THEN icon_anim ELSE NULLIF($10, '') END
+            icon_anim = CASE WHEN $10::text IS NULL THEN icon_anim ELSE NULLIF($10, '') END,
+            icon_url = CASE WHEN $11::text IS NULL THEN icon_url ELSE NULLIF($11, '') END
          WHERE id = $1 AND server_id = $2 RETURNING to_jsonb(roles)",
     )
     .bind(rid).bind(id).bind(r.name).bind(r.color).bind(r.icon)
@@ -1239,6 +1255,7 @@ async fn update_role(State(st): State<AppState>, u: AuthUser, Path((id, rid)): P
     .bind(r.hoist)
     .bind(gradient)
     .bind(anim)
+    .bind(r.icon_url)
     .fetch_one(&st.db).await?;
     audit(&st, id, u.id, "role_update", "role", Some(rid), v.clone()).await;
     broadcast_server(&st, id, event("SERVER_UPDATE", json!({"server_id": id}))).await;
@@ -1377,15 +1394,33 @@ struct ChannelReq {
     emoji: Option<String>,
     /// Salon vocal « Créer un salon » : rejoindre ce salon crée un salon temporaire.
     temp_creator: Option<bool>,
+    /// Bouton « Aller à une date » dans l'en-tête du salon.
+    date_jump: Option<bool>,
 }
 
-/// Emoji de salon : un seul graphème court (ou vide pour l'enlever).
+/// Émoji d'un salon ou d'une étiquette : un émoji collé, ou `<:nom:id>` pour un émoji de CE serveur
+/// (celui d'un autre serveur est refusé : ses membres ne le verraient plus s'il était supprimé là-bas).
+pub(crate) async fn clean_emoji(st: &AppState, server_id: i64, e: &Option<String>) -> ApiResult<Option<String>> {
+    let Some(id) = e.as_deref().and_then(custom_emoji_id) else { return clean_channel_emoji(e) };
+    let name: Option<String> =
+        sqlx::query_scalar("SELECT name FROM emojis WHERE id = $1 AND server_id = $2 AND kind = 'emoji'").bind(id).bind(server_id).fetch_optional(&st.db).await?;
+    name.map(|n| Some(format!("<:{n}:{id}>"))).ok_or_else(|| AppError::bad_request("Cet émoji n'appartient pas à ce serveur"))
+}
+
+fn custom_emoji_id(e: &str) -> Option<i64> {
+    let (name, id) = e.trim().strip_prefix("<:")?.strip_suffix('>')?.split_once(':')?;
+    (!name.is_empty() && id.chars().all(|c| c.is_ascii_digit())).then(|| id.parse().ok())?
+}
+
+/// Émoji collé : un seul graphème court (ou vide pour l'enlever).
 fn clean_channel_emoji(e: &Option<String>) -> ApiResult<Option<String>> {
     match e {
         None => Ok(None),
         Some(e) => {
             let e = e.trim();
-            if e.chars().count() > 8 || e.chars().any(|c| c.is_ascii_alphanumeric() || c.is_whitespace()) {
+            // Les touches (1️⃣, #️⃣…) contiennent un vrai chiffre, suivi du signe « touche ».
+            let key = e.ends_with('\u{20E3}') && e.chars().count() <= 3;
+            if e.chars().count() > 16 || (!key && e.chars().any(|c| c.is_ascii_alphanumeric() || c.is_whitespace() || matches!(c, '<' | '>' | '&' | '"'))) {
                 return Err(AppError::bad_request("Emoji de salon invalide"));
             }
             Ok(Some(e.to_string()))
@@ -1416,12 +1451,12 @@ async fn create_channel(State(st): State<AppState>, u: AuthUser, Path(id): Path<
     }
     check_len(&r.topic, 1024, "Sujet du salon")?;
     check_same_server(&st, id, "categories", r.category_id).await?;
-    let emoji = clean_channel_emoji(&r.emoji)?.filter(|e| !e.is_empty());
+    let emoji = clean_emoji(&st, id, &r.emoji).await?.filter(|e| !e.is_empty());
     let v: Value = sqlx::query_scalar(
-        "INSERT INTO channels (server_id, category_id, kind, name, topic, position, slowmode, emoji, temp_creator) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING to_jsonb(channels)",
+        "INSERT INTO channels (server_id, category_id, kind, name, topic, position, slowmode, emoji, temp_creator, date_jump) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING to_jsonb(channels)",
     )
     .bind(id).bind(r.category_id).bind(&kind).bind(&name).bind(r.topic.unwrap_or_default()).bind(r.position.unwrap_or(99))
-    .bind(r.slowmode.unwrap_or(0).clamp(0, 21600)).bind(emoji).bind(kind == "voice" && r.temp_creator == Some(true))
+    .bind(r.slowmode.unwrap_or(0).clamp(0, 21600)).bind(emoji).bind(kind == "voice" && r.temp_creator == Some(true)).bind(r.date_jump == Some(true) && matches!(kind.as_str(), "text" | "announcement"))
     .fetch_one(&st.db).await?;
     audit(&st, id, u.id, "channel_create", "channel", v["id"].as_i64(), json!({"name": name, "kind": kind})).await;
     crate::webhooks::dispatch(&st, id, "channel_create", json!({"id": v["id"], "name": name, "kind": kind}));
@@ -1438,11 +1473,12 @@ async fn update_channel(State(st): State<AppState>, u: AuthUser, Path((id, cid))
         "UPDATE channels SET name = COALESCE($3, name), topic = COALESCE($4, topic), category_id = COALESCE($5, category_id),
             position = COALESCE($6, position), slowmode = COALESCE($7, slowmode),
             emoji = CASE WHEN $8::text IS NULL THEN emoji ELSE NULLIF($8, '') END,
-            temp_creator = CASE WHEN kind = 'voice' AND temp_owner IS NULL THEN COALESCE($9, temp_creator) ELSE FALSE END
+            temp_creator = CASE WHEN kind = 'voice' AND temp_owner IS NULL THEN COALESCE($9, temp_creator) ELSE FALSE END,
+            date_jump = COALESCE($10, date_jump) AND kind IN ('text', 'announcement')
          WHERE id = $1 AND server_id = $2 RETURNING to_jsonb(channels)",
     )
     .bind(cid).bind(id).bind(name).bind(r.topic).bind(r.category_id).bind(r.position)
-    .bind(r.slowmode.map(|s| s.clamp(0, 21600))).bind(clean_channel_emoji(&r.emoji)?).bind(r.temp_creator)
+    .bind(r.slowmode.map(|s| s.clamp(0, 21600))).bind(clean_emoji(&st, id, &r.emoji).await?).bind(r.temp_creator).bind(r.date_jump)
     .fetch_one(&st.db).await?;
     audit(&st, id, u.id, "channel_update", "channel", Some(cid), json!({"name": v["name"], "topic": v["topic"], "slowmode": v["slowmode"]})).await;
     broadcast_server(&st, id, event("SERVER_UPDATE", json!({"server_id": id}))).await;
@@ -1768,7 +1804,21 @@ async fn create_emoji(State(st): State<AppState>, u: AuthUser, Path(id): Path<i6
 
 async fn delete_emoji(State(st): State<AppState>, u: AuthUser, Path((id, eid)): Path<(i64, i64)>) -> ApiResult<Json<Value>> {
     require_perm(&st, id, u.id, perm::MANAGE_EMOJIS).await?;
-    sqlx::query("DELETE FROM emojis WHERE id = $1 AND server_id = $2").bind(eid).bind(id).execute(&st.db).await?;
+    let gone = sqlx::query("DELETE FROM emojis WHERE id = $1 AND server_id = $2").bind(eid).bind(id).execute(&st.db).await?;
+    if gone.rows_affected() > 0 {
+        // Salons et étiquettes qui l'utilisaient : ils n'ont plus d'émoji.
+        let end = format!("%:{eid}>");
+        sqlx::query("UPDATE channels SET emoji = NULL WHERE server_id = $1 AND emoji LIKE '<:%' AND emoji LIKE $2").bind(id).bind(&end).execute(&st.db).await?;
+        sqlx::query(
+            "UPDATE channels c SET forum_tags = (SELECT jsonb_agg(CASE WHEN t.v->>'emoji' LIKE $2 THEN t.v || '{\"emoji\": null}'::jsonb ELSE t.v END ORDER BY t.o)
+                FROM jsonb_array_elements(c.forum_tags) WITH ORDINALITY t(v, o))
+             WHERE c.server_id = $1 AND EXISTS (SELECT 1 FROM jsonb_array_elements(c.forum_tags) x WHERE x->>'emoji' LIKE $2)",
+        )
+        .bind(id)
+        .bind(&end)
+        .execute(&st.db)
+        .await?;
+    }
     audit(&st, id, u.id, "emoji_delete", "emoji", Some(eid), json!({})).await;
     broadcast_server(&st, id, event("SERVER_UPDATE", json!({"server_id": id}))).await;
     Ok(Json(json!({ "ok": true })))

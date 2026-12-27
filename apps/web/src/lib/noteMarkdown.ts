@@ -36,16 +36,19 @@ export function highlight(code: string, lang: string): string {
     [
       '(\\/\\*[\\s\\S]*?\\*\\/|\\/\\/[^\\n]*' + (hashComment ? '|#[^\\n]*' : '') + (dashComment ? '|--[^\\n]*' : '') + ')', // commentaires
       '(&quot;(?:[^&\\n]|&(?!quot;))*?&quot;|&#39;(?:[^&\\n]|&(?!#39;))*?&#39;|`[^`]*`)', // chaînes
+      '(&(?:#\\d+|[a-z]+);)', // caractère échappé : laissé tel quel
       '\\b(\\d+(?:\\.\\d+)?)\\b', // nombres
       '\\b([A-Za-z_][A-Za-z0-9_]*)\\b', // mots
     ].join('|'),
     'g',
   );
-  return code.replace(re, (m, com, str, num, word) => {
+  return code.replace(re, (m, com, str, ent, num, word, at: number) => {
+    if (ent) return m;
     if (com) return `<span class="tk-com">${com}</span>`;
     if (str) return `<span class="tk-str">${str}</span>`;
     if (num) return `<span class="tk-num">${num}</span>`;
     if (word && KEYWORDS.has(word.toLowerCase())) return `<span class="tk-kw">${word}</span>`;
+    if (word && code[at + m.length] === '(') return `<span class="tk-fn">${word}</span>`;
     return m;
   });
 }

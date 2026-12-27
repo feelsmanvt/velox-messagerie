@@ -217,6 +217,7 @@ fn spawn_background_tasks(st: AppState) {
             t.tick().await;
             messaging::dispatch_scheduled(&s).await;
             messaging::purge_expired(&s).await;
+            messaging::view_once::cleanup(&s).await;
             messaging::close_due_polls(&s).await;
             bots::tick(&s).await;
             features::tick(&s).await;
@@ -298,6 +299,10 @@ async fn cache_policy(req: axum::extract::Request, next: middleware::Next) -> ax
 /// Un fichier envoyé ne change jamais : cache d'un an. Un fichier introuvable ne doit pas être gardé,
 /// sinon une adresse demandée trop tôt reste « introuvable » un an chez Cloudflare.
 async fn media_cache(req: axum::extract::Request, next: middleware::Next) -> axum::response::Response {
+    // Dossiers internes (`.uploads`, `.vue-unique`) : jamais servis, même avec leur nom exact.
+    if percent_decode(req.uri().path()).split(['/', '\\']).any(|p| p.starts_with('.')) {
+        return axum::response::IntoResponse::into_response((axum::http::StatusCode::NOT_FOUND, [(header::CACHE_CONTROL, "no-store")]));
+    }
     let mut res = next.run(req).await;
     let ok = res.status().is_success() || res.status() == axum::http::StatusCode::NOT_MODIFIED;
     let value = if ok { "public, max-age=31536000, immutable" } else { "no-store" };

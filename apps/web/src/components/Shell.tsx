@@ -184,6 +184,18 @@ export default function Shell() {
         void checkLink(a.dataset.link!);
         return;
       }
+      // Bouton « Copier » d'un bloc de code.
+      const cc = (e.target as HTMLElement).closest('.code-copy') as HTMLElement | null;
+      if (cc) {
+        const code = cc.closest('.code-card')?.querySelector('pre code')?.textContent ?? '';
+        const label = cc.querySelector('span');
+        void navigator.clipboard.writeText(code).then(() => {
+          if (!label) return;
+          label.textContent = 'Copié';
+          setTimeout(() => { label.textContent = 'Copier'; }, 2000);
+        }).catch(() => toast('Copie impossible', 'error'));
+        return;
+      }
       const m = (e.target as HTMLElement).closest('.mention[data-user]') as HTMLElement | null;
       if (m) openModal('profile', { userId: Number(m.dataset.user) });
       const cl = (e.target as HTMLElement).closest('.chan-link[data-channel]') as HTMLElement | null;
@@ -696,7 +708,7 @@ function ServerSidebar({ serverId }: { serverId: number }) {
           }}
         >
           <span className="chan-icon">{c.kind === 'note' ? <Ic n="fileText" /> : c.kind === 'project' ? <Ic n="kanban" /> : c.kind === 'stage' ? <Ic n="stage" /> : c.temp_creator ? <Ic n="plus" /> : c.kind === 'voice' ? <Ic n="volume" /> : c.kind === 'announcement' ? <Ic n="megaphone" /> : <Ic n="hash" />}</span>
-          {c.emoji && <span className="chan-emoji">{c.emoji}</span>}
+          {c.emoji && <span className="chan-emoji"><StatusEmoji value={c.emoji} /></span>}
           <span className="chan-name">{c.name}</span>
           {(c as any).restricted && <span className="chan-lock" title="Permissions personnalisées"><Ic n="lock" /></span>}
           {c.kind !== 'voice' && c.kind !== 'note' && c.kind !== 'project' && effectivePref(c.id, serverId).level === 'none' && <span className="chan-muted" title="Notifications coupées"><Ic n="bellOff" /></span>}

@@ -15,6 +15,10 @@ use serde_json::{json, Value};
 use std::sync::atomic::Ordering;
 use uuid::Uuid;
 
+mod checklists;
+mod dates;
+pub mod view_once;
+
 use crate::{
     auth::AuthUser,
     error::{ApiResult, AppError},
@@ -27,6 +31,9 @@ use crate::{
 
 pub fn routes() -> Router<AppState> {
     Router::new()
+        .merge(checklists::routes())
+        .merge(dates::routes())
+        .merge(view_once::routes())
         .route("/channels", get(list_private_channels))
         .route("/channels/dm", post(open_dm))
         .route("/channels/groups", post(create_group))
@@ -171,6 +178,7 @@ pub async fn emit(st: &AppState, ctx: &ChannelCtx, ev: Value) {
 
 /// Paramètre `$1` = identifiant du lecteur.
 fn hydrate_sql() -> String {
+    let items = checklists::items_sql();
     format!(
         "to_jsonb(m) || jsonb_build_object(
         'author', (SELECT {MINI_USER_SQL} FROM users u WHERE u.id = m.author_id),
@@ -192,6 +200,13 @@ fn hydrate_sql() -> String {
                         (SELECT jsonb_build_object('id', s.id, 'author_id', s.author_id, 'encrypted', s.encrypted, 'content', CASE WHEN s.encrypted THEN s.content END)
                          FROM messages s WHERE s.poll_id = p.id AND s.kind = 'poll' LIMIT 1) END)
                  FROM polls p WHERE p.id = m.poll_id),
+        'checklist', (SELECT jsonb_build_object('id', c.id, 'title', c.title, 'author_id', c.author_id, 'open_add', c.open_add, 'items', {items}) FROM checklists c WHERE c.id = m.checklist_id),
+        'view_once', CASE WHEN m.kind = 'view_once' THEN jsonb_build_object(
+            'erased_at', (SELECT coalesce(f.erased_at, CASE WHEN f.expires_at <= now() THEN f.expires_at END) FROM view_once_files f WHERE f.message_id = m.id),
+            'opened_at', (SELECT o.opened_at FROM view_once_opens o WHERE o.message_id = m.id AND o.user_id = $1),
+            'total', (SELECT count(*) FROM view_once_opens o WHERE o.message_id = m.id),
+            'views', CASE WHEN m.author_id = $1 THEN (SELECT coalesce(jsonb_agg(jsonb_build_object('user_id', o.user_id, 'at', o.opened_at) ORDER BY o.opened_at), '[]'::jsonb)
+                      FROM view_once_opens o WHERE o.message_id = m.id AND o.opened_at IS NOT NULL) END) END,
         'sticker', (SELECT to_jsonb(e) FROM emojis e WHERE e.id = m.sticker_id),
         'thread', (SELECT {THREAD_CARD_SQL} FROM channels t WHERE t.id = m.thread_id),
         'bookmarked', EXISTS(SELECT 1 FROM bookmarks b WHERE b.message_id = m.id AND b.user_id = $1)
@@ -216,6 +231,9 @@ pub struct NewMessage {
     pub attachments: Vec<Value>,
     pub mentions: Vec<i64>,
     pub poll_id: Option<i64>,
+    pub checklist_id: Option<i64>,
+    /// Photo à vue unique déjà envoyée et réservée (`view_once::claim`).
+    pub view_once: Option<Uuid>,
     pub sticker_id: Option<i64>,
     pub expires_in: Option<i64>,
     pub nonce: Option<String>,
@@ -301,6 +319,27 @@ fn check_locked(ctx: &ChannelCtx, user: &AuthUser) -> ApiResult<()> {
                 "Conversation gelée suite à la perte d'une flamme — déblocage le {}",
                 until.format("%d/%m à %H:%M UTC")
             )));
+        }
+    }
+    Ok(())
+}
+
+/// Droit d'écrire dans un salon, hors envoi de message (ligne ajoutée à une liste, photo à vue unique).
+async fn can_write(st: &AppState, user: &AuthUser, ctx: &ChannelCtx) -> ApiResult<()> {
+    if !ctx.can(perm::SEND_MESSAGES) || (ctx.root_kind == "announcement" && !ctx.can(perm::MANAGE_MESSAGES)) {
+        return Err(AppError::forbidden("Vous ne pouvez pas écrire dans ce salon"));
+    }
+    check_locked(ctx, user)?;
+    if let Some(sid) = ctx.server_id {
+        server_write_guard(st, sid, user.id).await?;
+        crate::features::plus::check_verification(st, sid, user.id).await?;
+    } else if ctx.root_kind == "dm" {
+        let other: Option<i64> =
+            sqlx::query_scalar("SELECT user_id FROM channel_members WHERE channel_id = $1 AND user_id <> $2").bind(ctx.root_id).bind(user.id).fetch_optional(&st.db).await?;
+        if let Some(o) = other {
+            if users::is_blocked(st, user.id, o).await? {
+                return Err(AppError::forbidden("Impossible d'écrire à cet utilisateur"));
+            }
         }
     }
     Ok(())
@@ -443,7 +482,7 @@ pub async fn create_message(st: &AppState, user: &AuthUser, ctx: &ChannelCtx, mu
     if m.kind != "system" && !m.encrypted {
         m.content = checked_tokens(st, user, &m.content, !m.attachments.is_empty()).await?;
     }
-    if m.content.trim().is_empty() && m.attachments.is_empty() && m.sticker_id.is_none() && m.poll_id.is_none() && m.components.is_none() {
+    if m.content.trim().is_empty() && m.attachments.is_empty() && m.sticker_id.is_none() && m.poll_id.is_none() && m.checklist_id.is_none() && m.components.is_none() {
         return Err(AppError::bad_request("Message vide"));
     }
     if !m.attachments.is_empty() && !ctx.can(perm::ATTACH_FILES) {
@@ -536,8 +575,8 @@ pub async fn create_message(st: &AppState, user: &AuthUser, ctx: &ChannelCtx, mu
 
     let expires = m.expires_in.filter(|s| *s > 0).map(|s| Utc::now() + chrono::Duration::seconds(s.min(60 * 60 * 24 * 30)));
     let (id,): (i64,) = sqlx::query_as(
-        "INSERT INTO messages (channel_id, author_id, content, encrypted, kind, reply_to_id, attachments, mentions, poll_id, sticker_id, expires_at, components)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING id",
+        "INSERT INTO messages (channel_id, author_id, content, encrypted, kind, reply_to_id, attachments, mentions, poll_id, sticker_id, expires_at, components, checklist_id)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING id",
     )
     .bind(ctx.id)
     .bind(user.id)
@@ -551,8 +590,12 @@ pub async fn create_message(st: &AppState, user: &AuthUser, ctx: &ChannelCtx, mu
     .bind(m.sticker_id)
     .bind(expires)
     .bind(&m.components)
+    .bind(m.checklist_id)
     .fetch_one(&st.db)
     .await?;
+    if let Some(fid) = m.view_once {
+        view_once::attach(st, fid, id, user.id, &audience).await?;
+    }
 
     st.messages_since_start.fetch_add(1, Ordering::Relaxed);
     let mut msg = load_message(st, user.id, id).await?;
@@ -1044,13 +1087,18 @@ struct SendReq {
     nonce: Option<String>,
     #[serde(default)]
     components: Option<Value>,
+    /// Photo à vue unique : identifiant rendu par `POST /channels/{id}/view-once`.
+    view_once: Option<Uuid>,
 }
 
 async fn send_message(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>, Json(r): Json<SendReq>) -> ApiResult<Json<Value>> {
     let ctx = channel_ctx(&st, u.id, id).await?;
     let kind = r.kind.unwrap_or_else(|| "default".into());
-    if !matches!(kind.as_str(), "default" | "voice" | "sticker") {
+    if !matches!(kind.as_str(), "default" | "voice" | "sticker" | "view_once") || (kind == "view_once") != r.view_once.is_some() {
         return Err(AppError::bad_request("Type de message invalide"));
+    }
+    if kind == "view_once" && (!r.attachments.is_empty() || r.sticker_id.is_some() || r.components.is_some()) {
+        return Err(AppError::bad_request("Une photo à vue unique est envoyée seule"));
     }
     if kind == "voice" && r.attachments.len() != 1 {
         return Err(AppError::bad_request("Un message vocal contient exactement un fichier audio"));
@@ -1081,11 +1129,16 @@ async fn send_message(State(st): State<AppState>, u: AuthUser, Path(id): Path<i6
         attachments: r.attachments,
         mentions: r.mentions,
         poll_id: None,
+        checklist_id: None,
+        view_once: r.view_once,
         sticker_id: r.sticker_id,
         expires_in: r.expires_in,
         nonce: r.nonce,
         components,
     };
+    if let Some(fid) = msg.view_once {
+        view_once::claim(&st, u.id, &ctx, fid).await?;
+    }
     Ok(Json(create_message(&st, &u, &ctx, msg, true).await?))
 }
 
@@ -1129,7 +1182,7 @@ pub(crate) async fn edit_own_message(st: &AppState, user: &AuthUser, id: i64, mi
     }
     let (author, encrypted, kind, old): (Option<i64>, bool, String, String) =
         sqlx::query_as("SELECT author_id, encrypted, kind, content FROM messages WHERE id = $1 AND channel_id = $2").bind(mid).bind(id).fetch_one(&st.db).await?;
-    if author != Some(user_id) || kind == "flame_photo" || kind == "poll" {
+    if author != Some(user_id) || matches!(kind.as_str(), "flame_photo" | "poll" | "checklist" | "view_once") {
         return Err(AppError::forbidden("Vous ne pouvez modifier que vos propres messages"));
     }
     let max = if encrypted { 400_000 } else { 4000 };
@@ -1183,6 +1236,7 @@ async fn delete_message(State(st): State<AppState>, u: AuthUser, Path((id, mid))
     if !own && !(ctx.server_id.is_some() && ctx.can(perm::MANAGE_MESSAGES)) {
         return Err(AppError::forbidden("Vous ne pouvez pas supprimer ce message"));
     }
+    view_once::drop_message(&st, mid).await;
     sqlx::query("DELETE FROM messages WHERE id = $1").bind(mid).execute(&st.db).await?;
     if let (Some(sid), false) = (ctx.server_id, own) {
         servers::audit(&st, sid, u.id, "message_delete", "message", Some(mid), json!({"channel_id": id, "author_id": author})).await;
@@ -1748,6 +1802,8 @@ async fn post_scheduled(st: &AppState, user: &AuthUser, channel_id: i64, content
         attachments: attachments.as_array().cloned().unwrap_or_default(),
         mentions,
         poll_id: None,
+        checklist_id: None,
+        view_once: None,
         sticker_id: None,
         expires_in: None,
         nonce: None,
@@ -1887,6 +1943,8 @@ async fn create_poll(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64
         attachments: vec![],
         mentions: vec![],
         poll_id: Some(pid),
+        checklist_id: None,
+        view_once: None,
         sticker_id: None,
         expires_in: None,
         nonce: None,

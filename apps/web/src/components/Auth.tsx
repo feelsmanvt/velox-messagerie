@@ -60,9 +60,8 @@ function wantsSignup(): boolean {
 /** `onPick` : choix d'un compte enregistré sans ouvrir la messagerie (page « Se connecter avec VELOX »). */
 export default function Auth({ onAuthed, onPick }: { onAuthed: () => void; onPick?: (a: SavedAccount) => void }) {
   const config = useStore((s) => s.config);
-  const firstRun = config && !config.initialized;
-  const [mode, setMode] = useState<'login' | 'register' | 'mfa'>(firstRun || wantsSignup() ? 'register' : 'login');
-  const [username, setUsername] = useState(firstRun ? 'feelsman' : '');
+  const [mode, setMode] = useState<'login' | 'register' | 'mfa'>(wantsSignup() ? 'register' : 'login');
+  const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [login, setLogin] = useState('');
   const [password, setPassword] = useState('');
@@ -187,12 +186,6 @@ export default function Auth({ onAuthed, onPick }: { onAuthed: () => void; onPic
           </div>
         </div>
 
-        {firstRun && mode === 'register' && (
-          <div className="notice">
-            <Ic n="crown" /> Première installation : créez le compte fondateur <b>feelsman</b> (ID 1, Owner). Le serveur officiel VELOX sera créé automatiquement.
-          </div>
-        )}
-
         {mode !== 'mfa' && savedAccounts().length > 0 && (
           <div className="saved-accounts">
             <small>Comptes enregistrés sur cet appareil</small>
@@ -208,7 +201,7 @@ export default function Auth({ onAuthed, onPick }: { onAuthed: () => void; onPic
 
         {mode !== 'mfa' && (
           <div className="tabs">
-            <button type="button" className={mode === 'login' ? 'active' : ''} onClick={() => setMode('login')} disabled={!!firstRun}>Connexion</button>
+            <button type="button" className={mode === 'login' ? 'active' : ''} onClick={() => setMode('login')}>Connexion</button>
             <button type="button" className={mode === 'register' ? 'active' : ''} onClick={() => setMode('register')}>Inscription</button>
           </div>
         )}
@@ -222,7 +215,7 @@ export default function Auth({ onAuthed, onPick }: { onAuthed: () => void; onPic
 
         {mode === 'register' && (
           <>
-            <label>Pseudo<input autoFocus value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" required minLength={3} maxLength={32} pattern="[A-Za-z0-9]{3,32}" title="3 à 32 caractères : lettres et chiffres uniquement, sans caractère spécial" readOnly={!!firstRun} /></label>
+            <label>Pseudo<input autoFocus value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" required minLength={3} maxLength={32} pattern="[A-Za-z0-9]{3,32}" title="3 à 32 caractères : lettres et chiffres uniquement, sans caractère spécial" /></label>
             <label>Adresse e-mail<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required /></label>
             <label>Mot de passe<PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" required minLength={8} /></label>
             <div className={`pw-meter ${password ? (pwOk ? 'ok' : 'weak') : ''}`}>{password && (pwOk ? 'Mot de passe valide' : '8 caractères minimum, lettres et chiffres/symboles')}</div>

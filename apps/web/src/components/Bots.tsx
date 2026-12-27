@@ -8,7 +8,7 @@ import { cacheUsers, closeModal, displayName, getUser, hasPerm, navigate, openMo
 import { Ic } from './Icon';
 import { EmojiPicker } from './Pickers';
 import { renderMarkdown } from '../lib/markdown';
-import { Avatar, Empty, Modal, Toggle } from './ui';
+import { Avatar, Empty, Modal, Toggle, StatusEmoji } from './ui';
 import { ServerApps } from './Features';
 import { HonorCard, HonorSettings, RaidCard, RaidSettings, RaidStopCard } from './BotCards';
 
@@ -165,7 +165,7 @@ export function BotsTab({ serverId }: { serverId: number }) {
                 const cat = (sp.categories ?? []).find((k: any) => k.id === c.category_id);
                 return (
                   <div key={id} className="chan-picked-row">
-                    <span className="chan-picked-name">{c.emoji ? `${c.emoji} ` : '# '}{c.name}</span>
+                    <span className="chan-picked-name">{c.emoji ? <><StatusEmoji value={c.emoji} /> </> : '# '}{c.name}</span>
                     {cat && <small className="muted">{cat.name}</small>}
                     <button className="icon-btn" title="Ne plus créer de fils dans ce salon"
                       onClick={() => void save('autothread', { ...at, config: { ...at.config, channels: atChannels.filter((x) => x !== id) } })}><Ic n="x" /></button>
@@ -298,7 +298,7 @@ function ChannelPicker({ channels, categories, selected, onAdd }: { channels: an
         <div className="chan-picker-list">
           {list.length === 0 ? <small className="muted">{channels.length === selected.length ? 'Tous les salons sont déjà choisis.' : 'Aucun salon ne correspond.'}</small> : list.slice(0, 50).map((c: any) => (
             <button key={c.id} onMouseDown={(e) => e.preventDefault()} onClick={() => { onAdd(c.id); setQ(''); }}>
-              <span>{c.emoji ? `${c.emoji} ` : '# '}{c.name}</span>
+              <span>{c.emoji ? <><StatusEmoji value={c.emoji} /> </> : '# '}{c.name}</span>
               {catName(c) && <small className="muted">{catName(c)}</small>}
               <Ic n="plus" />
             </button>

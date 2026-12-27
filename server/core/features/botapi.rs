@@ -1043,6 +1043,8 @@ async fn reply(State(st): State<AppState>, u: AuthUser, Path(token): Path<String
         attachments: vec![],
         mentions: vec![],
         poll_id: None,
+        checklist_id: None,
+        view_once: None,
         sticker_id: None,
         expires_in: None,
         nonce: None,

@@ -21,14 +21,16 @@ import { settings, useSettings } from '../lib/settings';
 import { gifIdFromUrl, isGifSource, loadPrivateGifs, toggleFavGif, togglePrivateGif, usePrivateGifs } from '../lib/gifs';
 import { nameStyle, roleIconClass, useTopRole } from '../lib/profileStyle';
 import { displayName, findChannel, getUser, hasPerm, Message, openModal, patchMessage, PERMS, S, setS, toast, useStore } from '../lib/store';
+import { Checklist } from './Checklists';
 import { EmojiPicker } from './Pickers';
+import { ViewOnce } from './ViewOnce';
 import { ThreadLink } from './Discussion';
 import { QueuedNote } from './Offline';
 import { SpoilerImage } from './Spoiler';
 import { Poll, PollResult } from './Polls';
 import { TranslationBox, useTranslation } from './Translate';
 import { VoicePlayer } from './VoicePlayer';
-import { Avatar, Boundary, ContextMenu, copy, fmtBytes, fmtDuration, fmtTime, MenuItem, useSeen, UserBadges } from './ui';
+import { Avatar, Boundary, ContextMenu, copy, fmtBytes, fmtDuration, fmtTime, MenuItem, useSeen, UserBadges, RoleIcon } from './ui';
 
 const QUICK_REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🔥', '', '👀'];
 
@@ -178,7 +180,7 @@ function ReplyPreview({ r }: { r: any }) {
   }, [r.content, r.encrypted]);
   return (
     <div className="reply-preview" onClick={() => document.getElementById('msg-' + r.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' })}>
-      ↪ <Avatar user={r.author} size={16} noFrame /> <b>{displayName(r.author)}</b> <span>{r.author?.banned ? 'Message d’un utilisateur banni' : (mentionsToText(text) || '[pièce jointe]').slice(0, 120)}</span>
+      ↪ <Avatar user={r.author} size={16} noFrame /> <b>{displayName(r.author)}</b> <span>{r.author?.banned ? 'Message d’un utilisateur banni' : (mentionsToText(text) || (r.kind === 'checklist' ? 'Liste à cocher' : '[pièce jointe]')).slice(0, 120)}</span>
     </div>
   );
 }
@@ -307,7 +309,7 @@ function MessageItem({ m, grouped, onReply, onEdit, serverId, readBy }: Props) {
     { label: 'Répondre', onClick: () => onReply(m) },
     // Sélecteur d'emojis centré à l'écran (sur téléphone, il n'y a plus de réactions rapides dans la barre).
     { label: 'Réagir', onClick: () => setPicker({ x: Math.max(8, Math.round((window.innerWidth - 360) / 2)), y: Math.max(8, Math.round((window.innerHeight - 410) / 2)) }), hidden: m.id < 0 },
-    { label: 'Transférer', onClick: () => openModal('forward', { message: m }), hidden: m.id < 0 || m.kind === 'system' || m.kind === 'flame_photo' || (m.encrypted && !payload) },
+    { label: 'Transférer', onClick: () => openModal('forward', { message: m }), hidden: m.id < 0 || m.kind === 'system' || m.kind === 'flame_photo' || m.kind === 'view_once' || m.kind === 'checklist' || (m.encrypted && !payload) },
     { label: 'Voir les réactions', onClick: () => openModal('reactions', { message: m, serverId }), hidden: !m.reactions.length },
     { label: 'Ouvrir une discussion', onClick: () => openModal('createThread', { message: m }), hidden: !!m.thread || m.id < 0 || m.kind === 'system' || !!S().threadInfo[m.channel_id]?.parent },
     { label: 'Modifier', onClick: () => onEdit(m), hidden: !mine || m.kind !== 'default' },
@@ -353,7 +355,7 @@ function MessageItem({ m, grouped, onReply, onEdit, serverId, readBy }: Props) {
   const fwd = parseForward(rawText);
   // Compte banni par l'équipe : son message n'est plus affiché.
   const banned = !m.webhook && !!(author as any)?.banned;
-  const text = banned || (m.poll && payload?.poll) ? '' : fwd ? fwd.text : rawText;
+  const text = banned || (m.poll && payload?.poll) || m.checklist || m.kind === 'view_once' ? '' : fwd ? fwd.text : rawText;
   const secretAtt = payload?.attachments ?? [];
   const big = text && !m.attachments.length && isEmojiOnly(text);
 
@@ -451,7 +453,7 @@ function MessageItem({ m, grouped, onReply, onEdit, serverId, readBy }: Props) {
               </button>
               {m.webhook && <span className="webhook-tag" title={m.webhook.source === 'rss' ? 'Flux RSS' : m.webhook.source === 'github' ? 'Webhook GitHub' : 'Webhook'}>{m.webhook.source === 'rss' ? 'RSS' : 'WEBHOOK'}</span>}
               {!m.webhook && (author as any)?.bot && <span className={`bot-tag ${(author as any).bot_verified ? 'verified' : ''}`} title={(author as any).bot_verified ? 'Bot vérifié par l’équipe VELOX' : 'Bot créé par un développeur'}>{(author as any).bot_verified && <Ic n="check" />}BOT</span>}
-              {!m.webhook && topRole?.icon && <span className={roleIconClass(topRole)} title={topRole.name}>{topRole.icon}</span>}
+              {!m.webhook && <RoleIcon role={topRole} className={roleIconClass(topRole)} />}
               <UserBadges user={author} />
               {m.encrypted && (payload && keyChanged(m.author_id)
                 ? <span className="e2ee-tag" title="La clé de chiffrement de cette personne a changé : vérifiez que c'est bien elle avant de lui faire confiance"><Ic n="alert" /></span>
@@ -480,6 +482,8 @@ function MessageItem({ m, grouped, onReply, onEdit, serverId, readBy }: Props) {
           {!banned && !error && <TranslationBox t={tr} />}
           {!banned && m.sticker && <img className="sticker" src={mediaUrl(m.sticker.url)} alt={m.sticker.name} title={m.sticker.name} />}
           {!banned && !error && m.poll && (!m.encrypted || payload) && <Poll m={m} secret={payload?.poll} serverId={serverId} />}
+          {!banned && !error && m.checklist && (!m.encrypted || payload) && <Checklist m={m} secret={payload?.list} serverId={serverId} />}
+          {!banned && !error && m.kind === 'view_once' && m.id > 0 && (!m.encrypted || payload) && <ViewOnce m={m} secret={payload?.view_once} />}
           {!banned && (m as any).components && <BotComponents m={m} />}
           {(m as any).ephemeral_id && <small className="eph-note"><Ic n="eye" /> Seul vous pouvez voir ce message · <button className="link-btn" onClick={() => dismissEphemeral(m)}>Ignorer</button></small>}
           {!banned && m.attachments.length > 0 && (
@@ -527,7 +531,7 @@ function MessageItem({ m, grouped, onReply, onEdit, serverId, readBy }: Props) {
               setPicker(picker ? null : { x: Math.max(8, Math.min(r.right - 360, window.innerWidth - 368)), y: Math.max(8, Math.min(r.bottom + 6, window.innerHeight - 410)) });
             }}><Ic n="smile" /></button>
             <button title="Répondre" onClick={() => { setActionsOpen(false); onReply(m); }}><Ic n="reply" /></button>
-            {m.kind !== 'flame_photo' && <button title="Transférer" onClick={() => openModal('forward', { message: m })}><Ic n="forward" /></button>}
+            {!['flame_photo', 'view_once', 'checklist'].includes(m.kind) && <button title="Transférer" onClick={() => openModal('forward', { message: m })}><Ic n="forward" /></button>}
             <button title="Plus" onClick={(e) => { e.stopPropagation(); setActionsOpen(false); setMenu({ x: e.clientX, y: e.clientY }); }}><Ic n="more" /></button>
           </div>
         )}

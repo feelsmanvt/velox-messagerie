@@ -22,7 +22,7 @@ export async function loadConfig() {
     const config = await api('/config');
     setS({ config, announcements: config.announcements ?? [], maintenance: config.maintenance });
   } catch {
-    setS({ config: { turnstile_site_key: '', initialized: true, features: {} } });
+    setS({ config: { turnstile_site_key: '', features: {} } });
   }
 }
 
@@ -93,7 +93,7 @@ async function detachCurrent() {
   disconnectGateway();
   useStore.setState({
     me: null, servers: {}, serverList: [], privateChannels: [], messages: {}, users: {}, presences: {},
-    notifications: [], members: {}, flames: {}, route: { view: 'home' }, modal: null, voiceStates: {}, offline: null, savedAt: {}, hasMore: {}, threadInfo: {},
+    notifications: [], members: {}, flames: {}, route: { view: 'home' }, modal: null, voiceStates: {}, offline: null, savedAt: {}, hasMore: {}, past: {}, threadInfo: {},
   });
   document.getElementById('velox-custom-css')?.remove();
 }

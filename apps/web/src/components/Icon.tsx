@@ -1,7 +1,8 @@
 // Icônes d'interface : jeu au trait cohérent (Lucide), à la place des emojis.
 // Les emojis restent réservés au contenu (réactions, messages, statuts personnalisés).
 import {
-  AlarmClock, ArrowLeft, Pause, FlaskConical, ArrowLeftRight, AtSign, Forward, Ban, GripVertical, Bot, Ticket, BarChart3, Bell, BellOff, Bookmark, Calendar, Camera, Check, ChevronDown, ChevronRight, Medal, History, ListFilter, Tag,
+  ChevronLeft,
+  ArrowDown, CalendarSearch, Crop, Type, Undo2, Redo2, ImageOff, Grid2x2,   AlarmClock, ArrowLeft, Pause, FlaskConical, ArrowLeftRight, AtSign, Forward, Ban, GripVertical, Bot, Ticket, BarChart3, Bell, BellOff, Bookmark, Calendar, Camera, Check, ChevronDown, ChevronRight, Medal, History, ListFilter, Tag,
   CircleHelp, Clock, Code, Compass, Copy, Crown, Download, Eye, EyeOff, File, Flag, Flame, Folder, FolderOpen, FolderPlus, Gamepad2,
   Gift, Globe, Hash, Headphones, HeadphoneOff, Image, Inbox, Info, Keyboard, Languages, Link, Lock, LogOut, Mail,
   Megaphone, Menu, MessageSquare, MessagesSquare, Mic, MicOff, Monitor, MonitorOff, Moon, MoreHorizontal, Palette,
@@ -12,6 +13,7 @@ import {
 } from 'lucide-react';
 
 const icons = {
+  arrowDown: ArrowDown, dateSearch: CalendarSearch, crop: Crop, textTool: Type, undo: Undo2, redo: Redo2, imageOff: ImageOff, blur: Grid2x2, checklist: ListTodo, left: ChevronLeft,
   door: DoorClosed, userX: UserX, fingerprint: FingerprintPattern, laptop: Laptop, hardDrive: HardDrive,
   idCard: IdCard, qrCode: QrCode, scan: ScanLine, share: Share2, flashlight: Flashlight,
   bold: Bold, italic: Italic, underline: Underline, strike: Strikethrough, alignLeft: AlignLeft, alignCenter: AlignCenter, alignRight: AlignRight,

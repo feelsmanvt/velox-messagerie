@@ -219,6 +219,8 @@ const ACTION_LIMITS: &[(&str, &[(usize, u64)], &str)] = &[
     ("call_ring", &[(6, 60), (60, 3600)], "appels"),
     ("note_create", &[(60, 60), (600, 3600)], "notes créées"),
     ("poll_close", &[(10, 60), (60, 3600)], "fermetures de sondages"),
+    ("checklist_add", &[(30, 60), (300, 3600)], "lignes ajoutées"),
+    ("checklist_tick", &[(90, 60), (1500, 3600)], "cases cochées"),
     ("task_create", &[(40, 60), (400, 3600)], "tâches créées"),
     ("task_edit", &[(120, 60), (3000, 3600)], "modifications de tâches"),
     ("note_restore", &[(10, 60), (60, 3600)], "restaurations de notes"),

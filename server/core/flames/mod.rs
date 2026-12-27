@@ -380,6 +380,8 @@ async fn submit(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>, Js
             attachments: r.attachments,
             mentions: vec![],
             poll_id: None,
+            checklist_id: None,
+            view_once: None,
             sticker_id: None,
             expires_in: None,
             nonce: None,

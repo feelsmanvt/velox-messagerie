@@ -241,7 +241,9 @@ ${fig('creer-salon', 'La fenêtre « Créer un salon » et ses trois types.')}
 <p>Deux types ont leur propre guide : <a href="/aide/a/salons-projet.html">salons de projet</a> et <a href="/aide/a/salons-notes.html">salons de notes</a>.</p>
 <h2>Catégories et ordre</h2>
 <p>Le menu du serveur propose aussi <b>Créer une catégorie</b>. Pour réordonner salons et catégories, faites-les glisser (appui long sur mobile). Un clic droit sur un salon → <b>Modifier le salon</b> donne accès à ses réglages, à ses permissions et à sa suppression.</p>
-<p>Il faut la permission <b>Gérer les salons</b> pour créer, modifier ou supprimer des salons.</p>`,
+<p>Il faut la permission <b>Gérer les salons</b> pour créer, modifier ou supprimer des salons.</p>
+<h2>Emoji et calendrier d’un salon</h2>
+<p>Dans <b>Modifier le salon</b>, l’emoji affiché devant le nom peut être collé (n’importe quel emoji) ou choisi parmi ceux de votre serveur. Le même choix existe pour les étiquettes d’un forum. L’option <b>Calendrier « Aller à une date »</b> ajoute un bouton en haut du salon pour revenir à un jour précis ; elle est désactivée au départ.</p>`,
   },
   {
     slug: 'parametres-serveur', cat: 'serveurs-salons', title: 'Paramètres du serveur',
@@ -285,7 +287,7 @@ ${note('Un rôle qui donne des permissions de modération, ou placé au-dessus d
   {
     slug: 'ecrire-des-messages', cat: 'serveurs-salons', title: 'Écrire, répondre et réagir',
     summary: 'Mise en forme, mentions, réponses, réactions, fils, épingles, messages enregistrés, transfert et suppression programmée.',
-    keywords: ['message', 'répondre', 'réaction', 'emoji', 'fil', 'thread', 'épingler', 'markdown', 'mention', 'modifier', 'supprimer', 'transférer', 'enregistrer', 'gif', 'vocal', 'fichier'],
+    keywords: ['message', 'répondre', 'réaction', 'emoji', 'fil', 'thread', 'épingler', 'markdown', 'mention', 'modifier', 'supprimer', 'transférer', 'enregistrer', 'gif', 'vocal', 'fichier', 'vue unique', 'photo', 'retoucher', 'flouter', 'recadrer', 'liste', 'cocher', 'code', 'formule', 'latex'],
     related: ['discussions', 'traduction-vocaux', 'sondages-programmes', 'commandes'],
     body: `
 <h2>Écrire</h2>
@@ -294,11 +296,19 @@ ${note('Un rôle qui donne des permissions de modération, ou placé au-dessus d
   <tr><th>Vous tapez</th><th>Résultat</th></tr>
   <tr><td><code>**gras**</code> · <code>*italique*</code> · <code>__souligné__</code> · <code>~~barré~~</code></td><td>Mise en forme du texte</td></tr>
   <tr><td><code>&#96;code&#96;</code> · <code>||spoiler||</code> · <code>&gt; citation</code></td><td>Code, texte caché à révéler, citation</td></tr>
+  <tr><td><code>&#96;&#96;&#96;js</code> puis votre code, puis <code>&#96;&#96;&#96;</code></td><td>Bloc de code en couleurs, avec un bouton <b>Copier</b>. Remplacez <code>js</code> par votre langage (<code>python</code>, <code>rust</code>, <code>css</code>…)</td></tr>
+  <tr><td><code>$$x = \\frac{a}{b}$$</code></td><td>Formule mathématique, dans une phrase ou seule sur sa ligne. Un aperçu s’affiche avant l’envoi</td></tr>
   <tr><td><code>@pseudo</code> · <code>@rôle</code> · <code>@everyone</code></td><td>Mentionne une personne, tous les membres d’un rôle, ou tout le serveur (si vous en avez le droit)</td></tr>
   <tr><td><code>/</code></td><td>Ouvre la liste des <a href="/aide/a/commandes.html">commandes</a></td></tr>
 </table>
 <h2>Cacher une image</h2>
 <p>Avant l’envoi, cliquez sur <b>Mettre en spoiler</b> sous l’image ou la vidéo : elle arrive floutée, et chacun choisit de l’afficher. Cela marche aussi dans les conversations privées.</p>
+<h2>Retoucher une image</h2>
+<p>Sous l’image, cliquez sur {{i:pencil}} <b>Retoucher</b> pour la recadrer, dessiner, écrire ou flouter une zone (un visage, une plaque, une adresse). Le flou est inscrit dans l’image envoyée : personne ne peut le retirer. Les GIF ne se retouchent pas.</p>
+<h2>Envoyer une photo à vue unique</h2>
+<p>Dans une conversation privée ou un groupe, cliquez sur {{i:timer}} <b>Vue unique</b> sous la photo. Chaque personne peut l’ouvrir une seule fois. Le fichier est chiffré, puis effacé du serveur quand tout le monde l’a ouvert, ou après 7 jours. Vous voyez qui l’a ouverte. Une capture d’écran reste possible : n’envoyez pas une photo que vous ne voulez pas voir circuler.</p>
+<h2>Partager une liste à cocher</h2>
+<p>Dans {{i:ellipsis}} de la barre de saisie, choisissez {{i:list-todo}} <b>Créer une liste</b>. Tout le monde peut cocher, et on voit qui a coché quoi. Vous choisissez si les autres peuvent ajouter des lignes ; seuls vous et les modérateurs pouvez en retirer. Dans une conversation privée, la liste est chiffrée.</p>
 <h2>Agir sur un message</h2>
 <p>Survolez un message (ou faites un appui long sur mobile) : une barre apparaît avec des réactions rapides, {{i:reply}} répondre, {{i:forward}} transférer et {{i:ellipsis}} plus d’options. Le clic droit ouvre le menu complet.</p>
 ${fig('menu-message', 'Le menu d’un message : répondre, réagir, transférer, ouvrir une discussion, épingler, enregistrer, signaler…')}
@@ -391,7 +401,9 @@ ${fig('roles', 'Paramètres du serveur → Rôles : liste des rôles à gauche, 
 </ul>
 <h2>Hiérarchie</h2>
 <p>L’ordre des rôles compte : on ne peut gérer que les rôles placés <b>en dessous</b> de son propre rôle le plus haut, ni donner une permission que l’on n’a pas. Le rôle <b>@everyone</b> représente tous les membres : ses permissions servent de base à tout le monde.</p>
-${note('Pour que les membres choisissent eux-mêmes certains rôles (centres d’intérêt, notifications…), utilisez un <a href="/aide/a/bot-menus-de-roles.html">menu de rôles</a>.')}`,
+${note('Pour que les membres choisissent eux-mêmes certains rôles (centres d’intérêt, notifications…), utilisez un <a href="/aide/a/bot-menus-de-roles.html">menu de rôles</a>.')}
+<h2>Une image comme icône</h2>
+<p>Dans l’éditeur du rôle, cliquez sur <b>Choisir une image</b> : elle s’affiche à côté du nom des membres, à la place de l’emoji. Une image carrée et simple reste la plus lisible.</p>`,
   },
   {
     slug: 'liste-des-permissions', cat: 'roles-permissions', title: 'Comprendre chaque permission',
@@ -1303,7 +1315,9 @@ ${steps(
 <tr><td><code>dans:</code></td><td><code>dans:general</code> — dans un salon</td></tr>
 <tr><td><code>avant:</code> / <code>après:</code></td><td><code>après:2026-12-01</code></td></tr>
 <tr><td><code>a:</code></td><td><code>a:image</code>, <code>a:fichier</code>, <code>a:lien</code>, <code>a:video</code></td></tr></table>
-<p>Vous ne voyez que les messages des salons auxquels vous avez accès. Les conversations privées sont chiffrées de bout en bout : le serveur ne peut pas les lire, donc pas les rechercher.</p>`,
+<p>Vous ne voyez que les messages des salons auxquels vous avez accès. Les conversations privées sont chiffrées de bout en bout : le serveur ne peut pas les lire, donc pas les rechercher.</p>
+<h2>Revenir à une date</h2>
+<p>En haut d’une conversation privée, {{i:calendar-search}} <b>Aller à une date</b> ouvre un calendrier : un point indique les jours où il y a des messages. Sur téléphone, le bouton se trouve dans {{i:search}} <b>Rechercher</b>. Dans un salon de serveur, il faut d’abord l’activer dans les <a href="/aide/a/creer-des-salons.html">réglages du salon</a>.</p>`,
   },
   {
     slug: 'etiquettes-fils', cat: 'serveurs-salons', title: 'Étiquettes des fils (forum)',
@@ -1604,6 +1618,18 @@ ${note('Au départ, seuls les rôles qui gèrent les salons peuvent créer et mo
 
 // ================================================================== Annonces / notes de version (du plus récent au plus ancien)
 export const ANNONCES = [
+  {
+    id: '2026-12-26-photos-listes-dates', date: '26 décembre 2026', tag: 'Web, PC et Android', title: 'Photo à vue unique, retouche d’image et listes à cocher',
+    summary: 'De nouvelles façons d’envoyer des photos, de s’organiser et de retrouver un ancien message.',
+    body: `<ul>
+  <li><b>Photo à vue unique</b> : en conversation privée ou en groupe, chaque personne ouvre la photo une seule fois, puis elle est effacée du serveur.</li>
+  <li><b>Retoucher avant l’envoi</b> : recadrez, dessinez, écrivez ou floutez une zone de votre image.</li>
+  <li><b>Listes à cocher</b> : une liste partagée dans la conversation, où l’on voit qui a coché quoi. Tout est expliqué dans <a href="/aide/a/ecrire-des-messages.html">Écrire des messages</a>.</li>
+  <li><b>Code et formules</b> : le code s’affiche en couleurs avec un bouton Copier, et les formules s’écrivent entre <code>$$</code>.</li>
+  <li><b>Aller à une date</b> : un calendrier pour revenir à un jour précis. Voir <a href="/aide/a/recherche-globale.html">Rechercher</a>.</li>
+  <li><b>Serveurs</b> : les <a href="/aide/a/creer-des-salons.html">salons</a> et les étiquettes acceptent les emojis du serveur, et un <a href="/aide/a/creer-des-roles.html">rôle</a> peut avoir une image comme icône.</li>
+</ul>`,
+  },
   {
     id: '2026-12-26-huit-nouveautes', date: '26 décembre 2026', tag: 'Web, PC et Android', title: 'Clés d’accès, lecture hors ligne et accueil guidé',
     summary: 'Connexion par empreinte, messages lisibles sans Internet, images en spoiler et trois outils pour les serveurs.',

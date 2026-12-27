@@ -97,6 +97,11 @@ Caddy obtient automatiquement le certificat HTTPS. Ports à ouvrir : 80/443 (tcp
 * **Hors ligne** : les 100 derniers messages des 30 conversations les plus récentes restent lisibles sans réseau (messages privés gardés chiffrés), et les messages écrits partent au retour de la connexion. Désactivable, effacé à la déconnexion.
 * **Accueil guidé** : jusqu'à 5 questions pour les nouveaux membres, dont les réponses donnent des rôles ou ouvrent des salons ; obligatoire ou non, au choix du serveur.
 * **Images et vidéos en spoiler** : floutées jusqu'au clic, y compris en conversation privée.
+* **Photo à vue unique** (conversations privées et groupes) : chiffrée, ouverte une seule fois par personne, effacée du serveur quand tout le monde l'a ouverte ou après 7 jours. Les fichiers sont hors de l'accès public. Module : `server/core/messaging/view_once.rs`.
+* **Retouche avant l'envoi** : recadrer, dessiner, écrire, flouter ; tout se fait sur l'appareil.
+* **Listes à cocher partagées** : dans les salons et en conversation privée (contenu chiffré).
+* **Code et formules** : blocs de code en couleurs avec bouton Copier, formules LaTeX entre `$$` affichées en MathML, sans bibliothèque externe.
+* **Aller à une date** : calendrier des jours qui ont des messages ; au choix de chaque salon sur un serveur.
 * **Discussions** ouvertes depuis un message : à droite du salon sur PC, fermeture automatique après 1 h, 1 jour, 3 jours ou 1 semaine sans message ; une discussion fermée reste lisible et peut être rouverte.
 * **Traduction et texte des messages vocaux** (facultatif, gratuit, sans service extérieur) : LibreTranslate et whisper.cpp installés à côté de VELOX, via `TRANSLATE_URL` / `TRANSCRIBE_URL`. Installation : `documentation/traduction-et-transcription.md`. Dans une conversation chiffrée, l'accord est demandé avant d'envoyer le contenu au serveur.
 

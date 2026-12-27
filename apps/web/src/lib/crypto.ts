@@ -336,7 +336,8 @@ async function sharedKey(userId: number): Promise<CryptoKey> {
 
 /** Sondage d'une conversation chiffrée : le serveur ne voit ni la question ni les réponses. */
 export type SecretPoll = { question: string; options: string[] };
-export type PlainPayload = { text: string; poll?: SecretPoll; attachments?: EncAttachment[]; mentions?: number[]; /** Conversation visée, chiffrée avec le message. */ ch?: number };
+export type SecretList = { title: string; items: string[] };
+export type PlainPayload = { text: string; poll?: SecretPoll; list?: SecretList; /** Photo à vue unique : clé du fichier, rangé hors de /media. */ view_once?: { key: string; iv: string; mime: string; width?: number; height?: number }; attachments?: EncAttachment[]; mentions?: number[]; /** Conversation visée, chiffrée avec le message. */ ch?: number };
 export type EncAttachment = { url: string; name: string; mime: string; size: number; key: string; iv: string; width?: number; height?: number; duration?: number; source?: string; spoiler?: boolean };
 
 /** Chiffre une charge utile pour une liste de destinataires (l'expéditeur est inclus automatiquement). */
@@ -389,6 +390,10 @@ async function decryptRaw(envelope: string): Promise<PlainPayload> {
   // Contenu reçu d'un autre client ou d'une ancienne version : on garantit un texte en chaîne.
   const payload: PlainPayload = raw2 && typeof raw2 === 'object' ? raw2 : { text: String(raw2 ?? '') };
   if (typeof payload.text !== 'string') payload.text = payload.text == null ? '' : typeof payload.text === 'object' ? JSON.stringify(payload.text) : String(payload.text);
+  const l = payload.list as any;
+  if (l && !(typeof l === 'object' && typeof l.title === 'string' && Array.isArray(l.items) && l.items.every((o: unknown) => typeof o === 'string'))) delete payload.list;
+  const v = payload.view_once as any;
+  if (v && !(typeof v === 'object' && [v.key, v.iv, v.mime].every((x) => typeof x === 'string'))) delete payload.view_once;
   const q = payload.poll as any;
   if (q && !(typeof q === 'object' && typeof q.question === 'string' && Array.isArray(q.options) && q.options.every((o: unknown) => typeof o === 'string'))) delete payload.poll;
   decryptCache.set(envelope, payload);
@@ -427,6 +432,13 @@ function isOwnMedia(url: string): boolean {
   } catch {
     return false;
   }
+}
+
+/** Déchiffre un fichier déjà reçu (photo à vue unique) : rien n'est gardé en mémoire ici. */
+export async function decryptBytes(data: ArrayBuffer, keyB64: string, ivB64: string, mime: string): Promise<string> {
+  const key = await subtle.importKey('raw', unb64(keyB64) as BufferSource, 'AES-GCM', false, ['decrypt']);
+  const pt = await subtle.decrypt({ name: 'AES-GCM', iv: unb64(ivB64) as BufferSource }, key, data);
+  return URL.createObjectURL(new Blob([pt], { type: safeBlobType(mime) }));
 }
 
 export async function decryptFileUrl(url: string, keyB64: string, ivB64: string, mime: string): Promise<string> {

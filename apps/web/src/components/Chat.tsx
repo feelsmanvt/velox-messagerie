@@ -6,18 +6,21 @@ import { uiConfirm } from '../lib/dialog';
 import { decryptPayload, encryptPayload } from '../lib/crypto';
 import { gatewaySend } from '../lib/gateway';
 import { renderMarkdown } from '../lib/markdown';
+import { formulasIn } from '../lib/mathml';
 import { commandList, parseDuration, runCommand } from '../lib/commands';
 import { openTicket } from './Bots';
 import { OfflineBar } from './Offline';
-import { channelInfo, extractMentions, OutFile, readableText, sendMessage } from '../lib/send';
+import { channelInfo, extractMentions, OutFile, readableText, sendMessage, sendViewOnce } from '../lib/send';
 import { settings, useSettings } from '../lib/settings';
 import { effectivePref } from '../lib/notifPrefs';
 import {
-  displayName, findChannel, getUser, hasPerm, loadMembers, loadMessages, refreshLatestMessages, Message, openModal, patchMessage, PERMS,
+  displayName, findChannel, getUser, hasPerm, loadMembers, loadMessages, loadNewer, refreshLatestMessages, Message, openModal, patchMessage, PERMS,
   S, setS, toast, useStore, EMPTY_ARR } from '../lib/store';
 import { joinVoice, useVoice } from '../lib/voice';
 import { ThreadBar, ThreadFoot, ThreadOrigin } from './Discussion';
 import MessageItem from './Message';
+import { DateJumpButton } from './DateJump';
+import { ImageEditor } from './ImageEditor';
 import { EmojiPicker, GifPicker, StickerPicker } from './Pickers';
 import { useDockHeight } from '../lib/keyboard';
 import { isGifSource } from '../lib/gifs';
@@ -82,6 +85,7 @@ export default function ChatView({ channelId, side }: { channelId: number; /** D
   const translated = (useSettings().autoTranslateChannels ?? []).includes(channelId);
   const canTranslate = useStore((s) => !!s.config?.features?.translate);
   const translateButton = canTranslate && <button className={`icon-btn ${translated ? 'active' : ''}`} title="Traduction" onClick={() => openModal('translate', { channelId, name: title })}><Ic n="translate" /></button>;
+  const narrow = useNarrow();
   const notifLevel = effectivePref(channelId, pc ? null : (serverId ?? null)).level;
 
   return (
@@ -117,6 +121,7 @@ export default function ChatView({ channelId, side }: { channelId: number; /** D
           <button className={`icon-btn ${rp === 'threads' ? 'active' : ''}`} title="Discussions" onClick={() => togglePanel('threads')}><Ic n="thread" /></button>
           <button className={`icon-btn ${notifLevel === 'none' ? 'muted-bell' : ''}`} title="Notifications de cette conversation" onClick={() => openModal('notifPrefs', { kind: pc ? 'dm' : 'channel', id: channelId, serverId: serverId ?? null, name: pc ? title : '#' + (serverChannel?.name ?? '') })}><Ic n={notifLevel === 'none' ? 'bellOff' : 'bell'} /></button>
           <button className={`icon-btn ${rp === 'pins' ? 'active' : ''}`} title="Messages épinglés" onClick={() => togglePanel('pins')}><Ic n="pin" /></button>
+          {!narrow && (pc || (serverChannel as any)?.date_jump) && <DateJumpButton channelId={channelId} />}
           <button className={`icon-btn ${rp === 'search' ? 'active' : ''}`} title="Rechercher" onClick={() => togglePanel('search')}><Ic n="search" /></button>
           {serverId && <button className={`icon-btn ${rp === 'events' ? 'active' : ''}`} title="Événements" onClick={() => togglePanel('events')}><Ic n="calendar" /></button>}
           <button className={`icon-btn ${rp === 'members' ? 'active' : ''}`} title="Membres" onClick={() => togglePanel('members')}><Ic n="users" /></button>
@@ -136,6 +141,7 @@ export default function ChatView({ channelId, side }: { channelId: number; /** D
 
       <OfflineBar channelId={channelId} />
       <MessageList channelId={channelId} serverId={serverId} isPrivate={!!pc} onReply={setReplyTo} onEdit={setEditing} />
+      <BackToPresent channelId={channelId} />
       <TypingBar channelId={channelId} />
 
       {locked ? (
@@ -177,6 +183,7 @@ function MessageList({ channelId, serverId, isPrivate, onReply, onEdit }: { chan
   const offline = useStore((s) => !!s.offline);
   const stick = useRef(true);
   const loadingOlder = useRef(false);
+  const loadingNewer = useRef(false);
   const prevHeight = useRef(0);
   const innerRef = useRef<HTMLDivElement>(null);
 
@@ -219,7 +226,7 @@ function MessageList({ channelId, serverId, isPrivate, onReply, onEdit }: { chan
   }, [channelId]);
 
   useEffect(() => {
-    if (!S().messages[channelId]) loadMessages(channelId).catch((e) => S().offline || toast(e.message, 'error'));
+    if (!S().messages[channelId] || S().past[channelId]) loadMessages(channelId).catch((e) => S().offline || toast(e.message, 'error'));
     else void refreshLatestMessages(channelId).catch(() => {});
     if (isPrivate) api(`/channels/${channelId}/read-states`).then((r) => setS({ readReceipts: { ...S().readReceipts, [channelId]: r } })).catch(() => {});
   }, [channelId]);
@@ -231,7 +238,7 @@ function MessageList({ channelId, serverId, isPrivate, onReply, onEdit }: { chan
   useEffect(() => {
     let sent = 0;
     const ack = () => {
-      if (lastId <= 0 || sent === lastId || document.visibilityState !== 'visible') return;
+      if (lastId <= 0 || sent === lastId || S().past[channelId] || document.visibilityState !== 'visible') return;
       if (!document.hasFocus() && !window.matchMedia('(pointer: coarse)').matches) return;
       sent = lastId;
       void api(`/channels/${channelId}/read`, { body: { message_id: lastId } }).catch(() => { sent = 0; });
@@ -273,14 +280,16 @@ function MessageList({ channelId, serverId, isPrivate, onReply, onEdit }: { chan
   useEffect(() => {
     let stop = false;
     const jump = async (e: Event) => {
-      const { channelId: cid, messageId } = (e as CustomEvent).detail;
+      const { channelId: cid, messageId, top } = (e as CustomEvent).detail;
       if (cid !== channelId) return;
+      if (S().past[channelId] && !S().messages[channelId]?.some((m) => m.id === messageId) && (S().messages[channelId]?.at(-1)?.id ?? 0) < messageId) await loadMessages(channelId).catch(() => {});
       let pages = 0;
       for (let i = 0; i < 60 && !stop; i++) {
         const el = document.getElementById('msg-' + messageId);
         if (el) {
           stick.current = false;
-          el.scrollIntoView({ block: 'center' });
+          el.scrollIntoView({ block: top ? 'start' : 'center' });
+          if (top) ref.current?.scrollBy(0, -70); // laisse voir le séparateur du jour
           el.classList.add('jumped');
           setTimeout(() => el.classList.remove('jumped'), 2000);
           return;
@@ -290,13 +299,21 @@ function MessageList({ channelId, serverId, isPrivate, onReply, onEdit }: { chan
         await new Promise((r) => setTimeout(r, 100));
       }
     };
+    const latest = (e: Event) => { if ((e as CustomEvent).detail === channelId) stick.current = true; };
     window.addEventListener('velox:jump', jump);
-    return () => { stop = true; window.removeEventListener('velox:jump', jump); };
+    window.addEventListener('velox:latest', latest);
+    return () => { stop = true; window.removeEventListener('velox:jump', jump); window.removeEventListener('velox:latest', latest); };
   }, [channelId]);
 
   const onScroll = () => {
     const el = ref.current!;
-    stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+    const below = el.scrollHeight - el.scrollTop - el.clientHeight;
+    const past = S().past[channelId];
+    stick.current = below < 80 && !past;
+    if (past && below < 300 && !loadingNewer.current) {
+      loadingNewer.current = true;
+      loadNewer(channelId).catch(() => {}).finally(() => { loadingNewer.current = false; });
+    }
     if (el.scrollTop < 200 && hasMore && !loadingOlder.current && messages?.length) {
       loadingOlder.current = true;
       prevHeight.current = el.scrollHeight;
@@ -341,6 +358,17 @@ function MessageList({ channelId, serverId, isPrivate, onReply, onEdit }: { chan
       })}
       {messages && !messages.length && <Empty icon={<Ic n="message" />} title="Aucun message">Lancez la conversation !</Empty>}
       </div>
+    </div>
+  );
+}
+
+/** Ancienne date affichée : retour aux derniers messages. */
+function BackToPresent({ channelId }: { channelId: number }) {
+  const past = useStore((s) => !!s.past[channelId]);
+  if (!past) return null;
+  return (
+    <div className="back-present">
+      <button className="primary" onClick={() => { window.dispatchEvent(new CustomEvent('velox:latest', { detail: channelId })); void loadMessages(channelId).catch((e) => toast(e.message, 'error')); }}><Ic n="arrowDown" /> Revenir aux messages récents</button>
     </div>
   );
 }
@@ -397,6 +425,9 @@ function Composer({ channelId, serverId, replyTo, clearReply, editing, clearEdit
   }, [left > 0]);
   const [text, setText] = useState(() => sessionStorage.getItem('draft.' + channelId) ?? '');
   const [files, setFiles] = useState<OutFile[]>([]);
+  const [retouch, setRetouch] = useState<OutFile | null>(null);
+  const formulas = useMemo(() => (text.includes('$$') ? formulasIn(text) : []), [text]);
+  const canViewOnce = !serverId && channelInfo(channelId).e2ee;
   const [picker, setPicker] = useState<'emoji' | 'gif' | 'sticker' | null>(null);
   const [expiry, setExpiry] = useState<number | null>(null);
   const [showMore, setShowMore] = useState(false);
@@ -797,7 +828,17 @@ function Composer({ channelId, serverId, replyTo, clearReply, editing, clearEdit
     clearReply();
     setBusy(toSend.length > 0);
     try {
-      await sendMessage(channelId, { text: finalContent, files: toSend, replyTo, expiresIn: expiry });
+      // Photos à vue unique : chacune part seule, le texte et les autres fichiers dans leur propre message.
+      const once = toSend.filter((f) => f.viewOnce), rest = toSend.filter((f) => !f.viewOnce);
+      if (finalContent || rest.length) await sendMessage(channelId, { text: finalContent, files: rest, replyTo, expiresIn: expiry });
+      for (let i = 0; i < once.length; i++) {
+        try {
+          await sendViewOnce(channelId, once[i], !finalContent && !rest.length && !i ? replyTo : null);
+        } catch (e) {
+          setFiles(once.slice(i)); // pas partie : elle revient dans la zone d'écriture
+          throw e;
+        }
+      }
       if (slow > 0 && !slowExempt) setCooldownUntil(Date.now() + slow * 1000);
     } catch (e: any) {
       toast(e.message, 'error');
@@ -881,6 +922,7 @@ function Composer({ channelId, serverId, replyTo, clearReply, editing, clearEdit
           <button className="mobile-only" onClick={() => showPanel('gif')}><Ic n="image" /> GIF</button>
           <button className="mobile-only" onClick={() => showPanel('sticker')}><Ic n="sticker" /> Autocollants</button>
           <button onClick={() => { setShowMore(false); openModal('poll', { channelId }); }}><Ic n="chart" /> Créer un sondage</button>
+          <button onClick={() => { setShowMore(false); openModal('checklist', { channelId }); }}><Ic n="checklist" /> Créer une liste</button>
           <button onClick={() => { setShowMore(false); openModal('schedule', { channelId, text }); setText(''); }}><Ic n="alarm" /> Programmer l'envoi</button>
           <div className="ctx-sep" />
           <div className="hint pad">Suppression programmée :</div>
@@ -949,18 +991,32 @@ function Composer({ channelId, serverId, replyTo, clearReply, editing, clearEdit
       {files.length > 0 && (
         <div className="file-previews">
           {files.map((f, i) => (
-            <div key={i} className={`file-preview ${/^(image|video)\//.test(f.mime) ? 'media' : ''} ${f.spoiler ? 'spoiled' : ''}`}>
+            <div key={i} className={`file-preview ${/^(image|video)\//.test(f.mime) ? 'media' : ''} ${f.spoiler && !f.viewOnce ? 'spoiled' : ''}`}>
               {f.mime.startsWith('image/') ? <div className="file-preview-img"><BlobImg blob={f.blob} /></div> : <span><Ic n={f.mime.startsWith('video/') ? 'video' : 'file'} /></span>}
               <small>{f.name}</small>
               <button className="icon-btn" title="Retirer" aria-label={`Retirer ${f.name}`} onClick={() => setFiles(files.filter((_, j) => j !== i))}><Ic n="x" /></button>
-              {/^(image|video)\//.test(f.mime) && (
+              {canViewOnce && f.mime.startsWith('image/') && (
+                <button className={`spoiler-toggle ${f.viewOnce ? 'on' : ''}`} aria-pressed={!!f.viewOnce} onClick={() => setFiles(files.map((x, j) => (j === i ? { ...x, viewOnce: !x.viewOnce } : x)))}>
+                  <Ic n="timer" /> Vue unique
+                </button>
+              )}
+              {/^image\/(png|jpe?g|webp|avif|bmp)$/.test(f.mime) && <button className="spoiler-toggle" onClick={() => setRetouch(f)}><Ic n="edit" /> Retoucher</button>}
+              {!f.viewOnce && /^(image|video)\//.test(f.mime) && (
                 <button className={`spoiler-toggle ${f.spoiler ? 'on' : ''}`} aria-pressed={!!f.spoiler} onClick={() => setFiles(files.map((x, j) => (j === i ? { ...x, spoiler: !x.spoiler } : x)))}>
                   <Ic n={f.spoiler ? 'eyeOff' : 'eye'} /> {f.spoiler ? 'En spoiler' : 'Mettre en spoiler'}
                 </button>
               )}
             </div>
           ))}
+          {files.some((f) => f.viewOnce) && <p className="hint vo-help">Chaque personne pourra ouvrir la photo une seule fois. Elle est effacée du serveur quand tout le monde l’a ouverte, ou après 7 jours. Une capture d’écran reste possible.</p>}
           {busy && <span className="hint">Envoi…</span>}
+        </div>
+      )}
+      {retouch && <ImageEditor blob={retouch.blob} name={retouch.name} onClose={() => setRetouch(null)} onDone={(r) => { setFiles((l) => l.map((x) => (x === retouch ? { ...x, ...r, mime: r.blob.type } : x))); setRetouch(null); }} />}
+      {formulas.length > 0 && (
+        <div className="math-preview">
+          <small><Ic n="eye" /> Aperçu de la formule</small>
+          <div dangerouslySetInnerHTML={{ __html: renderMarkdown(formulas.map((f) => `$$${f}$$`).join('\n')) }} />
         </div>
       )}
       {recorded && (

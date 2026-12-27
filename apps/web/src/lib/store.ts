@@ -38,6 +38,8 @@ export type Message = {
   attachments: any[];
   mentions: number[];
   poll?: any;
+  checklist?: any;
+  view_once?: any;
   sticker?: any;
   thread?: any;
   pinned: boolean;
@@ -74,6 +76,8 @@ type Store = {
   privateChannels: any[];
   messages: Record<number, Message[]>;
   hasMore: Record<number, boolean>;
+  /** Conversations affichées à une ancienne date : il manque les messages les plus récents. */
+  past: Record<number, boolean>;
   users: Record<number, User>;
   presences: Record<number, string>;
   typing: Record<number, Record<number, number>>;
@@ -116,6 +120,7 @@ export const useStore = create<Store>((set) => ({
   privateChannels: [],
   messages: {},
   hasMore: {},
+  past: {},
   users: {},
   presences: {},
   typing: {},
@@ -221,6 +226,7 @@ export function upsertMessage(m: Message) {
   const idx = list.findIndex((x) => x.id === m.id || (m.nonce && x.nonce === m.nonce));
   const next = [...list];
   if (idx >= 0) next[idx] = { ...next[idx], ...m, pending: false, queued: !!m.queued };
+  else if (S().past[m.channel_id]) return; // ancienne date affichée : il arrivera avec les messages récents
   else next.push(m);
   setS({ messages: { ...all, [m.channel_id]: next } });
 }
@@ -262,12 +268,46 @@ export async function loadMessages(channelId: number, before?: number) {
   setS({
     messages: { ...all, [channelId]: withQueue(channelId, [...list, ...prev]) },
     hasMore: { ...S().hasMore, [channelId]: list.length === 50 },
+    ...(before ? {} : { past: { ...S().past, [channelId]: false } }),
   });
+}
+
+/** « Aller à une date » : affiche les messages à partir de cet instant (secondes). Renvoie la date du
+ *  message trouvé, ou null s'il n'y en a pas. */
+export async function jumpToDate(channelId: number, ts: number): Promise<string | null> {
+  const at = await api<{ id: number; created_at: string } | null>(`/channels/${channelId}/at?ts=${ts}`);
+  if (!at) return null;
+  const list = await api<Message[]>(`/channels/${channelId}/messages?around=${at.id}&limit=50`);
+  cacheUsers(list.map((m) => m.author));
+  const after = list.filter((m) => m.id > at.id).length;
+  const past = after === 25;
+  setS({
+    messages: { ...S().messages, [channelId]: past ? list : withQueue(channelId, list) },
+    hasMore: { ...S().hasMore, [channelId]: list.length - after === 25 },
+    past: { ...S().past, [channelId]: past },
+  });
+  window.dispatchEvent(new CustomEvent('velox:jump', { detail: { channelId, messageId: at.id, top: true } }));
+  return at.created_at;
+}
+
+/** Ancienne date affichée : charge la suite, jusqu'à rejoindre les messages récents. */
+export async function loadNewer(channelId: number) {
+  const last = (S().messages[channelId] ?? []).filter((m) => m.id > 0).at(-1);
+  if (!last || !S().past[channelId]) return;
+  const list = await api<Message[]>(`/channels/${channelId}/messages?after=${last.id}&limit=50`);
+  if (!S().past[channelId]) return; // revenu aux messages récents entre-temps
+  cacheUsers(list.map((m) => m.author));
+  const cur = S().messages[channelId] ?? [];
+  const known = new Set(cur.map((m) => m.id));
+  const next = [...cur, ...list.filter((m) => !known.has(m.id))];
+  const past = list.length === 50;
+  setS({ messages: { ...S().messages, [channelId]: past ? next : withQueue(channelId, next) }, past: { ...S().past, [channelId]: past } });
 }
 
 /** Rouvre un salon déjà chargé : récupère les derniers messages (ceux reçus sans événement
  *  temps réel, par exemple après une coupure) et les fusionne avec ceux déjà affichés. */
 export async function refreshLatestMessages(channelId: number) {
+  if (S().past[channelId]) return;
   const list = await api<Message[]>(`/channels/${channelId}/messages?limit=50`);
   if (!list.length) return;
   cacheUsers(list.map((m) => m.author));

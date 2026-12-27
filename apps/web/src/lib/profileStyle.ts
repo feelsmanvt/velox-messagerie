@@ -93,7 +93,7 @@ export function bannerStyle(u: User | null | undefined, url: (p: string) => stri
   return { background: fillCss(styleOf(u).bg) ?? u?.accent_color ?? 'var(--bg3)' };
 }
 
-export type TopRole = { id: number; name: string; color?: string | null; icon?: string | null; gradient?: string[] | null; icon_anim?: string | null };
+export type TopRole = { id: number; name: string; color?: string | null; icon?: string | null; icon_url?: string | null; gradient?: string[] | null; icon_anim?: string | null };
 
 /** Rôle le plus haut (avec couleur ou icône) d'un membre dans un serveur, si la liste des membres est chargée. */
 export function useTopRole(serverId: number | null | undefined, userId: number | null | undefined): TopRole | undefined {
@@ -111,7 +111,7 @@ function topRoles(members: { id: number; roles?: number[] }[] | undefined, roles
   if (!members || !roles) return undefined;
   const hit = topCache.get(members);
   if (hit && hit.roles === roles) return hit.map;
-  const shown = roles.filter((r) => !r.is_default && (r.color || r.icon || r.gradient?.length)).sort((a, b) => b.position - a.position);
+  const shown = roles.filter((r) => !r.is_default && (r.color || r.icon || r.icon_url || r.gradient?.length)).sort((a, b) => b.position - a.position);
   const map = new Map<number, TopRole>();
   for (const m of members) {
     const r = m.roles?.length ? shown.find((x) => m.roles!.includes(x.id)) : undefined;

@@ -14,7 +14,7 @@ import { MediaViewer } from './MediaViewer';
 import { api, mediaUrl, publicBase, uploadFile } from '../lib/api';
 import {
   closeModal, displayName, hasPerm, loadMembers, navigate, PERM_LABELS, PERMS, refreshServer, refreshServerList, S, toast, useStore, EMPTY_ARR } from '../lib/store';
-import { Avatar, Badge, ContextMenu, copy, Empty, fmtDate, Modal, Toggle, type MenuItem } from './ui';
+import { Avatar, Badge, ContextMenu, copy, Empty, fmtDate, Modal, Toggle, type MenuItem, RoleIcon } from './ui';
 
 type Tab = 'overview' | 'stats' | 'boost' | 'integrations' | 'welcome' | 'bots' | 'roles' | 'members' | 'bans' | 'invites' | 'emojis' | 'audit' | 'danger';
 
@@ -159,7 +159,7 @@ function Roles({ serverId }: { serverId: number }) {
   const [selId, setSelId] = useState<number | null>(sorted[0]?.id ?? null);
   const sel = roles.find((r: any) => r.id === selId);
   const [draft, setDraft] = useState<any>(sel);
-  useEffect(() => setDraft(sel), [selId, sel?.permissions, sel?.name, sel?.gradient?.join(), sel?.icon_anim]);
+  useEffect(() => setDraft(sel), [selId, sel?.permissions, sel?.name, sel?.gradient?.join(), sel?.icon_anim, sel?.icon_url, sel?.icon]);
   const create = async () => {
     const r = await api(`/servers/${serverId}/roles`, { body: { name: 'Nouveau rôle', color: '#99aab5', permissions: PERMS.VIEW_CHANNELS | PERMS.SEND_MESSAGES } });
     await refreshServer(serverId);
@@ -167,7 +167,7 @@ function Roles({ serverId }: { serverId: number }) {
   };
   const save = async () => {
     try {
-      await api(`/servers/${serverId}/roles/${draft.id}`, { method: 'PATCH', body: { name: draft.name, color: draft.color, icon: draft.icon, permissions: draft.permissions, hoist: draft.hoist, ...(boostLevel >= 2 ? { gradient: draft.gradient ?? [], icon_anim: draft.icon_anim ?? '' } : {}) } });
+      await api(`/servers/${serverId}/roles/${draft.id}`, { method: 'PATCH', body: { name: draft.name, color: draft.color, icon: draft.icon, icon_url: draft.icon_url ?? '', permissions: draft.permissions, hoist: draft.hoist, ...(boostLevel >= 2 ? { gradient: draft.gradient ?? [], icon_anim: draft.icon_anim ?? '' } : {}) } });
       await refreshServer(serverId);
       toast('Rôle enregistré');
     } catch (e: any) {
@@ -209,7 +209,7 @@ function Roles({ serverId }: { serverId: number }) {
         <button className="primary" onClick={() => void create()}><Ic n="plus" /> Créer un rôle</button>
         {sorted.map((r: any) => (
           <div key={r.id} {...(r.is_default ? {} : bind(r.id, 'roles'))} className={`role-item ${selId === r.id ? 'active' : ''} ${r.is_default ? '' : bind(r.id, 'roles').className}`} onClick={() => setSelId(r.id)} onContextMenu={(e) => { e.preventDefault(); setRoleMenu({ x: e.clientX, y: e.clientY, role: r }); }}>
-            <span className="role-dot" style={{ background: r.color ?? '#99aab5' }} /> {r.icon} {r.name}
+            <span className="role-dot" style={{ background: r.color ?? '#99aab5' }} /> <RoleIcon role={r} /> {r.name}
             {!r.is_default && (
               <span className="role-move">
                 <button className="icon-btn" title="Monter" onClick={(e) => { e.stopPropagation(); void move(r, 1); }}>▲</button>
@@ -225,7 +225,17 @@ function Roles({ serverId }: { serverId: number }) {
           <div className="row">
             <input value={draft.name} disabled={draft.is_default} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
             <input type="color" value={draft.color ?? '#99aab5'} onChange={(e) => setDraft({ ...draft, color: e.target.value })} />
-            <input className="emoji-input" value={draft.icon ?? ''} maxLength={8} placeholder="🛡️" onChange={(e) => setDraft({ ...draft, icon: e.target.value })} />
+          </div>
+          <div className="field role-icon-edit">
+            <b>Icône du rôle</b>
+            <span className="rie-now">{draft.icon_url || draft.icon ? <RoleIcon role={draft} /> : <Ic n="image" />}</span>
+            <button type="button" onClick={() => void pickUpload('image/png,image/jpeg,image/gif,image/webp', 'role').then((url) => url && setDraft((d: any) => ({ ...d, icon_url: url })))}>
+              <Ic n="upload" /> {draft.icon_url ? "Changer l'image" : 'Choisir une image'}
+            </button>
+            {draft.icon_url
+              ? <button type="button" onClick={() => setDraft({ ...draft, icon_url: '' })}>Retirer l'image</button>
+              : <><span className="muted">ou un emoji</span><input className="emoji-input" aria-label="Emoji du rôle" value={draft.icon ?? ''} maxLength={8} placeholder="🛡️" onChange={(e) => setDraft({ ...draft, icon: e.target.value })} /></>}
+            <small className="hint">Affichée à côté du pseudo des membres. Une image carrée à fond transparent rend le mieux ; les GIF restent animés avec « Garder tel quel ».</small>
           </div>
           <Toggle checked={!!draft.hoist} onChange={(v) => setDraft({ ...draft, hoist: v })} label="Afficher séparément dans la liste des membres" />
           {!draft.is_default && <RoleBoostFields level={boostLevel} draft={draft} setDraft={setDraft} />}

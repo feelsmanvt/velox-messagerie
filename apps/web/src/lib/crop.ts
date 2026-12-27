@@ -2,11 +2,12 @@
 // Fenêtre en DOM pur (comme lib/dialog.ts) : glisser pour déplacer, molette / curseur / pincement pour zoomer.
 // Les GIF animés peuvent être gardés tels quels (le recadrage les rendrait fixes).
 
-export type CropKind = 'avatar' | 'icon' | 'banner' | 'server-banner';
+export type CropKind = 'avatar' | 'icon' | 'banner' | 'server-banner' | 'role';
 
 const SHAPES: Record<CropKind, { w: number; h: number; round: boolean; title: string }> = {
   avatar: { w: 512, h: 512, round: true, title: 'Recadrer la photo de profil' },
   icon: { w: 512, h: 512, round: true, title: "Recadrer l'icône" },
+  role: { w: 128, h: 128, round: false, title: "Recadrer l'icône du rôle" },
   banner: { w: 1500, h: 500, round: false, title: 'Recadrer la bannière' },
   'server-banner': { w: 1500, h: 500, round: false, title: 'Recadrer la bannière du serveur' },
 };

@@ -122,6 +122,21 @@ Elle est publique : toute personne qui a le lien peut la voir. N'y mettre ni sec
 | 25. Sur téléphone (idées 1) | 13. Répondre depuis la notification | `design/TelReponse.dc.html` | codé |
 | 25. Sur téléphone (idées 1) | 14. Partager vers VELOX | `design/TelPartage.dc.html` | codé |
 | 25. Sur téléphone (idées 1) | 15. Lire et écrire hors ligne | `design/TelHorsLigne.dc.html` | codé |
+| 26. Photo à vue unique | 1. Vue unique : à l’envoi | `design/VueEnvoi.dc.html` | codé |
+| 26. Photo à vue unique | 2. Vue unique : dans la conversation | `design/VueConversation.dc.html` | codé |
+| 26. Photo à vue unique | 3. Vue unique : la photo ouverte | `design/VueOuverte.dc.html` | codé |
+| 27. Retouche avant envoi et listes à cocher | 4. Retouche : dessiner et écrire | `design/RetoucheDessin.dc.html` | codé |
+| 27. Retouche avant envoi et listes à cocher | 5. Retouche : flouter une zone | `design/RetoucheFlou.dc.html` | codé |
+| 27. Retouche avant envoi et listes à cocher | 6. Liste à cocher : la créer | `design/ListeCreer.dc.html` | codé |
+| 27. Retouche avant envoi et listes à cocher | 7. Liste à cocher : dans le salon | `design/ListeSalon.dc.html` | codé |
+| 28. Code, formules et dates | 8. Couleurs du code et bouton Copier | `design/CodeCouleurs.dc.html` | codé |
+| 28. Code, formules et dates | 9. Formules mathématiques | `design/Formules.dc.html` | codé |
+| 28. Code, formules et dates | 10. Aller à une date : choisir le jour | `design/DateChoix.dc.html` | codé |
+| 28. Code, formules et dates | 11. Aller à une date : le jour choisi | `design/DateArrivee.dc.html` | codé |
+| 29. Sur téléphone (idées 2) | 12. Vue unique | `design/TelVueUnique.dc.html` | codé |
+| 29. Sur téléphone (idées 2) | 13. Retoucher une image | `design/TelRetouche.dc.html` | codé |
+| 29. Sur téléphone (idées 2) | 14. Liste à cocher | `design/TelListe.dc.html` | codé |
+| 29. Sur téléphone (idées 2) | 15. Aller à une date | `design/TelDate.dc.html` | codé |
 
 Les rangées 4 à 11 montrent l'application telle qu'elle existe, pour recueillir des avis. Les noms et les chiffres sont inventés. Le panneau d'administration n'y figure pas : la planche est publique.
 

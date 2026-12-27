@@ -876,6 +876,126 @@
    "w": 390,
    "x": 940,
    "y": 4020
+  },
+  "VueEnvoi.dc.html": {
+   "h": 800,
+   "page": "idees2",
+   "title": "1. Vue unique : à l’envoi",
+   "w": 1280,
+   "x": 0,
+   "y": 0
+  },
+  "VueConversation.dc.html": {
+   "h": 800,
+   "page": "idees2",
+   "title": "2. Vue unique : dans la conversation",
+   "w": 1280,
+   "x": 1360,
+   "y": 0
+  },
+  "VueOuverte.dc.html": {
+   "h": 800,
+   "page": "idees2",
+   "title": "3. Vue unique : la photo ouverte",
+   "w": 1280,
+   "x": 2720,
+   "y": 0
+  },
+  "RetoucheDessin.dc.html": {
+   "h": 800,
+   "page": "idees2",
+   "title": "4. Retouche : dessiner et écrire",
+   "w": 1280,
+   "x": 0,
+   "y": 1340
+  },
+  "RetoucheFlou.dc.html": {
+   "h": 800,
+   "page": "idees2",
+   "title": "5. Retouche : flouter une zone",
+   "w": 1280,
+   "x": 1360,
+   "y": 1340
+  },
+  "ListeCreer.dc.html": {
+   "h": 800,
+   "page": "idees2",
+   "title": "6. Liste à cocher : la créer",
+   "w": 1280,
+   "x": 2720,
+   "y": 1340
+  },
+  "ListeSalon.dc.html": {
+   "h": 800,
+   "page": "idees2",
+   "title": "7. Liste à cocher : dans le salon",
+   "w": 1280,
+   "x": 4080,
+   "y": 1340
+  },
+  "CodeCouleurs.dc.html": {
+   "h": 800,
+   "page": "idees2",
+   "title": "8. Couleurs du code et bouton Copier",
+   "w": 1280,
+   "x": 0,
+   "y": 2680
+  },
+  "Formules.dc.html": {
+   "h": 800,
+   "page": "idees2",
+   "title": "9. Formules mathématiques",
+   "w": 1280,
+   "x": 1360,
+   "y": 2680
+  },
+  "DateChoix.dc.html": {
+   "h": 800,
+   "page": "idees2",
+   "title": "10. Aller à une date : choisir le jour",
+   "w": 1280,
+   "x": 2720,
+   "y": 2680
+  },
+  "DateArrivee.dc.html": {
+   "h": 800,
+   "page": "idees2",
+   "title": "11. Aller à une date : le jour choisi",
+   "w": 1280,
+   "x": 4080,
+   "y": 2680
+  },
+  "TelVueUnique.dc.html": {
+   "h": 844,
+   "page": "idees2",
+   "title": "12. Vue unique",
+   "w": 390,
+   "x": 0,
+   "y": 4020
+  },
+  "TelRetouche.dc.html": {
+   "h": 844,
+   "page": "idees2",
+   "title": "13. Retoucher une image",
+   "w": 390,
+   "x": 470,
+   "y": 4020
+  },
+  "TelListe.dc.html": {
+   "h": 844,
+   "page": "idees2",
+   "title": "14. Liste à cocher",
+   "w": 390,
+   "x": 940,
+   "y": 4020
+  },
+  "TelDate.dc.html": {
+   "h": 844,
+   "page": "idees2",
+   "title": "15. Aller à une date",
+   "w": 390,
+   "x": 1410,
+   "y": 4020
   }
  },
  "createdOnFiles": {
@@ -1054,6 +1174,42 @@
    "w": 240,
    "x": 0,
    "y": 3760
+  },
+  "t26": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "idees2",
+   "text": "26\\. Photo à vue unique",
+   "w": 240,
+   "x": 0,
+   "y": -260
+  },
+  "t27": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "idees2",
+   "text": "27\\. Retouche avant envoi et listes à cocher",
+   "w": 240,
+   "x": 0,
+   "y": 1080
+  },
+  "t28": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "idees2",
+   "text": "28\\. Code, formules et dates",
+   "w": 240,
+   "x": 0,
+   "y": 2420
+  },
+  "t29": {
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "idees2",
+   "text": "29\\. Sur téléphone",
+   "w": 240,
+   "x": 0,
+   "y": 3760
   }
  },
  "order": [
@@ -1188,7 +1344,22 @@
   "HorsLigneReglages.dc.html",
   "TelReponse.dc.html",
   "TelPartage.dc.html",
-  "TelHorsLigne.dc.html"
+  "TelHorsLigne.dc.html",
+  "VueEnvoi.dc.html",
+  "VueConversation.dc.html",
+  "VueOuverte.dc.html",
+  "RetoucheDessin.dc.html",
+  "RetoucheFlou.dc.html",
+  "ListeCreer.dc.html",
+  "ListeSalon.dc.html",
+  "CodeCouleurs.dc.html",
+  "Formules.dc.html",
+  "DateChoix.dc.html",
+  "DateArrivee.dc.html",
+  "TelVueUnique.dc.html",
+  "TelRetouche.dc.html",
+  "TelListe.dc.html",
+  "TelDate.dc.html"
  ],
  "pages": [
   {
@@ -1198,6 +1369,10 @@
   {
    "id": "idees1",
    "name": "Idées 1"
+  },
+  {
+   "id": "idees2",
+   "name": "Idées 2"
   },
   {
    "id": "maj",

@@ -40,6 +40,7 @@ async fn set_forum_tags(State(st): State<AppState>, u: AuthUser, Path((id, cid))
     if list.len() > 20 {
         return Err(AppError::bad_request("20 étiquettes au maximum"));
     }
+    let sid = id;
     let mut tags = Vec::new();
     for (i, t) in list.into_iter().enumerate() {
         let name: String = t.name.trim().chars().take(24).collect();
@@ -50,7 +51,7 @@ async fn set_forum_tags(State(st): State<AppState>, u: AuthUser, Path((id, cid))
             format!("t{}{}", chrono::Utc::now().timestamp_millis() % 1_000_000, i)
         });
         let color = t.color.filter(|c| c.len() == 7 && c.starts_with('#') && c[1..].chars().all(|x| x.is_ascii_hexdigit()));
-        let emoji: Option<String> = t.emoji.map(|e| e.chars().take(8).collect()).filter(|e: &String| !e.trim().is_empty());
+        let emoji = servers::clean_emoji(&st, sid, &t.emoji).await?.filter(|e| !e.is_empty());
         tags.push(json!({"id": id, "name": name, "emoji": emoji, "color": color}));
     }
     let tags = Value::Array(tags);

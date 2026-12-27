@@ -399,6 +399,17 @@ function handle(t: string, d: any) {
       });
       break;
     }
+    case 'CHECKLIST_UPDATE':
+      patchMessage(d.channel_id, d.message_id, (m) => ({ checklist: { ...m.checklist, items: d.items } }));
+      break;
+    case 'VIEW_ONCE_OPEN':
+      patchMessage(d.channel_id, d.message_id, (m) => {
+        const v = m.view_once ?? {};
+        if (d.erased_at) return { view_once: { ...v, erased_at: d.erased_at } };
+        if (d.user_id === st.me?.id) return { view_once: { ...v, opened_at: d.at } };
+        return { view_once: { ...v, views: [...(v.views ?? []).filter((x: any) => x.user_id !== d.user_id), { user_id: d.user_id, at: d.at }] } };
+      });
+      break;
     case 'POLL_UPDATE':
       if (d.message_id) patchMessage(d.channel_id, d.message_id, (m) => ({ poll: { ...m.poll, counts: d.counts, total_voters: d.total_voters, ends_at: d.ends_at, closed_at: d.closed_at, closed_by: d.closed_by } }));
       break;

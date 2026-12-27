@@ -1,5 +1,6 @@
 import { Ic } from './Icon';
 import { useState, ReactNode, useEffect, Component, type RefObject } from 'react';
+import { mediaUrl } from '../lib/api';
 import { extImg } from '../lib/extimg';
 import { emojiUrl } from '../lib/markdown';
 import { closeModal, displayName, User, useStore } from '../lib/store';
@@ -265,3 +266,13 @@ export function useSeen(ref: { current: Element | null }, enabled: boolean) {
   return seen;
 }
 export const useNarrow = () => useMedia('(max-width: 720px)');
+
+/** Icône d'un rôle : l'image choisie, sinon l'émoji. */
+export function RoleIcon({ role, className }: { role?: { name?: string; icon?: string | null; icon_url?: string | null } | null; className?: string }) {
+  if (!role?.icon_url && !role?.icon) return null;
+  return (
+    <span className={(className ?? 'role-icon') + (role.icon_url ? ' img' : '')} title={role.name}>
+      {role.icon_url ? <img src={mediaUrl(role.icon_url)} alt="" loading="lazy" draggable={false} /> : role.icon}
+    </span>
+  );
+}

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api } from '../lib/api';
 import { displayName, toast } from '../lib/store';
 import { Ic, type IconName } from './Icon';
-import { Avatar } from './ui';
+import { Avatar, RoleIcon } from './ui';
 
 type Entry = { id: number; action: string; target_type: string; target_id: number | null; details: any; created_at: string; hash: string; actor: any };
 type Data = { chain_intact: boolean; entries: Entry[]; users: Record<string, any>; roles: Record<string, any>; channels: Record<string, any> };
@@ -65,7 +65,7 @@ export function AuditLog({ serverId }: { serverId: number }) {
       const r = id != null ? roles[String(id)] : null;
       const n = r?.name ?? name;
       if (!n) return <span className="au-role">rôle supprimé</span>;
-      return <span className="au-role" style={{ ['--rc' as any]: r?.color || 'var(--muted)' }}>{r?.icon ? `${r.icon} ` : ''}{n}</span>;
+      return <span className="au-role" style={{ ['--rc' as any]: r?.color || 'var(--muted)' }}><RoleIcon role={r} /> {n}</span>;
     };
     const chan = (id: any, name?: string): ReactNode => {
       const c = id != null ? channels[String(id)] : null;

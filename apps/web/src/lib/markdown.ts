@@ -1,6 +1,8 @@
 // Rendu Markdown sûr : tout le texte est échappé AVANT la mise en forme ; seules des balises
 // produites par ce module peuvent apparaître dans le HTML final.
 
+import { toMathML } from './mathml';
+import { highlight } from './noteMarkdown';
 import { API_BASE, mediaUrl } from './api';
 import { displayName, getUser, S } from './store';
 
@@ -85,13 +87,40 @@ function inline(s: string): string {
   return s.replace(/\u0000(\d+)\u0000/g, (_, i) => codes[Number(i)]);
 }
 
+const LANGS: Record<string, string> = {
+  js: 'JavaScript', javascript: 'JavaScript', jsx: 'JavaScript', ts: 'TypeScript', typescript: 'TypeScript', tsx: 'TypeScript', py: 'Python', python: 'Python', rs: 'Rust', rust: 'Rust',
+  sh: 'Shell', bash: 'Bash', shell: 'Shell', ps1: 'PowerShell', powershell: 'PowerShell', html: 'HTML', css: 'CSS', json: 'JSON', sql: 'SQL', java: 'Java', kt: 'Kotlin', kotlin: 'Kotlin',
+  c: 'C', cpp: 'C++', cs: 'C#', csharp: 'C#', go: 'Go', php: 'PHP', rb: 'Ruby', ruby: 'Ruby', yaml: 'YAML', yml: 'YAML', toml: 'TOML', lua: 'Lua', md: 'Markdown', xml: 'XML', swift: 'Swift', dart: 'Dart',
+};
+const COPY_ICON = '<svg class="ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>';
+
+/** Bloc de code : nom du langage, bouton « Copier » (clic géré dans Shell) et couleurs si le langage est indiqué. */
+function codeCard(lang: string, code: string): string {
+  const name = lang ? (Object.hasOwn(LANGS, lang.toLowerCase()) ? LANGS[lang.toLowerCase()] : lang) : 'Code';
+  // Très long : affiché sans couleurs, pour ne pas ralentir la conversation.
+  const body = lang && code.length < 20000 ? highlight(esc(code), lang) : esc(code);
+  return `<div class="code-card"><div class="code-head"><span>${esc(name)}</span><button type="button" class="code-copy">${COPY_ICON}<span>Copier</span></button></div>` +
+    `<pre class="codeblock"${lang ? ` data-lang="${esc(lang)}"` : ''}><code>${body}</code></pre></div>`;
+}
+
 export function renderMarkdown(src: string): string {
   if (!src) return '';
   const blocks: string[] = [];
   // Marqueurs internes (blocs de code mis de côté) : jamais acceptés dans le texte d'origine.
-  let text = src.replace(/[\u0000\u0001]/g, '').replace(/```([a-zA-Z0-9_+-]*)\n?([\s\S]*?)```/g, (_, lang, code) => {
-    blocks.push(`<pre class="codeblock"${lang ? ` data-lang="${esc(lang)}"` : ''}><code>${esc(code.replace(/\n$/, ''))}</code></pre>`);
+  let text = src.replace(/[\u0000\u0001\u0002]/g, '').replace(/```([a-zA-Z0-9_+-]*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+    blocks.push(codeCard(lang, code.replace(/\n$/, '')));
     return `\u0001${blocks.length - 1}\u0001`;
+  });
+  // Formules $$…$$ : seules sur leur ligne, elles sont centrées en grand ; sinon elles suivent la phrase.
+  const maths: string[] = [];
+  text = text.replace(/`[^`\n]+`|\$\$([^$]{1,1000}?)\$\$/g, (all, f, at: number, whole: string) => {
+    if (!f?.trim()) return all;
+    const alone = /(^|\n)[ \t]*$/.test(whole.slice(0, at)) && /^[ \t]*(\n|$)/.test(whole.slice(at + all.length));
+    const ml = toMathML(f, alone);
+    if (!ml) return all;
+    if (alone) { blocks.push(`<div class="math-block">${ml}</div>`); return `\u0001${blocks.length - 1}\u0001`; }
+    maths.push(ml);
+    return `\u0002${maths.length - 1}\u0002`;
   });
   text = esc(text);
   const lines = text.split('\n');
@@ -149,7 +178,7 @@ export function renderMarkdown(src: string): string {
   flushQuote();
   closeList();
   let html = out.join('');
-  html = html.replace(/\u0001(\d+)\u0001/g, (_, i) => blocks[Number(i)]);
+  html = html.replace(/\u0001(\d+)\u0001/g, (_, i) => blocks[Number(i)]).replace(/\u0002(\d+)\u0002/g, (_, i) => maths[Number(i)]);
   return html.replace(/(<br>)+$/, '');
 }
 

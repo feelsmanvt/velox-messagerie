@@ -3,9 +3,9 @@
 import { api, uploadFile } from './api';
 import { decryptPayload, EncAttachment, encryptFile, encryptPayload, PlainPayload } from './crypto';
 import { bindSender, enqueue } from './offline';
-import { findChannel, Message, S, setS, upsertMessage } from './store';
+import { findChannel, loadMessages, Message, S, setS, upsertMessage } from './store';
 
-export type OutFile = { blob: Blob; name: string; mime: string; width?: number; height?: number; duration?: number; source?: string; spoiler?: boolean };
+export type OutFile = { blob: Blob; name: string; mime: string; width?: number; height?: number; duration?: number; source?: string; spoiler?: boolean; /** Photo à vue unique (conversations chiffrées). */ viewOnce?: boolean };
 
 /** Indique si le salon (ou le salon parent d'un fil) est chiffré de bout en bout. */
 export function channelInfo(channelId: number): { e2ee: boolean; recipients: number[]; serverId: number | null } {
@@ -59,6 +59,8 @@ export async function sendMessage(
   channelId: number,
   opts: { text: string; files?: OutFile[]; replyTo?: Message | null; kind?: string; expiresIn?: number | null; stickerId?: number; /** Message qui attendait le réseau : déjà affiché. */ nonce?: string },
 ) {
+  // Ancienne date affichée : retour aux messages récents pour voir le sien partir.
+  if (S().past[channelId]) await loadMessages(channelId).catch(() => {});
   const me = S().me!;
   const nonce = opts.nonce ?? crypto.randomUUID();
   const mentions = extractMentions(opts.text);
@@ -110,6 +112,22 @@ export async function sendMessage(
     upsertMessage({ ...optimistic, pending: false, failed: e?.message ?? 'Échec de l\'envoi' });
     throw e;
   }
+}
+
+/** Photo à vue unique : chiffrée ici, envoyée hors de /media, et ouverte une seule fois par personne. */
+export async function sendViewOnce(channelId: number, f: OutFile, replyTo?: Message | null) {
+  const info = channelInfo(channelId);
+  if (!info.e2ee) throw new Error('La vue unique est réservée aux conversations privées');
+  const enc = await encryptFile(f.blob);
+  const form = new FormData();
+  form.append('file', enc.blob, 'chiffre.bin');
+  const up = await api<{ id: string }>(`/channels/${channelId}/view-once`, { form });
+  // `text` : aperçu des notifications et des applications pas encore à jour.
+  const payload: PlainPayload = { text: 'Photo à vue unique', view_once: { key: enc.key, iv: enc.iv, mime: f.mime, width: f.width, height: f.height } };
+  const content = await encryptPayload(payload, info.recipients, channelId);
+  if (S().past[channelId]) await loadMessages(channelId).catch(() => {});
+  const res = await api<Message>(`/channels/${channelId}/messages`, { body: { content, encrypted: true, kind: 'view_once', view_once: up.id, reply_to_id: replyTo?.id, nonce: crypto.randomUUID() } });
+  upsertMessage(res);
 }
 
 /** Texte lisible d'un message (déchiffré si nécessaire). */

@@ -10,12 +10,14 @@ import { useAttachmentUrl, isSpoiler } from './Message';
 import { renderMarkdown } from '../lib/markdown';
 import { channelInfo } from '../lib/send';
 import {
+  findChannel,
   currentChannelId, displayName, getUser, hasPerm, loadMembers, Message, openModal, PERMS, S, setS, toast, useStore, EMPTY_ARR } from '../lib/store';
 import { openThread, threadState } from './Discussion';
 import { FlamePanel } from './Flame';
 import { downloadIcs, MonthCalendar } from './Features';
 import { MemberMenu } from './MemberRoles';
-import { Avatar, Empty, fmtDate, fmtTime, UserBadges, PRESENCE_LABEL, StatusEmoji } from './ui';
+import { Avatar, Empty, fmtDate, fmtTime, RoleIcon, UserBadges, PRESENCE_LABEL, StatusEmoji, useNarrow } from './ui';
+import { DateJumpButton } from './DateJump';
 
 export default function RightPanel() {
   const panel = useStore((s) => s.rightPanel);
@@ -47,7 +49,7 @@ function MemberRow({ m, roles, serverId }: { m: any; roles?: any[]; serverId?: n
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
   const presence = useStore((s) => s.presences[m.id]) ?? 'offline';
   const user = useStore((s) => s.users[m.id]) ?? m;
-  const top = roles?.filter((r) => m.roles?.includes(r.id) && !r.is_default && (r.color || r.icon || r.gradient?.length)).sort((a, b) => b.position - a.position)[0];
+  const top = roles?.filter((r) => m.roles?.includes(r.id) && !r.is_default && (r.color || r.icon || r.icon_url || r.gradient?.length)).sort((a, b) => b.position - a.position)[0];
   const act = user.activity;
   return (
     <>
@@ -62,7 +64,7 @@ function MemberRow({ m, roles, serverId }: { m: any; roles?: any[]; serverId?: n
     >
       <Avatar user={user} size={32} presence />
       <span className="member-info">
-        <span className="member-name"><span style={nameStyle(user, top?.color, top?.gradient)}>{m.nickname || displayName(user)}</span> {top?.icon && <span className={roleIconClass(top)} title={top.name}>{top.icon}</span>} <UserBadges user={user} /></span>
+        <span className="member-name"><span style={nameStyle(user, top?.color, top?.gradient)}>{m.nickname || displayName(user)}</span> <RoleIcon role={top} className={roleIconClass(top)} /> <UserBadges user={user} /></span>
         <small>
           <StatusEmoji value={user.custom_status_emoji} /> {user.custom_status_text ||
             (act ? ({ playing: 'Joue à ', listening: 'Écoute ', watching: 'Regarde ', velox: 'Utilise ' } as any)[act.type] + act.name : '')}
@@ -161,7 +163,7 @@ function MiniMessage({ m, onClick }: { m: Message; onClick?: () => void }) {
   return (
     <div className="mini-msg" onClick={onClick}>
       <div className="mini-head"><Avatar user={m.author} size={20} /> <b>{displayName(m.author)}</b> <time>{fmtTime(m.created_at)}</time></div>
-      <div className="msg-content" dangerouslySetInnerHTML={{ __html: renderMarkdown(text || (m.attachments.length ? 'Pièce jointe' : '')) }} />
+      <div className="msg-content" dangerouslySetInnerHTML={{ __html: renderMarkdown(text || (m.attachments.length ? 'Pièce jointe' : m.checklist ? `Liste : ${m.checklist.title}` : '')) }} />
     </div>
   );
 }
@@ -228,7 +230,7 @@ function Threads({ channelId, serverId }: { channelId: number; serverId: number 
         {tags.length > 0 && (
           <div className="tag-row">
             <button className={`forum-tag ${!tag ? 'active' : ''}`} onClick={() => setTag(null)}>Tous</button>
-            {tags.map((t) => <button key={t.id} className={`forum-tag ${tag === t.id ? 'active' : ''}`} style={t.color ? { borderColor: t.color } : undefined} onClick={() => setTag(tag === t.id ? null : t.id)}>{t.emoji} {t.name}</button>)}
+            {tags.map((t) => <button key={t.id} className={`forum-tag ${tag === t.id ? 'active' : ''}`} style={t.color ? { borderColor: t.color } : undefined} onClick={() => setTag(tag === t.id ? null : t.id)}><StatusEmoji value={t.emoji} /> {t.name}</button>)}
           </div>
         )}
       </div>
@@ -237,14 +239,14 @@ function Threads({ channelId, serverId }: { channelId: number; serverId: number 
         <div key={t.id} className="thread-wrap">
           <button className="thread-item" onClick={() => openThread(t, channelId, serverId, channelInfo(channelId).e2ee)}>
             <b><Ic n="thread" /> {t.name}</b>
-            {(t.tags ?? []).length > 0 && <span className="tag-row">{(t.tags as string[]).map((id) => tagOf(id)).filter(Boolean).map((x: any) => <span key={x.id} className="forum-tag small">{x.emoji} {x.name}</span>)}</span>}
+            {(t.tags ?? []).length > 0 && <span className="tag-row">{(t.tags as string[]).map((id) => tagOf(id)).filter(Boolean).map((x: any) => <span key={x.id} className="forum-tag small"><StatusEmoji value={x.emoji} /> {x.name}</span>)}</span>}
             <small>{t.starter && <>{displayName(t.starter)} · </>}{t.message_count} message(s){t.last_message_at && ' · ' + fmtTime(t.last_message_at)}</small>
             {(t.closed_at || t.auto_close_hours) && <small><Ic n={t.closed_at ? 'lock' : 'clock'} /> {threadState(t)}</small>}
           </button>
           {tags.length > 0 && canEdit(t) && <button className="icon-btn" title="Étiquettes" onClick={() => setEditing(editing === t.id ? null : t.id)}><Ic n="tag" /></button>}
           {editing === t.id && (
             <div className="tag-row pad">
-              {tags.map((x) => <button key={x.id} className={`forum-tag ${(t.tags ?? []).includes(x.id) ? 'active' : ''}`} onClick={() => void toggleTag(t, x.id)}>{x.emoji} {x.name}</button>)}
+              {tags.map((x) => <button key={x.id} className={`forum-tag ${(t.tags ?? []).includes(x.id) ? 'active' : ''}`} onClick={() => void toggleTag(t, x.id)}><StatusEmoji value={x.emoji} /> {x.name}</button>)}
             </div>
           )}
         </div>
@@ -373,8 +375,12 @@ function Search({ channelId }: { channelId: number }) {
     if (k) void scan(k, q.trim(), null, []);
   };
   const grid = kind === 'media' || kind === 'gif';
+  const narrow = useNarrow();
+  const sc = useStore((s) => findChannel(channelId)?.channel as any);
+  const dates = narrow && (sc?.server_id ? !!sc.date_jump : true);
   return (
     <>
+      {dates && <DateJumpButton channelId={channelId} row onJump={() => setS({ rightPanel: null })} />}
       <form onSubmit={(e) => { e.preventDefault(); void run(); }}>
         <input autoComplete="off" className="rp-search" autoFocus placeholder={kind ? 'Filtrer par texte (facultatif)' : "Rechercher dans l'historique"} value={q} onChange={(e) => setQ(e.target.value)} />
       </form>

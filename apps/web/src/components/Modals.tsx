@@ -13,7 +13,9 @@ import { decryptPayload } from '../lib/crypto';
 import { useDests, type Dest } from '../lib/dests';
 import { forwardPayload, forwardTo } from '../lib/forward';
 import { uiConfirm } from '../lib/dialog';
+import { ChecklistModal } from './Checklists';
 import { EmojiPicker } from './Pickers';
+import { ViewOnceViewer } from './ViewOnce';
 import { bannerStyle, nameStyle, profileCardStyle } from '../lib/profileStyle';
 // Hôte des fenêtres modales : un seul composant choisit la modale à afficher d'après `store.modal`.
 import { type ReactNode, useEffect, useRef, useState } from 'react';
@@ -81,6 +83,8 @@ export default function ModalHost() {
     case 'activity': return <ActivityModal />;
     case 'notifications': return <Inbox />;
     case 'createThread': return <CreateThread message={p.message} />;
+    case 'checklist': return <ChecklistModal channelId={p.channelId} />;
+    case 'viewOnce': return <ViewOnceViewer url={p.url} author={p.author} at={p.at} />;
     case 'poll': return <PollModal channelId={p.channelId} />;
     case 'schedule': return <ScheduleModal channelId={p.channelId} text={p.text} />;
     case 'event': return <EventModal serverId={p.serverId} event={p.event} onDone={p.onDone} />;
@@ -422,6 +426,38 @@ const SLOWMODES: [number, string][] = [
   [900, '15 minutes'], [1800, '30 minutes'], [3600, '1 heure'], [7200, '2 heures'], [21600, '6 heures'],
 ];
 
+const PASTED = /^(?:\p{Extended_Pictographic}|\p{Regional_Indicator}|[0-9#*]\uFE0F?\u20E3)/u;
+/** Premier emoji d'un texte collé (« 🎉 fête » → 🎉), ou '' s'il n'y en a pas. */
+function firstEmoji(t: string): string {
+  const seg = (Intl as any).Segmenter ? [...new (Intl as any).Segmenter('fr', { granularity: 'grapheme' }).segment(t.trim())].map((x: any) => x.segment as string) : [t.trim().slice(0, 8)];
+  return seg.find((g) => PASTED.test(g)) ?? '';
+}
+
+/** Emoji d'un salon ou d'une étiquette : collé au clavier, ou choisi dans la liste (avec ceux du serveur). */
+function EmojiField({ serverId, value, onChange, small }: { serverId: number; value: string; onChange: (e: string) => void; small?: boolean }) {
+  const [open, setOpen] = useState(false);
+  const paste = (t: string) => {
+    const e = firstEmoji(t);
+    if (e) onChange(e);
+    else toast('Collez un emoji, ou choisissez-en un dans la liste', 'error');
+  };
+  return (
+    <div className={`emoji-field ${small ? 'small' : ''}`}>
+      <div className="row">
+        <button type="button" className="emoji-slot" title="Choisir un emoji, ou un emoji du serveur" aria-label="Choisir un emoji" aria-expanded={open} onClick={() => setOpen(!open)}>{value ? <StatusEmoji value={value} /> : <Ic n="smile" />}</button>
+{/* Champ toujours vide : l'emoji collé (ou tapé avec le clavier) apparaît dans la case d'à côté. */}
+        <input className="emoji-paste" aria-label="Coller un emoji" placeholder="Coller un emoji" value="" onChange={(e) => { const x = firstEmoji(e.target.value); if (x) onChange(x); }} onPaste={(e) => { e.preventDefault(); paste(e.clipboardData.getData('text')); }} />
+        {value && <button type="button" className="small" onClick={() => onChange('')}>Retirer</button>}
+      </div>
+      {open && (
+        <div className="emoji-slot-picker">
+          <EmojiPicker only={serverId} onClose={() => setOpen(false)} onPick={(e) => { onChange(e); setOpen(false); }} />
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** Étiquettes que les fils de ce salon peuvent porter (forum). */
 function ForumTagsEditor({ serverId, channel }: { serverId: number; channel: any }) {
   const [tags, setTags] = useState<any[]>(channel.forum_tags ?? []);
@@ -439,12 +475,12 @@ function ForumTagsEditor({ serverId, channel }: { serverId: number; channel: any
     <div className="field">
       <b>Étiquettes des fils</b> <small className="hint">Pour classer et filtrer les fils de ce salon (20 max).</small>
       <div className="tag-row">
-        {tags.map((t) => <span key={t.id} className="forum-tag">{t.emoji} {t.name} <button className="icon-btn" onClick={() => void save(tags.filter((x) => x.id !== t.id))}><Ic n="x" /></button></span>)}
+        {tags.map((t) => <span key={t.id} className="forum-tag"><StatusEmoji value={t.emoji} /> {t.name} <button className="icon-btn" title="Retirer l'étiquette" onClick={() => void save(tags.filter((x) => x.id !== t.id))}><Ic n="x" /></button></span>)}
       </div>
+      <EmojiField small serverId={serverId} value={emoji} onChange={setEmoji} />
       <div className="row">
-        <input style={{ width: 56 }} placeholder="🙂" value={emoji} maxLength={4} onChange={(e) => setEmoji(e.target.value)} />
         <input className="grow" placeholder="Nouvelle étiquette" value={name} maxLength={24} onChange={(e) => setName(e.target.value)} />
-        <button disabled={!name.trim() || tags.length >= 20} onClick={() => { void save([...tags, { name: name.trim(), emoji: emoji.trim() || null }]); setName(''); setEmoji(''); }}><Ic n="plus" /></button>
+        <button disabled={!name.trim() || tags.length >= 20} onClick={() => { void save([...tags, { name: name.trim(), emoji: emoji || null }]); setName(''); setEmoji(''); }}><Ic n="plus" /></button>
       </div>
     </div>
   );
@@ -460,11 +496,11 @@ function EditChannel({ serverId, channel, categoryId, kind }: { serverId: number
     slowmode: (channel?.slowmode as number | undefined) ?? 0,
     emoji: (channel?.emoji as string | undefined) ?? '',
     temp_creator: !!channel?.temp_creator,
+    date_jump: !!channel?.date_jump,
   });
   const [overwrites, setOverwrites] = useState<Overwrite[]>(() => (channel?.overwrites ?? []) as Overwrite[]);
   const [owDirty, setOwDirty] = useState(false);
   const canPerms = hasPerm(serverId, PERMS.MANAGE_ROLES);
-  const [pickEmoji, setPickEmoji] = useState(false);
   const roles = (sp?.roles ?? []).filter((r: any) => !r.is_default);
   const save = async () => {
     try {
@@ -499,16 +535,10 @@ function EditChannel({ serverId, channel, categoryId, kind }: { serverId: number
       )}
       {channel && (d.kind === 'text' || d.kind === 'announcement') && <ForumTagsEditor serverId={serverId} channel={channel} />}
       {d.kind !== 'voice' && d.kind !== 'stage' && d.kind !== 'note' && d.kind !== 'project' && <label>Sujet<input value={d.topic} maxLength={300} onChange={(e) => setD({ ...d, topic: e.target.value })} /></label>}
-      <label>Emoji du salon
-        <span className="row">
-          <button type="button" className="emoji-slot" onClick={() => setPickEmoji(!pickEmoji)}>{d.emoji || <Ic n="smile" />}</button>
-          {d.emoji && <button type="button" className="small" onClick={() => setD({ ...d, emoji: '' })}>Retirer</button>}
-        </span>
-      </label>
-      {pickEmoji && (
-        <div className="emoji-slot-picker">
-          <EmojiPicker onClose={() => setPickEmoji(false)} onPick={(e) => { if (!e.startsWith('<') && !e.startsWith(':')) setD({ ...d, emoji: e }); setPickEmoji(false); }} />
-        </div>
+      <div className="field"><b>Emoji du salon</b><EmojiField serverId={serverId} value={d.emoji} onChange={(e) => setD((x) => ({ ...x, emoji: e }))} /></div>
+      {(d.kind === 'text' || d.kind === 'announcement') && (
+        <Toggle checked={d.date_jump} onChange={(v) => setD({ ...d, date_jump: v })} label="Calendrier « Aller à une date »"
+          hint="Ajoute un bouton calendrier en haut du salon, pour retrouver les messages d'un jour précis." />
       )}
       {d.kind !== 'voice' && d.kind !== 'note' && d.kind !== 'project' && (
         <label>Mode lent

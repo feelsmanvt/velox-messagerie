@@ -5,7 +5,7 @@ import { api } from '../lib/api';
 import { appCommands, loadAppCommands, runAppCommand } from '../lib/botapps';
 import { displayName, hasPerm, loadMembers, openModal, PERMS, S, toast, useStore, EMPTY_ARR } from '../lib/store';
 import { Ic } from './Icon';
-import { ContextMenu, copy, type MenuItem } from './ui';
+import { ContextMenu, copy, type MenuItem, RoleIcon } from './ui';
 
 /** Rôles que je peux attribuer : ceux placés sous mon rôle le plus haut (tous si je suis propriétaire du serveur). */
 function useAssignable(serverId: number) {
@@ -64,7 +64,7 @@ export function MemberRoles({ serverId, userId, compact }: { serverId: number; u
           >
             {manage && <span className="mr-box">{on && <Ic n="check" />}</span>}
             <span className="mr-dot" style={{ background: r.color || 'var(--muted)' }} />
-            {r.icon && <span className="role-icon">{r.icon}</span>}
+            <RoleIcon role={r} />
             <span className="mr-name">{r.name}</span>
           </button>
         );
@@ -101,7 +101,7 @@ export function MemberRoleChips({ serverId, userId }: { serverId: number; userId
         {mine.map((r) => (
           <span key={r.id} className="role-chip" onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); setMenu({ x: e.clientX, y: e.clientY, role: r }); }}>
             <span className="mr-dot" style={{ background: r.color || 'var(--muted)' }} />
-            {r.icon && <span className="role-icon">{r.icon}</span>}
+            <RoleIcon role={r} />
             {r.name}
           </span>
         ))}

@@ -107,11 +107,16 @@ function useFitAbove() {
   return ref;
 }
 
-export function EmojiPicker({ onPick, onClose, docked }: { onPick: (e: string) => void; onClose: () => void; docked?: boolean }) {
+/** `only` : propose seulement les emojis de ce serveur (salons, étiquettes), en plus des emojis classiques. */
+export function EmojiPicker({ onPick, onClose, docked, only }: { onPick: (e: string) => void; onClose: () => void; docked?: boolean; only?: number }) {
   const fitRef = useFitAbove();
   const [cat, setCat] = useState<number | string>(0);
   const [q, setQ] = useState('');
-  const [custom, setCustom] = useState<CustomEmoji[]>(customCache ?? []);
+  const [every, setCustom] = useState<CustomEmoji[]>(customCache ?? []);
+  const custom = only ? every.filter((e) => e.serverId === only) : every;
+  // Salons et étiquettes : la liste s'ouvre sur les emojis du serveur, s'il en a.
+  const ownReady = !!only && custom.length > 0;
+  useEffect(() => { if (ownReady) setCat(`s${only}`); }, [ownReady]);
   const [names, setNames] = useState(emojiNames);
   // Téléphone : le premier thème s'affiche tout de suite, les autres juste après l'ouverture.
   const [allShown, setAllShown] = useState(!docked);
@@ -126,9 +131,10 @@ export function EmojiPicker({ onPick, onClose, docked }: { onPick: (e: string) =
   useEffect(() => {
     if (q && !names) void loadEmojiNames().then(setNames);
   }, [q, names]);
-  const recents: string[] = JSON.parse(localStorage.getItem('velox.recentEmojis') ?? '[]');
+  const kept: string[] = JSON.parse(localStorage.getItem('velox.recentEmojis') ?? '[]');
+  const recents = only ? kept.filter((e) => !e.startsWith('<') || custom.some((c) => e.endsWith(`:${c.id}>`))) : kept;
   const pick = (e: string) => {
-    localStorage.setItem('velox.recentEmojis', JSON.stringify([e, ...recents.filter((x) => x !== e)].slice(0, 24)));
+    localStorage.setItem('velox.recentEmojis', JSON.stringify([e, ...kept.filter((x) => x !== e)].slice(0, 24)));
     onPick(e);
   };
   // Un onglet par serveur qui a des emojis.
