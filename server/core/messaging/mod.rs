@@ -667,6 +667,16 @@ pub async fn post_system_message_id(st: &AppState, channel_id: i64, text: &str, 
     post_authorless(st, channel_id, text, mentions, "system", None, None).await
 }
 
+/// Retire un message système (carte d'un bot) et prévient ceux qui le voyaient.
+pub async fn remove_system_message(st: &AppState, channel_id: i64, id: i64) {
+    let r = sqlx::query("DELETE FROM messages WHERE id = $1 AND channel_id = $2 AND kind = 'system'").bind(id).bind(channel_id).execute(&st.db).await;
+    if r.is_ok_and(|r| r.rows_affected() > 0) {
+        if let Ok((_, ids)) = audience_of(st, channel_id).await {
+            st.hub.send_users(&ids, &event("MESSAGE_DELETE", json!({"id": id, "channel_id": channel_id})));
+        }
+    }
+}
+
 /// Message publié par un webhook entrant ou un flux RSS : sans auteur, avec le nom et l'avatar
 /// du webhook (`{id, name, avatar_url}`), sans mention ni notification.
 pub async fn post_webhook_message(st: &AppState, channel_id: i64, text: &str, hook: Value) -> ApiResult<i64> {
@@ -1283,7 +1293,7 @@ pub async fn close_idle_threads(st: &AppState) {
 
 /// Réaction : un emoji personnalisé `<:nom:id>` ou un emoji. Du texte libre permettrait d'écrire
 /// malgré l'interdiction de parler, le mode lent ou l'AutoMod.
-fn valid_reaction(e: &str) -> bool {
+pub(crate) fn valid_reaction(e: &str) -> bool {
     if let Some((name, id)) = e.strip_prefix("<:").and_then(|x| x.strip_suffix('>')).and_then(|x| x.split_once(':')) {
         return (2..=32).contains(&name.len())
             && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')

@@ -195,6 +195,8 @@ pub struct ActionGuard {
 /// (action, [(nombre maximum, fenêtre en secondes)], libellé pour le message d'erreur)
 const ACTION_LIMITS: &[(&str, &[(usize, u64)], &str)] = &[
     ("friend", &[(6, 60), (40, 3600)], "demandes d'amis"),
+    ("onboarding", &[(10, 60), (60, 3600)], "réponses d'accueil"),
+    ("raid_test", &[(3, 60), (20, 3600)], "alertes d'essai"),
     ("card_image", &[(40, 60), (300, 3600)], "images de carte"),
     ("dm_open", &[(8, 60), (50, 3600)], "nouvelles conversations privées"),
     ("join", &[(6, 60), (40, 3600)], "serveurs rejoints"),

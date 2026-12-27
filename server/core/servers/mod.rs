@@ -115,13 +115,14 @@ pub mod perm {
         | MENTION_EVERYONE;
 }
 
-/// Permissions effectives d'un membre. `None` si l'utilisateur n'est pas membre.
+/// Permissions effectives d'un membre (aucune tant que l'accueil obligatoire n'a pas de réponse). `None` si l'utilisateur n'est pas membre.
 pub async fn member_perms(st: &AppState, server_id: i64, user_id: i64) -> ApiResult<Option<i64>> {
-    let row: Option<(i64, i64)> = sqlx::query_as(
+    let row: Option<(i64, i64, String)> = sqlx::query_as(
         "SELECT s.owner_id,
             COALESCE((SELECT bit_or(r.permissions) FROM roles r WHERE r.server_id = s.id AND r.is_default), 0)
           | COALESCE((SELECT bit_or(r.permissions) FROM member_roles mr JOIN roles r ON r.id = mr.role_id
-                      WHERE mr.server_id = s.id AND mr.user_id = $2), 0)
+                      WHERE mr.server_id = s.id AND mr.user_id = $2), 0),
+            m.onboarding
          FROM servers s JOIN server_members m ON m.server_id = s.id AND m.user_id = $2
          WHERE s.id = $1",
     )
@@ -129,7 +130,15 @@ pub async fn member_perms(st: &AppState, server_id: i64, user_id: i64) -> ApiRes
     .bind(user_id)
     .fetch_optional(&st.db)
     .await?;
-    Ok(row.map(|(owner, p)| if owner == user_id || p & perm::ADMINISTRATOR != 0 { perm::ALL } else { p }))
+    Ok(row.map(|(owner, p, welcome)| {
+        if owner == user_id || p & perm::ADMINISTRATOR != 0 {
+            perm::ALL
+        } else if welcome == "required" {
+            0
+        } else {
+            p
+        }
+    }))
 }
 
 /// Le salon a-t-il des dérogations de permissions ?
@@ -157,9 +166,10 @@ pub async fn channel_audience(st: &AppState, server_id: i64, channel: Option<i64
             "SELECT m.user_id FROM server_members m JOIN servers s ON s.id = m.server_id
              WHERE m.server_id = $1
                AND (s.owner_id = m.user_id
-                    OR EXISTS(SELECT 1 FROM roles r WHERE r.server_id = $1 AND r.is_default AND r.permissions & 129 <> 0)
+                    OR (m.onboarding <> 'required' AND EXISTS(SELECT 1 FROM roles r WHERE r.server_id = $1 AND r.is_default AND r.permissions & 129 <> 0))
                     OR EXISTS(SELECT 1 FROM member_roles mr JOIN roles r ON r.id = mr.role_id
-                              WHERE mr.server_id = $1 AND mr.user_id = m.user_id AND r.permissions & 129 <> 0))",
+                              WHERE mr.server_id = $1 AND mr.user_id = m.user_id
+                                AND r.permissions & (CASE WHEN m.onboarding = 'required' THEN 128 ELSE 129 END) <> 0))",
         )
         .bind(server_id)
         .fetch_all(&st.db)
@@ -596,7 +606,8 @@ pub(crate) async fn add_member(st: &AppState, server_id: i64, user_id: i64) -> A
     if banned.is_some() {
         return Err(AppError::forbidden("Vous êtes banni de ce serveur"));
     }
-    let r = sqlx::query("INSERT INTO server_members (server_id, user_id) VALUES ($1,$2) ON CONFLICT DO NOTHING")
+    let sql = format!("INSERT INTO server_members (server_id, user_id, onboarding) VALUES ($1, $2, {}) ON CONFLICT DO NOTHING", crate::features::onboarding::JOIN_STATE_SQL);
+    let r = sqlx::query(&sql)
         .bind(server_id).bind(user_id).execute(&st.db).await?;
     if r.rows_affected() == 0 {
         return Ok(false);
@@ -625,6 +636,7 @@ pub(crate) async fn add_member(st: &AppState, server_id: i64, user_id: i64) -> A
     broadcast_server(st, server_id, event("MEMBER_JOIN", json!({"server_id": server_id, "user": user.clone()}))).await;
     crate::webhooks::dispatch(st, server_id, "member_join", json!({"user": user}));
     member_flow(st, server_id, user_id, "join", "").await;
+    crate::bots::raid::on_join(st, server_id, user_id).await;
     if let Some(ch) = wch {
         let text = welcome.replace("{user}", &format!("<@{user_id}>")).replace("{server}", &name);
         let _ = messaging::post_system_message(st, ch, &crate::webhooks::neutralize_tokens(&text), vec![user_id]).await;
@@ -648,7 +660,8 @@ pub async fn server_payload(st: &AppState, server_id: i64, user_id: i64) -> ApiR
     let perms = member_perms(st, server_id, user_id).await?.ok_or_else(|| AppError::forbidden("Vous n'êtes pas membre de ce serveur"))?;
     let server: Value = sqlx::query_scalar(
         "SELECT to_jsonb(s) || jsonb_build_object('member_count', (SELECT count(*) FROM server_members WHERE server_id = s.id),
-            'bots', (SELECT coalesce(jsonb_object_agg(bot, enabled), '{}'::jsonb) FROM server_bots WHERE server_id = s.id))
+            'bots', (SELECT coalesce(jsonb_object_agg(bot, enabled), '{}'::jsonb) FROM server_bots WHERE server_id = s.id),
+            'onboarding', EXISTS(SELECT 1 FROM server_onboarding o WHERE o.server_id = s.id AND o.enabled))
          FROM servers s WHERE id = $1",
     )
     .bind(server_id).fetch_one(&st.db).await?;
@@ -666,13 +679,14 @@ pub async fn server_payload(st: &AppState, server_id: i64, user_id: i64) -> ApiR
                                          FROM channel_overwrites o WHERE o.channel_id = c.id) END,
         'last_message_id', (SELECT max(id) FROM messages WHERE channel_id = c.id)) ORDER BY c.position, c.id)
         FROM channels c WHERE server_id = $1 AND kind <> 'thread' AND (NOT c.is_ticket OR c.ticket_owner = $2 OR $3)
+          AND ($5 = 1073741823 OR NOT EXISTS(SELECT 1 FROM server_members m WHERE m.server_id = $1 AND m.user_id = $2 AND m.onboarding = 'required'))
           AND (NOT EXISTS(SELECT 1 FROM channel_overwrites o WHERE o.channel_id = c.id) OR channel_perms(c.server_id, c.id, $2) & 1 <> 0)")
         .bind(server_id).bind(user_id).bind(crate::bots::ticket_staff(st, server_id, user_id).await?).bind(perms & (perm::MANAGE_ROLES | perm::MANAGE_CHANNELS) != 0).bind(perms)
         .fetch_one(&st.db).await?.unwrap_or(json!([]));
     let roles = agg("SELECT jsonb_agg(r ORDER BY r.position DESC) FROM roles r WHERE server_id = $1").await?;
     let emojis = agg("SELECT jsonb_agg(e ORDER BY e.name) FROM emojis e WHERE server_id = $1").await?;
     let me: Value = sqlx::query_scalar(
-        "SELECT jsonb_build_object('nickname', nickname, 'accepted_rules', accepted_rules, 'joined_at', joined_at,
+        "SELECT jsonb_build_object('nickname', nickname, 'accepted_rules', accepted_rules, 'joined_at', joined_at, 'onboarding', onboarding,
             'roles', (SELECT coalesce(jsonb_agg(role_id), '[]') FROM member_roles WHERE server_id = $1 AND user_id = $2))
          FROM server_members WHERE server_id = $1 AND user_id = $2",
     )
@@ -920,6 +934,9 @@ async fn join_public(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64
     let public: Option<bool> = sqlx::query_scalar("SELECT is_public FROM servers WHERE id = $1").bind(id).fetch_optional(&st.db).await?;
     if public != Some(true) {
         return Err(AppError::forbidden("Ce serveur nécessite une invitation"));
+    }
+    if member_perms(&st, id, u.id).await?.is_none() {
+        crate::bots::raid::ensure_open(&st, id).await?;
     }
     if add_member(&st, id, u.id).await? {
         set_join_source(&st, id, u.id, "découvrir").await;
@@ -1676,6 +1693,15 @@ async fn join_invite(State(st): State<AppState>, u: AuthUser, Path(code): Path<S
             return Err(AppError::forbidden("Vous êtes banni de ce serveur"));
         }
         return Ok(Json(server_payload(&st, sid, u.id).await?));
+    }
+    // Arrivées en pause (anti-raid) : refusé avant de compter l'utilisation de l'invitation.
+    let target: Option<i64> = sqlx::query_scalar("SELECT server_id FROM invites WHERE code = $1").bind(&code).fetch_optional(&st.db).await?;
+    let target = match target {
+        Some(t) => Some(t),
+        None => crate::community::vanity_server(&st, &code).await?,
+    };
+    if let Some(t) = target {
+        crate::bots::raid::ensure_open(&st, t).await?;
     }
     let sid: Option<i64> = sqlx::query_scalar(
         "UPDATE invites SET uses = uses + 1 WHERE code = $1 AND (expires_at IS NULL OR expires_at > now()) AND (max_uses IS NULL OR uses < max_uses) RETURNING server_id",

@@ -107,6 +107,21 @@ Elle est publique : toute personne qui a le lien peut la voir. N'y mettre ni sec
 | 21. État des services sur téléphone | 1. Tout fonctionne | `design/TelUptimeOk.dc.html` | codé (`apps/web/public/uptime/index.html`), à valider |
 | 21. État des services sur téléphone | 2. Un service en panne | `design/TelUptimePanne.dc.html` | codé (`apps/web/public/uptime/index.html`), à valider |
 | 21. État des services sur téléphone | 3. Pendant une maintenance | `design/TelUptimeMaintenance.dc.html` | codé (`apps/web/public/uptime/index.html`), à valider |
+| 22. Messagerie et tableau d’honneur | 1. Images en spoiler : à l’envoi | `design/SpoilerEnvoi.dc.html` | codé |
+| 22. Messagerie et tableau d’honneur | 2. Images en spoiler : dans le salon | `design/SpoilerSalon.dc.html` | codé |
+| 22. Messagerie et tableau d’honneur | 3. Tableau d’honneur : le salon | `design/HonneurSalon.dc.html` | codé |
+| 22. Messagerie et tableau d’honneur | 4. Tableau d’honneur : les réglages | `design/HonneurReglages.dc.html` | codé |
+| 23. Anti-raid et accueil guidé | 5. Anti-raid : l’alerte | `design/RaidAlerte.dc.html` | codé |
+| 23. Anti-raid et accueil guidé | 6. Anti-raid : les réglages | `design/RaidReglages.dc.html` | codé |
+| 23. Anti-raid et accueil guidé | 7. Accueil guidé : le nouveau membre | `design/AccueilQuestions.dc.html` | codé |
+| 23. Anti-raid et accueil guidé | 8. Accueil guidé : les réglages | `design/AccueilReglages.dc.html` | codé |
+| 24. Clés d’accès et hors ligne | 9. Clé d’accès : se connecter | `design/CleConnexion.dc.html` | codé |
+| 24. Clés d’accès et hors ligne | 10. Clé d’accès : nouvel appareil | `design/CleNouvelAppareil.dc.html` | codé |
+| 24. Clés d’accès et hors ligne | 11. Clés d’accès : les gérer | `design/CleReglages.dc.html` | codé |
+| 24. Clés d’accès et hors ligne | 12. Lecture hors ligne : les réglages | `design/HorsLigneReglages.dc.html` | codé |
+| 25. Sur téléphone (idées 1) | 13. Répondre depuis la notification | `design/TelReponse.dc.html` | codé |
+| 25. Sur téléphone (idées 1) | 14. Partager vers VELOX | `design/TelPartage.dc.html` | codé |
+| 25. Sur téléphone (idées 1) | 15. Lire et écrire hors ligne | `design/TelHorsLigne.dc.html` | codé |
 
 Les rangées 4 à 11 montrent l'application telle qu'elle existe, pour recueillir des avis. Les noms et les chiffres sont inventés. Le panneau d'administration n'y figure pas : la planche est publique.
 

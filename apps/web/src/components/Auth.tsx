@@ -2,7 +2,8 @@ import { Ic } from './Icon';
 import { PasswordInput } from './PasswordInput';
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { api, ApiError, setToken } from '../lib/api';
-import { setupKeys } from '../lib/crypto';
+import { dropStaleKeys, setupKeys } from '../lib/crypto';
+import { loginWithPasskey, passkeysSupported } from '../lib/passkey';
 import { useStore } from '../lib/store';
 import { savedAccounts, type SavedAccount } from '../lib/accounts';
 import { switchAccount } from '../lib/session';
@@ -94,6 +95,22 @@ export default function Auth({ onAuthed, onPick }: { onAuthed: () => void; onPic
     }
     pwRef.current = '';
     onAuthed();
+  };
+
+  // Clé d'accès : l'empreinte ne donne pas le mot de passe. S'il manque la clé des messages privés sur
+  // cet appareil, VELOX la demande ensuite, une seule fois.
+  const passkey = async () => {
+    setError('');
+    setBusy(true);
+    try {
+      const res = await loginWithPasskey();
+      setToken(res.token);
+      await dropStaleKeys(res.user.id).catch(() => {});
+      onAuthed();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Erreur inattendue');
+      setBusy(false);
+    }
   };
 
   useEffect(() => {
@@ -249,6 +266,12 @@ export default function Auth({ onAuthed, onPick }: { onAuthed: () => void; onPic
         <button className="primary big" disabled={busy || (mode === 'register' && ((!!siteKey && !captcha) || password !== confirm))}>
           {busy ? 'Patientez…' : mode === 'register' ? 'Créer mon compte' : mode === 'mfa' ? (step.method === 'verify' ? 'Confirmer mon adresse' : 'Vérifier') : 'Se connecter'}
         </button>
+        {mode === 'login' && passkeysSupported() && (
+          <>
+            <div className="auth-or"><span>ou</span></div>
+            <button type="button" className="big" disabled={busy} onClick={() => void passkey()}><Ic n="fingerprint" /> Empreinte, visage ou code de l'appareil</button>
+          </>
+        )}
       </form>
     </div>
   );
@@ -278,15 +301,16 @@ export function UnlockKeys({ onDone }: { onDone: () => void }) {
           }
         }}
       >
-        <div className="modal-head"><h2><Ic n="lock" /> Déverrouiller vos conversations</h2></div>
+        <div className="modal-head"><h2><Ic n="lock" /> Dernière étape sur cet appareil</h2></div>
         <div className="modal-body">
-          <p>Cet appareil ne possède pas encore votre clé de chiffrement. Saisissez votre mot de passe pour la déchiffrer localement.</p>
+          <p>Vous êtes connecté. Pour lire vos messages privés ici, entrez votre mot de passe une seule fois.</p>
           <label>Mot de passe<PasswordInput autoFocus value={pw} onChange={(e) => setPw(e.target.value)} /></label>
+          {passkeysSupported() && <small className="muted">Ensuite, votre empreinte ou votre visage suffira sur cet appareil.</small>}
           {err && <div className="form-error">{err}</div>}
         </div>
         <div className="modal-foot">
           <button type="button" onClick={onDone}>Plus tard</button>
-          <button className="primary" disabled={busy}>Déverrouiller</button>
+          <button className="primary" disabled={busy}>Lire mes messages</button>
         </div>
       </form>
     </div>

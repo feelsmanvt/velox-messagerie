@@ -265,6 +265,24 @@ ${fig('parametres-serveur', 'Paramètres du serveur → Vue d’ensemble.')}
 </table>`,
   },
   {
+    slug: 'accueil-guide', cat: 'serveurs-salons', title: 'Accueil guidé : des questions pour les nouveaux membres',
+    summary: 'Jusqu’à 5 questions à l’arrivée. Chaque réponse donne des rôles ou ouvre des salons.',
+    keywords: ['accueil', 'bienvenue', 'questions', 'onboarding', 'nouveau membre', 'rôles', 'arrivée'],
+    related: ['parametres-serveur', 'verification-entree', 'bot-menus-de-roles', 'creer-des-roles'],
+    body: `
+<h2>Mise en place</h2>
+${steps(
+  'Paramètres du serveur → <b>Accueil guidé</b> (permission <b>Gérer le serveur</b>).',
+  'Ajoutez une question, puis ses réponses. Pour chaque réponse, choisissez une icône, les <b>rôles</b> donnés et les <b>salons</b> ouverts.',
+  'Cliquez sur « Plusieurs réponses possibles » pour passer à une seule réponse.',
+  'Activez l’accueil, puis <b>enregistrez</b>.',
+)}
+<p><b>Réponse obligatoire</b> : aucun salon n’est visible avant d’avoir répondu. Sans cette option, un bouton <b>Passer</b> est proposé. Les membres déjà présents ne sont jamais bloqués.</p>
+${note('Un rôle qui donne des permissions de modération, ou placé au-dessus du vôtre, ne peut pas être distribué par l’accueil.')}
+<h2>Changer ses réponses</h2>
+<p>Menu du serveur → <b>Mes réponses d’accueil</b> : choisissez d’autres réponses. Les rôles et salons donnés par les anciennes sont repris. Un rôle reçu autrement n’est jamais retiré.</p>`,
+  },
+  {
     slug: 'ecrire-des-messages', cat: 'serveurs-salons', title: 'Écrire, répondre et réagir',
     summary: 'Mise en forme, mentions, réponses, réactions, fils, épingles, messages enregistrés, transfert et suppression programmée.',
     keywords: ['message', 'répondre', 'réaction', 'emoji', 'fil', 'thread', 'épingler', 'markdown', 'mention', 'modifier', 'supprimer', 'transférer', 'enregistrer', 'gif', 'vocal', 'fichier'],
@@ -279,6 +297,8 @@ ${fig('parametres-serveur', 'Paramètres du serveur → Vue d’ensemble.')}
   <tr><td><code>@pseudo</code> · <code>@rôle</code> · <code>@everyone</code></td><td>Mentionne une personne, tous les membres d’un rôle, ou tout le serveur (si vous en avez le droit)</td></tr>
   <tr><td><code>/</code></td><td>Ouvre la liste des <a href="/aide/a/commandes.html">commandes</a></td></tr>
 </table>
+<h2>Cacher une image</h2>
+<p>Avant l’envoi, cliquez sur <b>Mettre en spoiler</b> sous l’image ou la vidéo : elle arrive floutée, et chacun choisit de l’afficher. Cela marche aussi dans les conversations privées.</p>
 <h2>Agir sur un message</h2>
 <p>Survolez un message (ou faites un appui long sur mobile) : une barre apparaît avec des réactions rapides, {{i:reply}} répondre, {{i:forward}} transférer et {{i:ellipsis}} plus d’options. Le clic droit ouvre le menu complet.</p>
 ${fig('menu-message', 'Le menu d’un message : répondre, réagir, transférer, ouvrir une discussion, épingler, enregistrer, signaler…')}
@@ -509,6 +529,8 @@ ${steps(
   <tr><td>{{i:rocket}} <a href="/aide/a/bot-remerciements-boost.html">Remerciements de boost</a></td><td>Un message de remerciement dans le salon choisi à chaque boost.</td></tr>
   <tr><td>{{i:medal}} <a href="/aide/a/bot-grades.html">Grades</a></td><td>Échelle de rôles : <code>/rankup</code> et <code>/derank</code> font monter ou descendre un membre, pour toujours ou pour une durée.</td></tr>
   <tr><td>{{i:user-plus}} <a href="/aide/a/bot-role-arrivee.html">Rôle d’arrivée</a></td><td>Un rôle donné automatiquement à chaque nouveau membre.</td></tr>
+  <tr><td>{{i:triangle-alert}} <a href="/aide/a/bot-anti-raid.html">Anti-raid</a></td><td>Prévient l’équipe quand trop de comptes arrivent d’un coup. L’équipe décide quoi faire.</td></tr>
+  <tr><td>{{i:star}} <a href="/aide/a/bot-tableau-honneur.html">Tableau d’honneur</a></td><td>Affiche les messages les plus aimés dans un salon à part.</td></tr>
   <tr><td>{{i:download}} <a href="/aide/a/import-discord.html">Import depuis Discord</a></td><td>Le bot VELOX recopie un serveur Discord (rôles, salons, permissions, emojis et stickers).</td></tr>
 </table>`,
   },
@@ -645,6 +667,48 @@ ${steps(
 )}
 <p>Variables du message : <code>{user}</code> mentionne le membre, <code>{server}</code> donne le nom du serveur, <code>{boosts}</code> le nombre de boosts et <code>{level}</code> le niveau atteint. Sans message personnalisé, VELOX publie : « 🚀 Merci @membre d’avoir boosté <b>le serveur</b> ! Le serveur compte maintenant <b>N boosts</b> (niveau X). »</p>
 <p>Un membre n’est remercié qu’une fois toutes les 10 minutes : retirer puis replacer un boost ne remplit pas le salon.</p>`,
+  },
+  {
+    slug: 'bot-anti-raid', cat: 'bots', title: 'Anti-raid : être prévenu des arrivées en masse',
+    summary: 'Une alerte pour l’équipe quand trop de comptes rejoignent le serveur d’un coup. C’est vous qui décidez quoi faire.',
+    keywords: ['raid', 'anti-raid', 'arrivées', 'spam', 'faux comptes', 'expulser', 'sécurité', 'bot'],
+    related: ['bots-presentation', 'verification-entree', 'moderation'],
+    body: `
+<h2>Mise en place</h2>
+${steps(
+  'Paramètres du serveur → <b>Bots</b> → activez <b>Anti-raid</b>.',
+  '<b>Prévenir à partir de</b> : le nombre d’arrivées et la durée (10 arrivées en 1 minute au départ).',
+  '<b>Salon de l’alerte</b> : choisissez un salon réservé à l’équipe. Sans salon, aucune alerte n’est envoyée.',
+  '<b>Rôle à prévenir</b> : facultatif, ce rôle reçoit une mention.',
+  'Cliquez sur <b>Envoyer une alerte d’essai</b> pour voir la carte. Ses boutons ne font rien.',
+)}
+<h2>Répondre à une alerte</h2>
+<p>Rien n’est automatique. La carte liste les comptes arrivés et leur date de création. Un <b>administrateur</b> choisit :</p>
+<ul>
+  <li><b>Arrêter les arrivées</b> : plus personne ne peut rejoindre le serveur pendant la durée proposée (30 minutes au départ), même avec une invitation. Vous pouvez <b>rouvrir</b> ou <b>prolonger</b> à tout moment ;</li>
+  <li><b>Choisir qui expulser</b> : cochez les comptes un par un, tous, ou seulement ceux créés depuis moins d’un jour ;</li>
+  <li><b>Ne rien faire</b> : l’alerte est classée.</li>
+</ul>
+${note('Une personne expulsée peut revenir avec une invitation. Pour l’empêcher, <a href="/aide/a/moderation.html">bannissez-la</a>.')}`,
+  },
+  {
+    slug: 'bot-tableau-honneur', cat: 'bots', title: 'Tableau d’honneur : garder les meilleurs messages',
+    summary: 'Les messages qui reçoivent assez de réactions sont affichés dans un salon à part.',
+    keywords: ['honneur', 'étoile', 'starboard', 'réactions', 'meilleurs moments', 'bot'],
+    related: ['bots-presentation', 'ecrire-des-messages'],
+    body: `
+${steps(
+  'Paramètres du serveur → <b>Bots</b> → activez <b>Tableau d’honneur</b>.',
+  'Choisissez la <b>réaction</b> à compter (l’étoile au départ) et le <b>nombre de réactions</b>.',
+  'Choisissez le <b>salon des meilleurs moments</b>.',
+  'Facultatif : ajoutez des <b>salons ignorés</b>.',
+)}
+<p>La carte montre le message, son auteur et le nombre de réactions, qui se met à jour tout seul. <b>Voir le message</b> ouvre l’original.</p>
+<ul>
+  <li>La réaction de l’auteur sur son propre message ne compte pas, sauf si vous activez l’option.</li>
+  <li>Si le message d’origine est supprimé, sa carte disparaît aussi. Cette option peut être coupée.</li>
+</ul>
+${note('Un salon que tout le monde ne peut pas lire n’est jamais recopié. S’il devient privé plus tard, la carte cache son contenu à ceux qui n’y ont plus accès.')}`,
   },
   {
     slug: 'fils-automatiques', cat: 'bots', title: 'Fils automatiques',
@@ -975,7 +1039,7 @@ ${steps(
     slug: 'double-authentification', cat: 'securite', title: 'Activer la double authentification (2FA)',
     summary: 'Protéger son compte avec un code à 6 chiffres en plus du mot de passe. Gratuit, avec codes de secours.',
     keywords: ['2fa', 'double authentification', 'totp', 'authenticator', 'aegis', 'authy', 'code', 'codes de secours', 'sécurité'],
-    related: ['appareils-connexions', 'creer-un-compte'],
+    related: ['cles-d-acces', 'appareils-connexions', 'creer-un-compte'],
     body: `
 <h2>Activer la 2FA</h2>
 ${steps(
@@ -1007,6 +1071,38 @@ ${fig('2fa', 'Activation de la 2FA : QR code à scanner puis code à 6 chiffres 
 <h2>Historique des connexions</h2>
 <p>La même page montre les dernières tentatives de connexion : résultat, client, appareil et localisation approximative.</p>
 ${note('Une connexion que vous ne reconnaissez pas ? Changez immédiatement votre mot de passe, déconnectez les autres appareils et activez la <a href="/aide/a/double-authentification.html">double authentification</a>.', true)}`,
+  },
+  {
+    slug: 'cles-d-acces', cat: 'securite', title: 'Clés d’accès : se connecter sans mot de passe',
+    summary: 'Se connecter avec l’empreinte, le visage ou le code de son appareil.',
+    keywords: ['clé d’accès', 'passkey', 'empreinte', 'visage', 'windows hello', 'biométrie', 'connexion', 'sans mot de passe'],
+    related: ['double-authentification', 'creer-un-compte', 'appareils-connexions'],
+    body: `
+<h2>Ajouter une clé</h2>
+${steps(
+  'Ouvrez {{i:settings}} <b>Paramètres → Compte &amp; sécurité</b>, partie <b>Clés d’accès</b>, puis <b>Ajouter une clé</b>.',
+  'Donnez-lui un nom et saisissez votre mot de passe (et votre code si la 2FA est active).',
+  'Votre appareil demande votre empreinte, votre visage ou son code.',
+)}
+<p>VELOX ne reçoit jamais votre empreinte ni votre visage : ils restent sur l’appareil. Vous pouvez renommer ou retirer chaque clé au même endroit.</p>
+<h2>Se connecter</h2>
+<p>Sur la page de connexion, choisissez <b>Empreinte, visage ou code de l’appareil</b>. Aucun pseudo ni mot de passe n’est demandé.</p>
+<h2>Sur un nouvel appareil</h2>
+<p>Vos messages privés sont chiffrés avec votre mot de passe : VELOX le demande <b>une seule fois</b> sur chaque nouvel appareil pour lire les anciens. Ensuite, l’empreinte suffit sur cet appareil, même après une déconnexion. Vous pouvez aussi toujours vous connecter avec votre mot de passe.</p>
+<p>Avec une clé lue depuis un autre appareil (téléphone par QR code, clé USB), rien ne reste sur l’ordinateur utilisé après la déconnexion.</p>
+${note('Les clés s’ajoutent et s’utilisent depuis le site, ou depuis l’application Android à partir de la version 0.1.17. L’application PC garde la connexion par mot de passe.')}`,
+  },
+  {
+    slug: 'hors-ligne', cat: 'applications', title: 'Lire et écrire sans connexion',
+    summary: 'Vos derniers messages restent lisibles sans Internet, et ceux que vous écrivez partent au retour du réseau.',
+    keywords: ['hors ligne', 'sans internet', 'sans connexion', 'réseau', 'avion', 'en attente'],
+    related: ['application-android', 'confidentialite-donnees', 'mp-chiffres'],
+    body: `
+<p>VELOX garde sur votre appareil les <b>100 derniers messages</b> de vos <b>30 conversations les plus récentes</b>. Sans connexion, un bandeau vous le signale et vous pouvez continuer à les lire.</p>
+<p>Un message écrit hors ligne reste <b>en attente</b> et part tout seul au retour du réseau. Vous pouvez l’annuler avant. Les fichiers, eux, demandent une connexion.</p>
+<h2>Réglages</h2>
+<p><b>Paramètres → Mes données → Lecture hors ligne</b> : coupez l’option, voyez la place utilisée ou choisissez <b>Tout effacer</b>.</p>
+${note('Vos messages privés restent chiffrés sur l’appareil. Tout est effacé quand vous vous déconnectez. Sur un ordinateur partagé, coupez l’option.')}`,
   },
   {
     slug: 'confidentialite-donnees', cat: 'securite', title: 'Confidentialité et données personnelles',
@@ -1142,6 +1238,11 @@ ${steps(
 )}
 <p>Vous choisissez quels messages vous préviennent, avec ou sans son, pour chaque serveur, salon et conversation : voir <a href="/aide/a/notifications-sons.html">Notifications et sons</a>. Depuis la version 0.1.10, ces réglages s’appliquent aussi application fermée.</p>
 <p>Depuis la version 0.1.15, les notifications affichent le <b>texte des messages</b>, y compris dans les conversations chiffrées : votre téléphone les déchiffre lui-même. Après l’installation, ouvrez VELOX une fois quelques secondes pour l’activer. Les messages d’une même conversation se regroupent dans une seule notification. Pour cacher le texte : <b>Paramètres → Notifications → Masquer le contenu des notifications</b>.</p>
+<p>À partir de la version 0.1.17 :</p>
+<ul>
+  <li><b>Répondre</b> et <b>Marquer comme lu</b> se font directement depuis une notification, sans ouvrir VELOX ;</li>
+  <li><b>Partager vers VELOX</b> : dans une autre application, touchez <b>Partager</b>, puis VELOX, et choisissez une ou plusieurs conversations.</li>
+</ul>
 <p>Les mises à jour suivantes se téléchargent dans VELOX : touchez <b>Mettre à jour</b>, puis confirmez l’installation quand Android le demande.</p>
 <p>Depuis la version 0.1.11, un appel continue quand vous passez à une autre application : vous vous entendez toujours, et une notification « Appel en cours » permet d’y revenir ou de raccrocher. Le zoom à deux doigts est désactivé : la taille de l’interface et du texte se règle dans <b>Paramètres → Accessibilité</b>.</p>
 <h2>Widget d’écran d’accueil</h2>
@@ -1504,7 +1605,20 @@ ${note('Au départ, seuls les rôles qui gèrent les salons peuvent créer et mo
 // ================================================================== Annonces / notes de version (du plus récent au plus ancien)
 export const ANNONCES = [
   {
-    id: '2026-12-26-badges', date: '26 décembre 2026', tag: 'Web et Android', title: 'De nouveaux badges aux couleurs du lièvre',
+    id: '2026-12-26-huit-nouveautes', date: '26 décembre 2026', tag: 'Web, PC et Android', title: 'Clés d’accès, lecture hors ligne et accueil guidé',
+    summary: 'Connexion par empreinte, messages lisibles sans Internet, images en spoiler et trois outils pour les serveurs.',
+    body: `<ul>
+  <li><b><a href="/aide/a/cles-d-acces.html">Clés d’accès</a></b> : connectez-vous avec l’empreinte, le visage ou le code de votre appareil.</li>
+  <li><b><a href="/aide/a/hors-ligne.html">Lecture hors ligne</a></b> : vos derniers messages restent lisibles sans Internet, et ceux que vous écrivez partent au retour du réseau.</li>
+  <li><b>Images en spoiler</b> : floutez une image ou une vidéo avant de l’envoyer. Voir <a href="/aide/a/ecrire-des-messages.html">Écrire des messages</a>.</li>
+  <li><b><a href="/aide/a/accueil-guide.html">Accueil guidé</a></b> : jusqu’à 5 questions pour les nouveaux membres, qui donnent des rôles ou ouvrent des salons.</li>
+  <li><b><a href="/aide/a/bot-anti-raid.html">Anti-raid</a></b> : l’équipe est prévenue quand trop de comptes arrivent d’un coup, et décide quoi faire.</li>
+  <li><b><a href="/aide/a/bot-tableau-honneur.html">Tableau d’honneur</a></b> : les messages les plus aimés sont affichés dans un salon à part.</li>
+  <li><b>Thèmes CSS</b> : de nouvelles variables pour ces écrans, dans le <a href="/docs/css.html">guide CSS</a>.</li>
+</ul>`,
+  },
+  {
+    id: '2026-12-26-badges', date: '26 décembre 2026', tag: 'Web, PC et Android', title: 'De nouveaux badges aux couleurs du lièvre',
     summary: 'Les 30 badges de profil sont redessinés avec les formes du logo VELOX.',
     body: `<ul>
   <li><b>Succès, VELOX+ et équipe</b> : tous les badges ont un nouveau dessin, plus net à côté des noms. En vert, les succès ; en or, les plus difficiles ; en violet, VELOX+.</li>
@@ -1527,7 +1641,7 @@ export const ANNONCES = [
     body: `<ul>
   <li><b>Émojis et autocollants</b> : ceux du serveur VELOX et des packs « VELOX Classiques » et « Fêtes » ont un nouveau dessin au feutre, plus lisible en petit. Si vous possédez déjà un pack, vous le gardez.</li>
   <li><b>Afficher le mot de passe</b> : un bouton en forme d’œil, à l’inscription, à la connexion et au déverrouillage, montre ou cache ce que vous tapez.</li>
-  <li><b>Sur PC</b> : les nouveaux dessins apparaissent tout de suite. L’œil arrivera avec la prochaine version de l’application.</li>
+  <li><b>Sur PC</b> : les nouveaux dessins apparaissent tout de suite. L’œil arrive quand vous cliquez sur « Mise à jour prête ».</li>
 </ul>`,
   },
   {

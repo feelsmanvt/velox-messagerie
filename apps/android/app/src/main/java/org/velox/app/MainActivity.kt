@@ -20,6 +20,8 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.webkit.WebSettingsCompat
+import androidx.webkit.WebViewFeature
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 
 /**
@@ -34,6 +36,10 @@ class MainActivity : AppCompatActivity() {
     companion object {
         private var current: java.lang.ref.WeakReference<MainActivity>? = null
 
+        @Volatile
+        var passkeys = false
+            private set
+
         /** Bouton « Raccrocher » de la notification d'appel. */
         fun hangup() {
             val a = current?.get() ?: return
@@ -44,6 +50,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var web: WebView
     private lateinit var refresh: SwipeRefreshLayout
+    private var triedCache = false
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private var pendingPermission: PermissionRequest? = null
     private val origin: Uri by lazy { Uri.parse(BuildConfig.VELOX_URL) }
@@ -134,7 +141,16 @@ class MainActivity : AppCompatActivity() {
             builtInZoomControls = false
             displayZoomControls = false
             textZoom = 100
+            // Sans réseau : l'interface déjà chargée s'ouvre depuis le téléphone (voir onPageFinished).
+            if (!OfflineImages.online(this@MainActivity)) cacheMode = WebSettings.LOAD_CACHE_ELSE_NETWORK
         }
+        // Clés d'accès : Android vérifie que l'application et le site vont ensemble (assetlinks.json).
+        passkeys = runCatching {
+            if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_AUTHENTICATION)) return@runCatching false
+            WebSettingsCompat.setWebAuthenticationSupport(web.settings, WebSettingsCompat.WEB_AUTHENTICATION_SUPPORT_FOR_APP)
+            true
+        }.getOrDefault(false)
+        if (savedInstanceState == null) ShareInbox.take(this, intent)
         // Page jamais tuée en priorité quand elle n'est plus visible (appel en arrière-plan).
         web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false)
         current = java.lang.ref.WeakReference(this)
@@ -159,6 +175,8 @@ class MainActivity : AppCompatActivity() {
                 if (request.method != "GET" || !isVelox(request.url)) return null
                 val path = request.url.path ?: "/"
                 Gallery.serve(this@MainActivity, path)?.let { return it }
+                ShareInbox.serve(this@MainActivity, path)?.let { return it }
+                OfflineImages.serve(this@MainActivity, path)?.let { return it }
                 if (!BuildConfig.BUNDLED_WEB) return null
                 if (path.startsWith("/api/") || path.startsWith("/media/")) return null
                 return bundled(path)
@@ -166,12 +184,20 @@ class MainActivity : AppCompatActivity() {
 
             override fun onPageFinished(view: WebView, url: String?) {
                 refresh.isRefreshing = false
+                // Le cache ne sert qu'à ouvrir la page : les données, elles, viennent toujours du serveur.
+                view.settings.cacheMode = WebSettings.LOAD_DEFAULT
                 handleNotificationIntent(intent)
             }
 
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
                 if (request.isForMainFrame) {
                     refresh.isRefreshing = false
+                    // Serveur injoignable : un seul nouvel essai, avec l'interface gardée sur le téléphone.
+                    if (!triedCache && isVelox(request.url)) {
+                        triedCache = true
+                        view.post { view.settings.cacheMode = WebSettings.LOAD_CACHE_ELSE_NETWORK; view.loadUrl(BuildConfig.VELOX_URL) }
+                        return
+                    }
                     view.loadDataWithBaseURL(
                         null,
                         "<html><body style='background:#000;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:90vh;text-align:center;padding:24px'>" +
@@ -269,6 +295,7 @@ class MainActivity : AppCompatActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        if (ShareInbox.take(this, intent)) return web.evaluateJavascript("window.__veloxShare && window.__veloxShare()", null)
         val data = intent.data
         if (data != null && isAppLink(data)) web.loadUrl(startUrl(intent))
         else handleNotificationIntent(intent)

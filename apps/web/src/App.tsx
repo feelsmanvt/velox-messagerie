@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Auth, { UnlockKeys } from './components/Auth';
 import Shell from './components/Shell';
+import ShareSheet from './components/ShareSheet';
 import UpdatePrompt from './components/UpdatePrompt';
 import Welcome from './components/Welcome';
 import { Spinner } from './components/ui';
@@ -11,7 +12,7 @@ import { setS, useStore } from './lib/store';
 import { confirmInterface } from './lib/update';
 
 export default function App() {
-  const [phase, setPhase] = useState<'loading' | 'auth' | 'app'>('loading');
+  const [phase, setPhase] = useState<'loading' | 'auth' | 'app' | 'unreachable'>('loading');
   const e2eeLocked = useStore((s) => s.e2eeLocked);
   const maintenance = useStore((s) => s.maintenance);
   const me = useStore((s) => s.me);
@@ -44,15 +45,35 @@ export default function App() {
         <Spinner />
       </div>
     );
+  if (phase === 'unreachable') return <Unreachable />;
   if (phase === 'auth') return <Auth onAuthed={() => void boot()} />;
   if (maintenance?.enabled && !me?.is_owner) return <Maintenance message={maintenance.message} />;
   return (
     <>
       <Shell />
       <Welcome />
+      <ShareSheet />
       <UpdatePrompt />
       {e2eeLocked && <UnlockKeys onDone={() => setS({ e2eeLocked: false })} />}
     </>
+  );
+}
+
+/** Pas de réseau et rien de gardé sur l'appareil : on réessaie, sans déconnecter la personne. */
+function Unreachable() {
+  useEffect(() => {
+    const again = () => void boot();
+    const t = setInterval(again, 10000);
+    window.addEventListener('online', again);
+    return () => { clearInterval(t); window.removeEventListener('online', again); };
+  }, []);
+  return (
+    <div className="splash">
+      <img src="/logo.svg" width={64} height={64} alt="" />
+      <h1>VELOX est injoignable</h1>
+      <p>Vérifiez votre connexion. Vous restez connecté à votre compte.</p>
+      <button className="primary" onClick={() => void boot()}>Réessayer</button>
+    </div>
   );
 }
 

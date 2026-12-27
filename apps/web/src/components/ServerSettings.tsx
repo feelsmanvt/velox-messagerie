@@ -2,6 +2,7 @@ import { cropImage, type CropKind } from '../lib/crop';
 import { Ic } from './Icon';
 import { uiConfirm, uiPrompt } from '../lib/dialog';
 import { BotsTab } from './Bots';
+import { WelcomeSettings } from './ServerWelcome';
 import { AuditLog } from './AuditLog';
 import { useSounds } from './Voice2';
 import { StatsTab } from './Features';
@@ -15,7 +16,7 @@ import {
   closeModal, displayName, hasPerm, loadMembers, navigate, PERM_LABELS, PERMS, refreshServer, refreshServerList, S, toast, useStore, EMPTY_ARR } from '../lib/store';
 import { Avatar, Badge, ContextMenu, copy, Empty, fmtDate, Modal, Toggle, type MenuItem } from './ui';
 
-type Tab = 'overview' | 'stats' | 'boost' | 'integrations' | 'bots' | 'roles' | 'members' | 'bans' | 'invites' | 'emojis' | 'audit' | 'danger';
+type Tab = 'overview' | 'stats' | 'boost' | 'integrations' | 'welcome' | 'bots' | 'roles' | 'members' | 'bans' | 'invites' | 'emojis' | 'audit' | 'danger';
 
 export default function ServerSettings({ serverId, tab: initialTab, userId }: { serverId: number; tab?: Tab; userId?: number }) {
   const sp = useStore((s) => s.servers[serverId]);
@@ -29,6 +30,7 @@ export default function ServerSettings({ serverId, tab: initialTab, userId }: { 
     ['boost', 'Boost', hasPerm(serverId, PERMS.MANAGE_SERVER)],
     ['roles', 'Rôles', hasPerm(serverId, PERMS.MANAGE_ROLES)],
     ['integrations', 'Intégrations', hasPerm(serverId, PERMS.MANAGE_SERVER)],
+    ['welcome', 'Accueil guidé', hasPerm(serverId, PERMS.MANAGE_SERVER)],
     ['bots', 'Bots', hasPerm(serverId, PERMS.MANAGE_SERVER)],
     ['members', 'Membres', true],
     ['bans', 'Bannissements', hasPerm(serverId, PERMS.BAN_MEMBERS)],
@@ -49,6 +51,7 @@ export default function ServerSettings({ serverId, tab: initialTab, userId }: { 
           {tab === 'boost' && <BoostTab serverId={serverId} />}
           {tab === 'integrations' && <IntegrationsTab serverId={serverId} />}
           {tab === 'roles' && <Roles serverId={serverId} />}
+          {tab === 'welcome' && <WelcomeSettings serverId={serverId} />}
           {tab === 'bots' && <BotsTab serverId={serverId} />}
           {tab === 'members' && <Members serverId={serverId} initialUser={userId} />}
           {tab === 'bans' && <Bans serverId={serverId} />}

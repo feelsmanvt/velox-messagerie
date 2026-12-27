@@ -35,6 +35,7 @@ import { ProjectView } from './Project';
 import { checkLink } from './LinkGuard';
 import { BoostBadge, ServerFlameBar, ServerIcon } from './Boost';
 import { ProfileEffect } from './ProfileEffects';
+import { useWelcome, WelcomeGate } from './ServerWelcome';
 
 export default function Shell() {
   const route = useStore((s) => s.route);
@@ -211,7 +212,8 @@ export default function Shell() {
       : ch?.kind === 'note' ? <NotesView serverId={route.serverId} channelId={ch.id} key={ch.id} />
       : ch?.kind === 'project' ? <ProjectView serverId={route.serverId} channelId={ch.id} key={ch.id} />
       : <ChatView channelId={threadId ?? route.channelId} key={threadId ?? route.channelId} />;
-  } else if (route.view === 'home' && route.channelId) main = (
+  } else if (route.view === 'server' && servers[route.serverId]?.me?.onboarding === 'required' && servers[route.serverId].channels.length === 0) main = <WelcomeGate serverId={route.serverId} />;
+  else if (route.view === 'home' && route.channelId) main = (
     <div className={`call-wrap ${voiceChannel === route.channelId ? 'in-call' : ''}`}>
       <VoiceRoom channelId={route.channelId} compact />
       <ChatView channelId={threadId ?? route.channelId} key={threadId ?? route.channelId} />
@@ -221,6 +223,7 @@ export default function Shell() {
   else main = <div className="center-msg">Chargement…</div>;
   return main;
   }, [route, servers, me, threadId, voiceChannel]);
+  useWelcome(route.view === 'server' ? route.serverId : null);
   const sidebar = useMemo(() => !s.hideSidebar && <Sidebar />, [me, route]);
   const rail = useMemo(() => <ServerRail />, [me, route]);
 
@@ -740,6 +743,7 @@ function ServerSidebar({ serverId }: { serverId: number }) {
           {canManage && <button onClick={() => openModal('createCategory', { serverId })}><Ic n="folderPlus" /> Créer une catégorie</button>}
           {canNote && <button onClick={() => openModal('editChannel', { serverId, kind: 'note' })}><Ic n="fileText" /> Créer une note</button>}
           {sp.server.rules && <button onClick={() => openModal('rules', { serverId })}><Ic n="rules" /> Règles</button>}
+          {sp.server.onboarding && <button onClick={() => openModal('welcome', { serverId })}><Ic n="sparkles" /> Mes réponses d'accueil</button>}
           {sp.server.bots?.tickets && <button onClick={() => void openTicket(serverId)}><Ic n="ticket" /> Ouvrir un ticket</button>}
           {sp.server.bots?.xp && <button onClick={() => openModal('levels', { serverId })}><Ic n="trophy" /> Niveaux</button>}
           {sp.server.bots?.giveaway && (hasPerm(serverId, PERMS.MANAGE_EVENTS) || hasPerm(serverId, PERMS.MANAGE_SERVER)) && <button onClick={() => openModal('giveaway', { serverId })}><Ic n="gift" /> Lancer un giveaway</button>}
@@ -829,6 +833,7 @@ const sheet = (node: React.ReactNode) => (window.matchMedia('(max-width: 720px)'
 
 function UserBar() {
   const me = useStore((s) => s.me);
+  const offline = useStore((x) => !!x.offline);
   const presence = useStore((s) => (me ? s.presences[me.id] : 'offline'));
   const v = useVoice();
   const [open, setOpen] = useState(false);
@@ -855,7 +860,7 @@ function UserBar() {
         <Avatar user={me} size={34} presence />
         <span className="ub-names">
           <b>{displayName(me)}</b>
-          <small><StatusEmoji value={me.custom_status_emoji} /> {me.custom_status_text || PRESENCE_LABEL[me.status === 'invisible' ? 'invisible' : presence ?? 'online']}</small>
+          <small><StatusEmoji value={me.custom_status_emoji} /> {offline ? 'Hors ligne' : me.custom_status_text || PRESENCE_LABEL[me.status === 'invisible' ? 'invisible' : presence ?? 'online']}</small>
         </span>
       </button>
       <button className={`icon-btn ub-voice ${v.channelId ? 'in-call' : ''} ${v.muted ? 'danger' : ''}`} title={v.muted ? 'Réactiver le micro' : 'Couper le micro'} onClick={toggleMute} disabled={!v.channelId}>{v.muted ? <Ic n="micOff" /> : <Ic n="mic" />}</button>

@@ -2,9 +2,10 @@
 
 import { api, uploadFile } from './api';
 import { decryptPayload, EncAttachment, encryptFile, encryptPayload, PlainPayload } from './crypto';
+import { bindSender, enqueue } from './offline';
 import { findChannel, Message, S, setS, upsertMessage } from './store';
 
-export type OutFile = { blob: Blob; name: string; mime: string; width?: number; height?: number; duration?: number; source?: string };
+export type OutFile = { blob: Blob; name: string; mime: string; width?: number; height?: number; duration?: number; source?: string; spoiler?: boolean };
 
 /** Indique si le salon (ou le salon parent d'un fil) est chiffré de bout en bout. */
 export function channelInfo(channelId: number): { e2ee: boolean; recipients: number[]; serverId: number | null } {
@@ -30,10 +31,10 @@ export async function prepareAttachments(files: OutFile[], e2ee: boolean) {
       const enc = await encryptFile(f.blob);
       const up = await uploadFile(enc.blob, 'chiffre.bin');
       serverSide.push({ url: up.url, size: up.size, encrypted: true });
-      secret.push({ url: up.url, name: f.name, mime: f.mime, size: f.blob.size, key: enc.key, iv: enc.iv, width: f.width, height: f.height, duration: f.duration, ...(f.source ? { source: f.source } : {}) });
+      secret.push({ url: up.url, name: f.name, mime: f.mime, size: f.blob.size, key: enc.key, iv: enc.iv, width: f.width, height: f.height, duration: f.duration, ...(f.source ? { source: f.source } : {}), ...(f.spoiler ? { spoiler: true } : {}) });
     } else {
       const up = await uploadFile(f.blob, f.name);
-      serverSide.push({ url: up.url, name: f.name, mime: up.mime, size: up.size, width: f.width, height: f.height, duration: f.duration });
+      serverSide.push({ url: up.url, name: f.name, mime: up.mime, size: up.size, width: f.width, height: f.height, duration: f.duration, ...(f.spoiler ? { spoiler: true } : {}) });
     }
   }
   return { serverSide, secret };
@@ -56,10 +57,10 @@ export function extractMentions(text: string): number[] {
 
 export async function sendMessage(
   channelId: number,
-  opts: { text: string; files?: OutFile[]; replyTo?: Message | null; kind?: string; expiresIn?: number | null; stickerId?: number },
+  opts: { text: string; files?: OutFile[]; replyTo?: Message | null; kind?: string; expiresIn?: number | null; stickerId?: number; /** Message qui attendait le réseau : déjà affiché. */ nonce?: string },
 ) {
   const me = S().me!;
-  const nonce = crypto.randomUUID();
+  const nonce = opts.nonce ?? crypto.randomUUID();
   const mentions = extractMentions(opts.text);
   const optimistic: Message = {
     id: -Date.now(),
@@ -78,7 +79,7 @@ export async function sendMessage(
     pending: true,
     reply_to: opts.replyTo ? { id: opts.replyTo.id, author: opts.replyTo.author, content: opts.replyTo.content, encrypted: opts.replyTo.encrypted } : null,
   };
-  if (!opts.files?.length) upsertMessage(optimistic);
+  if (!opts.files?.length && !opts.nonce) upsertMessage(optimistic);
   try {
     const body = await buildBody(channelId, opts.text, opts.files ?? [], mentions);
     const res = await api<Message>(`/channels/${channelId}/messages`, {
@@ -99,6 +100,13 @@ export async function sendMessage(
     setS({ privateChannels: S().privateChannels.map((c) => (c.id === channelId ? { ...c, last_message_id: res.id, last_read_id: res.id, unread_count: 0 } : c)) });
     return res;
   } catch (e: any) {
+    if (opts.nonce && (e?.status === 0 || e?.status === 429 || e?.status >= 500)) throw e; // reste en attente
+    // Sans réseau : le message texte attend sur l'appareil et partira tout seul.
+    if (e?.status === 0 && !opts.nonce && !opts.files?.length && !opts.stickerId && (opts.kind ?? 'default') === 'default' && opts.text.trim()
+      && (await enqueue(optimistic, channelInfo(channelId).e2ee, opts.expiresIn))) {
+      upsertMessage({ ...optimistic, pending: false, queued: true });
+      return;
+    }
     upsertMessage({ ...optimistic, pending: false, failed: e?.message ?? 'Échec de l\'envoi' });
     throw e;
   }
@@ -114,3 +122,5 @@ export async function readableText(m: Message): Promise<string> {
     return '';
   }
 }
+
+bindSender((channel, o) => sendMessage(channel, o));

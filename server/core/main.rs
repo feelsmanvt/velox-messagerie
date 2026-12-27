@@ -138,7 +138,16 @@ async fn main() -> anyhow::Result<()> {
         .allow_methods([Method::GET, Method::POST, Method::PUT, Method::PATCH, Method::DELETE, Method::OPTIONS])
         .allow_headers([header::AUTHORIZATION, header::CONTENT_TYPE, "x-velox-client".parse().unwrap()]);
 
-    let mut app = Router::new().merge(identity::root_routes()).merge(cards::page_routes()).nest("/api", api).nest_service("/media", media_service);
+    // Lien public entre le site et l'application Android : liens d'invitation et clés d'accès.
+    let certs = cfg.android_certs.clone();
+    let assetlinks = Router::new().route(
+        "/.well-known/assetlinks.json",
+        get(move || async move {
+            Json(json!([{ "relation": ["delegate_permission/common.handle_all_urls", "delegate_permission/common.get_login_creds"],
+                "target": { "namespace": "android_app", "package_name": "org.velox.app", "sha256_cert_fingerprints": certs } }]))
+        }),
+    );
+    let mut app = Router::new().merge(assetlinks).merge(identity::root_routes()).merge(cards::page_routes()).nest("/api", api).nest_service("/media", media_service);
     if let Some(dist) = &cfg.web_dist {
         let index = dist.join("index.html");
         app = app.fallback_service(ServeDir::new(dist).not_found_service(ServeFile::new(index)));
@@ -246,6 +255,7 @@ fn spawn_background_tasks(st: AppState) {
             st.login_guard.cleanup();
             st.rate_limiter.cleanup();
             st.actions.cleanup();
+            auth::passkeys::cleanup();
             st.mfa_tickets.retain(|_, v| v.created.elapsed() < Duration::from_secs(v.ttl_secs()));
             let _ = sqlx::query(
                 "UPDATE users SET custom_status_text = NULL, custom_status_emoji = NULL, custom_status_expires_at = NULL

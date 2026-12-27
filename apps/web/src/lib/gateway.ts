@@ -5,7 +5,8 @@ import { botAudioState, playBotAudio, showEphemeral, showModal, stopBotAudio } f
 import { playSound } from './soundboard';
 import { startWidgetSync } from './widget';
 import { api, getToken, mediaUrl, wsUrl } from './api';
-import { decryptPayload, invalidatePublicKey } from './crypto';
+import { decryptPayload, invalidatePublicKey, refreshKeysOnline } from './crypto';
+import { backOnline, forgetMessage } from './offline';
 import { startNotifKeySync } from './notifKeys';
 import { logNet, recordLatency, setWsState } from './devtools';
 import { plainPreview } from './markdown';
@@ -73,6 +74,8 @@ export function disconnectGateway() {
   stopped = true;
   clearInterval(pingTimer);
   clearTimeout(reconnectTimer);
+  clearTimeout(offlineTimer);
+  offlineTimer = 0;
   dropSocket();
 }
 
@@ -87,6 +90,9 @@ function dropSocket() {
 }
 
 let reconnectTimer = 0;
+let offlineTimer = 0;
+/** Le téléphone retrouve le réseau : on n'attend pas la prochaine tentative. */
+window.addEventListener('online', () => { if (!stopped && getToken() && !gatewayOpen()) { retry = 0; open(); } });
 
 function open() {
   const token = getToken();
@@ -130,6 +136,9 @@ function open() {
     clearInterval(pingTimer);
     setWsState('déconnecté');
     if (stopped) return;
+    // Coupure de quelques secondes : rien n'est affiché. Au-delà, le bandeau « Hors ligne » apparaît.
+    const since = lastSeen;
+    offlineTimer ||= window.setTimeout(() => { offlineTimer = 0; if (!stopped && !gatewayOpen() && !S().offline) setS({ offline: { at: since } }); }, navigator.onLine === false ? 0 : 6000);
     const delay = Math.min(30000, 1000 * 2 ** retry++) + Math.random() * 500;
     setWsState(`reconnexion dans ${Math.round(delay / 1000)} s`);
     reconnectTimer = window.setTimeout(open, delay);
@@ -311,6 +320,14 @@ function handle(t: string, d: any) {
       startNotifKeySync();
       retry = 0;
       setWsState('connecté');
+      clearTimeout(offlineTimer);
+      offlineTimer = 0;
+      const wasOffline = !!st.offline;
+      if (wasOffline) {
+        refreshKeysOnline();
+        setS({ offline: null, savedAt: {} });
+      }
+      backOnline();
       const presences: Record<number, string> = {};
       for (const [k, v] of Object.entries(d.presences ?? {})) presences[Number(k)] = v as string;
       const voiceStates: Record<number, any[]> = {};
@@ -328,7 +345,7 @@ function handle(t: string, d: any) {
       if (vc) gatewaySend('VOICE_JOIN', { channel_id: vc });
       consumeOpenParam(openFromNotification);
       void api('/me/notifications').then((l) => setS({ notifications: l })).catch(() => {});
-      if (everReady) {
+      if (everReady || wasOffline) {
         resyncMessages();
         // Reconnexion : le serveur vient peut-être d'être mis à jour, l'interface aussi.
         window.dispatchEvent(new Event('velox:reconnected'));
@@ -360,6 +377,7 @@ function handle(t: string, d: any) {
       break;
     case 'MESSAGE_DELETE':
       removeMessage(d.channel_id, d.id);
+      void forgetMessage(d.channel_id, d.id).catch(() => {});
       void unbumpUnread(d.channel_id, d.id);
       break;
     case 'REACTION_ADD':
@@ -436,6 +454,12 @@ function handle(t: string, d: any) {
       if (sp) setS({ servers: { ...st.servers, [d.server_id]: { ...sp, flame: d.flame } } });
       break;
     }
+    case 'RAID_UPDATE':
+      window.dispatchEvent(new CustomEvent('velox:raid', { detail: d.id }));
+      break;
+    case 'HONOR_UPDATE':
+      window.dispatchEvent(new CustomEvent('velox:honor', { detail: d }));
+      break;
     case 'SERVER_UPDATE':
       if (st.servers[d.server_id]) void refreshServer(d.server_id);
       void refreshServerList();

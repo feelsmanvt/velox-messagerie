@@ -14,6 +14,7 @@ pub mod downloads;
 pub mod forum;
 pub mod notebook;
 pub mod notes;
+pub mod onboarding;
 pub mod plus;
 pub mod projects;
 pub mod reminders;
@@ -49,6 +50,7 @@ pub fn routes() -> Router<AppState> {
         .merge(stage::routes())
         .merge(tempvoice::routes())
         .merge(automod::routes())
+        .merge(onboarding::routes())
 }
 
 /// VELOX+ actif (l'Owner en profite toujours).

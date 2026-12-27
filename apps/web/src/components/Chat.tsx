@@ -8,6 +8,7 @@ import { gatewaySend } from '../lib/gateway';
 import { renderMarkdown } from '../lib/markdown';
 import { commandList, parseDuration, runCommand } from '../lib/commands';
 import { openTicket } from './Bots';
+import { OfflineBar } from './Offline';
 import { channelInfo, extractMentions, OutFile, readableText, sendMessage } from '../lib/send';
 import { settings, useSettings } from '../lib/settings';
 import { effectivePref } from '../lib/notifPrefs';
@@ -133,6 +134,7 @@ export default function ChatView({ channelId, side }: { channelId: number; /** D
         </div>
       )}
 
+      <OfflineBar channelId={channelId} />
       <MessageList channelId={channelId} serverId={serverId} isPrivate={!!pc} onReply={setReplyTo} onEdit={setEditing} />
       <TypingBar channelId={channelId} />
 
@@ -172,6 +174,7 @@ function MessageList({ channelId, serverId, isPrivate, onReply, onEdit }: { chan
   const receipts = useStore((s) => s.readReceipts[channelId]);
   const me = useStore((s) => s.me);
   const ref = useRef<HTMLDivElement>(null);
+  const offline = useStore((s) => !!s.offline);
   const stick = useRef(true);
   const loadingOlder = useRef(false);
   const prevHeight = useRef(0);
@@ -216,7 +219,7 @@ function MessageList({ channelId, serverId, isPrivate, onReply, onEdit }: { chan
   }, [channelId]);
 
   useEffect(() => {
-    if (!S().messages[channelId]) loadMessages(channelId).catch((e) => toast(e.message, 'error'));
+    if (!S().messages[channelId]) loadMessages(channelId).catch((e) => S().offline || toast(e.message, 'error'));
     else void refreshLatestMessages(channelId).catch(() => {});
     if (isPrivate) api(`/channels/${channelId}/read-states`).then((r) => setS({ readReceipts: { ...S().readReceipts, [channelId]: r } })).catch(() => {});
   }, [channelId]);
@@ -317,8 +320,9 @@ function MessageList({ channelId, serverId, isPrivate, onReply, onEdit }: { chan
   return (
     <div className="messages" ref={ref} onScroll={onScroll}>
       <div className="messages-inner" ref={innerRef}>
-      {!messages && <div className="center-msg">Chargement des messages…</div>}
-      {messages && !hasMore && (
+      {!messages && <div className="center-msg">{offline ? "Cette conversation n'est pas enregistrée sur cet appareil." : 'Chargement des messages…'}</div>}
+      {messages && offline && !hasMore && <p className="offline-start">Les messages plus anciens s'afficheront au retour du réseau.</p>}
+      {messages && !hasMore && !offline && (
         <div className="chat-start">
           <h2>Début de la conversation</h2>
           <p>{isPrivate ? 'Les messages et fichiers de cette conversation sont chiffrés de bout en bout. Personne d\'autre, pas même VELOX, ne peut les lire.' : S().threadId === channelId ? 'Répondez ici sans encombrer le salon.' : 'Bienvenue dans ce salon !'}</p>
@@ -366,6 +370,17 @@ function fmtSlow(sec: number) {
 
 /** Hauteur automatique par CSS : évite deux calculs de mise en page de toute la conversation à chaque lettre. */
 const FIELD_SIZING = typeof CSS !== 'undefined' && !!CSS.supports?.('field-sizing', 'content');
+
+/** Aperçu d'un fichier choisi : une seule adresse par fichier, libérée ensuite. */
+export function BlobImg({ blob }: { blob: Blob }) {
+  const [url, setUrl] = useState('');
+  useEffect(() => {
+    const u = URL.createObjectURL(blob);
+    setUrl(u);
+    return () => URL.revokeObjectURL(u);
+  }, [blob]);
+  return url ? <img src={url} alt="" /> : null;
+}
 
 function Composer({ channelId, serverId, replyTo, clearReply, editing, clearEdit, title }: {
   channelId: number; serverId: number | null; replyTo: Message | null; clearReply: () => void; editing: Message | null; clearEdit: () => void; title: string;
@@ -934,10 +949,15 @@ function Composer({ channelId, serverId, replyTo, clearReply, editing, clearEdit
       {files.length > 0 && (
         <div className="file-previews">
           {files.map((f, i) => (
-            <div key={i} className="file-preview">
-              {f.mime.startsWith('image/') ? <img src={URL.createObjectURL(f.blob)} alt="" /> : <span><Ic n="file" /></span>}
+            <div key={i} className={`file-preview ${/^(image|video)\//.test(f.mime) ? 'media' : ''} ${f.spoiler ? 'spoiled' : ''}`}>
+              {f.mime.startsWith('image/') ? <div className="file-preview-img"><BlobImg blob={f.blob} /></div> : <span><Ic n={f.mime.startsWith('video/') ? 'video' : 'file'} /></span>}
               <small>{f.name}</small>
-              <button className="icon-btn" onClick={() => setFiles(files.filter((_, j) => j !== i))}><Ic n="x" /></button>
+              <button className="icon-btn" title="Retirer" aria-label={`Retirer ${f.name}`} onClick={() => setFiles(files.filter((_, j) => j !== i))}><Ic n="x" /></button>
+              {/^(image|video)\//.test(f.mime) && (
+                <button className={`spoiler-toggle ${f.spoiler ? 'on' : ''}`} aria-pressed={!!f.spoiler} onClick={() => setFiles(files.map((x, j) => (j === i ? { ...x, spoiler: !x.spoiler } : x)))}>
+                  <Ic n={f.spoiler ? 'eyeOff' : 'eye'} /> {f.spoiler ? 'En spoiler' : 'Mettre en spoiler'}
+                </button>
+              )}
             </div>
           ))}
           {busy && <span className="hint">Envoi…</span>}

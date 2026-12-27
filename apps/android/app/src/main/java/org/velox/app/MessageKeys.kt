@@ -5,6 +5,8 @@ import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import org.json.JSONObject
 import java.security.KeyStore
+import java.security.MessageDigest
+import java.security.SecureRandom
 import java.util.Base64
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -21,6 +23,37 @@ object MessageCrypto {
             init(Cipher.DECRYPT_MODE, SecretKeySpec(key, "AES"), GCMParameterSpec(128, unb64(iv)))
             doFinal(unb64(data))
         }
+
+    private fun close(key: ByteArray, iv: ByteArray, data: ByteArray): ByteArray =
+        Cipher.getInstance("AES/GCM/NoPadding").run {
+            init(Cipher.ENCRYPT_MODE, SecretKeySpec(key, "AES"), GCMParameterSpec(128, iv))
+            doFinal(data)
+        }
+
+    /** Même enveloppe que l'interface : une clé par message, rangée une fois par destinataire. */
+    @JvmStatic
+    fun encrypt(sender: Long, shared: Map<Long, String>, payload: String): String {
+        val rnd = SecureRandom()
+        fun bytes(n: Int) = ByteArray(n).also(rnd::nextBytes)
+        val b64 = Base64.getEncoder()
+        val key = bytes(32)
+        val iv = bytes(12)
+        val keys = JSONObject()
+        for ((id, k) in shared) {
+            val kiv = bytes(12)
+            keys.put("$id", JSONObject().put("iv", b64.encodeToString(kiv)).put("k", b64.encodeToString(close(unb64(k), kiv, key))))
+        }
+        return JSONObject().put("v", 1).put("alg", "ecdh-p256+aes-256-gcm").put("sender", sender).put("iv", b64.encodeToString(iv))
+            .put("ct", b64.encodeToString(close(key, iv, payload.toByteArray(Charsets.UTF_8)))).put("keys", keys).toString()
+    }
+
+    /** Empreinte d'une clé publique, identique à celle calculée par l'interface. */
+    @JvmStatic
+    fun fingerprint(jwk: String): String {
+        val k = JSONObject(jwk)
+        val h = MessageDigest.getInstance("SHA-256").digest("${k.getString("x")}.${k.getString("y")}".toByteArray(Charsets.UTF_8))
+        return h.take(10).joinToString("") { "%02x".format(it) }.chunked(4).joinToString(" ")
+    }
 
     /** Ouvre la clé du message avec la clé partagée du contact, puis le message. */
     @JvmStatic
@@ -91,6 +124,27 @@ object MessageKeys {
     /** Nom du groupe ou du salon (null pour une conversation à deux ou inconnue). */
     fun title(ctx: Context, me: Long, channelId: Long): String? =
         data(ctx, me)?.optJSONObject("titles")?.optString("$channelId", "")?.ifBlank { null }
+
+    /** Les clés pour répondre à un message privé sont-elles sur ce téléphone ? */
+    fun canReply(ctx: Context, me: Long): Boolean =
+        data(ctx, me)?.let { it.optJSONObject("prints") != null && it.optJSONObject("keys")?.has("$me") == true } == true
+
+    /**
+     * Chiffre une réponse pour tous les membres. `server` : clés publiques annoncées par le serveur.
+     * Null s'il manque une clé ou si l'une d'elles n'est plus celle vérifiée par l'interface.
+     */
+    fun seal(ctx: Context, me: Long, channel: Long, ids: Set<Long>, server: JSONObject, text: String): String? = runCatching {
+        val d = data(ctx, me) ?: return null
+        val keys = d.getJSONObject("keys")
+        val prints = d.getJSONObject("prints")
+        val shared = ids.associateWith { id ->
+            val k = keys.optString("$id", "").ifBlank { null } ?: return null
+            if (server.isNull("$id") || MessageCrypto.fingerprint(server.getString("$id")) != prints.optString("$id", "")) return null
+            k
+        }
+        val payload = JSONObject().put("text", text).put("attachments", org.json.JSONArray()).put("mentions", org.json.JSONArray()).put("ch", channel)
+        MessageCrypto.encrypt(me, shared, payload.toString())
+    }.getOrNull()
 
     /** Texte à afficher pour un message chiffré, ou null s'il ne peut pas être lu ici. */
     fun read(ctx: Context, me: Long, d: JSONObject): String? = runCatching {

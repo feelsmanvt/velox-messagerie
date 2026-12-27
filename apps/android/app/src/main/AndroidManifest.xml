@@ -54,6 +54,13 @@
                 <data android:scheme="https" android:host="chat.velox-panel.org" android:pathPrefix="/invite/" />
                 <data android:pathPrefix="/c/" />
             </intent-filter>
+            <!-- Menu « Partager » des autres applications. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
         </activity>
 
         <!-- Connexion d'arrière-plan : messages privés, mentions et appels application fermée. -->
@@ -74,6 +81,9 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_velox_info" />
         </receiver>
+
+        <!-- « Répondre » et « Marquer comme lu » dans les notifications. -->
+        <receiver android:name=".ReplyReceiver" android:exported="false" />
 
         <receiver android:name=".UpdateReceiver" android:exported="false" />
 

@@ -1,4 +1,6 @@
 import { CardLive } from './CardStudio';
+import { RaidKickModal } from './BotCards';
+import { WelcomeModal } from './ServerWelcome';
 import { CardModal, CardScan } from './CardView';
 import { sendMessage } from '../lib/send';
 import { BoostModal } from './Boost';
@@ -8,6 +10,7 @@ import { GlobalSearch, ReminderModal, RemindersModal, ServerProfileModal, ShopMo
 import { Ic } from './Icon';
 import { ProfileEffect } from './ProfileEffects';
 import { decryptPayload } from '../lib/crypto';
+import { useDests, type Dest } from '../lib/dests';
 import { forwardPayload, forwardTo } from '../lib/forward';
 import { uiConfirm } from '../lib/dialog';
 import { EmojiPicker } from './Pickers';
@@ -60,6 +63,8 @@ export default function ModalHost() {
     case 'card': return <CardModal key={p.code} code={p.code} />;
     case 'cardScan': return <CardScan />;
     case 'cardLive': return <CardLive id={p.id} />;
+    case 'welcome': return <WelcomeModal serverId={p.serverId} key={p.serverId} />;
+    case 'raidKick': return <RaidKickModal alert={p.alert} />;
     case 'reactions': return <ReactionsModal message={p.message} serverId={p.serverId ?? null} initial={p.emoji} />;
     case 'json': return <JsonView title={p.title} data={p.data} />;
     case 'notifPrefs': return <NotifPrefsModal kind={p.kind} id={p.id} serverId={p.serverId} name={p.name} />;
@@ -727,43 +732,18 @@ function Rules({ serverId }: { serverId: number }) {
 
 // ------------------------------------------------------------------ Transfert d'un message
 
-type Dest = { id: number; label: string; sub: string; icon: 'user' | 'users' | 'hash' | 'megaphone'; avatar?: any };
-
 /** Transfère un message, ou envoie un texte tout prêt (lien de sa carte de profil). */
 function ForwardModal({ message, text, title }: { message?: Message; text?: string; title?: string }) {
   const [q, setQ] = useState('');
   const [sent, setSent] = useState<Record<number, 'busy' | 'done'>>({});
-  const [, setTick] = useState(0);
-  const pcs = useStore((s) => s.privateChannels);
-  const servers = useStore((s) => s.servers);
-  const serverList = useStore((s) => s.serverList);
-  const me = useStore((s) => s.me);
+  const dests = useDests();
   const prepared = useRef<Promise<any> | null>(null);
-  // Les salons des serveurs pas encore ouverts sont chargés pour pouvoir y transférer.
   useEffect(() => {
-    void Promise.all(serverList.filter((sv: any) => !S().servers[sv.id]).map((sv: any) => refreshServer(sv.id))).then(() => setTick((t) => t + 1));
     if (message) prepared.current = forwardPayload(message).catch((e) => {
       toast('Impossible de préparer ce message : ' + e.message, 'error');
       return null;
     });
   }, []);
-  const dests: Dest[] = [];
-  for (const c of pcs as any[]) {
-    const others = c.members.filter((m: any) => m.id !== me?.id);
-    if (c.kind === 'group') dests.push({ id: c.id, label: c.name || others.map(displayName).join(', ') || 'Groupe', sub: 'Groupe', icon: 'users' });
-    else dests.push({ id: c.id, label: displayName(others[0] ?? c.members[0]), sub: 'Message privé', icon: 'user', avatar: others[0] });
-  }
-  for (const sv of serverList as any[]) {
-    const sp = servers[sv.id];
-    if (!sp) continue;
-    const can = (f: number) => (sp.permissions & f) === f || (sp.permissions & PERMS.ADMINISTRATOR) === PERMS.ADMINISTRATOR;
-    if (!can(PERMS.SEND_MESSAGES)) continue;
-    for (const c of [...sp.channels].sort((a: any, b: any) => (a.position ?? 0) - (b.position ?? 0)) as any[]) {
-      if (c.kind === 'voice' || c.kind === 'stage' || c.kind === 'note' || c.kind === 'project' || c.kind === 'category' || c.kind === 'forum' || c.ticket_owner) continue;
-      if (c.kind === 'announcement' && !can(PERMS.MANAGE_MESSAGES)) continue;
-      dests.push({ id: c.id, label: c.name, sub: sp.server.name, icon: c.kind === 'announcement' ? 'megaphone' : 'hash' });
-    }
-  }
   const t = q.trim().toLowerCase();
   const list = t ? dests.filter((d) => (d.label + ' ' + d.sub).toLowerCase().includes(t)) : dests;
   const send = async (d: Dest) => {

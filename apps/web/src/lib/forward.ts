@@ -43,6 +43,7 @@ export async function forwardPayload(m: Message): Promise<{ text: string; files:
       height: s?.height ?? a.height,
       duration: s?.duration ?? a.duration,
       source: s?.source,
+      spoiler: s ? s.spoiler : a.spoiler,
     });
   }
   return { text: stripForward(text), files };

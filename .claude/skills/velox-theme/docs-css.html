@@ -122,6 +122,10 @@
     <tr><td><code>--vx-voice-bg</code> / <code>--vx-voice-radius</code></td><td>Message vocal : fond, arrondi</td><td><code>--bg3</code> / <code>10px</code></td></tr>
     <tr><td><code>--vx-translation-line</code></td><td>Trait à gauche d'une traduction</td><td><code>--accent</code></td></tr>
     <tr><td><code>--vx-thread-link-bg</code> / <code>--vx-thread-w</code></td><td>Discussion : bouton sous le message, largeur du panneau sur PC</td><td><code>--bg3</code> / <code>440px</code></td></tr>
+    <tr><td><code>--vx-spoiler-blur</code></td><td>Image en spoiler : force du flou</td><td><code>26px</code></td></tr>
+    <tr><td><code>--vx-spoiler-pill-bg</code> / <code>--vx-spoiler-pill-text</code></td><td>Image en spoiler : fond et texte du bouton posé dessus</td><td>noir à 72 % / blanc</td></tr>
+    <tr><td><code>--vx-offline-bg</code> / <code>--vx-offline-text</code></td><td>Bandeau « hors ligne » : fond, texte</td><td><code>--bg3</code> / <code>--text</code></td></tr>
+    <tr><td><code>--vx-share-bg</code></td><td>Android : écran « Envoyer vers… »</td><td><code>--bg</code></td></tr>
     <tr><td><code>--vx-avatar-bg</code> / <code>--vx-avatar-radius</code></td><td>Photo de profil : fond des initiales, arrondi (<code>0</code> = carrée)</td><td>couleur propre à chacun / <code>50%</code></td></tr>
   </table>
   <h4>Arrondis et vitesse, partout d'un coup</h4>
@@ -268,6 +272,12 @@
     <tr><td><code>.translation</code>, <code>.translation-text</code></td><td>Traduction sous un message, son texte</td></tr>
     <tr><td><code>.thread-link</code>, <code>.thread-panel</code>, <code>.disc-bar</code></td><td>Discussion : bouton sous le message (<code>.closed</code> = fermée), panneau de droite sur PC, barre de durée</td></tr>
     <tr><td><code>.voice-player</code>, <code>.vp-wave span</code>, <code>.vp-transcript</code>, <code>.vp-phrase</code></td><td>Message vocal : cadre, barres de l'onde (<code>.done</code> = déjà lu), texte, une phrase (<code>.on</code> = en cours de lecture)</td></tr>
+    <tr><td><code>.media-spoiler</code></td><td>Image ou vidéo en spoiler (<code>.shown</code> = affichée)</td></tr>
+    <tr><td><code>.bot-panel</code>, <code>.raid-card</code>, <code>.honor-card</code></td><td>Cartes des bots : toutes, alerte anti-raid, tableau d'honneur. Suivent <code>--vx-card-bg</code> et <code>--vx-card-radius</code></td></tr>
+    <tr><td><code>.srv-welcome</code>, <code>.srv-welcome-answer</code>, <code>.srv-welcome-steps</code></td><td>Accueil guidé : la question, une réponse (<code>.on</code> = choisie), la progression</td></tr>
+    <tr><td><code>.passkey-row</code>, <code>.info-box</code></td><td>Clés d'accès : une clé, encadré d'explication</td></tr>
+    <tr><td><code>.offline-bar</code>, <code>.queued-note</code></td><td>Bandeau « hors ligne », mention « en attente » sous un message</td></tr>
+    <tr><td><code>.share-sheet</code></td><td>Android : écran « Envoyer vers… »</td></tr>
     <tr><td><code>.avatar-fallback</code></td><td>Initiales quand il n’y a pas de photo</td></tr>
   </table>
 

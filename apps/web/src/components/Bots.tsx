@@ -10,6 +10,7 @@ import { EmojiPicker } from './Pickers';
 import { renderMarkdown } from '../lib/markdown';
 import { Avatar, Empty, Modal, Toggle } from './ui';
 import { ServerApps } from './Features';
+import { HonorCard, HonorSettings, RaidCard, RaidSettings, RaidStopCard } from './BotCards';
 
 type BotState = { enabled: boolean; config: any };
 
@@ -269,6 +270,8 @@ export function BotsTab({ serverId }: { serverId: number }) {
       </section>
 
       <AutoModCard state={bots.automod ?? { enabled: false, config: {} }} channels={boostChannels} roles={roles} onSave={(next) => void save('automod', next)} />
+      <RaidSettings serverId={serverId} state={bots.raid ?? { enabled: false, config: {} }} channels={boostChannels} roles={roles} onSave={(next) => save('raid', next)} />
+      <HonorSettings state={bots.honor ?? { enabled: false, config: {} }} channels={boostChannels} roles={roles} onSave={(next) => save('honor', next)} />
       <ServerApps serverId={serverId} />
     </div>
   );
@@ -598,6 +601,8 @@ export function botComponent(content: string, channelId: number, msg?: any) {
   if (m) return <TicketCard channelId={channelId} ownerId={Number(m[1])} />;
   m = /^\[\[transcript:(\d+)\]\]$/.exec(content.trim());
   if (m) return <TranscriptCard id={Number(m[1])} />;
+  m = /^\[\[(raid|raidstop|honor):(\d+)\]\]$/.exec(content.trim());
+  if (m) return m[1] === 'raid' ? <RaidCard id={Number(m[2])} /> : m[1] === 'honor' ? <HonorCard id={Number(m[2])} /> : <RaidStopCard id={Number(m[2])} />;
   m = /^\[\[report:(\d+)\]\]$/.exec(content.trim());
   if (m) return <ReportCard reportId={Number(m[1])} channelId={channelId} />;
   return null;

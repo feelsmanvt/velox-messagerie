@@ -45,6 +45,7 @@ class VeloxBridge(private val context: Context) {
         VeloxWidget.clear(context.applicationContext)
         PushService.saveSession(context, null)
         MessageKeys.clear(context.applicationContext)
+        Notifications.clearMessages(context.applicationContext)
         PushService.stop(context)
     }
 
@@ -53,6 +54,27 @@ class VeloxBridge(private val context: Context) {
     fun setContactKeys(json: String) {
         if (json.length <= 2_000_000) MessageKeys.save(context.applicationContext, json)
     }
+
+    /** Contenu reçu par le menu « Partager » d'Android (voir ShareInbox), ou une chaîne vide. */
+    @JavascriptInterface
+    fun sharedItems(): String = ShareInbox.json(context)
+
+    @JavascriptInterface
+    fun clearShared() = ShareInbox.clear()
+
+    /** Clés d'accès (empreinte, visage, code) disponibles dans cette version d'Android. */
+    @JavascriptInterface
+    fun passkeys(): Boolean = MainActivity.passkeys
+
+    /** Images de la lecture hors ligne (voir OfflineImages). */
+    @JavascriptInterface
+    fun offlineKeep(path: String) = OfflineImages.keep(context.applicationContext, path)
+
+    @JavascriptInterface
+    fun offlineBytes(): String = OfflineImages.bytes(context).toString()
+
+    @JavascriptInterface
+    fun offlineClear() = OfflineImages.clear(context.applicationContext)
 
     @JavascriptInterface
     fun setBackground(enabled: Boolean) {

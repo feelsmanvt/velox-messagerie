@@ -23,6 +23,8 @@ import { nameStyle, roleIconClass, useTopRole } from '../lib/profileStyle';
 import { displayName, findChannel, getUser, hasPerm, Message, openModal, patchMessage, PERMS, S, setS, toast, useStore } from '../lib/store';
 import { EmojiPicker } from './Pickers';
 import { ThreadLink } from './Discussion';
+import { QueuedNote } from './Offline';
+import { SpoilerImage } from './Spoiler';
 import { Poll, PollResult } from './Polls';
 import { TranslationBox, useTranslation } from './Translate';
 import { VoicePlayer } from './VoicePlayer';
@@ -106,6 +108,9 @@ function SentGif({ src, secret, url, name, w, h }: { src: string | null; secret?
     </div>
   );
 }
+
+/** Image ou vidéo marquée « spoiler » par la personne qui l'envoie. */
+export const isSpoiler = (a: any, secret?: EncAttachment) => !!(secret ? secret.spoiler : a.spoiler) && /^(image|video)\//.test(secret?.mime ?? a.mime ?? '');
 
 function Attachment({ a, secret, kind, sender }: { a: any; secret?: EncAttachment; kind: string; sender?: string }) {
   const url = useAttachmentUrl(a, secret);
@@ -467,6 +472,7 @@ function MessageItem({ m, grouped, onReply, onEdit, serverId, readBy }: Props) {
             text && <div className={`msg-content ${big ? 'jumbo' : ''}`} onClick={(e) => void giveBack(e, m)} dangerouslySetInnerHTML={{ __html: (m.webhook ? null : renderCommand(text, m.author_id ?? 0, !!m.reply_to_id || !!m.reply_to || answered)) ?? renderMarkdown(text) }} />
           )}
           {m.edited_at && <span className="edited">(modifié)</span>}
+          {m.queued && <QueuedNote m={m} />}
           {text && inviteCodes(text).map((c) => <InviteEmbed key={c} code={c} />)}
           {!banned && text && cardCodes(text).map((c) => <CardEmbed key={'c' + c} code={c} />)}
           {text && !m.encrypted && vanityCodes(text).map((c) => <InviteEmbed key={'v' + c} code={c} quiet />)}
@@ -479,7 +485,7 @@ function MessageItem({ m, grouped, onReply, onEdit, serverId, readBy }: Props) {
           {!banned && m.attachments.length > 0 && (
             <div className="attachments">
               {m.attachments.map((a, i) => (
-                <Attachment key={i} a={a} secret={a.encrypted ? secretAtt[i] : undefined} kind={m.kind} sender={!author && !m.webhook && m.author_id == null ? 'Utilisateur supprimé' : displayName(author)} />
+                <SpoilerImage key={i} hidden={isSpoiler(a, a.encrypted ? secretAtt[i] : undefined)}><Attachment a={a} secret={a.encrypted ? secretAtt[i] : undefined} kind={m.kind} sender={!author && !m.webhook && m.author_id == null ? 'Utilisateur supprimé' : displayName(author)} /></SpoilerImage>
               ))}
             </div>
           )}

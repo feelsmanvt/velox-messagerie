@@ -1,5 +1,6 @@
 ﻿import { create } from 'zustand';
 import { api } from './api';
+import { readSaved, withQueue } from './offline';
 
 export type User = {
   id: number;
@@ -49,6 +50,8 @@ export type Message = {
   nonce?: string | null;
   pending?: boolean;
   failed?: string;
+  /** Écrit sans réseau, envoyé à son retour. */
+  queued?: boolean;
 };
 export type Channel = { id: number; kind: string; name: string; topic?: string; server_id?: number | null; category_id?: number | null; position?: number; [k: string]: any };
 export type ServerFlame = { count: number; best: number; today: string; lit_today: boolean; posters_today: number; threshold: number; shields_left: number; shields_per_month: number };
@@ -83,6 +86,10 @@ type Store = {
   members: Record<number, any[]>;
   maintenance: { enabled: boolean; message: string } | null;
   e2eeLocked: boolean;
+  /** Serveur injoignable depuis `at` : on lit ce qui est gardé sur l'appareil. */
+  offline: { at: number } | null;
+  /** Conversations relues depuis l'appareil : date de leur enregistrement. */
+  savedAt: Record<number, number>;
   modal: { type: string; props?: any } | null;
   toast: { text: string; kind?: 'error' | 'ok'; top?: boolean } | null;
   rightPanel: 'members' | 'pins' | 'threads' | 'search' | 'events' | 'flame' | null;
@@ -120,6 +127,8 @@ export const useStore = create<Store>((set) => ({
   members: {},
   maintenance: null,
   e2eeLocked: false,
+  offline: null,
+  savedAt: {},
   modal: null,
   toast: null,
   rightPanel: 'members',
@@ -211,7 +220,7 @@ export function upsertMessage(m: Message) {
   if (!list) return;
   const idx = list.findIndex((x) => x.id === m.id || (m.nonce && x.nonce === m.nonce));
   const next = [...list];
-  if (idx >= 0) next[idx] = { ...next[idx], ...m, pending: false };
+  if (idx >= 0) next[idx] = { ...next[idx], ...m, pending: false, queued: !!m.queued };
   else next.push(m);
   setS({ messages: { ...all, [m.channel_id]: next } });
 }
@@ -237,12 +246,21 @@ export function removeMessage(channelId: number, id: number) {
 
 export async function loadMessages(channelId: number, before?: number) {
   const q = before ? `?before=${before}&limit=50` : '?limit=50';
-  const list = await api<Message[]>(`/channels/${channelId}/messages${q}`);
+  let list: Message[];
+  try {
+    list = await api<Message[]>(`/channels/${channelId}/messages${q}`);
+  } catch (e: any) {
+    // Sans réseau : les derniers messages gardés sur l'appareil.
+    const saved = e?.status === 0 && !before && !S().messages[channelId]?.length ? await readSaved(channelId) : null;
+    if (!saved) throw e;
+    setS({ messages: { ...S().messages, [channelId]: withQueue(channelId, saved.list) }, hasMore: { ...S().hasMore, [channelId]: false }, savedAt: { ...S().savedAt, [channelId]: saved.at } });
+    return;
+  }
   cacheUsers(list.map((m) => m.author));
   const all = S().messages;
   const prev = before ? all[channelId] ?? [] : [];
   setS({
-    messages: { ...all, [channelId]: [...list, ...prev] },
+    messages: { ...all, [channelId]: withQueue(channelId, [...list, ...prev]) },
     hasMore: { ...S().hasMore, [channelId]: list.length === 50 },
   });
 }

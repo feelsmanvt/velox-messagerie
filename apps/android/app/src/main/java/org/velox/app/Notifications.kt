@@ -13,9 +13,12 @@ import android.graphics.BitmapShader
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Shader
+import android.os.Build
+import android.os.Bundle
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.Person
+import androidx.core.app.RemoteInput
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.IconCompat
 
@@ -51,7 +54,7 @@ object Notifications {
     fun show(ctx: Context, title: String, body: String, channelId: Long, serverId: Long, avatar: Bitmap? = null, silent: Boolean = false) =
         post(ctx, title, body, channelId, serverId, avatar, silent, NotificationCompat.BigTextStyle().bigText(body))
 
-    private fun post(ctx: Context, title: String, body: String, channelId: Long, serverId: Long, avatar: Bitmap?, silent: Boolean, style: NotificationCompat.Style) {
+    private fun post(ctx: Context, title: String, body: String, channelId: Long, serverId: Long, avatar: Bitmap?, silent: Boolean, style: NotificationCompat.Style, me: Long = 0L, messageId: Long = 0L) {
         val channel = if (silent) SILENT_CHANNEL_ID else CHANNEL_ID
         if (!canPost(ctx)) return
         val intent = Intent(ctx, MainActivity::class.java).apply {
@@ -62,7 +65,7 @@ object Notifications {
         val pending = PendingIntent.getActivity(
             ctx, channelId.toInt(), intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        val n = NotificationCompat.Builder(ctx, channel)
+        val b = NotificationCompat.Builder(ctx, channel)
             .setSilent(silent)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)
@@ -80,18 +83,71 @@ object Notifications {
                     .build(),
             )
             .setContentIntent(pending)
-            .build()
+        // Répondre : tous les messages de serveur, et les messages privés dont les clés sont sur ce téléphone.
+        if (me > 0L && channelId > 0L && messageId > 0L) {
+            b.addExtras(Bundle().apply { putLong(EXTRA_SERVER, serverId); putLong(ReplyReceiver.EXTRA_USER, me); putLong(ReplyReceiver.EXTRA_MESSAGE, messageId) })
+            if (serverId != 0L || MessageKeys.canReply(ctx, me)) {
+                val input = RemoteInput.Builder(ReplyReceiver.KEY_TEXT).setLabel(ctx.getString(R.string.reply_hint)).build()
+                b.addAction(
+                    NotificationCompat.Action.Builder(0, ctx.getString(R.string.reply), action(ctx, ReplyReceiver.ACTION_REPLY, channelId, serverId, me, messageId))
+                        .addRemoteInput(input)
+                        .setAllowGeneratedReplies(false)
+                        .setShowsUserInterface(false)
+                        // Téléphone verrouillé : Android demande de le déverrouiller avant d'écrire en votre nom.
+                        .setAuthenticationRequired(true)
+                        .setSemanticAction(NotificationCompat.Action.SEMANTIC_ACTION_REPLY)
+                        .build(),
+                )
+            }
+            b.addAction(
+                NotificationCompat.Action.Builder(0, ctx.getString(R.string.mark_read), action(ctx, ReplyReceiver.ACTION_READ, channelId, serverId, me, messageId))
+                    .setShowsUserInterface(false)
+                    .setSemanticAction(NotificationCompat.Action.SEMANTIC_ACTION_MARK_AS_READ)
+                    .build(),
+            )
+        }
+        val n = b.build()
         NotificationManagerCompat.from(ctx).notify(channelId.toInt(), n)
+    }
+
+    private fun action(ctx: Context, name: String, channelId: Long, serverId: Long, me: Long, messageId: Long): PendingIntent {
+        val i = Intent(ctx, ReplyReceiver::class.java).setAction(name)
+            .putExtra(EXTRA_CHANNEL, channelId).putExtra(EXTRA_SERVER, serverId)
+            .putExtra(ReplyReceiver.EXTRA_USER, me).putExtra(ReplyReceiver.EXTRA_MESSAGE, messageId)
+        // Le texte tapé est ajouté par Android : l'intention doit rester modifiable, mais ne vise que VELOX.
+        val mutable = if (name == ReplyReceiver.ACTION_REPLY && Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE
+        else if (name == ReplyReceiver.ACTION_REPLY) 0 else PendingIntent.FLAG_IMMUTABLE
+        return PendingIntent.getBroadcast(ctx, channelId.toInt(), i, PendingIntent.FLAG_UPDATE_CURRENT or mutable)
+    }
+
+    private fun active(ctx: Context, channelId: Long) = runCatching {
+        ctx.getSystemService(NotificationManager::class.java).activeNotifications.firstOrNull { it.tag == null && it.id == channelId.toInt() }?.notification
+    }.getOrNull()
+
+    fun cancel(ctx: Context, channelId: Long) = NotificationManagerCompat.from(ctx).cancel(channelId.toInt())
+
+    /** Réponse envoyée (ou refusée, avec la raison) : la notification le montre, sans son. */
+    fun replied(ctx: Context, channelId: Long, text: String, error: String?) {
+        val n = active(ctx, channelId) ?: return
+        val old = NotificationCompat.MessagingStyle.extractMessagingStyleFromNotification(n) ?: return cancel(ctx, channelId)
+        val style = NotificationCompat.MessagingStyle(old.user).setConversationTitle(old.conversationTitle).setGroupConversation(old.isGroupConversation)
+        old.messages.takeLast(6).forEach { style.addMessage(it) }
+        val line = if (error == null) text else "$text\n${ctx.getString(R.string.reply_failed, error)}"
+        style.addMessage(line, System.currentTimeMillis(), null as Person?)
+        val title = n.extras.getCharSequence(NotificationCompat.EXTRA_TITLE)?.toString() ?: "VELOX"
+        @Suppress("DEPRECATION")
+        val avatar = n.extras.getParcelable<android.os.Parcelable>(NotificationCompat.EXTRA_LARGE_ICON) as? Bitmap
+        post(ctx, title, if (error == null) ctx.getString(R.string.reply_sent) else line, channelId, n.extras.getLong(EXTRA_SERVER), avatar, true, style,
+            n.extras.getLong(ReplyReceiver.EXTRA_USER), n.extras.getLong(ReplyReceiver.EXTRA_MESSAGE))
     }
 
     /**
      * Message d'une conversation, à la façon d'une messagerie : les messages reçus à la suite
      * s'empilent sous le nom de leur auteur, avec le groupe ou le salon en titre.
      */
-    fun showMessage(ctx: Context, author: String, body: String, title: String?, channelId: Long, serverId: Long, avatar: Bitmap?, silent: Boolean) {
+    fun showMessage(ctx: Context, author: String, body: String, title: String?, channelId: Long, serverId: Long, avatar: Bitmap?, silent: Boolean, me: Long, messageId: Long) {
         if (!canPost(ctx)) return
-        val nm = ctx.getSystemService(NotificationManager::class.java)
-        val shown = runCatching { nm.activeNotifications.firstOrNull { it.tag == null && it.id == channelId.toInt() }?.notification }.getOrNull()
+        val shown = active(ctx, channelId)
         val before = shown?.let { NotificationCompat.MessagingStyle.extractMessagingStyleFromNotification(it) }?.messages.orEmpty().takeLast(5)
         val person = Person.Builder().setName(author).apply { if (avatar != null) setIcon(IconCompat.createWithBitmap(avatar)) }.build()
         val style = NotificationCompat.MessagingStyle(Person.Builder().setName("Vous").build())
@@ -99,7 +155,7 @@ object Notifications {
             .setGroupConversation(title != null)
         before.forEach { style.addMessage(it) }
         style.addMessage(body, System.currentTimeMillis(), person)
-        post(ctx, author, body, channelId, serverId, avatar, silent, style)
+        post(ctx, author, body, channelId, serverId, avatar, silent, style, me, messageId)
     }
 
     /** VELOX vient d'être ouvert : les messages s'y lisent, leurs notifications n'ont plus d'utilité. */

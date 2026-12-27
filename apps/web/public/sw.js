@@ -5,6 +5,29 @@
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 
+// ------------------------------------------------------------------ Hors ligne
+// Le réseau passe toujours en premier : ces copies (préparées par lib/offline.ts) ne servent que s'il
+// ne répond pas. Rien n'est jamais gardé ici pour /api.
+
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin || url.pathname.startsWith('/api')) return;
+  const page = req.mode === 'navigate' && (url.pathname === '/' || url.pathname.startsWith('/invite/'));
+  const file = url.pathname.startsWith('/assets/') || url.pathname === '/logo.svg' || url.pathname === '/favicon.svg';
+  const image = url.pathname.startsWith('/media/') && !req.headers.has('range') && (req.destination === 'image' || req.destination === '');
+  if (!page && !file && !image) return;
+  e.respondWith(
+    fetch(req).catch(async (err) => {
+      const name = image ? 'velox-offline-img' : 'velox-shell';
+      const hit = (await caches.has(name)) && (await (await caches.open(name)).match(page ? '/' : url.pathname));
+      if (hit) return hit;
+      throw err;
+    }),
+  );
+});
+
 // ------------------------------------------------------------------ Déchiffrement local
 // Le serveur joint l'enveloppe chiffrée du message (illisible pour lui). Le service worker la
 // déchiffre avec la clé privée de l'appareil, conservée dans IndexedDB (non extractible).

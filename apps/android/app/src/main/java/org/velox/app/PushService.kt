@@ -51,8 +51,16 @@ class PushService : Service() {
         private fun prefs(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
         fun saveSession(ctx: Context, token: String?) {
-            prefs(ctx).edit().apply { if (token == null) remove("token") else putString("token", token) }.apply()
+            val p = prefs(ctx)
+            p.edit().apply {
+                // Autre session : le compte n'est de nouveau connu qu'une fois confirmé par le serveur.
+                if (token == null || token != p.getString("token", null)) remove("user")
+                if (token == null) remove("token") else putString("token", token)
+            }.apply()
         }
+
+        /** Jeton de la session, seulement si elle appartient bien à ce compte. */
+        fun tokenFor(ctx: Context, user: Long): String? = prefs(ctx).run { if (user != 0L && getLong("user", 0L) == user) getString("token", null) else null }
 
         fun setEnabled(ctx: Context, enabled: Boolean) {
             prefs(ctx).edit().putBoolean("enabled", enabled).apply()
@@ -265,6 +273,7 @@ class PushService : Service() {
                 val user = d.optJSONObject("user")
                 status = user?.optString("status", "online") ?: "online"
                 myId = user?.optLong("id", 0L) ?: 0L
+                prefs(this).edit().putLong("user", myId).apply()
                 applySettings(user?.optJSONObject("settings"))
                 main.removeCallbacks(pinger)
                 main.postDelayed(pinger, 25_000)
@@ -301,11 +310,12 @@ class PushService : Service() {
                 val hidden = privacy
                 val content = previews
                 val me = myId
+                val messageId = d.optLong("id")
                 withAvatar(avatar) { bmp ->
                     if (hidden) return@withAvatar Notifications.show(this, "VELOX", generic, channelId, serverId, silent = !sound)
                     // Message chiffré : lu ici, sur le téléphone, avec les clés confiées par l'interface.
                     val body = (if (content) messageText(me, d) else null) ?: generic
-                    Notifications.showMessage(this, name, body, MessageKeys.title(this, me, channelId), channelId, serverId, bmp, silent = !sound)
+                    Notifications.showMessage(this, name, body, MessageKeys.title(this, me, channelId), channelId, serverId, bmp, silent = !sound, me = me, messageId = messageId)
                 }
             }
             "NOTIFICATION" -> {
@@ -328,7 +338,7 @@ class PushService : Service() {
                 if (aboutMessage && !privacy && previews && preview != null) {
                     val me = myId
                     withAvatar(avatar) { bmp ->
-                        Notifications.showMessage(this, title, MessageKeys.plain(this, me, preview), MessageKeys.title(this, me, channel), channel, data.optLong("server_id", 0L), bmp, silent)
+                        Notifications.showMessage(this, title, MessageKeys.plain(this, me, preview), MessageKeys.title(this, me, channel), channel, data.optLong("server_id", 0L), bmp, silent, me, data.optLong("message_id"))
                     }
                     return
                 }

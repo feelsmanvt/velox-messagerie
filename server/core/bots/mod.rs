@@ -9,8 +9,13 @@
 //!  - `grades`   : échelle de grades ; /rankup et /derank font monter ou descendre un membre d'un grade,
 //!                 pour toujours ou pour une durée (le grade d'avant est rendu à l'échéance).
 //!  - `autorole` : rôle donné automatiquement à chaque nouveau membre.
+//!  - `raid`     : prévient l'équipe quand trop de comptes arrivent d'un coup (voir `raid.rs`).
+//!  - `honor`    : tableau d'honneur, les messages les plus aimés dans un salon à part (voir `honor.rs`).
 //! Les messages des bots sont des messages système contenant un jeton (`[[levelup:…]]`,
 //! `[[giveaway:id]]`…) que chaque client affiche dans sa propre langue.
+
+pub mod honor;
+pub mod raid;
 
 use axum::{
     extract::{Path, State},
@@ -30,7 +35,7 @@ use crate::{
     users::MINI_USER_SQL,
 };
 
-const BOTS: [&str; 9] = ["xp", "tickets", "giveaway", "autothread", "roles", "boost", "grades", "autorole", "automod"];
+const BOTS: [&str; 11] = ["xp", "tickets", "giveaway", "autothread", "roles", "boost", "grades", "autorole", "automod", "raid", "honor"];
 
 /// Message de remerciement par défaut du bot `boost`.
 pub const BOOST_THANKS_DEFAULT: &str = "🚀 Merci {user} d'avoir boosté **{server}** ! Le serveur compte maintenant **{boosts} boosts** (niveau {level}).";
@@ -53,6 +58,8 @@ pub fn routes() -> Router<AppState> {
         .route("/servers/{id}/role-menus", post(create_role_menu))
         .route("/servers/{id}/rank", post(rank_member))
         .route("/servers/{id}/autorole/apply", post(autorole_apply))
+        .merge(raid::routes())
+        .merge(honor::routes())
 }
 
 /// Configuration d'un bot s'il est activé sur ce serveur.
@@ -99,6 +106,22 @@ async fn set_bot(State(st): State<AppState>, u: AuthUser, Path((id, bot)): Path<
         return Err(AppError::bad_request("Configuration trop longue"));
     }
     let stored = config_any(&st, id, &bot).await.unwrap_or(json!({}));
+    if bot == "raid" {
+        raid::sanitize(&mut cfg);
+        // Prévenir un rôle entier : même droit que de le mentionner à la main.
+        if let Some(role) = cfg["role_id"].as_i64().filter(|r| stored["role_id"].as_i64() != Some(*r)) {
+            if perms & perm::MENTION_EVERYONE == 0 {
+                return Err(AppError::forbidden("Il faut la permission de mentionner les rôles pour choisir le rôle à prévenir"));
+            }
+            let ok: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM roles WHERE id = $1 AND server_id = $2 AND NOT is_default)").bind(role).bind(id).fetch_one(&st.db).await?;
+            if !ok {
+                return Err(AppError::bad_request("Rôle à prévenir introuvable"));
+            }
+        }
+    }
+    if bot == "honor" {
+        honor::sanitize(&mut cfg)?;
+    }
     if bot == "automod" {
         crate::features::automod::sanitize(&mut cfg)?;
         // Exclure temporairement par l'AutoMod demande le même droit que le faire à la main.
@@ -976,6 +999,7 @@ async fn draw(st: &AppState, gid: i64, reroll: bool) -> ApiResult<()> {
 /// Tâche périodique : tire les giveaways arrivés à échéance.
 pub async fn tick(st: &AppState) {
     expire_ranks(st).await;
+    honor::tick(st).await;
     let due: Vec<i64> = sqlx::query_scalar("SELECT id FROM giveaways WHERE NOT ended AND ends_at <= now() LIMIT 20")
         .fetch_all(&st.db)
         .await
@@ -1193,7 +1217,7 @@ pub async fn auto_thread(st: &AppState, server_id: i64, channel_id: i64, user_id
 // ------------------------------------------------------------------ Rôles par réaction
 
 /// Permissions qu'un menu de rôles ne peut jamais distribuer.
-const ROLE_MENU_FORBIDDEN: i64 = perm::ADMINISTRATOR
+pub(crate) const ROLE_MENU_FORBIDDEN: i64 = perm::ADMINISTRATOR
     | perm::MANAGE_SERVER
     | perm::MANAGE_ROLES
     | perm::MANAGE_CHANNELS
@@ -1307,6 +1331,7 @@ async fn config_any(st: &AppState, server_id: i64, bot: &str) -> Option<Value> {
 
 /// Réaction ajoutée ou retirée : donne ou reprend le rôle associé si le message est un menu de rôles.
 pub async fn on_reaction(st: &AppState, server_id: i64, message_id: i64, user_id: i64, emoji: &str, added: bool) {
+    honor::on_reaction(st, server_id, message_id, emoji).await;
     let Some(cfg) = config(st, server_id, "roles").await else { return };
     let Some(menu) = cfg["menus"].as_array().and_then(|m| m.iter().find(|x| x["message_id"].as_i64() == Some(message_id))) else { return };
     let Some(role) = menu["entries"].as_array().and_then(|es| es.iter().find(|e| e["emoji"].as_str() == Some(emoji))).and_then(|e| e["role_id"].as_i64()) else {

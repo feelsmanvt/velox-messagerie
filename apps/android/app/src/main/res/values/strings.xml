@@ -21,4 +21,9 @@
     <string name="call_hangup">Raccrocher</string>
     <string name="widget_description">Messages non lus, mentions et flammes du jour</string>
     <string name="update_failed">La mise à jour a échoué. Réessayez plus tard.</string>
+    <string name="reply">Répondre</string>
+    <string name="reply_hint">Votre réponse</string>
+    <string name="reply_sent">Envoyé</string>
+    <string name="reply_failed">Non envoyé : %1$s</string>
+    <string name="mark_read">Marquer comme lu</string>
 </resources>

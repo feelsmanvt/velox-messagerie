@@ -2,14 +2,16 @@ import { api, getToken, setApiHandlers, setToken } from './api';
 import { forgetAccountKeys, loadLocalKeys, clearLocalKeys, onKeyChange } from './crypto';
 import { uiConfirm } from './dialog';
 import { forgetAccount, rememberAccount, savedAccounts } from './accounts';
+import { passkeyAccounts, setPasskeyAccount } from './passkey';
 import { connectGateway, disconnectGateway } from './gateway';
 import { applySettings, settings, updateSettings } from './settings';
 import { cacheUsers, displayName, getUser, setS, useStore } from './store';
 import { leaveVoice } from './voice';
 import { startActivityReporter } from './activity';
 import { stopPush, syncPush } from './push';
+import { clearOffline, restore, startOffline } from './offline';
 
-type Phase = 'loading' | 'auth' | 'app';
+type Phase = 'loading' | 'auth' | 'app' | 'unreachable';
 let setPhase: (p: Phase) => void = () => {};
 export function bindPhase(fn: (p: Phase) => void) {
   setPhase = fn;
@@ -33,7 +35,8 @@ export async function boot() {
     rememberAccount(me, getToken()!);
     cacheUsers([me]);
     const unlocked = await loadLocalKeys(me.id);
-    setS({ me, e2eeLocked: !unlocked });
+    setS({ me, e2eeLocked: !unlocked, offline: null });
+    await startOffline();
     applySettings();
     // Nouveau réglage par défaut (07/12/2026) : contenu des notifications visible. Appliqué une fois.
     if (!(me.settings as any)?.notifDefaultsV2) void updateSettings({ showPreviews: true, notifDefaultsV2: true } as any);
@@ -41,10 +44,7 @@ export async function boot() {
     setS({ notifications });
     connectGateway(() => void logout());
     startActivityReporter();
-    onKeyChange(async (list) => uiConfirm(
-      `La clé de chiffrement de ${list.map((x) => `${displayName(getUser(x.id))} (${x.print})`).join(', ')} a changé. C'est normal après une réinitialisation de mot de passe. En cas de doute, vérifiez avec cette personne par un autre moyen. Envoyer quand même ?`,
-      { ok: 'Envoyer' },
-    ));
+    askOnKeyChange();
     if (settings().desktopNotifications && 'Notification' in window && Notification.permission === 'default') {
       void Notification.requestPermission().then(() => syncPush());
     }
@@ -53,9 +53,37 @@ export async function boot() {
   } catch (e: any) {
     // Session expirée : on retire ce compte de la liste des comptes enregistrés.
     if (e?.status === 401) forgetAccount({ token: getToken() ?? '' });
+    // Serveur injoignable : la session est gardée. VELOX s'ouvre avec ce qui est enregistré sur l'appareil.
+    else if (e?.status === 0 || e?.status >= 500) return void (await bootOffline());
     setToken(null);
     setPhase('auth');
   }
+}
+
+function askOnKeyChange() {
+  onKeyChange(async (list) => uiConfirm(
+    `La clé de chiffrement de ${list.map((x) => `${displayName(getUser(x.id))} (${x.print})`).join(', ')} a changé. C'est normal après une réinitialisation de mot de passe. En cas de doute, vérifiez avec cette personne par un autre moyen. Envoyer quand même ?`,
+    { ok: 'Envoyer' },
+  ));
+}
+
+async function bootOffline() {
+  if (!(await restore().catch(() => false))) return setPhase('unreachable');
+  const me = useStore.getState().me!;
+  setS({ e2eeLocked: !(await loadLocalKeys(me.id)) });
+  await startOffline();
+  applySettings();
+  connectGateway(() => void logout());
+  // Le reste du démarrage attend le retour du réseau.
+  const back = () => {
+    window.removeEventListener('velox:reconnected', back);
+    if (useStore.getState().me?.id !== me.id) return;
+    void loadConfig();
+    startActivityReporter();
+    void syncPush();
+  };
+  window.addEventListener('velox:reconnected', back);
+  setPhase('app');
 }
 
 /** Coupe tout ce qui appartient au compte actif, sans fermer sa session côté serveur. */
@@ -65,7 +93,7 @@ async function detachCurrent() {
   disconnectGateway();
   useStore.setState({
     me: null, servers: {}, serverList: [], privateChannels: [], messages: {}, users: {}, presences: {},
-    notifications: [], members: {}, flames: {}, route: { view: 'home' }, modal: null, voiceStates: {},
+    notifications: [], members: {}, flames: {}, route: { view: 'home' }, modal: null, voiceStates: {}, offline: null, savedAt: {}, hasMore: {}, threadInfo: {},
   });
   document.getElementById('velox-custom-css')?.remove();
 }
@@ -87,7 +115,8 @@ export async function addAccount() {
   setPhase('auth');
 }
 
-export async function logout() {
+/** `forget` : compte supprimé, plus rien ne reste sur l'appareil. */
+export async function logout(forget = false) {
   await stopPush().catch(() => {});
   try {
     await api('/auth/logout', { method: 'POST' });
@@ -98,14 +127,17 @@ export async function logout() {
   await detachCurrent();
   if (myId) {
     forgetAccount({ id: myId });
-    await forgetAccountKeys(myId);
+    if (forget) setPasskeyAccount(myId, false);
+    // Clé d'accès sur cet appareil : l'empreinte suffira pour revenir et relire ses messages privés.
+    await forgetAccountKeys(myId, passkeyAccounts().includes(myId));
+    await clearOffline(myId, true);
   }
   forgetAccount({ token: getToken() ?? '' });
   setToken(null);
   // Plus aucun compte enregistré : on efface toutes les clés de l'appareil.
   const others = savedAccounts();
   if (!others.length) {
-    await clearLocalKeys();
+    await clearLocalKeys(passkeyAccounts());
     return setPhase('auth');
   }
   // Sinon on bascule sur le compte suivant.

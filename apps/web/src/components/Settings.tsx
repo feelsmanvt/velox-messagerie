@@ -1,3 +1,5 @@
+import { OfflineSettings } from './Offline';
+import { PasskeySection } from './Passkeys';
 import { LANGS } from '../lib/ai';
 import { syncPush } from '../lib/push';
 import { uiConfirm, uiPrompt } from '../lib/dialog';
@@ -574,6 +576,8 @@ function AccountTab() {
       <button disabled={!pw.current || pw.next.length < 10} onClick={() => void changePassword()}>Modifier le mot de passe</button>
       <small className="hint">Votre clé de chiffrement de bout en bout est automatiquement ré-chiffrée avec le nouveau mot de passe.</small>
 
+      <PasskeySection />
+
       <EmailSecurity />
 
       <h4>Double authentification (TOTP) {me.totp_enabled ? <Badge color="var(--ok)">Activée</Badge> : <Badge>Désactivée</Badge>}</h4>
@@ -1059,13 +1063,14 @@ function DataTab() {
     if (!(await uiConfirm('Supprimer définitivement votre compte ? Cette action est irréversible.'))) return;
     try {
       await api('/me/delete', { body: { password, erase_sites: eraseSites } });
-      await logout();
+      await logout(true);
     } catch (e: any) {
       toast(e.message, 'error');
     }
   };
   return (
     <div className="col">
+      <OfflineSettings />
       <h3>Mes données (RGPD)</h3>
       <p>Téléchargez une copie de vos données : profil, paramètres, relations, serveurs, historique de connexion et messages publics. Les messages chiffrés sont exportés sous leur forme chiffrée.</p>
       <button onClick={() => void exportData()}><Ic n="download" /> Exporter mes données</button>

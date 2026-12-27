@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { api, mediaUrl } from '../lib/api';
 import { decryptFileUrl, decryptPayload, type EncAttachment } from '../lib/crypto';
 import { isGifSource } from '../lib/gifs';
-import { useAttachmentUrl } from './Message';
+import { useAttachmentUrl, isSpoiler } from './Message';
 import { renderMarkdown } from '../lib/markdown';
 import { channelInfo } from '../lib/send';
 import {
@@ -298,7 +298,7 @@ function MediaThumb({ a, secret, onClick }: { a: any; secret?: EncAttachment; on
   const url = useAttachmentUrl(a, secret);
   const mime: string = secret?.mime ?? a.mime ?? '';
   return (
-    <button className="rp-thumb" onClick={onClick} title={secret?.name ?? a.name ?? ''}>
+    <button className={`rp-thumb ${isSpoiler(a, secret) ? 'spoiled' : ''}`} onClick={onClick} title={secret?.name ?? a.name ?? ''}>
       {!url ? <Ic n="lock" /> : mime.startsWith('video/') ? <video src={url} preload="metadata" muted /> : <img src={url} alt="" loading="lazy" />}
       {mime.startsWith('video/') && <span className="rp-thumb-play"><Ic n="play" /></span>}
     </button>

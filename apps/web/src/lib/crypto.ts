@@ -50,13 +50,17 @@ async function idbSet(key: string, value: unknown) {
     t.onerror = () => reject(t.error);
   });
 }
-/** Oublie la clé d'un seul compte (déconnexion d'un compte enregistré). */
-export async function forgetAccountKeys(userId: number) {
+/**
+ * Oublie la clé d'un seul compte (déconnexion d'un compte enregistré).
+ * `keepOwn` : l'appareil a une clé d'accès pour ce compte, sa clé privée (non exportable) reste en place.
+ */
+export async function forgetAccountKeys(userId: number, keepOwn = false) {
   const db = await idb();
   await new Promise<void>((resolve) => {
     const t = db.transaction('keys', 'readwrite');
     const store = t.objectStore('keys');
-    store.delete(`identity:${userId}`);
+    if (!keepOwn) store.delete(`identity:${userId}`);
+    store.delete(`jwks:${userId}`);
     const cur = store.get('identity');
     cur.onsuccess = () => {
       if (cur.result?.userId === userId) store.delete('identity');
@@ -65,11 +69,15 @@ export async function forgetAccountKeys(userId: number) {
     t.onerror = () => resolve();
   });
 }
-export async function clearLocalKeys() {
+/** Efface toutes les clés de l'appareil, sauf celles des comptes `keep` (clé d'accès sur cet appareil). */
+export async function clearLocalKeys(keep: number[] = []) {
   const db = await idb();
+  const kept = new Set(keep.map((id) => `identity:${id}`));
   await new Promise<void>((resolve) => {
     const t = db.transaction('keys', 'readwrite');
-    t.objectStore('keys').clear();
+    const store = t.objectStore('keys');
+    const all = store.getAllKeys();
+    all.onsuccess = () => all.result.forEach((k) => { if (!kept.has(String(k))) store.delete(k); });
     t.oncomplete = () => resolve();
   });
   state.privateKey = null;
@@ -87,6 +95,8 @@ const state: { userId: number | null; privateKey: CryptoKey | null; publicJwk: s
 };
 const publicKeys = new Map<number, CryptoKey | null>();
 const sharedCache = new Map<number, CryptoKey>();
+/** Empreinte de chaque clé publique connue. */
+const prints = new Map<number, string>();
 
 export const e2eeReady = () => !!state.privateKey;
 
@@ -127,6 +137,14 @@ export async function loadLocalKeys(userId: number): Promise<boolean> {
     return true;
   }
   return false;
+}
+
+/** Clé gardée après une déconnexion : oubliée si le compte en a changé depuis (mot de passe réinitialisé). */
+export async function dropStaleKeys(userId: number): Promise<void> {
+  const saved = await idbGet<{ publicJwk: string }>(`identity:${userId}`);
+  if (!saved) return;
+  const remote = await api<{ public_key: string | null }>('/me/keys');
+  if (remote.public_key !== saved.publicJwk) await forgetAccountKeys(userId);
 }
 
 /**
@@ -228,15 +246,49 @@ export function invalidatePublicKey(userId: number) {
   announceKeys();
 }
 
+const jwksKey = () => `jwks:${state.userId}`;
+let offlineKeys = false;
+let savingKeys: Promise<void> = Promise.resolve();
+function savePublicKeys(res: Record<string, string | null>) {
+  const key = jwksKey();
+  return (savingKeys = savingKeys.then(async () => {
+    const all = (await idbGet<Record<string, string>>(key)) ?? {};
+    for (const [id, jwk] of Object.entries(res)) if (jwk) all[id] = jwk;
+    await idbSet(key, all);
+  }).catch(() => {}));
+}
+/** Réseau revenu : les clés relues sur l'appareil sont redemandées avant tout envoi. */
+export function refreshKeysOnline() {
+  if (!offlineKeys) return;
+  offlineKeys = false;
+  publicKeys.clear();
+  sharedCache.clear();
+}
+
 async function fetchPublicKeys(ids: number[]) {
   const missing = ids.filter((id) => !publicKeys.has(id));
   if (!missing.length) return;
-  const res = await api<Record<string, string | null>>('/users/keys', { body: { ids: missing } });
+  // Soi-même : la clé de l'appareil suffit, sans demander au serveur.
+  const ask = missing.filter((id) => !(id === state.userId && state.publicJwk));
+  let res: Record<string, string | null> = {};
+  if (ask.length) {
+    try {
+      res = await api<Record<string, string | null>>('/users/keys', { body: { ids: ask } });
+      void savePublicKeys(res);
+    } catch (e: any) {
+      // Sans réseau : clés publiques déjà vues, pour relire les messages gardés sur l'appareil.
+      const known = e?.status === 0 ? await idbGet<Record<string, string>>(jwksKey()).catch(() => undefined) : undefined;
+      if (!known || ask.some((id) => !known[id])) throw e;
+      res = known;
+      offlineKeys = true;
+    }
+  }
   const seen: Record<number, string> = {};
   for (const id of missing) {
     // Pour soi-même : la clé de cet appareil, pas celle que le serveur annonce.
     const jwk = id === state.userId && state.publicJwk ? state.publicJwk : res[String(id)];
-    if (jwk && id !== state.userId) seen[id] = await fingerprint(jwk);
+    if (jwk) prints.set(id, await fingerprint(jwk));
+    if (jwk && id !== state.userId) seen[id] = prints.get(id)!;
     publicKeys.set(id, jwk ? await subtle.importKey('jwk', JSON.parse(jwk), { name: 'ECDH', namedCurve: 'P-256' }, false, []) : null);
   }
   await checkPins(seen);
@@ -250,19 +302,22 @@ const announceKeys = () => window.dispatchEvent(new CustomEvent('velox:keys'));
  * messages dans ses notifications. La clé privée, elle, reste non extractible dans le navigateur.
  * Un contact dont la clé a changé sans confirmation est laissé de côté.
  */
-export async function contactKeys(ids: number[]): Promise<{ user: number; keys: Record<string, string> } | null> {
+export async function contactKeys(ids: number[]): Promise<{ user: number; keys: Record<string, string>; prints: Record<string, string> } | null> {
   const { privateKey, userId } = state;
   if (!privateKey || !userId) return null;
   const others = ids.filter((id) => id !== userId);
-  await fetchPublicKeys(others);
+  // Soi-même aussi : une réponse écrite dans la notification doit rester lisible dans VELOX.
+  await fetchPublicKeys([...others, userId]);
   const keys: Record<string, string> = {};
-  for (const id of others) {
+  const seen: Record<string, string> = {};
+  for (const id of [...others, userId]) {
     const pub = publicKeys.get(id);
     if (!pub || changed.has(id)) continue;
     const k = await subtle.deriveKey({ name: 'ECDH', public: pub }, privateKey, { name: 'AES-GCM', length: 256 }, true, ['decrypt']);
     keys[String(id)] = b64(await subtle.exportKey('raw', k));
+    if (prints.has(id)) seen[String(id)] = prints.get(id)!;
   }
-  return state.userId === userId ? { user: userId, keys } : null;
+  return state.userId === userId ? { user: userId, keys, prints: seen } : null;
 }
 
 async function sharedKey(userId: number): Promise<CryptoKey> {
@@ -282,7 +337,7 @@ async function sharedKey(userId: number): Promise<CryptoKey> {
 /** Sondage d'une conversation chiffrée : le serveur ne voit ni la question ni les réponses. */
 export type SecretPoll = { question: string; options: string[] };
 export type PlainPayload = { text: string; poll?: SecretPoll; attachments?: EncAttachment[]; mentions?: number[]; /** Conversation visée, chiffrée avec le message. */ ch?: number };
-export type EncAttachment = { url: string; name: string; mime: string; size: number; key: string; iv: string; width?: number; height?: number; duration?: number; source?: string };
+export type EncAttachment = { url: string; name: string; mime: string; size: number; key: string; iv: string; width?: number; height?: number; duration?: number; source?: string; spoiler?: boolean };
 
 /** Chiffre une charge utile pour une liste de destinataires (l'expéditeur est inclus automatiquement). */
 export async function encryptPayload(payload: PlainPayload, recipients: number[], channel?: number): Promise<string> {

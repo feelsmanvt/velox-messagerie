@@ -66,6 +66,10 @@ pub struct Config {
     pub identity_keys: Vec<PathBuf>,
     /// Essais locaux seulement : autorise les notifications vers localhost (ignoré si PUBLIC_URL n'est pas local).
     pub identity_test_local: bool,
+    /// Empreintes SHA-256 du certificat de l'application Android (publiques), pour les clés d'accès et les liens.
+    pub android_certs: Vec<String>,
+    /// Origines acceptées en plus du site pour les clés d'accès (application Android).
+    pub passkey_origins: Vec<String>,
 }
 
 fn opt(name: &str) -> Option<String> {
@@ -87,7 +91,17 @@ impl Config {
             .and_then(|s| serde_json::from_str(&s).ok())
             .unwrap_or_else(|| json!([{ "urls": ["stun:stun.l.google.com:19302"] }]));
 
+        // Certificat public de l'application Android officielle, lisible dans chaque APK.
+        let android_certs: Vec<String> = opt("ANDROID_CERT_SHA256").unwrap_or_else(|| "68:4B:78:6A:56:39:24:EA:C4:34:97:E2:FC:5E:32:D5:12:33:74:DF:32:7C:54:2B:74:5A:2E:A0:F3:C8:97:66".into()).split(',').map(|c| c.trim().to_uppercase()).filter(|c| !c.is_empty()).collect();
+        let passkey_origins = android_certs
+            .iter()
+            .filter_map(|c| hex::decode(c.replace(':', "")).ok().filter(|b| b.len() == 32))
+            .map(|b| format!("android:apk-key-hash:{}", base64::Engine::encode(&base64::engine::general_purpose::URL_SAFE_NO_PAD, b)))
+            .collect();
+
         Ok(Self {
+            android_certs,
+            passkey_origins,
             database_url: opt("DATABASE_URL").ok_or_else(|| anyhow::anyhow!("DATABASE_URL manquant"))?,
             bind_addr: opt("BIND_ADDR").unwrap_or_else(|| "127.0.0.1:8080".into()),
             public_url: opt("PUBLIC_URL").unwrap_or_else(|| "http://localhost:5173".into()),

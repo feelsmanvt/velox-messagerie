@@ -1,6 +1,8 @@
 //! Authentification : inscription (pseudo, e-mail, mot de passe, Captcha Turnstile),
 //! connexion, double authentification TOTP, sessions et historique de connexion.
 
+pub mod passkeys;
+
 use std::{net::SocketAddr, time::Instant};
 
 use argon2::{
@@ -49,6 +51,7 @@ pub fn routes() -> Router<AppState> {
         .route("/me/email/send-code", post(email_send_verify))
         .route("/me/email/verify", post(email_verify))
         .route("/me/email/2fa", post(email_2fa_toggle))
+        .merge(passkeys::routes())
 }
 
 // ------------------------------------------------------------------ Extracteur d'utilisateur authentifié
