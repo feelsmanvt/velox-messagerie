@@ -23,14 +23,14 @@ class VeloxBridge(private val context: Context) {
     fun notify(title: String, body: String, channelId: Long, serverId: Long) {
         // Application en arrière-plan avec le service connecté : c'est lui qui notifie (pas de doublon).
         if (!foreground && PushService.connected) return
-        Notifications.show(context, title.take(80), body.take(240), channelId, serverId)
+        Notifications.show(context, title.take(80), if (AppLock.locked(context)) context.getString(R.string.new_message) else body.take(240), channelId, serverId)
     }
 
     /** Comme notify, sans son ni vibration (salon ou MP réglé « sans son »). */
     @JavascriptInterface
     fun notifySilent(title: String, body: String, channelId: Long, serverId: Long) {
         if (!foreground && PushService.connected) return
-        Notifications.show(context, title.take(80), body.take(240), channelId, serverId, silent = true)
+        Notifications.show(context, title.take(80), if (AppLock.locked(context)) context.getString(R.string.new_message) else body.take(240), channelId, serverId, silent = true)
     }
 
     /** Jeton de session confié au service d'arrière-plan (stockage privé de l'application). */
@@ -65,6 +65,33 @@ class VeloxBridge(private val context: Context) {
     /** Clés d'accès (empreinte, visage, code) disponibles dans cette version d'Android. */
     @JavascriptInterface
     fun passkeys(): Boolean = MainActivity.passkeys
+
+    /** Verrouillage et écran protégé (voir AppLock). Le code se tape dans l'application, jamais dans la page. */
+    @JavascriptInterface
+    fun lockState(): String = AppLock.state(context)
+
+    @JavascriptInterface
+    fun lockSetup() { (context as? MainActivity)?.lockSetup() }
+
+    @JavascriptInterface
+    fun lockChange() { (context as? MainActivity)?.lockChange() }
+
+    @JavascriptInterface
+    fun lockDisable() { (context as? MainActivity)?.lockDisable() }
+
+    @JavascriptInterface
+    fun setLockDelay(seconds: Int) { AppLock.setDelay(context, seconds); lockChanged() }
+
+    @JavascriptInterface
+    fun setLockBiometric(on: Boolean) { AppLock.setBiometric(context, on); lockChanged() }
+
+    @JavascriptInterface
+    fun setSecureScreen(on: Boolean) { AppLock.setSecure(context, on); (context as? MainActivity)?.applySecure(); lockChanged() }
+
+    @JavascriptInterface
+    fun isLockCode(code: String): Boolean = AppLock.isCode(context, code)
+
+    private fun lockChanged() { (context as? MainActivity)?.lockChanged() }
 
     /** Images de la lecture hors ligne (voir OfflineImages). */
     @JavascriptInterface

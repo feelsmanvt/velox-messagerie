@@ -23,6 +23,7 @@ class ReplyReceiver : BroadcastReceiver() {
     companion object {
         const val ACTION_REPLY = "org.velox.app.REPLY"
         const val ACTION_READ = "org.velox.app.READ"
+        const val ACTION_LOGIN_OK = "org.velox.app.LOGIN_OK"
         const val KEY_TEXT = "velox_reply"
         const val EXTRA_USER = "velox_user_id"
         const val EXTRA_MESSAGE = "velox_message_id"
@@ -36,6 +37,7 @@ class ReplyReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         val ctx = context.applicationContext
+        if (intent.action == ACTION_LOGIN_OK) return Notifications.cancelLogin(ctx, intent.getLongExtra(Notifications.EXTRA_ALERT, 0L))
         val channel = intent.getLongExtra(Notifications.EXTRA_CHANNEL, 0L)
         val server = intent.getLongExtra(Notifications.EXTRA_SERVER, 0L)
         val user = intent.getLongExtra(EXTRA_USER, 0L)

@@ -62,6 +62,14 @@ class PushService : Service() {
         /** Jeton de la session, seulement si elle appartient bien à ce compte. */
         fun tokenFor(ctx: Context, user: Long): String? = prefs(ctx).run { if (user != 0L && getLong("user", 0L) == user) getString("token", null) else null }
 
+        /** Ferme la session sur le serveur (code oublié). Sans réseau, elle reste visible dans « Appareils ». */
+        fun logout(ctx: Context) {
+            val token = prefs(ctx).getString("token", null) ?: return
+            val c = OkHttpClient.Builder().callTimeout(4, TimeUnit.SECONDS).build()
+            c.newCall(Request.Builder().url(BuildConfig.VELOX_URL.trimEnd('/') + "/api/auth/logout").header("Authorization", "Bearer $token")
+                .post(okhttp3.RequestBody.create(null, ByteArray(0))).build()).execute().close()
+        }
+
         fun setEnabled(ctx: Context, enabled: Boolean) {
             prefs(ctx).edit().putBoolean("enabled", enabled).apply()
             if (enabled) start(ctx) else stop(ctx)
@@ -112,6 +120,8 @@ class PushService : Service() {
     private var privacy = false
     /** Conversations dont l'utilisateur a coupé les notifications. */
     private var muted: Set<Long> = emptySet()
+    /** Discussions masquées : leurs notifications ne disent ni qui écrit, ni quoi. */
+    private var masked: Set<Long> = emptySet()
     /** Réglages par serveur (« s12 ») et par salon ou MP (« c34 ») : niveau (all, mentions, none) et son. */
     private var notifPrefs: JSONObject = JSONObject()
     private var myId = 0L
@@ -255,6 +265,7 @@ class PushService : Service() {
         val showPreviews = if (s.has("showPreviews")) s.optBoolean("showPreviews") else previews
         privacy = s.optBoolean("privacyMode", false)
         s.optJSONArray("mutedChannels")?.let { a -> muted = (0 until a.length()).map { a.optLong(it) }.toSet() }
+        s.optJSONArray("maskedDms")?.let { a -> masked = (0 until a.length()).map { a.optLong(it) }.toSet() }
         if (s.has("notifPrefs")) notifPrefs = s.optJSONObject("notifPrefs") ?: JSONObject()
         previews = showPreviews && !privacy
         if (s.has("androidBackground") && !s.optBoolean("androidBackground")) {
@@ -299,6 +310,7 @@ class PushService : Service() {
                     if (myId != 0L && myId in ids) return
                     if (level != "all" && -1L !in ids) return
                 }
+                if (channelId in masked) return Notifications.show(this, "VELOX", getString(R.string.new_message), 0L, 0L, silent = !sound)
                 val author = d.optJSONObject("author")
                 val name = author?.optString("display_name")?.takeIf { it.isNotBlank() && it != "null" }
                     ?: author?.optString("username") ?: "VELOX"
@@ -308,14 +320,16 @@ class PushService : Service() {
                 // L'expéditeur et sa photo sont toujours affichés, sauf en mode confidentialité.
                 val avatar = if (privacy) null else author?.optString("avatar_url")
                 val hidden = privacy
-                val content = previews
+                // VELOX verrouillé : le nom reste, le texte et la réponse rapide disparaissent.
+                val locked = AppLock.locked(this)
+                val content = previews && !locked
                 val me = myId
                 val messageId = d.optLong("id")
                 withAvatar(avatar) { bmp ->
                     if (hidden) return@withAvatar Notifications.show(this, "VELOX", generic, channelId, serverId, silent = !sound)
                     // Message chiffré : lu ici, sur le téléphone, avec les clés confiées par l'interface.
                     val body = (if (content) messageText(me, d) else null) ?: generic
-                    Notifications.showMessage(this, name, body, MessageKeys.title(this, me, channelId), channelId, serverId, bmp, silent = !sound, me = me, messageId = messageId)
+                    Notifications.showMessage(this, name, body, MessageKeys.title(this, me, channelId), channelId, serverId, bmp, silent = !sound, me = if (locked) 0L else me, messageId = messageId)
                 }
             }
             "NOTIFICATION" -> {
@@ -325,7 +339,9 @@ class PushService : Service() {
                 val aboutMessage = kind == "mention" || kind == "reply"
                 if (aboutMessage && data.optLong("message_id") in shownIds) return
                 val (title, body) = describe(kind, data)
+                if (kind == "new_login") return Notifications.showLogin(this, data.optLong("alert_id"), title, body)
                 val channel = data.optLong("channel_id", 0L)
+                if (channel in masked) return Notifications.show(this, "VELOX", getString(R.string.new_message), 0L, 0L)
                 // Mentions et réponses : réglage du salon (« Aucune » coupe tout, « sans son » rend silencieux).
                 var silent = false
                 if (channel != 0L) {
@@ -335,7 +351,7 @@ class PushService : Service() {
                 }
                 val avatar = d.optJSONObject("actor")?.optString("avatar_url")
                 val preview = data.optString("preview", "").takeIf { it != "null" && it.isNotBlank() }
-                if (aboutMessage && !privacy && previews && preview != null) {
+                if (aboutMessage && !privacy && previews && preview != null && !AppLock.locked(this)) {
                     val me = myId
                     withAvatar(avatar) { bmp ->
                         Notifications.showMessage(this, title, MessageKeys.plain(this, me, preview), MessageKeys.title(this, me, channel), channel, data.optLong("server_id", 0L), bmp, silent, me, data.optLong("message_id"))
@@ -346,7 +362,8 @@ class PushService : Service() {
             }
             "CALL_RING" -> {
                 if (!notificationsOn || status == "dnd" || VeloxBridge.foreground) return
-                showCall(d.optLong("channel_id"), d.optString("username", "Quelqu'un"), d.optBoolean("video"))
+                val hide = d.optLong("channel_id") in masked
+                showCall(d.optLong("channel_id"), if (hide) null else d.optString("username", "Quelqu'un"), d.optBoolean("video"))
             }
             "CALL_DECLINED" -> NotificationManagerCompat.from(this).cancel("call", d.optLong("channel_id").toInt())
         }
@@ -373,22 +390,23 @@ class PushService : Service() {
             "flame_lost" -> "💀 Flamme perdue" to "La conversation est gelée pendant 24 h"
             "event_reminder" -> "📅 Événement" to "« ${s("title")} » commence bientôt"
             "achievement" -> "🏆 Succès débloqué" to s("name").ifBlank { "Nouveau succès" }
+            "new_login" -> "Nouvelle connexion à votre compte" to "${s("device")}, ${s("place")}. Si c'était vous, vous n'avez rien à faire."
             "scheduled_failed" -> "Message programmé" to "Le message n'a pas pu être envoyé"
             else -> "VELOX" to "Nouvelle notification"
         }
     }
 
-    private fun showCall(channelId: Long, from: String, video: Boolean) {
+    private fun showCall(channelId: Long, from: String?, video: Boolean) {
         val intent = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK
-            putExtra(Notifications.EXTRA_CHANNEL, channelId)
+            putExtra(Notifications.EXTRA_CHANNEL, if (from == null) 0L else channelId)
             putExtra(Notifications.EXTRA_SERVER, 0L)
         }
         val pending = PendingIntent.getActivity(this, channelId.toInt(), intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val n = NotificationCompat.Builder(this, CALL_CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(if (video) "📹 Appel vidéo entrant" else "📞 Appel entrant")
-            .setContentText("$from vous appelle")
+            .setContentText(if (from == null) "Ouvrez VELOX pour répondre" else "$from vous appelle")
             .setCategory(NotificationCompat.CATEGORY_CALL)
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setAutoCancel(true)

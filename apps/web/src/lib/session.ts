@@ -1,4 +1,7 @@
-import { api, getToken, setApiHandlers, setToken } from './api';
+import { api, getToken, onAccountPaused, setApiHandlers, setToken } from './api';
+import './lock';
+import './masked';
+import './verify';
 import { forgetAccountKeys, loadLocalKeys, clearLocalKeys, onKeyChange } from './crypto';
 import { uiConfirm } from './dialog';
 import { forgetAccount, rememberAccount, savedAccounts } from './accounts';
@@ -28,6 +31,7 @@ export async function loadConfig() {
 
 export async function boot() {
   setApiHandlers({ unauthorized: () => { if (useStore.getState().me) void logout(); }, maintenance: (message) => setS({ maintenance: { enabled: true, message } }) });
+  onAccountPaused((p) => setS({ paused: { reason: p.reason ?? '', until: p.until ?? null } }));
   await loadConfig();
   if (!getToken()) return setPhase('auth');
   try {
@@ -116,7 +120,13 @@ export async function addAccount() {
 }
 
 /** `forget` : compte supprimé, plus rien ne reste sur l'appareil. */
-export async function logout(forget = false) {
+let leaving: Promise<void> | null = null;
+export function logout(forget = false): Promise<void> {
+  // Deux raisons de sortir en même temps (pause, session coupée) : une seule déconnexion.
+  return (leaving ??= doLogout(forget).finally(() => { leaving = null; }));
+}
+
+async function doLogout(forget: boolean) {
   await stopPush().catch(() => {});
   try {
     await api('/auth/logout', { method: 'POST' });

@@ -7,6 +7,7 @@ import { loginWithPasskey, passkeysSupported } from '../lib/passkey';
 import { useStore } from '../lib/store';
 import { savedAccounts, type SavedAccount } from '../lib/accounts';
 import { switchAccount } from '../lib/session';
+import { PwnedNote } from './Security';
 import { Avatar } from './ui';
 import { askAppearance } from './Welcome';
 
@@ -88,7 +89,9 @@ export default function Auth({ onAuthed, onPick }: { onAuthed: () => void; onPic
     // Nouveau compte : l'application s'ouvre sur le choix de l'apparence.
     if (mode === 'register' || step.method === 'verify') askAppearance();
     try {
-      await setupKeys(res.user.id, pwRef.current);
+      // Clé d'accès puis code reçu par mail : sans mot de passe, on ne touche pas aux clés existantes.
+      if (pwRef.current) await setupKeys(res.user.id, pwRef.current);
+      else await dropStaleKeys(res.user.id);
     } catch (e) {
       console.warn('Initialisation E2EE', e);
     }
@@ -102,7 +105,9 @@ export default function Auth({ onAuthed, onPick }: { onAuthed: () => void; onPic
     setError('');
     setBusy(true);
     try {
+      pwRef.current = '';
       const res = await loginWithPasskey();
+      if (res.mfa_required) { toCodeStep(res); setBusy(false); return; }
       setToken(res.token);
       await dropStaleKeys(res.user.id).catch(() => {});
       onAuthed();
@@ -158,7 +163,8 @@ export default function Auth({ onAuthed, onPick }: { onAuthed: () => void; onPic
         else await finish(res);
       } else {
         const res = await api('/auth/login/mfa', { body: { ticket, code } });
-        await finish(res);
+        if (res.mfa_required) toCodeStep(res);
+        else await finish(res);
       }
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Erreur inattendue');
@@ -219,6 +225,7 @@ export default function Auth({ onAuthed, onPick }: { onAuthed: () => void; onPic
             <label>Adresse e-mail<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required /></label>
             <label>Mot de passe<PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" required minLength={8} /></label>
             <div className={`pw-meter ${password ? (pwOk ? 'ok' : 'weak') : ''}`}>{password && (pwOk ? 'Mot de passe valide' : '8 caractères minimum, lettres et chiffres/symboles')}</div>
+            <PwnedNote password={password} />
             <label>Confirmation du mot de passe<PasswordInput value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="new-password" required /></label>
             {confirm && confirm !== password && <div className="field-error">Les mots de passe ne correspondent pas</div>}
             {siteKey ? <Turnstile siteKey={siteKey} onToken={setCaptcha} /> : <div className="hint">Captcha désactivé (développement)</div>}

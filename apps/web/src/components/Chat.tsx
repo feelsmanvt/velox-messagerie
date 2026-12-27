@@ -24,6 +24,9 @@ import { ImageEditor } from './ImageEditor';
 import { EmojiPicker, GifPicker, StickerPicker } from './Pickers';
 import { useDockHeight } from '../lib/keyboard';
 import { isGifSource } from '../lib/gifs';
+import { heldBy, sendAnyway } from '../lib/verify';
+import { HeldBanner, TrustLine, useTrustNotes } from './Verify';
+import { MaskedBar } from './Masked';
 import { Avatar, Empty, fmtDuration, useNarrow, useOutsideClose } from './ui';
 import { VoicePlayer } from './VoicePlayer';
 import { GalleryPicker, hasGallery } from './GalleryPicker';
@@ -97,7 +100,7 @@ export default function ChatView({ channelId, side }: { channelId: number; /** D
           <b onClick={() => other && openModal('profile', { userId: other.id })}>{title}</b>
           {isThread && <ThreadOrigin id={channelId} />}
           {serverChannel?.topic && <small>{serverChannel.topic}</small>}
-          {pc && (pc.e2ee ? <small className="e2ee-line"><Ic n="lock" /> Chiffré de bout en bout</small> : <small className="e2ee-line">Conversation avec un bot : non chiffrée</small>)}
+          {pc && (pc.e2ee ? <TrustLine userId={other?.id ?? null} /> : <small className="e2ee-line">Conversation avec un bot : non chiffrée</small>)}
         </div>
         {isThread ? (
           <div className="chat-tools">
@@ -129,6 +132,7 @@ export default function ChatView({ channelId, side }: { channelId: number; /** D
         </div>}
       </header>
       {isThread && <ThreadBar id={channelId} />}
+      {pc && <MaskedBar channelId={channelId} />}
       {/* On peut figurer dans l'appel côté serveur sans y être connecté (appli quittée puis rouverte) : seul inThisCall compte. */}
       {pc && !inThisCall && callers.some((p: any) => p.user_id !== me?.id) && (
         <div className="ongoing-call">
@@ -140,7 +144,7 @@ export default function ChatView({ channelId, side }: { channelId: number; /** D
       )}
 
       <OfflineBar channelId={channelId} />
-      <MessageList channelId={channelId} serverId={serverId} isPrivate={!!pc} onReply={setReplyTo} onEdit={setEditing} />
+      <MessageList channelId={channelId} serverId={serverId} isPrivate={!!pc} contact={pc?.e2ee && other ? other.id : null} onReply={setReplyTo} onEdit={setEditing} />
       <BackToPresent channelId={channelId} />
       <TypingBar channelId={channelId} />
 
@@ -174,7 +178,7 @@ export default function ChatView({ channelId, side }: { channelId: number; /** D
 // Écran tactile (téléphone, tablette) : Entrée = retour à la ligne, envoi par le bouton.
 const TOUCH = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
 
-function MessageList({ channelId, serverId, isPrivate, onReply, onEdit }: { channelId: number; serverId: number | null; isPrivate: boolean; onReply: (m: Message) => void; onEdit: (m: Message) => void }) {
+function MessageList({ channelId, serverId, isPrivate, contact, onReply, onEdit }: { channelId: number; serverId: number | null; isPrivate: boolean; /** Conversation chiffrée à deux : l'autre personne. */ contact: number | null; onReply: (m: Message) => void; onEdit: (m: Message) => void }) {
   const messages = useStore((s) => s.messages[channelId]);
   const hasMore = useStore((s) => s.hasMore[channelId]);
   const receipts = useStore((s) => s.readReceipts[channelId]);
@@ -332,6 +336,10 @@ function MessageList({ channelId, serverId, isPrivate, onReply, onEdit }: { chan
     return out;
   }, [receipts, messages, isPrivate, me]);
 
+  // Vérification du contact : une ligne à sa date, comme un message.
+  const notes = useTrustNotes(contact);
+  const notesBetween = (from: number, to: number) => notes.filter((n) => n.at >= from && n.at < to).map((n) => <div key={'t' + n.at} className="trust-note"><Ic n="shield" /> {n.text}</div>);
+
   // Une seule zone de défilement (même pendant le chargement) pour que les observateurs
   // ci-dessus restent branchés ; le contenu est poussé vers le bas quand il est court.
   return (
@@ -351,11 +359,13 @@ function MessageList({ channelId, serverId, isPrivate, onReply, onEdit }: { chan
         const newDay = !prev || new Date(prev.created_at).toDateString() !== new Date(m.created_at).toDateString();
         return (
           <div key={m.nonce ?? m.id}>
+            {notes.length > 0 && prev && notesBetween(+new Date(prev.created_at), +new Date(m.created_at))}
             {newDay && <div className="day-sep"><span>{new Date(m.created_at).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span></div>}
             <MessageItem m={m} grouped={grouped && !newDay} onReply={onReply} onEdit={onEdit} serverId={serverId} readBy={readBy[m.id]} />
           </div>
         );
       })}
+      {messages && notes.length > 0 && !S().past[channelId] && notesBetween(messages.length ? +new Date(messages[messages.length - 1].created_at) : 0, Infinity)}
       {messages && !messages.length && <Empty icon={<Ic n="message" />} title="Aucun message">Lancez la conversation !</Empty>}
       </div>
     </div>
@@ -670,9 +680,29 @@ function Composer({ channelId, serverId, replyTo, clearReply, editing, clearEdit
       return c ? `${pre}<#${c.id}>` : all;
     });
 
+  const [held, setHeld] = useState<number[]>([]);
+  useEffect(() => {
+    const here = channelInfo(channelId).recipients;
+    const onHeld = (e: Event) => { const ids = (e as CustomEvent<number[]>).detail; if (ids.some((id) => here.includes(id))) setHeld(ids); };
+    const clear = () => setHeld((h) => { if (h.length) void heldBy(h).then(setHeld); return h; });
+    window.addEventListener('velox:held', onHeld);
+    window.addEventListener('velox:trust', clear);
+    return () => { window.removeEventListener('velox:held', onHeld); window.removeEventListener('velox:trust', clear); };
+  }, [channelId]);
+
+  const checking = useRef(false);
   const submit = async () => {
+    if (checking.current) return;
     const raw = text.trim();
     const content = encodeMentions(raw);
+    if (!serverId && (content || files.length)) {
+      // Contact vérifié dont la clé a changé : le message reste ici en attendant l'accord.
+      const info = channelInfo(channelId);
+      checking.current = true;
+      const wait = info.e2ee ? await heldBy(info.recipients).catch(() => []) : [];
+      checking.current = false;
+      if (wait.length) return setHeld(wait);
+    }
     if (editing) {
       if (!content) return;
       try {
@@ -976,6 +1006,7 @@ function Composer({ channelId, serverId, replyTo, clearReply, editing, clearEdit
   return (
     <>
     <div className="composer-wrap" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); if (canAttach) void addFiles(e.dataTransfer.files); }}>
+      {held.length > 0 && <HeldBanner ids={held} onClose={() => setHeld([])} onSend={() => void sendAnyway(held).then(() => { setHeld([]); if (text.trim() || files.length) return submit(); }).catch((e) => toast(e.message, 'error'))} />}
       {slow > 0 && (
         <div className={`slowmode-bar ${left > 0 ? 'waiting' : ''}`}>
           <Ic n="timer" /> Mode lent : {fmtSlow(slow)}

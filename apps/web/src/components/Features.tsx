@@ -1,5 +1,6 @@
 // Fonctions de la feuille de route (idees-velox.md) : rappels, recherche globale, statistiques,
 // dossier de modération, notes, boutique, galerie de thèmes, portail des bots, calendrier.
+import { isConcealed } from '../lib/masked';
 import { openChannel } from '../lib/open';
 import { useEffect, useMemo, useState } from 'react';
 import { api, mediaUrl, uploadFile } from '../lib/api';
@@ -60,7 +61,7 @@ export function ReminderModal({ message }: { message: any }) {
 
 export function RemindersModal() {
   const [list, setList] = useState<any[] | null>(null);
-  const load = () => api('/me/reminders').then(setList).catch(() => setList([]));
+  const load = () => api('/me/reminders').then((l: any[]) => setList(l.filter((r) => !isConcealed(r.channel_id)))).catch(() => setList([]));
   useEffect(() => void load(), []);
   return (
     <Modal title="Mes rappels">

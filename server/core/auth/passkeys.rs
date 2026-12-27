@@ -19,7 +19,7 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 
-use super::{auth_response, check_own_password, create_session, guarded_second_factor, record_login, AuthUser};
+use super::{auth_response, check_own_password, guarded_second_factor, record_login, AuthUser};
 use crate::{
     error::{ApiResult, AppError},
     security::{self, crypto},
@@ -442,7 +442,14 @@ async fn login(State(st): State<AppState>, ConnectInfo(addr): ConnectInfo<Socket
         record_login(&st, user, false, &client, &device, &ip).await;
         return Err(AppError::forbidden("Confirmez d'abord votre adresse e-mail en vous connectant avec votre mot de passe"));
     }
-    let token = create_session(&st, user, &client, &device, &ip).await?;
+    if super::guard::needs_mail_code(&st, user).await? {
+        super::guard::check_paused(&st, user).await?;
+        if let Some(s) = st.login_guard.locked(&super::mfa_key(user)) {
+            return Err(AppError::too_many(format!("Trop de codes invalides. Réessayez dans {} min.", s / 60 + 1)));
+        }
+        return super::email_step(&st, user, "email", client, device).await;
+    }
+    let token = super::guard::open_session(&st, &headers, user, &client, &device, &ip).await?;
     crate::identity::mark_mfa(&st, &token).await;
     auth_response(&st, user, token).await
 }

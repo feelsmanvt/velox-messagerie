@@ -1,5 +1,7 @@
 import { OfflineSettings } from './Offline';
 import { PasskeySection } from './Passkeys';
+import { LockTab, ProtectedNote, PwnedNote } from './Security';
+import { lockSupported } from '../lib/lock';
 import { LANGS } from '../lib/ai';
 import { syncPush } from '../lib/push';
 import { uiConfirm, uiPrompt } from '../lib/dialog';
@@ -53,7 +55,7 @@ function DndSchedule() {
   );
 }
 
-type Tab = 'profile' | 'plus' | 'profiles' | 'account' | 'sessions' | 'privacy' | 'appearance' | 'accessibility' | 'voice' | 'sounds' | 'notifications' | 'achievements' | 'developer' | 'data' | 'update' | 'themes' | 'bots' | 'sites' | 'identity' | 'card';
+type Tab = 'profile' | 'plus' | 'profiles' | 'account' | 'sessions' | 'privacy' | 'appearance' | 'accessibility' | 'voice' | 'sounds' | 'notifications' | 'achievements' | 'developer' | 'data' | 'update' | 'themes' | 'bots' | 'sites' | 'identity' | 'card' | 'lock';
 
 const TABS: [Tab, React.ReactNode, string][] = [
   ['profile', <Ic n="user" />, 'Mon profil'],
@@ -65,6 +67,7 @@ const TABS: [Tab, React.ReactNode, string][] = [
   ['sessions', <Ic n="screen" />, 'Appareils & connexions'],
   ['sites', <Ic n="link2" />, 'Sites connectés'],
   ['privacy', <Ic n="eyeOff" />, 'Confidentialité'],
+  ['lock', <Ic n="fingerprint" />, 'Verrouillage et écran'],
   ['appearance', <Ic n="palette" />, 'Apparence'],
   ['themes', <Ic n="sparkles" />, 'Galerie de thèmes'],
   ['accessibility', <Ic n="accessibility" />, 'Accessibilité'],
@@ -86,7 +89,7 @@ export default function SettingsModal({ tab: initial }: { tab?: Tab }) {
   useEffect(() => {
     if (identityOn) api('/me/identity').then(setIdentity).catch(() => {});
   }, [identityOn]);
-  const shown = (k: Tab) => (k === 'identity' ? !!identity?.member : k === 'sites' ? !!identity && (identity.member || identity.sites.length > 0) : true);
+  const shown = (k: Tab) => (k === 'lock' ? lockSupported() : k === 'identity' ? !!identity?.member : k === 'sites' ? !!identity && (identity.member || identity.sites.length > 0) : true);
   return (
     <Modal title="Paramètres" wide>
       <div className="settings">
@@ -105,6 +108,7 @@ export default function SettingsModal({ tab: initial }: { tab?: Tab }) {
           {tab === 'account' && <AccountTab />}
           {tab === 'sessions' && <SessionsTab />}
           {tab === 'privacy' && <PrivacyTab />}
+          {tab === 'lock' && <LockTab />}
           {tab === 'appearance' && <AppearanceTab />}
           {tab === 'accessibility' && <AccessibilityTab />}
           {tab === 'voice' && <><VoiceTab /><h3>Appuyer pour parler</h3><PttSettings /></>}
@@ -512,6 +516,7 @@ function AccountTab() {
       const rewrapped = await rewrapForNewPassword(pw.current, pw.next).catch(() => null);
       await api('/me/password', { body: { current_password: pw.current, new_password: pw.next, new_password_confirm: pw.confirm, e2ee_private_key_enc: rewrapped } });
       setPw({ current: '', next: '', confirm: '' });
+      setS({ me: { ...S().me!, login_protected: false } as any });
       toast('Mot de passe modifié — les autres sessions ont été déconnectées');
     } catch (e: any) {
       toast(e.message, 'error');
@@ -569,10 +574,12 @@ function AccountTab() {
 
       <UsernameEditor />
 
+      <ProtectedNote />
       <h4>Changer de mot de passe</h4>
       <input type="password" placeholder="Mot de passe actuel" autoComplete="current-password" value={pw.current} onChange={(e) => setPw({ ...pw, current: e.target.value })} />
       <input type="password" placeholder="Nouveau mot de passe (10 caractères min.)" autoComplete="new-password" value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} />
       <input type="password" placeholder="Confirmer le nouveau mot de passe" autoComplete="new-password" value={pw.confirm} onChange={(e) => setPw({ ...pw, confirm: e.target.value })} />
+      <PwnedNote password={pw.next} min={10} />
       <button disabled={!pw.current || pw.next.length < 10} onClick={() => void changePassword()}>Modifier le mot de passe</button>
       <small className="hint">Votre clé de chiffrement de bout en bout est automatiquement ré-chiffrée avec le nouveau mot de passe.</small>
 
@@ -635,6 +642,7 @@ function SessionsTab() {
   const icon = (c: string) => ({ web: <Ic n="globe" />, desktop: <Ic n="screen" />, android: <Ic n="phoneDevice" /> } as Record<string, React.ReactNode>)[c] ?? <Ic n="screen" />;
   return (
     <div className="col">
+      <ProtectedNote />
       <h3>Appareils connectés</h3>
       {sessions.map((s) => (
         <div key={s.id} className="friend-row">

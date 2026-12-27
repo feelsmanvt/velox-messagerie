@@ -102,6 +102,12 @@ Caddy obtient automatiquement le certificat HTTPS. Ports à ouvrir : 80/443 (tcp
 * **Listes à cocher partagées** : dans les salons et en conversation privée (contenu chiffré).
 * **Code et formules** : blocs de code en couleurs avec bouton Copier, formules LaTeX entre `$$` affichées en MathML, sans bibliothèque externe.
 * **Aller à une date** : calendrier des jours qui ont des messages ; au choix de chaque salon sur un serveur.
+* **Contacts vérifiés** : code de 60 chiffres ou QR code, calculés sur l'appareil ; si la clé d'un contact vérifié change, l'envoi attend un accord. Module : `apps/web/src/lib/verify.ts`.
+* **Discussions masquées** : retirées de la liste, de la recherche et des notifications nommées, retrouvées avec un code vérifié par le serveur.
+* **Alerte de nouvelle connexion** : mail et notification, « Ce n'est pas moi » déconnecte l'appareil et exige un code par mail jusqu'au changement de mot de passe. Module : `server/core/auth/guard.rs`.
+* **Mot de passe déjà volé** : liste publique Have I Been Pwned lue par le serveur, qui n'en reçoit que 5 caractères d'empreinte (`PWNED_API_URL` pour une autre source).
+* **Compte en pause** : par l'Owner ou l'équipe, avec raison et date de retour.
+* **Android** : verrouillage par code, empreinte ou visage, et écran protégé (à partir de la 0.1.17).
 * **Discussions** ouvertes depuis un message : à droite du salon sur PC, fermeture automatique après 1 h, 1 jour, 3 jours ou 1 semaine sans message ; une discussion fermée reste lisible et peut être rouverte.
 * **Traduction et texte des messages vocaux** (facultatif, gratuit, sans service extérieur) : LibreTranslate et whisper.cpp installés à côté de VELOX, via `TRANSLATE_URL` / `TRANSCRIBE_URL`. Installation : `documentation/traduction-et-transcription.md`. Dans une conversation chiffrée, l'accord est demandé avant d'envoyer le contenu au serveur.
 

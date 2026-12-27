@@ -214,6 +214,62 @@ async function fingerprint(jwk: string): Promise<string> {
   return Array.from(h.slice(0, 10), (b) => b.toString(16).padStart(2, '0')).join('').replace(/(.{4})(?=.)/g, '$1 ');
 }
 
+/** Coordonnées de chaque clé publique connue, pour le code de sécurité. */
+const points = new Map<number, string>();
+const pointOf = (jwk: string) => { const k = JSON.parse(jwk); return `${k.x}.${k.y}`; };
+
+/** La clé publique gardée ici est-elle bien celle de ma clé privée ? (elle a pu être annoncée par le serveur) */
+async function ownKeyMatches(): Promise<boolean> {
+  if (!state.privateKey || !state.publicJwk) return false;
+  const alg = { name: 'ECDH', namedCurve: 'P-256' };
+  const pub = await subtle.importKey('jwk', JSON.parse(state.publicJwk), alg, false, []);
+  const tmp = (await subtle.generateKey(alg, false, ['deriveKey'])) as CryptoKeyPair;
+  const aes = { name: 'AES-GCM', length: 256 };
+  const a = await subtle.deriveKey({ name: 'ECDH', public: pub }, tmp.privateKey, aes, false, ['encrypt']);
+  const b = await subtle.deriveKey({ name: 'ECDH', public: tmp.publicKey }, state.privateKey, aes, false, ['decrypt']);
+  const iv = rand(12);
+  return subtle.decrypt({ name: 'AES-GCM', iv }, b, await subtle.encrypt({ name: 'AES-GCM', iv }, a, rand(16))).then(() => true, () => false);
+}
+
+/**
+ * Code de sécurité d'une conversation à deux : 60 chiffres, identiques sur les deux appareils tant que
+ * chacun utilise bien la clé de l'autre. Calculé ici, jamais par le serveur.
+ */
+export async function safetyCode(other: number): Promise<string> {
+  const me = state.userId;
+  if (!me || !state.privateKey || !state.publicJwk) throw new Error('Déverrouillez vos messages privés pour vérifier ce contact');
+  await fetchPublicKeys([other]);
+  const theirs = points.get(other);
+  if (!publicKeys.get(other) || !theirs) throw new Error("Cette personne n'a pas encore de clé de chiffrement");
+  if (!(await ownKeyMatches())) throw new Error('La clé de cet appareil ne correspond pas à votre compte. Déconnectez-vous puis reconnectez-vous.');
+  const parts = [[me, pointOf(state.publicJwk)], [other, theirs]].sort((a, b) => (a[0] as number) - (b[0] as number)).map((x) => x.join(':'));
+  const h = new Uint8Array(await subtle.digest('SHA-512', enc.encode(`velox-verify-1|${parts.join('|')}`)));
+  let out = '';
+  for (let i = 0; i < 12; i++) {
+    let n = 0;
+    for (let j = 0; j < 5; j++) n = n * 256 + h[i * 5 + j];
+    out += String(n % 100000).padStart(5, '0');
+  }
+  return out;
+}
+
+let verifiedCheck: ((ids: number[]) => Promise<void>) | null = null;
+/** Contrôle des contacts vérifiés avant chaque envoi : lève une erreur si l'envoi doit attendre. */
+export function onVerifiedCheck(f: typeof verifiedCheck) {
+  verifiedCheck = f;
+}
+
+/** Accepte la clé actuelle de ces contacts (vérifiés, ou envoi confirmé). */
+export async function acceptKeys(ids: number[]) {
+  const pins = (await idbGet<Record<string, string>>(pinsKey()).catch(() => undefined)) ?? {};
+  for (const id of ids) {
+    if (prints.has(id)) pins[id] = prints.get(id)!;
+    changed.delete(id);
+  }
+  await idbSet(pinsKey(), pins).catch(() => {});
+  announceKeys();
+}
+
 async function checkPins(seen: Record<number, string>) {
   const pins = (await idbGet<Record<string, string>>(pinsKey()).catch(() => undefined)) ?? {};
   let added = false;
@@ -287,7 +343,7 @@ async function fetchPublicKeys(ids: number[]) {
   for (const id of missing) {
     // Pour soi-même : la clé de cet appareil, pas celle que le serveur annonce.
     const jwk = id === state.userId && state.publicJwk ? state.publicJwk : res[String(id)];
-    if (jwk) prints.set(id, await fingerprint(jwk));
+    if (jwk) { prints.set(id, await fingerprint(jwk)); points.set(id, pointOf(jwk)); }
     if (jwk && id !== state.userId) seen[id] = prints.get(id)!;
     publicKeys.set(id, jwk ? await subtle.importKey('jwk', JSON.parse(jwk), { name: 'ECDH', namedCurve: 'P-256' }, false, []) : null);
   }
@@ -345,6 +401,8 @@ export async function encryptPayload(payload: PlainPayload, recipients: number[]
   if (!state.privateKey || !state.userId) throw new Error('Chiffrement indisponible : déverrouillez vos clés');
   const ids = Array.from(new Set([...recipients, state.userId]));
   await fetchPublicKeys(ids);
+  const others = ids.filter((id) => id !== state.userId);
+  if (others.length) await verifiedCheck?.(others);
   await confirmChanges(ids);
   // Conversation écrite dans la partie chiffrée : le message ne peut pas être déplacé ailleurs.
   if (channel) payload = { ...payload, ch: channel };

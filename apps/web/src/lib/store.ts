@@ -99,6 +99,10 @@ type Store = {
   rightPanel: 'members' | 'pins' | 'threads' | 'search' | 'events' | 'flame' | null;
   readReceipts: Record<number, Record<string, number>>;
   incomingCall: any | null;
+  /** Discussions masquées affichées : leur code vient d'être tapé. */
+  maskedOpen: boolean;
+  /** Compte mis en pause par l'équipe VELOX. */
+  paused: { reason: string; until: string | null } | null;
   threadInfo: Record<number, any>;
   /** Commandes des bots par serveur (slash, message, user), pour l'autocomplétion et les menus « Applications ». */
   appCmds: Record<number, any[]>;
@@ -114,6 +118,8 @@ export const useStore = create<Store>((set) => ({
   me: null,
   config: null,
   route: { view: 'home' },
+  maskedOpen: false,
+  paused: null,
   threadId: null,
   servers: {},
   serverList: [],

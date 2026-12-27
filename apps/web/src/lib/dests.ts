@@ -1,5 +1,6 @@
 // Conversations où l'on peut écrire : messages privés, groupes et salons de serveur.
 import { useEffect, useState } from 'react';
+import { withoutMasked } from './masked';
 import { displayName, PERMS, refreshServer, S, useStore } from './store';
 
 export type Dest = { id: number; label: string; sub: string; icon: 'user' | 'users' | 'hash' | 'megaphone'; avatar?: any; last: number; e2ee: boolean };
@@ -15,7 +16,7 @@ export function useDests(): Dest[] {
     void Promise.all(serverList.filter((sv: any) => !S().servers[sv.id]).map((sv: any) => refreshServer(sv.id))).then(() => setTick((t) => t + 1));
   }, []);
   const dests: Dest[] = [];
-  for (const c of pcs as any[]) {
+  for (const c of withoutMasked(pcs) as any[]) {
     const others = c.members.filter((m: any) => m.id !== me?.id);
     const more = { last: c.last_message_id ?? 0, e2ee: !!c.e2ee };
     if (c.kind === 'group') dests.push({ id: c.id, label: c.name || others.map(displayName).join(', ') || 'Groupe', sub: 'Groupe', icon: 'users', ...more });

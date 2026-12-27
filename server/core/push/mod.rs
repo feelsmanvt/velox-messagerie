@@ -172,6 +172,7 @@ pub fn notification_payload(kind: &str, d: &Value) -> Value {
         "task_due" => ("Tâche à terminer".to_string(), format!("« {} » est à rendre {}", s("title"), if d["today"] == true { "aujourd'hui" } else { "demain" })),
         "warn" => (format!("⚠️ Avertissement : {}", s("server_name")), s("reason")),
         "identity" => ("VELOX Connect".to_string(), s("text")),
+        "new_login" => ("Nouvelle connexion à votre compte".to_string(), format!("{}, {}. Si c'était vous, vous n'avez rien à faire.", s("device"), s("place"))),
         "gift" => ("🎁 Cadeau de l'équipe VELOX".to_string(), format!("Vous avez reçu : {}", s("name"))),
         _ => ("VELOX".to_string(), "Nouvelle notification".to_string()),
     };
@@ -197,11 +198,12 @@ pub fn push_users(st: &AppState, users: &[i64], payload: Value) {
     }
     let st = st.clone();
     tokio::spawn(async move {
-        let rows: Vec<(i64, i64, String, String, String, bool, bool)> = match sqlx::query_as(
+        let rows: Vec<(i64, i64, String, String, String, bool, bool, bool)> = match sqlx::query_as(
             "SELECT p.id, p.user_id, p.endpoint, p.p256dh, p.auth,
                     (u.settings->'showPreviews') IS DISTINCT FROM 'false'::jsonb AND (u.settings->'privacyMode') IS DISTINCT FROM 'true'::jsonb,
                     (u.settings->'desktopNotifications') IS DISTINCT FROM 'false'::jsonb AND u.status <> 'dnd' AND NOT velox_in_dnd(u.settings, u.timezone)
-                    AND NOT coalesce(u.settings->'mutedChannels' @> to_jsonb($2::bigint), false)
+                    AND NOT coalesce(u.settings->'mutedChannels' @> to_jsonb($2::bigint), false),
+                    coalesce(u.settings->'maskedDms' @> to_jsonb($2::bigint), false)
              FROM push_subscriptions p
              JOIN users u ON u.id = p.user_id
              JOIN sessions s ON s.id = p.session_id AND NOT s.revoked
@@ -218,11 +220,12 @@ pub fn push_users(st: &AppState, users: &[i64], payload: Value) {
                 return;
             }
         };
-        for (id, uid, endpoint, p256dh, auth, previews, wanted) in rows {
+        for (id, uid, endpoint, p256dh, auth, previews, wanted, masked) in rows {
             if !wanted {
                 continue;
             }
-            let mut p = payload.clone();
+            // Discussion masquée : ni nom, ni photo, ni contenu, ni conversation.
+            let mut p = if masked { json!({ "title": "VELOX", "body": if payload["kind"] == "call" { "Appel entrant" } else { "Nouveau message" }, "tag": "velox-masked" }) } else { payload.clone() };
             // Message chiffré : on ne garde que la clé enveloppée de ce destinataire (taille d'un
             // push limitée à 4 Ko) ; sans aperçu autorisé, l'enveloppe n'est pas transmise du tout.
             if let Some(e) = p.get_mut("e2ee").and_then(Value::as_object_mut) {

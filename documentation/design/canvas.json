@@ -996,6 +996,118 @@
    "w": 390,
    "x": 1410,
    "y": 4020
+  },
+  "VerifCode.dc.html": {
+   "h": 800,
+   "page": "idees3",
+   "title": "1. Vérifier un contact : comparer le code",
+   "w": 1280,
+   "x": 0,
+   "y": 0
+  },
+  "VerifChange.dc.html": {
+   "h": 800,
+   "page": "idees3",
+   "title": "2. Vérifier un contact : le code a changé",
+   "w": 1280,
+   "x": 1360,
+   "y": 0
+  },
+  "MasquerCode.dc.html": {
+   "h": 800,
+   "page": "idees3",
+   "title": "3. Discussions masquées : choisir le code",
+   "w": 1280,
+   "x": 2720,
+   "y": 0
+  },
+  "MasquerRetrouver.dc.html": {
+   "h": 800,
+   "page": "idees3",
+   "title": "4. Discussions masquées : les retrouver",
+   "w": 1280,
+   "x": 4080,
+   "y": 0
+  },
+  "AlerteMail.dc.html": {
+   "h": 800,
+   "page": "idees3",
+   "title": "5. Nouvelle connexion : le mail reçu",
+   "w": 1280,
+   "x": 0,
+   "y": 1340
+  },
+  "AlerteConfirmer.dc.html": {
+   "h": 800,
+   "page": "idees3",
+   "title": "6. « Ce n’est pas moi » : confirmer",
+   "w": 1280,
+   "x": 1360,
+   "y": 1340
+  },
+  "AlerteFaite.dc.html": {
+   "h": 800,
+   "page": "idees3",
+   "title": "7. « Ce n’est pas moi » : compte protégé",
+   "w": 1280,
+   "x": 2720,
+   "y": 1340
+  },
+  "MotDePasseVole.dc.html": {
+   "h": 800,
+   "page": "idees3",
+   "title": "8. Mot de passe déjà volé",
+   "w": 1280,
+   "x": 0,
+   "y": 2680
+  },
+  "ComptePause.dc.html": {
+   "h": 800,
+   "page": "idees3",
+   "title": "9. Compte en pause : ce que voit la personne",
+   "w": 1280,
+   "x": 1360,
+   "y": 2680
+  },
+  "TelVerrou.dc.html": {
+   "h": 844,
+   "page": "idees3",
+   "title": "10. Verrouillage de l’application",
+   "w": 390,
+   "x": 0,
+   "y": 4020
+  },
+  "TelVerrouReglages.dc.html": {
+   "h": 844,
+   "page": "idees3",
+   "title": "11. Réglages du verrouillage",
+   "w": 390,
+   "x": 470,
+   "y": 4020
+  },
+  "TelRecents.dc.html": {
+   "h": 844,
+   "page": "idees3",
+   "title": "12. Écran protégé",
+   "w": 390,
+   "x": 940,
+   "y": 4020
+  },
+  "TelVerifier.dc.html": {
+   "h": 844,
+   "page": "idees3",
+   "title": "13. Vérifier un contact",
+   "w": 390,
+   "x": 1410,
+   "y": 4020
+  },
+  "TelAlerte.dc.html": {
+   "h": 844,
+   "page": "idees3",
+   "title": "14. Alerte de nouvelle connexion",
+   "w": 390,
+   "x": 1880,
+   "y": 4020
   }
  },
  "createdOnFiles": {
@@ -1210,6 +1322,42 @@
    "w": 240,
    "x": 0,
    "y": 3760
+  },
+  "t30": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "idees3",
+   "text": "30\\. Vérifier un contact et discussions masquées",
+   "w": 240,
+   "x": 0,
+   "y": -260
+  },
+  "t31": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "idees3",
+   "text": "31\\. Alerte de nouvelle connexion",
+   "w": 240,
+   "x": 0,
+   "y": 1080
+  },
+  "t32": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "idees3",
+   "text": "32\\. Mot de passe volé et compte en pause",
+   "w": 240,
+   "x": 0,
+   "y": 2420
+  },
+  "t33": {
+   "kind": "title1",
+   "maxW": 2300,
+   "page": "idees3",
+   "text": "33\\. Sur téléphone",
+   "w": 240,
+   "x": 0,
+   "y": 3760
   }
  },
  "order": [
@@ -1359,7 +1507,21 @@
   "TelVueUnique.dc.html",
   "TelRetouche.dc.html",
   "TelListe.dc.html",
-  "TelDate.dc.html"
+  "TelDate.dc.html",
+  "VerifCode.dc.html",
+  "VerifChange.dc.html",
+  "MasquerCode.dc.html",
+  "MasquerRetrouver.dc.html",
+  "AlerteMail.dc.html",
+  "AlerteConfirmer.dc.html",
+  "AlerteFaite.dc.html",
+  "MotDePasseVole.dc.html",
+  "ComptePause.dc.html",
+  "TelVerrou.dc.html",
+  "TelVerrouReglages.dc.html",
+  "TelRecents.dc.html",
+  "TelVerifier.dc.html",
+  "TelAlerte.dc.html"
  ],
  "pages": [
   {
@@ -1373,6 +1535,10 @@
   {
    "id": "idees2",
    "name": "Idées 2"
+  },
+  {
+   "id": "idees3",
+   "name": "Idées 3"
   },
   {
    "id": "maj",

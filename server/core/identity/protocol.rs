@@ -134,7 +134,7 @@ async fn validate(st: &AppState, p: &Params) -> ApiResult<Result<Valid, Value>> 
     if app.status != "active" {
         return Err(blocked("Ce site a été suspendu par l'équipe VELOX"));
     }
-    let owner_ok: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM users WHERE id = $1 AND NOT coalesce(banned_until > now(), false))").bind(app.owner_id).fetch_one(&st.db).await?;
+    let owner_ok: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM users WHERE id = $1 AND NOT coalesce(GREATEST(banned_until, paused_until) > now(), false))").bind(app.owner_id).fetch_one(&st.db).await?;
     if !owner_ok {
         return Err(blocked("Le responsable de ce site n'a plus de compte VELOX actif"));
     }
@@ -580,7 +580,7 @@ async fn live(st: &AppState, session: Uuid) -> ApiResult<Option<Live>> {
          FROM identity_sessions s JOIN identity_grants g ON g.id = s.grant_id JOIN identity_subjects j ON j.sub = g.sub JOIN identity_apps a ON a.id = j.app_id
          LEFT JOIN users u ON u.id = j.user_id LEFT JOIN identity_test_users t ON t.id = j.test_user_id
          WHERE s.id = $1 AND s.revoked_at IS NULL AND s.expires_at > now() AND {GRANT_OK} AND a.status = 'active'
-           AND NOT coalesce(u.banned_until > now(), false) AND NOT coalesce(t.suspended, false) AND (j.test_user_id IS NULL OR a.test_mode)"
+           AND NOT coalesce(GREATEST(u.banned_until, u.paused_until) > now(), false) AND NOT coalesce(t.suspended, false) AND (j.test_user_id IS NULL OR a.test_mode)"
     ))
     .bind(session)
     .fetch_optional(&st.db)

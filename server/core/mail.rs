@@ -28,7 +28,8 @@ pub async fn send(st: &AppState, to: &str, subject: &str, html: String, text: St
     }
     let res = st
         .http
-        .post("https://api.resend.com/emails")
+        // RESEND_API_URL : faux service local pendant les essais, aucun vrai mail n'est envoyé.
+        .post(std::env::var("RESEND_API_URL").ok().filter(|v| !v.is_empty()).unwrap_or_else(|| "https://api.resend.com/emails".into()))
         .bearer_auth(&st.cfg.resend_api_key)
         .json(&json!({ "from": st.cfg.mail_from, "to": [to], "subject": subject, "html": html, "text": text }))
         .send()

@@ -213,6 +213,14 @@ export async function shareCard(blob: Blob, c: CardData, url: string) {
 
 /** Code de carte lu dans une image ou une vidéo ; `other` : QR code qui n'est pas une carte VELOX. */
 export async function readQr(src: CanvasImageSource, w: number, h: number, max: number): Promise<{ code?: string; other?: boolean }> {
+  const text = await readQrText(src, w, h, max);
+  if (!text) return {};
+  const code = cardCodes(text)[0];
+  return code ? { code } : { other: true };
+}
+
+/** Texte brut d'un QR code, ou null. */
+export async function readQrText(src: CanvasImageSource, w: number, h: number, max: number): Promise<string | null> {
   const { default: jsQR } = await import('jsqr');
   const k = Math.min(1, max / Math.max(w, h));
   const c = document.createElement('canvas');
@@ -223,9 +231,7 @@ export async function readQr(src: CanvasImageSource, w: number, h: number, max: 
   g.fillRect(0, 0, c.width, c.height);
   g.drawImage(src, 0, 0, c.width, c.height);
   const r = jsQR(g.getImageData(0, 0, c.width, c.height).data, c.width, c.height, { inversionAttempts: 'dontInvert' });
-  if (!r?.data) return {};
-  const code = cardCodes(r.data)[0];
-  return code ? { code } : { other: true };
+  return r?.data || null;
 }
 
 export const cardMedia = (u?: string | null) => (u ? mediaUrl(u) : '');

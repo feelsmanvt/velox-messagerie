@@ -1,5 +1,6 @@
 // Passerelle temps réel : connexion WebSocket, reconnexion, latence et répartition des événements.
 
+import { isConcealed, isMasked } from './masked';
 import { openChannel } from './open';
 import { botAudioState, playBotAudio, showEphemeral, showModal, stopBotAudio } from './botapps';
 import { playSound } from './soundboard';
@@ -17,6 +18,7 @@ import { effectivePref } from './notifPrefs';
 import {
   cacheUsers, isViewing, displayName, loadMessages, findChannel, getUser, loadMembers, navigate, patchMessage,
   refreshPrivateChannels, refreshServer, refreshServerList, removeMessage, S, setS, toast, upsertMessage,
+  openModal,
 } from './store';
 import { onVoiceJoined, onVoiceSignal, onVoiceStateUpdate, useVoice } from './voice';
 
@@ -276,6 +278,7 @@ async function notifyMessage(m: any) {
   if (focused) return;
   if (st.presences[me.id] === 'dnd') return;
   const s = settings();
+  const masked = isMasked(m.channel_id);
   if (pref.sound) playNotify();
   const android = (window as any).VeloxAndroid;
   if (!s.desktopNotifications) return;
@@ -283,26 +286,29 @@ async function notifyMessage(m: any) {
   const author = displayName(m.author);
   // Notifications respectueuses : contenu masqué par défaut pour les messages privés.
   let body = isPrivate ? 'Nouveau message privé' : 'Vous avez été mentionné';
-  if (s.showPreviews && !s.privacyMode) {
+  if (masked) body = 'Nouveau message';
+  else if (s.showPreviews && !s.privacyMode) {
     if (m.encrypted) {
       try {
         body = plainPreview((await decryptPayload(m.content, { author: m.author_id, channel: m.channel_id })).text);
       } catch { /* illisible */ }
     } else body = plainPreview(m.content);
   }
-  const title = s.privacyMode ? 'VELOX' : author;
+  // Discussion masquée : ni nom, ni photo, et le clic ouvre seulement VELOX.
+  const title = s.privacyMode || masked ? 'VELOX' : author;
+  const target = masked ? 0 : m.channel_id;
   if (android) {
     // Notification native Android ; le clic rappelle window.__veloxOpen(channelId, serverId).
     // Sans son : notification silencieuse si l'application Android la propose.
-    if (!pref.sound && typeof android.notifySilent === 'function') android.notifySilent(title, body, m.channel_id, m.server_id ?? 0);
-    else android.notify(title, body, m.channel_id, m.server_id ?? 0);
+    if (!pref.sound && typeof android.notifySilent === 'function') android.notifySilent(title, body, target, m.server_id ?? 0);
+    else android.notify(title, body, target, m.server_id ?? 0);
     return;
   }
-  const icon = !s.privacyMode && m.author?.avatar_url ? mediaUrl(m.author.avatar_url) : '/icon-192.png';
-  const n = new Notification(title, { body, icon, tag: 'velox-' + m.channel_id, silent: true });
+  const icon = !s.privacyMode && !masked && m.author?.avatar_url ? mediaUrl(m.author.avatar_url) : '/icon-192.png';
+  const n = new Notification(title, { body, icon, tag: 'velox-' + (target || 'masked'), silent: true });
   n.onclick = () => {
     window.focus();
-    openFromNotification(m.channel_id, m.server_id ?? 0);
+    if (target) openFromNotification(target, m.server_id ?? 0);
   };
 }
 
@@ -311,6 +317,17 @@ function openFromNotification(channelId: number, serverId: number) {
 }
 (window as any).__veloxOpen = openFromNotification;
 listenPushClicks(openFromNotification);
+
+/** Notification « Ce n'est pas moi » du téléphone : l'alerte s'ouvre dès que la boîte de réception est chargée. */
+(window as any).__veloxLoginAlert = (id: number) => {
+  let left = 40;
+  const look = () => {
+    const n = S().notifications.find((x) => x.kind === 'new_login' && x.data?.alert_id === id);
+    if (n) openModal('loginAlert', { data: n.data });
+    else if (left--) setTimeout(look, 500);
+  };
+  look();
+};
 
 function handle(t: string, d: any) {
   const st = S();
@@ -353,6 +370,14 @@ function handle(t: string, d: any) {
       everReady = true;
       break;
     }
+    case 'ACCOUNT_PAUSED':
+      stopped = true;
+      setS({ paused: { reason: d.reason ?? '', until: d.until ?? null } });
+      onLogout?.();
+      break;
+    case 'ACCOUNT_PROTECTED':
+      if (st.me) setS({ me: { ...st.me, login_protected: d.protected } as any });
+      break;
     case 'INVALID_SESSION':
       stopped = true;
       onLogout?.();
@@ -523,6 +548,8 @@ function handle(t: string, d: any) {
     case 'NOTIFICATION':
       if (d.actor) cacheUsers([d.actor]);
       setS({ notifications: [d, ...st.notifications].slice(0, 100) });
+      if (isConcealed(d.data?.channel_id)) break;
+      if (d.kind === 'new_login') { toast('Nouvelle connexion à votre compte : ouvrez la boîte de réception', 'error'); playNotify(); }
       if (d.kind === 'achievement') toast(`Succès débloqué : ${d.data.name}`);
       if (d.kind === 'plus_granted') toast(`VELOX+ activé jusqu'au ${new Date(d.data.until).toLocaleDateString('fr-FR')}`);
       else if (d.kind === 'boosts_granted') toast(`${d.data.count} boost(s) offert(s) : placez-les via « Booster le serveur »`);

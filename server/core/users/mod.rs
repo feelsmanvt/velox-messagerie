@@ -386,11 +386,13 @@ pub async fn load_me(st: &AppState, id: i64) -> ApiResult<Value> {
     let plus_until: Option<chrono::DateTime<chrono::Utc>> =
         sqlx::query_scalar("SELECT plus_until FROM users WHERE id = $1 AND plus_until > now()").bind(id).fetch_optional(&st.db).await?.flatten();
     v["plus_until"] = json!(plus_until);
-    let (ev, e2fa, news): (bool, bool, bool) =
-        sqlx::query_as("SELECT email_verified, email_2fa, email_news FROM users WHERE id = $1").bind(id).fetch_one(&st.db).await?;
+    let (ev, e2fa, news, protected, masked): (bool, bool, bool, bool, bool) =
+        sqlx::query_as("SELECT email_verified, email_2fa, email_news, login_protected, masked_code_hash IS NOT NULL FROM users WHERE id = $1").bind(id).fetch_one(&st.db).await?;
     v["email_verified"] = json!(ev);
     v["email_2fa"] = json!(e2fa);
     v["email_news"] = json!(news);
+    v["login_protected"] = json!(protected);
+    v["masked_code"] = json!(masked);
     v["xp_progress"] = json!({
         "current_level_xp": xp_for_level(level),
         "next_level_xp": xp_for_level(level + 1),
@@ -648,6 +650,10 @@ async fn send_user_update(st: &AppState, id: i64) {
 
 /// Réglages lus par le serveur : leur type est vérifié à l'écriture.
 fn check_settings(patch: &Value) -> ApiResult<()> {
+    // Discussions masquées : la liste ne change qu'avec le code (auth/guard.rs).
+    if patch.get("maskedDms").is_some() {
+        return Err(AppError::bad_request("Utilisez le code des discussions masquées"));
+    }
     let bad = ["showPreviews", "privacyMode", "desktopNotifications"].iter().any(|k| patch.get(k).is_some_and(|v| !v.is_boolean() && !v.is_null()))
         || patch.get("dndSchedule").is_some_and(|v| !v.is_object() && !v.is_null())
         || patch.get("mutedChannels").is_some_and(|v| !v.is_array() && !v.is_null());

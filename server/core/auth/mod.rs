@@ -1,6 +1,7 @@
 //! Authentification : inscription (pseudo, e-mail, mot de passe, Captcha Turnstile),
 //! connexion, double authentification TOTP, sessions et historique de connexion.
 
+mod guard;
 pub mod passkeys;
 
 use std::{net::SocketAddr, time::Instant};
@@ -52,6 +53,7 @@ pub fn routes() -> Router<AppState> {
         .route("/me/email/verify", post(email_verify))
         .route("/me/email/2fa", post(email_2fa_toggle))
         .merge(passkeys::routes())
+        .merge(guard::routes())
 }
 
 // ------------------------------------------------------------------ Extracteur d'utilisateur authentifié
@@ -88,26 +90,34 @@ impl FromRequestParts<AppState> for AuthUser {
 
 pub async fn authenticate_token(st: &AppState, token: &str) -> ApiResult<AuthUser> {
     let hash = crypto::sha256_hex(token);
-    let row: Option<(Uuid, i64, String, Option<DateTime<Utc>>, Option<String>)> = sqlx::query_as(
+    type Row = (Uuid, i64, String, Option<DateTime<Utc>>, Option<String>, Option<DateTime<Utc>>, Option<String>);
+    let row: Option<Row> = sqlx::query_as(
         "SELECT s.id, u.id, u.username,
                 -- Un bot suit la suspension de son propriétaire.
                 -- « infinity » (suspension définitive) n'est pas une date lisible côté Rust : bornée à l'an 9999.
                 -- (NULLIF : LEAST ignore les NULL, un compte non suspendu doit rester à NULL.)
                 NULLIF(LEAST(coalesce(GREATEST(u.banned_until, (SELECT o.banned_until FROM bot_apps b JOIN users o ON o.id = b.owner_id WHERE b.bot_id = u.id)), '-infinity'), '9999-01-01'::timestamptz), '-infinity'),
-                coalesce(u.ban_reason, (SELECT o.ban_reason FROM bot_apps b JOIN users o ON o.id = b.owner_id WHERE b.bot_id = u.id))
+                coalesce(u.ban_reason, (SELECT o.ban_reason FROM bot_apps b JOIN users o ON o.id = b.owner_id WHERE b.bot_id = u.id)),
+                -- Compte en pause : même règle, ses bots s'arrêtent avec lui.
+                (SELECT max(LEAST(p.paused_until, '9999-01-01'::timestamptz)) FROM users p WHERE p.paused_until > now()
+                    AND (p.id = u.id OR p.id = (SELECT b.owner_id FROM bot_apps b WHERE b.bot_id = u.id))),
+                u.pause_reason
          FROM sessions s JOIN users u ON u.id = s.user_id
          WHERE s.token_hash = $1 AND NOT s.revoked",
     )
     .bind(&hash)
     .fetch_optional(&st.db)
     .await?;
-    let (sid, id, username, banned_until, reason) =
+    let (sid, id, username, banned_until, reason, paused, pause_reason) =
         row.ok_or_else(|| AppError::unauthorized("Session invalide ou expirée"))?;
     if let Some(until) = banned_until {
         if until > Utc::now() {
             let end = if until.year() >= 9999 { "définitivement".to_string() } else { format!("jusqu'au {}", until.format("%d/%m/%Y %H:%M")) };
             return Err(AppError::forbidden(format!("Compte suspendu {end} — {}", reason.unwrap_or_default())));
         }
+    }
+    if let Some(until) = paused {
+        return Err(guard::paused_error(until, pause_reason));
     }
     let _ = sqlx::query("UPDATE sessions SET last_seen = now() WHERE id = $1 AND last_seen < now() - interval '1 minute'")
         .bind(sid)
@@ -198,6 +208,8 @@ async fn verify_captcha(st: &AppState, token: &str, ip: &str) -> ApiResult<()> {
 // ------------------------------------------------------------------ Sessions
 
 pub(crate) async fn create_session(st: &AppState, user_id: i64, client: &str, device: &str, ip: &str) -> ApiResult<String> {
+    // Aucune session, quel que soit le moyen de connexion, tant que le compte est en pause.
+    guard::check_paused(st, user_id).await?;
     let token = crypto::random_token(32);
     let location = security::approx_location(ip);
     sqlx::query(
@@ -365,7 +377,7 @@ async fn register(
         sqlx::query("UPDATE users SET email_verify_required = TRUE WHERE id = $1").bind(user_id).execute(&st.db).await?;
         return email_step(&st, user_id, "verify", client, device).await;
     }
-    let token = create_session(&st, user_id, &client, &device, &ip).await?;
+    let token = guard::open_session(&st, &headers, user_id, &client, &device, &ip).await?;
     auth_response(&st, user_id, token).await
 }
 
@@ -528,6 +540,7 @@ async fn login(
     };
     let _ = hash;
     st.login_guard.success(&key);
+    guard::check_paused(&st, user_id).await?;
 
     // Adresse e-mail pas encore confirmée (comptes créés avec la vérification) : on la confirme d'abord.
     let (verify_pending, email_2fa): (bool, bool) = sqlx::query_as(
@@ -553,13 +566,13 @@ async fn login(
         );
         return Ok(Json(json!({ "mfa_required": true, "method": "totp", "ticket": ticket })));
     }
-    if email_2fa && crate::mail::enabled(&st) {
+    if (email_2fa && crate::mail::enabled(&st)) || guard::needs_mail_code(&st, user_id).await? {
         if let Some(s) = st.login_guard.locked(&mfa_key(user_id)) {
             return Err(AppError::too_many(format!("Trop de codes invalides. Réessayez dans {} min.", s / 60 + 1)));
         }
         return email_step(&st, user_id, "email", client, device).await;
     }
-    let token = create_session(&st, user_id, &client, &device, &ip).await?;
+    let token = guard::open_session(&st, &headers, user_id, &client, &device, &ip).await?;
     auth_response(&st, user_id, token).await
 }
 
@@ -644,7 +657,11 @@ async fn login_mfa(
             tracing::warn!(user_id, "adhésion au serveur officiel après vérification : {e:?}");
         }
     }
-    let token = create_session(&st, user_id, &client, &device, &ip).await?;
+    // « Ce n'est pas moi » : le code de l'application ne suffit plus, un code par mail le suit.
+    if kind == "totp" && guard::needs_mail_code(&st, user_id).await? {
+        return email_step(&st, user_id, "email", client, device).await;
+    }
+    let token = guard::open_session(&st, &headers, user_id, &client, &device, &ip).await?;
     if kind == "totp" {
         crate::identity::mark_mfa(&st, &token).await;
     }
@@ -726,7 +743,7 @@ async fn change_password(State(st): State<AppState>, u: AuthUser, Json(r): Json<
     check_own_password(&st, u.id, &r.current_password, &hash)?;
     validate_password(&r.new_password, &r.new_password_confirm)?;
     let new_hash = hash_password(&r.new_password)?;
-    sqlx::query("UPDATE users SET password_hash = $2, e2ee_private_key_enc = COALESCE($3, e2ee_private_key_enc) WHERE id = $1")
+    sqlx::query("UPDATE users SET password_hash = $2, e2ee_private_key_enc = COALESCE($3, e2ee_private_key_enc), login_protected = FALSE WHERE id = $1")
         .bind(u.id)
         .bind(new_hash)
         .bind(r.e2ee_private_key_enc)

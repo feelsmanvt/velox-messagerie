@@ -11,7 +11,10 @@ import android.os.Bundle
 import android.app.PictureInPictureParams
 import android.content.res.Configuration
 import android.util.Rational
+import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
+import android.widget.FrameLayout
 import android.webkit.*
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
@@ -50,6 +53,8 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var web: WebView
     private lateinit var refresh: SwipeRefreshLayout
+    private lateinit var lockView: LockView
+    private var biometricCancel: android.os.CancellationSignal? = null
     private var triedCache = false
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private var pendingPermission: PermissionRequest? = null
@@ -108,7 +113,16 @@ class MainActivity : AppCompatActivity() {
             // rafraîchir » se déclencherait à chaque remontée dans une discussion.
             isEnabled = false
         }
-        setContentView(refresh)
+        // Le verrouillage se pose au-dessus de la page, qui est cachée tant que le code n'est pas donné.
+        lockView = LockView(this).apply { visibility = View.GONE }
+        val root = FrameLayout(this).apply {
+            setBackgroundColor(Color.BLACK)
+            addView(refresh, FrameLayout.LayoutParams(-1, -1))
+            addView(lockView, FrameLayout.LayoutParams(-1, -1))
+        }
+        applySecure()
+        setContentView(root)
+        applyLock()
 
         // Android 15+ affiche l'application bord à bord : on réserve la place de la barre d'état,
         // de la barre de navigation, de l'encoche et du clavier, sinon la page passe dessous.
@@ -117,7 +131,7 @@ class MainActivity : AppCompatActivity() {
             isAppearanceLightNavigationBars = false
         }
         refresh.setBackgroundColor(Color.BLACK)
-        ViewCompat.setOnApplyWindowInsetsListener(refresh) { v, insets ->
+        ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
             val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
             v.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, ime.bottom))
@@ -235,6 +249,8 @@ class MainActivity : AppCompatActivity() {
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
+                // Verrouillé : « Retour » quitte VELOX. Pendant le choix d'un code : il annule.
+                if (lockView.visibility == View.VISIBLE) { if (lockView.isUnlock) moveTaskToBack(true) else closeLock(); return }
                 if (web.canGoBack()) web.goBack() else moveTaskToBack(true)
             }
         })
@@ -284,7 +300,95 @@ class MainActivity : AppCompatActivity() {
         } else BuildConfig.VELOX_URL
     }
 
+    // ------------------------------------------------------------------ Verrouillage et écran protégé
+
+    fun applySecure() = runOnUiThread {
+        if (AppLock.secure(this)) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE) else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+    }
+
+    private fun applyLock() {
+        if (!AppLock.locked(this) || isInPictureInPictureMode) return
+        if (lockView.visibility == View.VISIBLE && lockView.isUnlock) return
+        cover(true)
+        lockView.show(LockView.Mode.UNLOCK) { unlocked() }
+        web.evaluateJavascript("window.__veloxLocked && window.__veloxLocked()", null)
+    }
+
+    /** Page invisible sous le clavier : ni lecteur d'écran, ni touches, ni clavier du téléphone. */
+    private fun cover(on: Boolean) {
+        refresh.visibility = if (on) View.INVISIBLE else View.VISIBLE
+        if (on) WindowCompat.getInsetsController(window, window.decorView).hide(WindowInsetsCompat.Type.ime())
+    }
+
+    private fun unlocked() {
+        AppLock.open()
+        biometricCancel?.cancel()
+        closeLock()
+    }
+
+    fun closeLock() {
+        lockView.reset()
+        lockView.visibility = View.GONE
+        cover(false)
+        web.evaluateJavascript("window.__veloxLock && window.__veloxLock()", null)
+    }
+
+    fun lockChanged() = runOnUiThread { web.evaluateJavascript("window.__veloxLock && window.__veloxLock()", null) }
+
+    private fun askCode(mode: LockView.Mode, then: () -> Unit) = runOnUiThread {
+        if (lockView.visibility == View.VISIBLE) return@runOnUiThread
+        cover(true)
+        lockView.show(mode, then)
+    }
+
+    /** Activer (code à choisir), changer ou retirer le code : l'actuel est toujours demandé d'abord. */
+    fun lockSetup() = if (AppLock.enabled(this)) lockChange() else askCode(LockView.Mode.CREATE) { closeLock() }
+    fun lockChange() { if (AppLock.enabled(this)) askCode(LockView.Mode.VERIFY) { lockView.show(LockView.Mode.CREATE) { closeLock() } } }
+    fun lockDisable() { if (AppLock.enabled(this)) askCode(LockView.Mode.VERIFY) { AppLock.disable(this); closeLock() } }
+
+    fun askBiometric() {
+        if (Build.VERSION.SDK_INT < 29 || !AppLock.biometric(this) || AppLock.wait(this) > 0 || !AppLock.locked(this)) return
+        biometricCancel?.cancel()
+        val cancel = android.os.CancellationSignal().also { biometricCancel = it }
+        runCatching {
+            val b = android.hardware.biometrics.BiometricPrompt.Builder(this).setTitle("VELOX est verrouillé")
+                .setNegativeButton("Utiliser le code", mainExecutor) { _, _ -> }
+            if (Build.VERSION.SDK_INT >= 30) b.setAllowedAuthenticators(android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_WEAK)
+            b.build().authenticate(cancel, mainExecutor, object : android.hardware.biometrics.BiometricPrompt.AuthenticationCallback() {
+                override fun onAuthenticationSucceeded(result: android.hardware.biometrics.BiometricPrompt.AuthenticationResult?) = unlocked()
+            })
+        }
+    }
+
+    /** Code oublié : la session est fermée sur le serveur si possible, puis tout est effacé du téléphone. */
+    fun wipe() {
+        val ctx = applicationContext
+        Thread {
+            runCatching { PushService.logout(ctx) }
+            ctx.getSystemService(android.app.ActivityManager::class.java).clearApplicationUserData()
+        }.start()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        applyLock()
+        AppLock.back()
+        if (lockView.visibility == View.VISIBLE && lockView.isUnlock) askBiometric()
+    }
+
+    override fun onStop() {
+        AppLock.away()
+        biometricCancel?.cancel()
+        super.onStop()
+    }
+
     private fun handleNotificationIntent(i: Intent?) {
+        val alert = i?.getLongExtra(Notifications.EXTRA_ALERT, 0L) ?: 0L
+        if (alert > 0L) {
+            i?.removeExtra(Notifications.EXTRA_ALERT)
+            Notifications.cancelLogin(this, alert)
+            return web.evaluateJavascript("window.__veloxLoginAlert && window.__veloxLoginAlert($alert)", null)
+        }
         val channel = i?.getLongExtra(Notifications.EXTRA_CHANNEL, 0L) ?: 0L
         if (channel == 0L) return
         val server = i?.getLongExtra(Notifications.EXTRA_SERVER, 0L) ?: 0L

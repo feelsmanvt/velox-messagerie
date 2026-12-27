@@ -28,6 +28,7 @@ object Notifications {
     const val SILENT_CHANNEL_ID = "velox_messages_silent"
     const val EXTRA_CHANNEL = "velox_channel_id"
     const val EXTRA_SERVER = "velox_server_id"
+    const val EXTRA_ALERT = "velox_login_alert"
 
     fun createChannel(ctx: Context) {
         val ch = NotificationChannel(CHANNEL_ID, ctx.getString(R.string.channel_messages), NotificationManager.IMPORTANCE_HIGH).apply {
@@ -120,6 +121,34 @@ object Notifications {
         return PendingIntent.getBroadcast(ctx, channelId.toInt(), i, PendingIntent.FLAG_UPDATE_CURRENT or mutable)
     }
 
+    /** Nouvelle connexion au compte : « Ce n'est pas moi » ouvre la page de confirmation dans VELOX. */
+    fun showLogin(ctx: Context, alert: Long, title: String, body: String) {
+        if (!canPost(ctx) || alert <= 0L) return
+        val open = PendingIntent.getActivity(
+            ctx, alert.toInt(),
+            Intent(ctx, MainActivity::class.java).setAction("org.velox.app.LOGIN_ALERT").putExtra(EXTRA_ALERT, alert)
+                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val mine = PendingIntent.getBroadcast(
+            ctx, alert.toInt(), Intent(ctx, ReplyReceiver::class.java).setAction(ReplyReceiver.ACTION_LOGIN_OK).putExtra(EXTRA_ALERT, alert),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val n = NotificationCompat.Builder(ctx, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(title).setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setAutoCancel(true)
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .setContentIntent(open)
+            .addAction(0, "Ce n'est pas moi", open)
+            .addAction(0, "C'était moi", mine)
+            .build()
+        NotificationManagerCompat.from(ctx).notify("login", alert.toInt(), n)
+    }
+
+    fun cancelLogin(ctx: Context, alert: Long) = NotificationManagerCompat.from(ctx).cancel("login", alert.toInt())
+
     private fun active(ctx: Context, channelId: Long) = runCatching {
         ctx.getSystemService(NotificationManager::class.java).activeNotifications.firstOrNull { it.tag == null && it.id == channelId.toInt() }?.notification
     }.getOrNull()
@@ -163,7 +192,7 @@ object Notifications {
         val nm = ctx.getSystemService(NotificationManager::class.java)
         runCatching {
             nm.activeNotifications
-                .filter { it.notification.channelId == CHANNEL_ID || it.notification.channelId == SILENT_CHANNEL_ID }
+                .filter { it.tag != "login" && (it.notification.channelId == CHANNEL_ID || it.notification.channelId == SILENT_CHANNEL_ID) }
                 .forEach { nm.cancel(it.tag, it.id) }
         }
     }

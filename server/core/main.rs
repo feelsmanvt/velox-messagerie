@@ -136,7 +136,7 @@ async fn main() -> anyhow::Result<()> {
     let cors = CorsLayer::new()
         .allow_origin(AllowOrigin::list(origins))
         .allow_methods([Method::GET, Method::POST, Method::PUT, Method::PATCH, Method::DELETE, Method::OPTIONS])
-        .allow_headers([header::AUTHORIZATION, header::CONTENT_TYPE, "x-velox-client".parse().unwrap()]);
+        .allow_headers([header::AUTHORIZATION, header::CONTENT_TYPE, "x-velox-client".parse().unwrap(), "x-velox-device".parse().unwrap()]);
 
     // Lien public entre le site et l'application Android : liens d'invitation et clés d'accès.
     let certs = cfg.android_certs.clone();
@@ -394,7 +394,8 @@ fn percent_encode(s: &str) -> String {
 
 fn is_app_route(path: &str) -> bool {
     let p = path.trim_end_matches('/');
-    if p == identity::AUTHORIZE_PATH {
+    // « /securite » : lien « Ce n'est pas moi » du mail de nouvelle connexion.
+    if p == identity::AUTHORIZE_PATH || p == "/securite" {
         return true;
     }
     if let Some(code) = p.strip_prefix("/invite/") {

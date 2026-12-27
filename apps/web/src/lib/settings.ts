@@ -101,6 +101,10 @@ export type Settings = {
   serverLayout: (number | { id: string; name: string; servers: number[] })[];
   /** MP fermés : id → dernier message au moment de la fermeture (rouverts au message suivant). */
   hiddenDms: Record<string, number>;
+  /** Discussions masquées : liste écrite par le serveur seulement, avec leur code (lib/masked.ts). */
+  maskedDms?: number[];
+  /** Contacts vérifiés, chiffrés pour soi seul (lib/verify.ts). */
+  verifiedContacts?: string;
   favoriteGifs: { id: string; url: string; preview?: string; width?: number; height?: number; title?: string }[];
 };
 

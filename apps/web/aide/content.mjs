@@ -939,7 +939,7 @@ ${fig('voix-video', 'Paramètres → Voix & vidéo.')}
   {
     slug: 'mp-chiffres', cat: 'mp-flammes', title: 'Messages privés chiffrés de bout en bout',
     summary: 'Écrire en privé à un membre : vos messages et fichiers sont chiffrés sur votre appareil.',
-    keywords: ['message privé', 'mp', 'dm', 'chiffrement', 'chiffré', 'bout en bout', 'e2e', 'confidentialité', 'clé'],
+    keywords: ['message privé', 'mp', 'dm', 'chiffrement', 'chiffré', 'bout en bout', 'e2e', 'confidentialité', 'clé', 'vérifier', 'code de sécurité', 'masquer', 'cacher', 'discussion masquée'],
     related: ['groupes', 'flammes', 'creer-un-compte'],
     body: `
 <h2>Écrire à quelqu'un</h2>
@@ -955,6 +955,12 @@ ${fig('mp-chiffre', 'Une conversation privée : la mention « Chiffré de bout e
   <li>Sur un nouvel appareil, saisissez votre mot de passe pour <a href="/aide/a/creer-un-compte.html">déverrouiller vos conversations</a>.</li>
   <li>Le petit cadenas {{i:lock}} à côté de l’heure d’un message indique qu’il est chiffré.</li>
 </ul>
+<h2>Vérifier un contact</h2>
+<p>En haut d’une conversation à deux, cliquez sur <b>Chiffré de bout en bout</b>. Comparez le code de 60 chiffres avec celui affiché chez votre contact, en personne ou pendant un appel, puis choisissez <b>Les codes sont identiques</b>. Sur téléphone, scannez son QR code : la vérification est automatique. S’ils sont identiques, personne ne lit vos messages à votre place.</p>
+<p>Si le code d’un contact vérifié change, votre prochain message attend votre accord. C’est normal après une réinitialisation de son compte ; vérifiez-le de nouveau avant d’écrire quelque chose de sensible.</p>
+<h2>Masquer une conversation</h2>
+<p>Clic droit sur la conversation (ou appui long), puis <b>Masquer la conversation</b>. Choisissez un code de 6 chiffres : le même sert pour toutes. La conversation quitte la liste et la recherche, et ses notifications disent seulement « Nouveau message ». Pour la retrouver, tapez ce code dans <b>Rechercher une conversation</b>. Elle se cache de nouveau quand vous effacez le code ou quittez VELOX. Code oublié ? Votre mot de passe permet d’en choisir un autre.</p>
+<p>Masquer cache la conversation sur vos écrans, ce n’est pas un chiffrement de plus.</p>
 ${note('Conséquence du chiffrement : si vous perdez votre mot de passe, l’historique de vos messages privés ne peut pas être récupéré. La modération ne peut pas non plus lire un message privé signalé.', true)}`,
   },
   {
@@ -1073,7 +1079,7 @@ ${fig('2fa', 'Activation de la 2FA : QR code à scanner puis code à 6 chiffres 
   {
     slug: 'appareils-connexions', cat: 'securite', title: 'Mot de passe, appareils et historique des connexions',
     summary: 'Changer de mot de passe, voir les appareils connectés, les déconnecter et vérifier les connexions récentes.',
-    keywords: ['mot de passe', 'appareils', 'sessions', 'déconnecter', 'historique', 'connexion', 'piratage', 'compromis'],
+    keywords: ['mot de passe', 'appareils', 'sessions', 'déconnecter', 'historique', 'connexion', 'piratage', 'compromis', 'alerte', 'ce n’est pas moi', 'volé', 'fuite', 'pause'],
     related: ['double-authentification', 'confidentialite-donnees'],
     body: `
 <h2>Changer de mot de passe</h2>
@@ -1082,6 +1088,12 @@ ${fig('2fa', 'Activation de la 2FA : QR code à scanner puis code à 6 chiffres 
 <p><b>Paramètres → Appareils &amp; connexions</b> liste chaque session ouverte (Web, PC, Android) avec sa dernière activité. <b>Déconnecter</b> ferme une session ; <b>Déconnecter tous les autres appareils</b> ne garde que celui que vous utilisez.</p>
 <h2>Historique des connexions</h2>
 <p>La même page montre les dernières tentatives de connexion : résultat, client, appareil et localisation approximative.</p>
+<h2>Alerte de nouvelle connexion</h2>
+<p>Quand votre compte s’ouvre sur un appareil inconnu, vous recevez une notification et un mail. Si c’était vous, vous n’avez rien à faire. Sinon, choisissez <b>Ce n’est pas moi</b> et confirmez : cet appareil est déconnecté, et chaque connexion demande un code reçu par mail jusqu’à ce que vous changiez de mot de passe.</p>
+<h2>Mot de passe déjà volé</h2>
+<p>À l’inscription et au changement de mot de passe, VELOX vous prévient si le mot de passe choisi figure dans une fuite connue d’un autre site (liste publique Have I Been Pwned). Votre mot de passe n’est jamais envoyé : seulement 5 caractères d’une empreinte. Vous pouvez continuer, mais un autre serait plus sûr.</p>
+<h2>Compte en pause</h2>
+<p>L’équipe VELOX peut mettre un compte en pause. La page de connexion affiche alors la raison et la date de retour. Vos messages, vos amis et vos serveurs sont gardés.</p>
 ${note('Une connexion que vous ne reconnaissez pas ? Changez immédiatement votre mot de passe, déconnectez les autres appareils et activez la <a href="/aide/a/double-authentification.html">double authentification</a>.', true)}`,
   },
   {
@@ -1239,7 +1251,7 @@ ${steps(
   {
     slug: 'application-android', cat: 'applications', title: "L'application Android",
     summary: 'Installer l’APK VELOX sur votre téléphone et utiliser les gestes mobiles.',
-    keywords: ['android', 'mobile', 'téléphone', 'apk', 'installer', 'smartphone', 'gestes', 'balayer'],
+    keywords: ['android', 'mobile', 'téléphone', 'apk', 'installer', 'smartphone', 'gestes', 'balayer', 'verrouiller', 'code', 'empreinte', 'capture d’écran'],
     related: ['application-pc', 'mises-a-jour', 'notifications-sons'],
     body: `
 <div class="dl"><a class="btn" href="https://chat.velox-panel.org/media/download/velox-0.1.16-android.apk">{{i:download}} Télécharger pour Android (0.1.16)</a></div>
@@ -1254,6 +1266,8 @@ ${steps(
 <ul>
   <li><b>Répondre</b> et <b>Marquer comme lu</b> se font directement depuis une notification, sans ouvrir VELOX ;</li>
   <li><b>Partager vers VELOX</b> : dans une autre application, touchez <b>Partager</b>, puis VELOX, et choisissez une ou plusieurs conversations.</li>
+  <li><b>Verrouiller VELOX</b> : dans <b>Paramètres → Verrouillage et écran</b>, choisissez un code de 6 chiffres. L’empreinte ou le visage peut le remplacer, et les notifications n’affichent plus le texte des messages quand VELOX est verrouillé. Code oublié ? VELOX se déconnecte et efface ses données du téléphone ; vos messages restent sur votre compte ;</li>
+  <li><b>Écran protégé</b> : au même endroit, masque VELOX dans les applications récentes et bloque les captures d’écran.</li>
 </ul>
 <p>Les mises à jour suivantes se téléchargent dans VELOX : touchez <b>Mettre à jour</b>, puis confirmez l’installation quand Android le demande.</p>
 <p>Depuis la version 0.1.11, un appel continue quand vous passez à une autre application : vous vous entendez toujours, et une notification « Appel en cours » permet d’y revenir ou de raccrocher. Le zoom à deux doigts est désactivé : la taille de l’interface et du texte se règle dans <b>Paramètres → Accessibilité</b>.</p>
@@ -1618,6 +1632,18 @@ ${note('Au départ, seuls les rôles qui gèrent les salons peuvent créer et mo
 
 // ================================================================== Annonces / notes de version (du plus récent au plus ancien)
 export const ANNONCES = [
+  {
+    id: '2026-12-26-securite', date: '26 décembre 2026', tag: 'Web, PC et Android', title: 'Contacts vérifiés, discussions masquées et alerte de connexion',
+    summary: 'Sept nouveautés pour mieux protéger vos messages privés et votre compte.',
+    body: `<ul>
+  <li><b><a href="/aide/a/mp-chiffres.html">Vérifier un contact</a></b> : comparez un code ou scannez un QR code pour être sûr que personne ne lit vos messages à votre place.</li>
+  <li><b>Discussions masquées</b> : une conversation peut disparaître de la liste et ne revenir qu’avec un code.</li>
+  <li><b><a href="/aide/a/appareils-connexions.html">Alerte de nouvelle connexion</a></b> : un mail et une notification, avec un bouton « Ce n’est pas moi » qui déconnecte l’appareil inconnu.</li>
+  <li><b>Mot de passe déjà volé</b> : VELOX vous prévient si celui que vous choisissez figure dans une fuite.</li>
+  <li><b>Compte en pause</b> : l’équipe peut mettre un compte en pause sans rien supprimer, avec une raison et une date de retour visibles.</li>
+  <li><b><a href="/aide/a/application-android.html">Android</a></b>, à partir de la version 0.1.17 : verrouillage de VELOX par code, empreinte ou visage, et écran protégé contre les captures.</li>
+</ul>`,
+  },
   {
     id: '2026-12-26-photos-listes-dates', date: '26 décembre 2026', tag: 'Web, PC et Android', title: 'Photo à vue unique, retouche d’image et listes à cocher',
     summary: 'De nouvelles façons d’envoyer des photos, de s’organiser et de retrouver un ancien message.',

@@ -1,6 +1,7 @@
 // Boîte de réception : mentions, réponses, invitations, demandes de contact et autres notifications.
 import { type ReactNode, useEffect, useState } from 'react';
 import { api } from '../lib/api';
+import { isConcealed } from '../lib/masked';
 import { mentionsToText } from '../lib/markdown';
 import { openChannel } from '../lib/open';
 import { closeModal, displayName, findChannel, navigate, type Notif, openModal, refreshServerList, S, setS, toast, useStore } from '../lib/store';
@@ -46,6 +47,7 @@ function notifText(n: any): [ReactNode, string] {
     case 'task_assigned': return [<Ic n="kanban" />, `${who} vous a confié « ${d.title} »`];
     case 'task_due': return [<Ic n="alarm" />, `« ${d.title} » est à terminer ${d.today ? "aujourd'hui" : 'demain'}`];
     case 'warn': return [<Ic n="alert" />, `Avertissement sur ${d.server_name} : ${d.reason}`];
+    case 'new_login': return [<Ic n="shield" />, 'Nouvelle connexion à votre compte'];
     case 'gift': return [<Ic n="gift" />, `L'équipe VELOX vous offre : ${d.name}${d.quantity > 1 ? ` × ${d.quantity}` : ''}${d.note ? ` — « ${d.note} »` : ''}`];
     default: return [<Ic n="bell" />, n.kind];
   }
@@ -56,6 +58,7 @@ function where(n: any): string {
   const d = n.data ?? {};
   if (n.kind === 'friend_request' || n.kind === 'friend_accepted') return 'Demande de contact';
   if (n.kind === 'server_invite') return 'Invitation';
+  if (n.kind === 'new_login') return 'Sécurité';
   const c: any = d.channel_id ? findChannel(d.channel_id) : null;
   if (d.server_id) {
     const s = S().servers[d.server_id]?.server.name ?? d.server_name ?? 'Serveur';
@@ -70,6 +73,7 @@ function detail(n: any): string {
   const d = n.data ?? {};
   if (n.kind === 'server_invite') return n.members ? `${n.members} membre${n.members > 1 ? 's' : ''}` : '';
   if (n.kind === 'friend_request') return n.common ? `${n.common} serveur${n.common > 1 ? 's' : ''} en commun` : '';
+  if (n.kind === 'new_login') return `${d.device}, ${d.place}. Si c'était vous, vous n'avez rien à faire.`;
   if (n.kind === 'mention' || n.kind === 'reply') return d.preview ? mentionsToText(d.preview) : '';
   return '';
 }
@@ -77,7 +81,8 @@ function detail(n: any): string {
 const DONE: Record<string, string> = { accepted: 'Acceptée', declined: 'Refusée', closed: 'N\'est plus disponible' };
 
 export function Inbox() {
-  const list = useStore((s) => s.notifications) as (Notif & { state?: string })[];
+  const all = useStore((s) => s.notifications) as (Notif & { state?: string })[];
+  const list = all.filter((n) => !isConcealed(n.data?.channel_id));
   const [cat, setCat] = useState<Cat>('all');
   const [busy, setBusy] = useState(false);
   useEffect(() => void api('/me/notifications').then((l) => setS({ notifications: l })).catch(() => {}), []);
@@ -147,7 +152,12 @@ export function Inbox() {
                 {more && <div className="inbox-text">{more}</div>}
                 {ask && state !== 'pending' && <small>{DONE[state]}</small>}
               </div>
-              {ask && state === 'pending' ? (
+              {n.kind === 'new_login' ? (!n.read && (
+                <div className="inbox-actions">
+                  <button onClick={() => { markRead([n.id]); openModal('loginAlert', { data: d }); }}>Ce n'est pas moi</button>
+                  <button className="primary" onClick={() => markRead([n.id])}>C'était moi</button>
+                </div>
+              )) : ask && state === 'pending' ? (
                 <div className="inbox-actions">
                   <button className="primary" disabled={busy} onClick={() => void answer(n, true)}>Accepter</button>
                   <button disabled={busy} onClick={() => void answer(n, false)}>Refuser</button>

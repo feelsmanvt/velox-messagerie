@@ -15,18 +15,24 @@ pub struct AppError {
     pub retry_after: Option<u64>,
     /// Limite touchée (X-RateLimit-Scope), ex. « messages » ou « action:interaction ».
     pub scope: Option<String>,
+    /// Champs en plus dans la réponse (ex. raison et fin d'une pause).
+    pub details: Option<serde_json::Value>,
 }
 
 pub type ApiResult<T> = Result<T, AppError>;
 
 impl AppError {
     pub fn new(status: StatusCode, code: &'static str, message: impl Into<String>) -> Self {
-        Self { status, code, message: message.into(), retry_after: None, scope: None }
+        Self { status, code, message: message.into(), retry_after: None, scope: None, details: None }
     }
     /// Précise l'attente et la limite touchée d'un refus 429.
     pub fn retry(mut self, secs: u64, scope: impl Into<String>) -> Self {
         self.retry_after = Some(secs.max(1));
         self.scope = Some(scope.into());
+        self
+    }
+    pub fn details(mut self, d: serde_json::Value) -> Self {
+        self.details = Some(d);
         self
     }
     pub fn bad_request(m: impl Into<String>) -> Self {
@@ -61,6 +67,9 @@ impl AppError {
 impl IntoResponse for AppError {
     fn into_response(self) -> Response {
         let mut body = json!({ "error": self.code, "message": self.message });
+        if let Some(d) = self.details {
+            body["details"] = d;
+        }
         if self.status == StatusCode::TOO_MANY_REQUESTS {
             body["retry_after"] = json!(self.retry_after.unwrap_or(5));
             if let Some(sc) = &self.scope {

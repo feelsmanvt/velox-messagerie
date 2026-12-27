@@ -87,6 +87,25 @@ pub fn approx_location(ip: &str) -> String {
     }
 }
 
+/// Pays annoncé par Cloudflare (indicatif, jamais utilisé pour autoriser quoi que ce soit).
+pub fn country(headers: &HeaderMap) -> Option<String> {
+    let code = headers.get("cf-ipcountry")?.to_str().ok()?.to_uppercase();
+    let name = match code.as_str() {
+        "FR" => "France", "BE" => "Belgique", "CH" => "Suisse", "LU" => "Luxembourg", "MC" => "Monaco", "CA" => "Canada", "US" => "États-Unis",
+        "GB" => "Royaume-Uni", "IE" => "Irlande", "DE" => "Allemagne", "ES" => "Espagne", "PT" => "Portugal", "IT" => "Italie", "NL" => "Pays-Bas",
+        "PL" => "Pologne", "RO" => "Roumanie", "SE" => "Suède", "NO" => "Norvège", "DK" => "Danemark", "FI" => "Finlande", "AT" => "Autriche",
+        "GR" => "Grèce", "CZ" => "Tchéquie", "HU" => "Hongrie", "UA" => "Ukraine", "RU" => "Russie", "TR" => "Turquie", "MA" => "Maroc",
+        "DZ" => "Algérie", "TN" => "Tunisie", "EG" => "Égypte", "SN" => "Sénégal", "CI" => "Côte d'Ivoire", "CM" => "Cameroun", "CD" => "RD Congo",
+        "MG" => "Madagascar", "RE" => "La Réunion", "GP" => "Guadeloupe", "MQ" => "Martinique", "GF" => "Guyane", "YT" => "Mayotte",
+        "NC" => "Nouvelle-Calédonie", "PF" => "Polynésie française", "BR" => "Brésil", "MX" => "Mexique", "AR" => "Argentine", "IN" => "Inde",
+        "CN" => "Chine", "JP" => "Japon", "KR" => "Corée du Sud", "VN" => "Viêt Nam", "ID" => "Indonésie", "SG" => "Singapour", "AU" => "Australie",
+        "T1" => "Réseau Tor",
+        c if c.len() == 2 && c != "XX" && c.bytes().all(|b| b.is_ascii_uppercase()) => return Some(format!("Pays {c}")),
+        _ => return None,
+    };
+    Some(name.into())
+}
+
 pub fn device_from(headers: &HeaderMap) -> (String, String) {
     let client = headers
         .get("x-velox-client")

@@ -45,7 +45,7 @@ export function deviceName(): string {
   return 'Cet appareil';
 }
 
-export async function loginWithPasskey(): Promise<{ token: string; user: any }> {
+export async function loginWithPasskey(): Promise<any> {
   const o = await api('/auth/passkey/options', { body: {} });
   let c: PublicKeyCredential | null;
   try {
@@ -58,7 +58,8 @@ export async function loginWithPasskey(): Promise<{ token: string; user: any }> 
   const res = await api('/auth/passkey', {
     body: { flow: o.flow, id: enc(c.rawId), client_data: enc(r.clientDataJSON), authenticator_data: enc(r.authenticatorData), signature: enc(r.signature), user_handle: r.userHandle ? enc(r.userHandle) : '' },
   });
-  if (c.authenticatorAttachment === 'platform') setPasskeyAccount(res.user.id, true);
+  // Compte protégé : un code reçu par mail est encore demandé, le compte n'est pas connu ici.
+  if (res.user && c.authenticatorAttachment === 'platform') setPasskeyAccount(res.user.id, true);
   return res;
 }
 

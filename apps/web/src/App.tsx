@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Auth, { UnlockKeys } from './components/Auth';
+import { PausedPage } from './components/Security';
 import Shell from './components/Shell';
 import ShareSheet from './components/ShareSheet';
 import UpdatePrompt from './components/UpdatePrompt';
@@ -16,6 +17,7 @@ export default function App() {
   const e2eeLocked = useStore((s) => s.e2eeLocked);
   const maintenance = useStore((s) => s.maintenance);
   const me = useStore((s) => s.me);
+  const paused = useStore((s) => s.paused);
 
   useEffect(() => {
     bindPhase(setPhase);
@@ -38,6 +40,7 @@ export default function App() {
     return () => window.removeEventListener('keydown', k);
   }, []);
 
+  if (paused) return <PausedPage />;
   if (phase === 'loading')
     return (
       <div className="splash">

@@ -10,12 +10,14 @@ import MailBroadcast from './MailBroadcast';
 
 import { AdminGifts } from './Features';
 import AdminIdentity from './AdminIdentity';
+import { PauseAdmin } from './Security';
 
-type Tab = 'overview' | 'users' | 'staff' | 'plus' | 'servers' | 'performance' | 'reports' | 'maintenance' | 'announcements' | 'versions' | 'mail' | 'security' | 'shop' | 'identity';
+type Tab = 'overview' | 'users' | 'pause' | 'staff' | 'plus' | 'servers' | 'performance' | 'reports' | 'maintenance' | 'announcements' | 'versions' | 'mail' | 'security' | 'shop' | 'identity';
 
 const TABS: [Tab, string][] = [
   ['overview', 'Vue d\'ensemble'],
   ['users', 'Utilisateurs'],
+  ['pause', 'Comptes en pause'],
   ['staff', 'Grades'],
   ['plus', 'VELOX+ et boosts'],
   ['shop', 'Boutique et cadeaux'],
@@ -43,6 +45,7 @@ export default function AdminDashboard() {
       <section className="admin-body">
         {tab === 'overview' && <Overview />}
         {tab === 'users' && <Users />}
+        {tab === 'pause' && <PauseAdmin />}
         {tab === 'staff' && <StaffAdmin />}
         {tab === 'plus' && <PlusAdmin />}
         {tab === 'shop' && <AdminGifts />}
@@ -229,6 +232,8 @@ function UserDetail({ id, onChange, onDeleted }: { id: number; onChange: () => v
             </div>
           )}
           <button onClick={() => act(() => api(`/admin/users/${id}/sessions`, { method: 'DELETE' }), 'Sessions révoquées')}>Déconnecter toutes les sessions</button>
+          <h4>Pause</h4>
+          <PauseAdmin key={u.id} user={u} />
           <h4>Supprimer le compte</h4>
           <p className="hint">Définitif : le compte et ses serveurs sont supprimés, le pseudo « {u.username} » et l’adresse e-mail redeviennent disponibles. Ses messages restent, signés « Utilisateur supprimé ».</p>
           <button className="danger" onClick={async () => {

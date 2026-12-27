@@ -1818,7 +1818,7 @@ pub async fn dispatch_scheduled(st: &AppState) {
     let due: Vec<Row> = sqlx::query_as(
         "DELETE FROM scheduled_messages s USING users u WHERE s.send_at <= now() AND u.id = s.author_id
          RETURNING s.channel_id, s.author_id, u.username, s.content, s.encrypted, s.attachments, s.mentions,
-            coalesce(GREATEST(u.banned_until, (SELECT o.banned_until FROM bot_apps b JOIN users o ON o.id = b.owner_id WHERE b.bot_id = u.id)) > now(), false)",
+            coalesce(GREATEST(u.banned_until, u.paused_until, (SELECT GREATEST(o.banned_until, o.paused_until) FROM bot_apps b JOIN users o ON o.id = b.owner_id WHERE b.bot_id = u.id)) > now(), false)",
     )
     .fetch_all(&st.db)
     .await

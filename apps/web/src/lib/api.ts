@@ -43,7 +43,7 @@ export function setToken(t: string | null) {
 }
 
 export class ApiError extends Error {
-  constructor(public status: number, public code: string, message: string) {
+  constructor(public status: number, public code: string, message: string, public details?: any) {
     super(message);
   }
 }
@@ -52,6 +52,16 @@ type Opts = { method?: string; body?: unknown; form?: FormData; raw?: boolean };
 
 let onUnauthorized: (() => void) | null = null;
 let onMaintenance: ((msg: string) => void) | null = null;
+let onPaused: ((p: { reason: string; until: string | null }) => void) | null = null;
+/** Compte en pause : la page qui l'explique s'affiche, quel que soit le moyen de connexion. */
+export const onAccountPaused = (f: typeof onPaused) => { onPaused = f; };
+
+/** Identifiant tiré au hasard, envoyé seulement à la connexion : évite d'alerter pour un appareil déjà utilisé. */
+function deviceId(): string {
+  let id = localStorage.getItem('velox.device');
+  if (!id) localStorage.setItem('velox.device', (id = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('')));
+  return id;
+}
 export function setApiHandlers(h: { unauthorized: () => void; maintenance: (m: string) => void }) {
   onUnauthorized = h.unauthorized;
   onMaintenance = h.maintenance;
@@ -61,6 +71,7 @@ export async function api<T = any>(path: string, opts: Opts = {}): Promise<T> {
   const method = opts.method ?? (opts.body || opts.form ? 'POST' : 'GET');
   const headers: Record<string, string> = { 'X-Velox-Client': clientKind() };
   if (token) headers.Authorization = `Bearer ${token}`;
+  if (path.startsWith('/auth/')) headers['X-Velox-Device'] = deviceId();
   let body: BodyInit | undefined;
   if (opts.form) body = (window as any).VeloxAndroid ? await inMemoryForm(opts.form) : opts.form;
   else if (opts.body !== undefined) {
@@ -95,7 +106,8 @@ export async function api<T = any>(path: string, opts: Opts = {}): Promise<T> {
     const message = data?.message ?? `Erreur ${res.status}`;
     if (res.status === 401 && token && !path.startsWith('/auth/')) onUnauthorized?.();
     if (res.status === 503 && code === 'maintenance') onMaintenance?.(message);
-    throw new ApiError(res.status, code, message);
+    if (code === 'paused') onPaused?.(data.details ?? {});
+    throw new ApiError(res.status, code, message, data?.details);
   }
   return data as T;
 }

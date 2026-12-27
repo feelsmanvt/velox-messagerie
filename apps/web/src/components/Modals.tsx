@@ -43,6 +43,10 @@ import { NotifPrefsModal } from './NotifPrefs';
 import { openDm } from './Friends';
 import SettingsModal from './Settings';
 import ServerSettings, { inviteLink } from './ServerSettings';
+import { LoginAlertModal, PauseAdmin } from './Security';
+import { MaskModal } from './Masked';
+import { VerifyModal } from './Verify';
+import { isConcealed, withoutMasked } from '../lib/masked';
 import { Avatar, Badge, copy, Empty, fmtDate, fmtTime, Modal, UserBadges, PRESENCE_LABEL, StatusEmoji, Toggle } from './ui';
 import { AchievementBadge, PlusBadge } from './Badges';
 
@@ -101,6 +105,10 @@ export default function ModalHost() {
     case 'reminder': return <ReminderModal message={p.message} />;
     case 'reminders': return <RemindersModal />;
     case 'search': return <GlobalSearch serverId={p.serverId} />;
+    case 'verify': return <VerifyModal userId={p.userId} key={p.userId} />;
+    case 'mask': return <MaskModal channelId={p.channelId} name={p.name} />;
+    case 'loginAlert': return <LoginAlertModal data={p.data} />;
+    case 'pauseAdmin': return <Modal title="Mettre un compte en pause" wide><PauseAdmin /></Modal>;
     case 'shop': return <ShopModal />;
     case 'serverProfile': return <ServerProfileModal serverId={p.serverId} />;
     default: return null;
@@ -120,7 +128,7 @@ function GoTo() {
   const listRef = useRef<HTMLDivElement>(null);
   type Item = { key: string; icon: string; name: string; where: string; go: () => void };
   const all: Item[] = [
-    ...pcs.map((c: any): Item => {
+    ...withoutMasked(pcs).map((c: any): Item => {
       const others = (c.members ?? []).filter((m: any) => m.id !== me?.id);
       const name = c.kind === 'group' ? c.name || others.map(displayName).join(', ') || 'Groupe' : displayName(others[0] ?? c.members?.[0]);
       return { key: 'p' + c.id, icon: c.kind === 'group' ? 'users' : 'at', name, where: c.kind === 'group' ? 'Groupe' : 'Message privé', go: () => navigate({ view: 'home', channelId: c.id }) };
@@ -963,7 +971,7 @@ function BookmarkItem({ m }: { m: any }) {
 function Bookmarks() {
   const [list, setList] = useState<any[] | null>(null);
   useEffect(() => {
-    const load = () => api('/me/bookmarks').then((l) => { cacheUsers(l.map((m: any) => m.author)); setList(l); }).catch(() => setList([]));
+    const load = () => api('/me/bookmarks').then((l) => { cacheUsers(l.map((m: any) => m.author)); setList(l.filter((m: any) => !isConcealed(m.channel?.id))); }).catch(() => setList([]));
     void load();
     window.addEventListener('velox:bookmarks', load);
     return () => window.removeEventListener('velox:bookmarks', load);
@@ -980,7 +988,7 @@ function MyFlames() {
   const [list, setList] = useState<any[] | null>(null);
   const pcs = useStore((s) => s.privateChannels);
   const me = useStore((s) => s.me);
-  useEffect(() => void api('/me/flames').then(setList).catch(() => setList([])), []);
+  useEffect(() => void api('/me/flames').then((l: any[]) => setList(l.filter((f) => !isConcealed(f.channel_id)))).catch(() => setList([])), []);
   const label = (cid: number) => {
     const pc = pcs.find((c) => c.id === cid);
     if (!pc) return 'Conversation';

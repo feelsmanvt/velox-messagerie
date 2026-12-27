@@ -1,6 +1,7 @@
 // Widget Android : l'interface transmet au téléphone les non-lus et les flammes du jour.
 // Rien n'est envoyé hors de l'appareil : l'application native les garde pour son widget d'écran d'accueil.
 import { api } from './api';
+import { withoutMasked } from './masked';
 import { S, useStore } from './store';
 
 type Bridge = { setWidgetData?: (json: string) => void };
@@ -17,7 +18,7 @@ async function push() {
     flamesAt = Date.now();
     flames = await api<any[]>('/me/flames').catch(() => flames);
   }
-  const dms = st.privateChannels.filter((c: any) => c.last_message_id && c.last_message_id > (c.last_read_id ?? 0)).length;
+  const dms = withoutMasked(st.privateChannels).filter((c: any) => c.last_message_id && c.last_message_id > (c.last_read_id ?? 0)).length;
   const mentions = Object.entries(st.pings).reduce((n, [, ids]) => n + (ids as number[]).length, 0);
   const servers = Object.values(st.servers).filter((sp) => sp.channels.some((c) => c.last_message_id && c.last_message_id > (sp.read_states[c.id] ?? 0))).length;
   const active = flames.filter((f) => f.status === 'active');

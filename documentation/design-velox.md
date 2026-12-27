@@ -7,7 +7,7 @@ Elle est publique : toute personne qui a le lien peut la voir. N'y mettre ni sec
 ## Comment l'utiliser
 
 1. Une nouvelle fonctionnalité s'ajoute sur cette planche, dans une nouvelle rangée. On ne crée pas d'autre planche.
-   La planche a huit pages (menu en haut à gauche) : Nouveautés, Mise à jour, État des services, Compte et messages, Serveurs, Vocal et modération, Paramètres, Téléphone. Rester sous une quinzaine d'écrans par page : au-delà, la vue d'ensemble affiche des hachures.
+   La planche a onze pages (menu en haut à gauche) : Nouveautés, Idées 1 à 3, Mise à jour, État des services, Compte et messages, Serveurs, Vocal et modération, Paramètres, Téléphone. Rester sous une quinzaine d'écrans par page : au-delà, la vue d'ensemble affiche des hachures.
 2. On dessine d'abord, on recueille les avis, puis on code.
 3. Un écran qui existe déjà se copie depuis la vraie application (structure et CSS réels, 1280 × 800 sur PC, 390 × 844 sur téléphone), avec un serveur de test et des personnes inventées. On ne le redessine pas à la main.
 4. Quand le code s'écarte du dessin, on met l'écran à jour.
@@ -137,6 +137,20 @@ Elle est publique : toute personne qui a le lien peut la voir. N'y mettre ni sec
 | 29. Sur téléphone (idées 2) | 13. Retoucher une image | `design/TelRetouche.dc.html` | codé |
 | 29. Sur téléphone (idées 2) | 14. Liste à cocher | `design/TelListe.dc.html` | codé |
 | 29. Sur téléphone (idées 2) | 15. Aller à une date | `design/TelDate.dc.html` | codé |
+| 30. Vérifier un contact et discussions masquées | 1. Vérifier un contact : comparer le code | `design/VerifCode.dc.html` | codé (`apps/web/src/components/Verify.tsx`) |
+| 30. Vérifier un contact et discussions masquées | 2. Vérifier un contact : le code a changé | `design/VerifChange.dc.html` | codé (`apps/web/src/components/Verify.tsx`) |
+| 30. Vérifier un contact et discussions masquées | 3. Discussions masquées : choisir le code | `design/MasquerCode.dc.html` | codé (`apps/web/src/components/Masked.tsx`) |
+| 30. Vérifier un contact et discussions masquées | 4. Discussions masquées : les retrouver | `design/MasquerRetrouver.dc.html` | codé (`apps/web/src/components/Shell.tsx`) |
+| 31. Alerte de nouvelle connexion | 5. Nouvelle connexion : le mail reçu | `design/AlerteMail.dc.html` | codé (`server/core/auth/guard.rs`) |
+| 31. Alerte de nouvelle connexion | 6. « Ce n’est pas moi » : confirmer | `design/AlerteConfirmer.dc.html` | codé (`apps/web/src/components/Security.tsx`) |
+| 31. Alerte de nouvelle connexion | 7. « Ce n’est pas moi » : compte protégé | `design/AlerteFaite.dc.html` | codé (`apps/web/src/components/Security.tsx`) |
+| 32. Mot de passe volé et compte en pause | 8. Mot de passe déjà volé | `design/MotDePasseVole.dc.html` | codé (`apps/web/src/components/Security.tsx`) |
+| 32. Mot de passe volé et compte en pause | 9. Compte en pause : ce que voit la personne | `design/ComptePause.dc.html` | codé (`apps/web/src/components/Security.tsx`) |
+| 33. Sur téléphone (idées 3) | 10. Verrouillage de l’application | `design/TelVerrou.dc.html` | codé (`apps/android/app/src/main/java/org/velox/app/LockView.kt`) |
+| 33. Sur téléphone (idées 3) | 11. Réglages du verrouillage | `design/TelVerrouReglages.dc.html` | codé (`apps/web/src/components/Security.tsx`) |
+| 33. Sur téléphone (idées 3) | 12. Écran protégé | `design/TelRecents.dc.html` | codé (`apps/android/app/src/main/java/org/velox/app/MainActivity.kt`) |
+| 33. Sur téléphone (idées 3) | 13. Vérifier un contact | `design/TelVerifier.dc.html` | codé (`apps/web/src/components/Verify.tsx`) |
+| 33. Sur téléphone (idées 3) | 14. Alerte de nouvelle connexion | `design/TelAlerte.dc.html` | codé (`apps/android/app/src/main/java/org/velox/app/Notifications.kt`) |
 
 Les rangées 4 à 11 montrent l'application telle qu'elle existe, pour recueillir des avis. Les noms et les chiffres sont inventés. Le panneau d'administration n'y figure pas : la planche est publique.
 

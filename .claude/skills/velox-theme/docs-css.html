@@ -129,6 +129,10 @@
     <tr><td><code>--vx-code-keyword</code> / <code>--vx-code-string</code> / <code>--vx-code-number</code> / <code>--vx-code-comment</code> / <code>--vx-code-function</code></td><td>Couleurs du code : mots-clés, textes, nombres, commentaires, fonctions</td><td>violet / vert / orange / <code>--muted</code> / bleu, mêlés à <code>--text</code></td></tr>
     <tr><td><code>--vx-math-bg</code></td><td>Formule seule sur sa ligne : fond</td><td><code>--bg2</code></td></tr>
     <tr><td><code>--vx-date-dot</code></td><td>« Aller à une date » : point sous les jours avec des messages</td><td><code>--accent</code></td></tr>
+    <tr><td><code>--vx-verify-bg</code> / <code>--vx-verify-ok</code> / <code>--vx-verify-changed</code></td><td>Contact vérifié : fond du code, couleur « vérifié », couleur « à vérifier de nouveau »</td><td><code>--bg3</code> / <code>--ok</code> / <code>--warn</code></td></tr>
+    <tr><td><code>--vx-held-bg</code></td><td>Encadré « Votre message n'est pas encore parti »</td><td><code>--bg2</code></td></tr>
+    <tr><td><code>--vx-masked-bg</code></td><td>Bandeau « Conversation masquée »</td><td><code>--bg2</code></td></tr>
+    <tr><td><code>--vx-pwned-bg</code></td><td>Encadré « Ce mot de passe a déjà été volé »</td><td><code>--bg2</code></td></tr>
     <tr><td><code>--vx-role-icon-size</code> / <code>--vx-role-icon-radius</code></td><td>Image d'un rôle : taille, arrondi</td><td><code>1.25em</code> / <code>3px</code></td></tr>
     <tr><td><code>--vx-offline-bg</code> / <code>--vx-offline-text</code></td><td>Bandeau « hors ligne » : fond, texte</td><td><code>--bg3</code> / <code>--text</code></td></tr>
     <tr><td><code>--vx-share-bg</code></td><td>Android : écran « Envoyer vers… »</td><td><code>--bg</code></td></tr>
@@ -285,6 +289,9 @@
     <tr><td><code>.code-card</code>, <code>.code-head</code>, <code>.code-copy</code></td><td>Bloc de code : cadre, barre du haut, bouton Copier. <code>.codeblock</code> reste le texte du code</td></tr>
     <tr><td><code>.math-block</code>, <code>.math-preview</code></td><td>Formule seule sur sa ligne, aperçu avant l'envoi</td></tr>
     <tr><td><code>.date-pop</code>, <code>.date-grid</code>, <code>.back-present</code></td><td>« Aller à une date » : calendrier, jours (<code>.has</code> = avec des messages, <code>.today</code>), bouton de retour</td></tr>
+    <tr><td><code>.vf</code>, <code>.vf-code</code>, <code>.vf-line</code>, <code>.trust-note</code>, <code>.held</code></td><td>Vérifier un contact : la fenêtre, les 60 chiffres, la ligne sous le nom (<code>.ok</code>, <code>.changed</code>), les lignes dans la conversation, le message retenu</td></tr>
+    <tr><td><code>.mask</code>, <code>.masked-bar</code>, <code>.code-input</code></td><td>Discussions masquées : la fenêtre, le bandeau, le champ du code</td></tr>
+    <tr><td><code>.sec-card</code>, <code>.sec-list</code>, <code>.pwned</code></td><td>Alerte de connexion et compte en pause : la page, ses détails ; mot de passe volé</td></tr>
     <tr><td><code>.role-icon</code></td><td>Icône d'un rôle (<code>.img</code> = une image)</td></tr>
     <tr><td><code>.bot-panel</code>, <code>.raid-card</code>, <code>.honor-card</code></td><td>Cartes des bots : toutes, alerte anti-raid, tableau d'honneur. Suivent <code>--vx-card-bg</code> et <code>--vx-card-radius</code></td></tr>
     <tr><td><code>.srv-welcome</code>, <code>.srv-welcome-answer</code>, <code>.srv-welcome-steps</code></td><td>Accueil guidé : la question, une réponse (<code>.on</code> = choisie), la progression</td></tr>

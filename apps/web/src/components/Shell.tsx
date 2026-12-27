@@ -1,3 +1,5 @@
+import { closeMasked, isConcealed, isMasked, maskedCode, openMasked, unmaskChannel, withoutMasked } from '../lib/masked';
+import { isTeam, takeOpenPassword } from './Security';
 import { takePendingCard } from '../lib/card';
 import { createPortal } from 'react-dom';
 import { Ic } from './Icon';
@@ -159,6 +161,8 @@ export default function Shell() {
   useEffect(() => {
     const code = takePendingCard();
     if (code) openModal('card', { code });
+    // Lien « Ce n'est pas moi » : le changement de mot de passe s'ouvre après la connexion.
+    else if (takeOpenPassword()) openModal('settings', { tab: 'account' });
   }, []);
 
   // Ouvre automatiquement le premier salon texte d'un serveur.
@@ -307,7 +311,7 @@ function ServerRail() {
   const servers = useStore((s) => s.servers);
   const pings = useStore((s) => s.pings);
   const pcs = useStore((s) => s.privateChannels);
-  const dmUnread = pcs.some((c) => c.last_message_id && c.last_message_id > (c.last_read_id ?? 0));
+  const dmUnread = withoutMasked(pcs).some((c) => c.last_message_id && c.last_message_id > (c.last_read_id ?? 0));
   const [menu, setMenu] = useState<{ x: number; y: number; items: MenuItem[] } | null>(null);
   useSettings();
   const ids = list.map((sv) => sv.id);
@@ -542,7 +546,14 @@ function HomeSidebar() {
   const route = useStore((s) => s.route);
   const me = useStore((s) => s.me);
   const presences = useStore((s) => s.presences);
-  const [filter, setFilter] = useState('');
+  const maskedOpen = useStore((s) => s.maskedOpen);
+  const [filter, setFilter] = useState(maskedCode);
+  const search = (v: string) => {
+    setFilter(v);
+    if (S().maskedOpen && v !== maskedCode()) closeMasked();
+    else if (/^\d{6}$/.test(v)) void openMasked(v);
+  };
+  useEffect(() => { if (!maskedOpen) setFilter((f) => (/^\d{6}$/.test(f) ? '' : f)); }, [maskedOpen]);
   const label = (c: any) => {
     if (c.kind === 'group') return c.name || c.members.filter((m: any) => m.id !== me?.id).map(displayName).join(', ') || 'Groupe vide';
     return displayName(c.members.find((m: any) => m.id !== me?.id) ?? c.members[0]);
@@ -551,7 +562,7 @@ function HomeSidebar() {
   const [dmMenu, setDmMenu] = useState<{ x: number; y: number; c: any } | null>(null);
   const hidden = st.hiddenDms ?? {};
   // Un MP fermé réapparaît dès qu'un nouveau message y arrive (ou s'il est ouvert).
-  const list = pcs.filter((c) => {
+  const list = maskedOpen ? pcs.filter((c) => isMasked(c.id)) : withoutMasked(pcs).filter((c) => {
     const h = hidden[c.id];
     const isActive = route.view === 'home' && route.channelId === c.id;
     if (h !== undefined && (c.last_message_id ?? 0) <= h && !isActive && !filter) return false;
@@ -565,7 +576,9 @@ function HomeSidebar() {
       { label: 'Voir le profil', onClick: () => other && openModal('profile', { userId: other.id }), hidden: !other },
       { label: isMuted ? 'Réactiver les notifications' : 'Couper les notifications', onClick: () => void setPref(channelKey(c.id), { ...getPref(channelKey(c.id)), level: isMuted ? undefined : 'none' }) },
       { label: 'Notifications…', onClick: () => openModal('notifPrefs', { kind: 'dm', id: c.id, name: label(c) }) },
-      { label: 'Fermer la conversation', onClick: () => {
+      { label: 'Vérifier ce contact', onClick: () => openModal('verify', { userId: other.id }), hidden: !other || !c.e2ee },
+      isMasked(c.id) ? { label: 'Ne plus masquer', onClick: () => void unmaskChannel(c.id) } : { label: 'Masquer la conversation…', onClick: () => openModal('mask', { channelId: c.id, name: label(c) }) },
+      { label: 'Fermer la conversation', hidden: isMasked(c.id), onClick: () => {
         void updateSettings({ hiddenDms: { ...hidden, [c.id]: c.last_message_id ?? 0 } });
         if (route.view === 'home' && route.channelId === c.id) navigate({ view: 'home' });
       } },
@@ -586,7 +599,7 @@ function HomeSidebar() {
     <div className="side-scroll">
       {dmMenu && <ContextMenu x={dmMenu.x} y={dmMenu.y} items={dmItems(dmMenu.c)} onClose={() => setDmMenu(null)} />}
       <div className="side-search">
-        <input type="search" name="dm-filter" autoComplete="off" placeholder="Rechercher une conversation" value={filter} onChange={(e) => setFilter(e.target.value)} />
+        <input type="search" name="dm-filter" autoComplete="off" placeholder="Rechercher une conversation" value={filter} onChange={(e) => search(e.target.value)} />
       </div>
       <button className={`side-link ${route.view === 'home' && !route.channelId ? 'active' : ''}`} onClick={() => navigate({ view: 'home' })}><Ic n="users" /> Amis</button>
       <button className="side-link" onClick={() => openModal('bookmarks')}><Ic n="bookmark" /> Messages enregistrés</button>
@@ -596,8 +609,9 @@ function HomeSidebar() {
       <button className="side-link" onClick={() => openModal('search')}><Ic n="search" /> Rechercher partout</button>
       <button className="side-link" onClick={() => openModal('shop')}><Ic n="shop" /> Boutique</button>
       <div className="side-title">
-        Messages privés
-        <button className="icon-btn" title="Nouveau groupe" onClick={() => openModal('newGroup')}><Ic n="plus" /></button>
+        {maskedOpen ? 'Discussions masquées' : 'Messages privés'}
+        {maskedOpen ? <button className="icon-btn" title="Cacher de nouveau" aria-label="Cacher de nouveau" onClick={closeMasked}><Ic n="lock" /></button>
+          : <button className="icon-btn" title="Nouveau groupe" onClick={() => openModal('newGroup')}><Ic n="plus" /></button>}
       </div>
       {list.map((c) => {
         const other = c.kind === 'dm' ? c.members.find((m: any) => m.id !== me?.id) : null;
@@ -609,8 +623,8 @@ function HomeSidebar() {
             {other ? <Avatar user={getUser(other.id) ?? other} size={32} presence /> : <span className="group-icon"><Ic n="users" /></span>}
             <span className="dm-name">
               {label(c)}
-              {c.kind === 'group' && <small>{c.members.length} membres</small>}
-              {other && presences[other.id] && presences[other.id] !== 'offline' && <small>{PRESENCE_LABEL[presences[other.id]]}</small>}
+              {maskedOpen ? <small>Masquée{(c.unread_count ?? 0) > 0 ? ` · ${c.unread_count} non lu${c.unread_count > 1 ? 's' : ''}` : ''}</small> : c.kind === 'group' && <small>{c.members.length} membres</small>}
+              {!maskedOpen && other && presences[other.id] && presences[other.id] !== 'offline' && <small>{PRESENCE_LABEL[presences[other.id]]}</small>}
             </span>
             {c.flame?.status === 'active' && <span className="flame-pill" title="Flamme active"><Ic n="flame" />{c.flame.count}</span>}
             {c.locked_until && new Date(c.locked_until) > new Date() && <span title="Conversation gelée"><Ic n="frozen" /></span>}
@@ -619,7 +633,8 @@ function HomeSidebar() {
           </button>
         );
       })}
-      {!list.length && <p className="hint pad">Aucune conversation. Ouvrez le profil d'un membre pour lui écrire.</p>}
+      {maskedOpen && <p className="hint pad">Elles se cachent de nouveau quand vous effacez le code ou quittez VELOX.</p>}
+      {!list.length && !maskedOpen && <p className="hint pad">Aucune conversation. Ouvrez le profil d'un membre pour lui écrire.</p>}
     </div>
   );
 }
@@ -896,6 +911,7 @@ function UserBar() {
           <button onClick={() => { setOpen(false); openModal('customStatus'); }}><Ic n="smile" /> Statut personnalisé…</button>
           <button onClick={() => { setOpen(false); openModal('activity'); }}><Ic n="game" /> Activité…</button>
           <button onClick={() => { setOpen(false); openModal('profile', { userId: me.id }); }}><Ic n="user" /> Mon profil</button>
+          {isTeam() && <button onClick={() => { setOpen(false); openModal('pauseAdmin'); }}><Ic n="shield" /> Comptes en pause (équipe)</button>}
           {settings().devMode && <button onClick={() => { setOpen(false); copy(String(me.id)); }}><Ic n="copy" /> Copier mon identifiant</button>}
           <button onClick={() => { setOpen(false); openExternal(HELP_URL); }}><Ic n="help" /> Centre d'aide</button>
           <div className="ctx-sep" />
@@ -918,6 +934,8 @@ function UserBar() {
 function IncomingCall() {
   const call = useStore((s) => s.incomingCall);
   if (!call) return null;
+  // Discussion masquée : on ne montre pas qui appelle, et il faut son code pour répondre.
+  const concealed = isConcealed(call.channel_id);
   const caller = getUser(call.from);
   const decline = () => {
     stopRinging();
@@ -926,15 +944,19 @@ function IncomingCall() {
   };
   const accept = async (video: boolean) => {
     stopRinging();
+    if (isConcealed(call.channel_id)) {
+      const code = await uiPrompt('Code des discussions masquées', '', { title: 'Répondre' });
+      if (!code || !(await openMasked(code))) { if (code) toast('Code incorrect', 'error'); return; }
+    }
     setS({ incomingCall: null });
     navigate({ view: 'home', channelId: call.channel_id });
     await joinVoice(call.channel_id, video);
   };
   return (
     <div className="incoming-call">
-      <Avatar user={caller} size={64} />
+      {concealed ? <span className="sec-icon"><Ic n="phone" /></span> : <Avatar user={caller} size={64} />}
       <div className="incoming-who">
-        <b>{displayName(caller) || call.username}</b>
+        <b>{concealed ? 'VELOX' : displayName(caller) || call.username}</b>
         <small>{call.video ? 'Appel vidéo entrant…' : 'Appel entrant…'}</small>
       </div>
       <div className="call-actions">

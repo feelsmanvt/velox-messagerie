@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import App from './App';
 import Authorize, { isAuthorizePage } from './components/Authorize';
 import { CardPage } from './components/CardView';
+import { isSecurityPage, SecurityPage } from './components/Security';
 import { cardPageCode } from './lib/card';
 import { installConsoleCapture } from './lib/devtools';
 import { applyDiscordPresence } from './lib/settings';
@@ -45,7 +46,7 @@ class AppCrash extends Component<{ children: ReactNode }, { error: Error | null 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <AppCrash>
-      {isAuthorizePage() ? <Authorize /> : cardPageCode() ? <CardPage /> : <App />}
+      {isAuthorizePage() ? <Authorize /> : isSecurityPage() ? <SecurityPage /> : cardPageCode() ? <CardPage /> : <App />}
     </AppCrash>
   </StrictMode>,
 );
