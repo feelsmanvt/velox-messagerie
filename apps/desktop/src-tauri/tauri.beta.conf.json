@@ -1,0 +1,33 @@
+{
+  "productName": "VELOX Beta",
+  "mainBinaryName": "velox-beta",
+  "identifier": "org.velox.desktop.beta",
+  "build": {
+    "beforeBuildCommand": "",
+    "frontendDist": "../../web/dist-beta"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "VELOX Beta",
+        "width": 1280,
+        "height": 800,
+        "minWidth": 940,
+        "minHeight": 560,
+        "center": true,
+        "backgroundColor": "#0f1014"
+      }
+    ],
+    "security": {
+      "csp": {
+        "connect-src": "'self' ipc: http://ipc.localhost https: wss: http://localhost:8093 ws://localhost:8093"
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "endpoints": []
+    }
+  }
+}

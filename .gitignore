@@ -25,6 +25,7 @@ infrastructure/backups/dumps/
 .gtmp/
 apps/web/dist/
 apps/web/dist-desktop/
+apps/web/dist-beta/
 *.tsbuildinfo
 node_modules/
 target/

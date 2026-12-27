@@ -9,6 +9,10 @@ publish = false
 name = "velox_desktop_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
+[features]
+# VELOX Beta : application à part, reliée à un serveur d'essai lancé sur ce PC (voir src/beta.rs).
+beta = []
+
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 

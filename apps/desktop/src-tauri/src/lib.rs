@@ -9,6 +9,8 @@
 //!   un message, un bot ou un webhook ne peut rien lancer sur le PC.
 
 mod activity;
+#[cfg(feature = "beta")]
+mod beta;
 mod discord;
 mod overlay;
 #[cfg(windows)]
@@ -121,6 +123,7 @@ fn auto_grant_permissions(w: &tauri::WebviewWindow) {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let mut context = tauri::generate_context!();
+    #[cfg(not(feature = "beta"))]
     update::install(&mut context);
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| show_main(app)))
@@ -140,11 +143,13 @@ pub fn run() {
             update::native_update
         ])
         .setup(|app| {
+            #[cfg(feature = "beta")]
+            beta::start(app.handle());
             let open = MenuItem::with_id(app, "open", "Ouvrir VELOX", true, None::<&str>)?;
             let quit = MenuItem::with_id(app, "quit", "Quitter", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&open, &quit])?;
             let mut tray = TrayIconBuilder::with_id("velox")
-                .tooltip("VELOX")
+                .tooltip(if cfg!(feature = "beta") { "VELOX Beta" } else { "VELOX" })
                 .menu(&menu)
                 .show_menu_on_left_click(false)
                 .on_menu_event(|app, e| match e.id.as_ref() {
@@ -187,6 +192,8 @@ pub fn run() {
         .run(|_app, event| {
             if let RunEvent::Exit = event {
                 discord::shutdown();
+                #[cfg(feature = "beta")]
+                beta::stop();
             }
         });
 }

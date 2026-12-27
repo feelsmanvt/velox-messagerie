@@ -268,6 +268,10 @@ fn activate(dir: &Path) -> Result<(), String> {
 
 #[tauri::command]
 pub async fn ui_update_check(built: i64) -> Result<bool, String> {
+    // VELOX Beta garde son interface : celle du site officiel ne correspond pas à son serveur.
+    if cfg!(feature = "beta") {
+        return Ok(false);
+    }
     let dir = DIR.get().ok_or("dossier de données introuvable")?;
     let _one = CHECKING.lock().await;
     stage(&site(), dir, built).await
@@ -290,6 +294,9 @@ pub fn ui_update_ok() {
 /// téléchargement classique (paquet .deb, signature absente, pas de connexion…).
 #[tauri::command]
 pub async fn native_update(app: tauri::AppHandle) -> Result<(), String> {
+    if cfg!(feature = "beta") {
+        return Err("VELOX Beta ne se met pas à jour toute seule".into());
+    }
     if cfg!(target_os = "linux") && std::env::var_os("APPIMAGE").is_none() {
         return Err("mise à jour automatique réservée à la version AppImage".into());
     }
