@@ -41,7 +41,7 @@ function catOf(action: string): Cat {
   if (action.startsWith('auto_role') || action.startsWith('role') || action === 'autorole_apply') return 'roles';
   if (action.startsWith('channel') || action.startsWith('category')) return 'salons';
   if (action.startsWith('message') || action === 'reaction_remove' || action === 'ticket_close') return 'messages';
-  if (/^(bot_|giveaway|webhook|hook_|feed_|role_menu)/.test(action)) return 'bots';
+  if (/^(bot_|automation_|economy_|giveaway|webhook|hook_|feed_|role_menu)/.test(action)) return 'bots';
   return 'serveur';
 }
 
@@ -203,6 +203,11 @@ export function AuditLog({ serverId }: { serverId: number }) {
         chips.push(<span key="k" className="au-chip">{d.kind === 'active' ? `${d.days} jours actifs` : `Membre depuis ${d.days} jours`}</span>);
         if (!d.enabled) chips.push(<span key="e" className="au-chip">En pause</span>);
         return { text: <>a réglé le rôle automatique {ctx.role(t)}</>, chips };
+      case 'automation_create': return { text: <>a créé l'automatisation <b>{d.name}</b></>, chips };
+      case 'automation_update': return { text: <>{d.enabled === true ? 'a activé' : d.enabled === false ? 'a coupé' : 'a modifié'} l'automatisation <b>{d.name}</b></>, chips };
+      case 'automation_delete': return { text: <>a supprimé l'automatisation <b>{d.name}</b></>, chips };
+      case 'economy_item': return { text: <>a mis le rôle {ctx.role(t)} en vente pour <b>{d.price}</b> pièces</>, chips };
+      case 'economy_buy': return { text: <>a acheté le rôle {ctx.role(t)} pour <b>{d.price}</b> pièces</>, chips };
       case 'auto_role_delete': return { text: <>a supprimé la règle du rôle automatique {ctx.role(t)}</>, chips };
       case 'follow_add': return { text: <>a suivi le salon <b>{d.name}</b> dans {ctx.chan(t)}</>, chips };
       case 'follow_remove': return { text: <>a mis fin au suivi avec <b>{d.name}</b> ({ctx.chan(t)})</>, chips };

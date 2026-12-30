@@ -68,7 +68,7 @@ async fn stats(State(st): State<AppState>, u: AuthUser) -> ApiResult<Json<Value>
             'dms_total', (SELECT count(*) FROM channels WHERE kind = 'dm'),
             'flames_active', (SELECT count(*) FROM flames WHERE status = 'active'),
             'flames_best', (SELECT coalesce(max(best), 0) FROM flames),
-            'reports_open', (SELECT count(*) FROM reports WHERE status IN ('open','reviewing')),
+            'reports_open', (SELECT count(*) FROM reports WHERE velox AND status IN ('open','reviewing')),
             'banned_users', (SELECT count(*) FROM users WHERE banned_until > now()),
             'twofa_users', (SELECT count(*) FROM users WHERE totp_enabled),
             'signups_30d', (SELECT coalesce(jsonb_agg(jsonb_build_object('day', d, 'count', c) ORDER BY d), '[]') FROM
@@ -340,7 +340,7 @@ async fn update_report(State(st): State<AppState>, u: AuthUser, Path(id): Path<i
     if !matches!(r.status.as_str(), "open" | "reviewing" | "resolved" | "rejected") {
         return Err(AppError::bad_request("Statut invalide"));
     }
-    sqlx::query("UPDATE reports SET status = $2, handled_by = $3 WHERE id = $1").bind(id).bind(&r.status).bind(u.id).execute(&st.db).await?;
+    sqlx::query("UPDATE reports SET status = $2, handled_by = $3 WHERE id = $1 AND velox").bind(id).bind(&r.status).bind(u.id).execute(&st.db).await?;
     Ok(Json(json!({ "ok": true })))
 }
 
