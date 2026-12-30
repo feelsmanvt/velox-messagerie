@@ -6,8 +6,9 @@ import { closeModal, displayName, loadMembers, S, toast, useStore } from '../lib
 import { Ic } from './Icon';
 import { useAssignable } from './MemberRoles';
 import { Modal, Spinner } from './ui';
+import { loc } from '../lib/i18n';
 
-const long = (d: Date) => d.toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).replace(' à ', ' à ');
+const long = (d: Date) => d.toLocaleString(loc(), { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).replace(' à ', ' à ');
 const left = (iso: string) => {
   const m = Math.max(1, Math.round((+new Date(iso) - Date.now()) / 60000));
   if (m < 60) return `dans ${m} min`;
@@ -49,7 +50,7 @@ export function MemberRolesModal({ serverId, userId }: { serverId: number; userI
         const end = have.find((h) => h.role_id === r.id)!.expires_at;
         return (
           <div key={r.id} className="vx-line">
-            <Dot color={r.color} /><span><b>{r.name}</b><small>{end ? `Se retire le ${long(new Date(end))}, ${left(end)}` : 'Sans limite'}</small></span>
+            <Dot color={r.color} /><span><b translate="no">{r.name}</b><small>{end ? `Se retire le ${long(new Date(end))}, ${left(end)}` : 'Sans limite'}</small></span>
             {end && <Ic n="hourglass" />}
             {canAssign(r) && <button className="icon-btn" title="Retirer ce rôle" aria-label={`Retirer le rôle ${r.name}`} disabled={busy} onClick={() => void run(() => api(`/servers/${serverId}/members/${userId}/roles/${r.id}`, { method: 'DELETE' }))}><Ic n="x" /></button>}
           </div>
@@ -127,8 +128,8 @@ function RuleEditor({ rule, roles, head, save, cancel, remove }: { rule: Rule; r
   const act = ACTIVE.some((a) => a[0] === d.days && a[1] === d.window_days) ? ACTIVE : [...ACTIVE, [d.days, d.window_days] as [number, number]];
   return (
     <div className="q-edit">
-      {head && <div className="row rule-head"><Dot color={role?.color} /><b className="grow">{role?.name}</b>{head}</div>}
-      <label>Rôle donné<select value={d.role_id} onChange={(e) => setD({ ...d, role_id: Number(e.target.value) })}>{roles.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
+      {head && <div className="row rule-head"><Dot color={role?.color} /><b translate="no" className="grow">{role?.name}</b>{head}</div>}
+      <label>Rôle donné<select value={d.role_id} onChange={(e) => setD({ ...d, role_id: Number(e.target.value) })}>{roles.map((r) => <option translate="no" key={r.id} value={r.id}>{r.name}</option>)}</select></label>
       <div className="vx-two">
         <label>Condition<select value={d.kind} onChange={(e) => setD(e.target.value === 'active' ? { ...d, kind: 'active', days: 10, window_days: 30 } : { ...d, kind: 'seniority', days: 30 })}><option value="seniority">Membre depuis</option><option value="active">Jours actifs</option></select></label>
         <label>Combien{d.kind === 'seniority'

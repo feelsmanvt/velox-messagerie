@@ -388,7 +388,7 @@ function ServerRail() {
         }}
       >
         {sv.icon_effect && sv.boost_level > 0 ? <ServerIcon sv={sv} size={44} /> : sv.icon_url ? <img src={mediaUrl(sv.icon_url)} alt="" /> : <span className="rail-initials">{sv.name.slice(0, 2).toUpperCase()}</span>}
-        <span className="rail-name">{sv.name}</span>
+        <span translate="no" className="rail-name">{sv.name}</span>
         {sv.is_official && <span className="official-tick" title="Serveur officiel"><Ic n="check" /></span>}
         {pinged > 0 ? <span className="ping-badge" title={`${pinged} mention(s)`}>@{pinged > 99 ? '99+' : pinged}</span> : unread && <span className="rail-dot" />}
       </button>
@@ -780,7 +780,7 @@ function ServerSidebar({ serverId }: { serverId: number }) {
               <div key={p.user_id} className="voice-user" onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); setUserMenu({ x: e.clientX, y: e.clientY, userId: p.user_id }); }}
                 onClick={(e) => { e.stopPropagation(); openModal('profile', { userId: p.user_id, serverId }); }}>
                 <Avatar user={getUser(p.user_id)} size={20} />
-                <span>{displayName(getUser(p.user_id))}</span>
+                <span translate="no">{displayName(getUser(p.user_id))}</span>
                 {p.state?.muted && <Ic n="micOff" />}
                 {p.state?.video && <Ic n="camera" />}
                 {p.state?.screen && <span className="live">EN DIRECT</span>}
@@ -847,7 +847,7 @@ function ServerSidebar({ serverId }: { serverId: number }) {
         return (
           <div key={cat.id} className="chan-category">
             <div {...hb} className={`side-title clickable ${hb.className}`} onClick={() => setCollapsed(isCollapsed ? collapsed.filter((x) => x !== cat.id) : [...collapsed, cat.id])}>
-              <span className="cat-name">{isCollapsed ? <Ic n="right" /> : <Ic n="down" />} {cat.name}</span>
+              <span className="cat-name" translate="no">{isCollapsed ? <Ic n="right" /> : <Ic n="down" />} {cat.name}</span>
               {canNote && (
                 <button className="icon-btn" title={canManage ? 'Créer un salon' : 'Créer une note'} onClick={(e) => { e.stopPropagation(); openModal('editChannel', { serverId, categoryId: cat.id, kind: canManage ? undefined : 'note' }); }}><Ic n="plus" /></button>
               )}
@@ -882,7 +882,7 @@ function VoiceStatus() {
     <div className="voice-status">
       <button className="voice-status-open" title="Revenir à l'appel" onClick={() => { goToCall(); document.dispatchEvent(new CustomEvent('velox:close-nav')); }}>
         <b className={`voice-conn ${v.conn}`}><ConnBadge withText={false} /> {v.conn === 'connected' ? 'Connecté en vocal' : v.conn === 'waiting' ? 'En vocal, en attente des autres' : v.conn === 'lost' ? 'Connexion perdue…' : v.stuck ? "L'appel ne se connecte pas" : 'Connexion…'}</b>
-        <small>{channelName}</small>
+        <small translate="no">{channelName}</small>
       </button>
       {activity && <button className="icon-btn" data-stop-activity title={`Arrêter l'activité : ${activityName(activity)}`} aria-label={`Arrêter l'activité : ${activityName(activity)}`} onClick={() => void askStop()}><Ic n="shapes" /><Ic n="x" /></button>}
       <button className="icon-btn danger" title="Raccrocher" onClick={() => void leaveVoice()}><Ic n="hangup" /></button>
@@ -940,8 +940,8 @@ function UserBar() {
       <button className="user-bar-me" onClick={() => setOpen(!open)}>
         <Avatar user={me} size={34} presence />
         <span className="ub-names">
-          <b>{displayName(me)}</b>
-          <small><StatusEmoji value={me.custom_status_emoji} /> {offline ? 'Hors ligne' : me.custom_status_text || PRESENCE_LABEL[me.status === 'invisible' ? 'invisible' : presence ?? 'online']}</small>
+          <b translate="no">{displayName(me)}</b>
+          <small><StatusEmoji value={me.custom_status_emoji} /> {offline ? 'Hors ligne' : (me.custom_status_text && <span translate="no">{me.custom_status_text}</span>) || PRESENCE_LABEL[me.status === 'invisible' ? 'invisible' : presence ?? 'online']}</small>
         </span>
       </button>
       <button className={`icon-btn ub-voice ${v.channelId ? 'in-call' : ''} ${v.muted ? 'danger' : ''}`} title={v.muted ? 'Réactiver le micro' : 'Couper le micro'} onClick={toggleMute} disabled={!v.channelId}>{v.muted ? <Ic n="micOff" /> : <Ic n="mic" />}</button>
@@ -955,7 +955,7 @@ function UserBar() {
         sheet(<>
         <div className="sheet-backdrop" onClick={() => setOpen(false)} />
         <div className="status-menu">
-          <div className="sheet-head mobile-only"><Avatar user={me} size={40} /><b>{displayName(me)}</b></div>
+          <div className="sheet-head mobile-only"><Avatar user={me} size={40} /><b translate="no">{displayName(me)}</b></div>
           {(['online', 'idle', 'dnd', 'invisible'] as const).map((s) => (
             <button key={s} onClick={() => void setStatus(s)}>
               <span className={`presence-dot static ${s}`} /> {PRESENCE_LABEL[s]}
@@ -1013,7 +1013,7 @@ function IncomingCall() {
     <div className="incoming-call">
       {concealed ? <span className="sec-icon"><Ic n="phone" /></span> : <Avatar user={caller} size={64} />}
       <div className="incoming-who">
-        <b>{concealed ? 'VELOX' : displayName(caller) || call.username}</b>
+        <b translate="no">{concealed ? 'VELOX' : displayName(caller) || call.username}</b>
         <small>{call.video ? 'Appel vidéo entrant…' : 'Appel entrant…'}</small>
       </div>
       <div className="call-actions">

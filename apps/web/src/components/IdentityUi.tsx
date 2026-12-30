@@ -1,6 +1,7 @@
 import { mediaUrl } from '../lib/api';
 import { Ic, type IconName } from './Icon';
 import { Avatar } from './ui';
+import { loc } from '../lib/i18n';
 
 // Éléments communs à VELOX Connect : page d'accord, sites connectés, espace développeur, panel.
 
@@ -58,7 +59,7 @@ export function ProfilePicker({ profiles, value, onChange }: { profiles: Profile
         <label className="vi-prof" key={p.id ?? 0}>
           <input type="radio" name="vi-profile" checked={value === p.id} onChange={() => onChange(p.id)} />
           <Avatar user={{ id: p.id ?? 0, username: p.name, display_name: p.name, avatar_url: p.avatar_url } as any} size={36} noFrame />
-          <span className="grow"><b>{p.name}</b><small className="hint">{p.label}</small></span>
+          <span className="grow"><b translate="no">{p.name}</b><small className="hint">{p.label}</small></span>
           <span className="vi-tick"><Ic n="check" /></span>
         </label>
       ))}
@@ -77,5 +78,5 @@ export function ScopeSwitch({ scope, checked, onChange, hint }: { scope: string;
   );
 }
 
-export const dateTime = (iso: string) => new Date(iso).toLocaleString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-export const dayOf = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+export const dateTime = (iso: string) => new Date(iso).toLocaleString(loc(), { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+export const dayOf = (iso: string) => new Date(iso).toLocaleDateString(loc(), { day: 'numeric', month: 'long', year: 'numeric' });

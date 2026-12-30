@@ -7,6 +7,7 @@ import { closeModal, displayName, getUser, openModal, S, toast, useStore } from 
 import { forgetVerified, markVerified, qrText, readVerifyQr, useTrust } from '../lib/verify';
 import { Ic } from './Icon';
 import { copy, fmtDate, Modal, Spinner, useNarrow } from './ui';
+import { loc, f } from '../lib/i18n';
 
 /** QR code dessiné ici : passer par le serveur lui permettrait de montrer un autre code. */
 function QrSvg({ text }: { text: string }) {
@@ -127,8 +128,8 @@ export function VerifyButton({ userId }: { userId: number }) {
 
 const when = (at: number) => {
   const d = new Date(at), now = new Date();
-  const h = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-  return d.toDateString() === now.toDateString() ? `aujourd'hui à ${h}` : `le ${d.toLocaleDateString('fr-FR')} à ${h}`;
+  const h = d.toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' });
+  return d.toDateString() === now.toDateString() ? `aujourd'hui à ${h}` : f('le {0} à {1}', d.toLocaleDateString(loc()), h);
 };
 /** Lignes « Vous avez vérifié… » placées à leur date dans la conversation. */
 export function useTrustNotes(userId: number | null): { at: number; text: string }[] {

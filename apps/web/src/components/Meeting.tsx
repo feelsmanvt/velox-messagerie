@@ -5,6 +5,7 @@ import { uiConfirm } from '../lib/dialog';
 import { cacheUsers, displayName, hasPerm, PERMS, toast, useStore } from '../lib/store';
 import { Ic } from './Icon';
 import { Avatar, fmtTime, Toggle } from './ui';
+import { loc } from '../lib/i18n';
 
 const fail = (e: any) => toast(e.message, 'error');
 const GROUPS = [['decision', 'Décisions', 'check'], ['todo', 'À faire', 'todo'], ['note', 'Notes', 'fileText']] as const;
@@ -42,7 +43,7 @@ function Panel({ m, mine, any }: { m: any; mine?: number; any: boolean }) {
   const add = async () => { if (text.trim()) await api(`/meetings/${m.id}/lines`, { body: { kind, content: text } }).then(() => setText(''), fail); };
   return (
     <aside className="meeting-panel" aria-label="Compte rendu">
-      <b>Réunion du {new Date(m.started_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}</b>
+      <b>Réunion du {new Date(m.started_at).toLocaleDateString(loc(), { day: 'numeric', month: 'long' })}</b>
       <small className="muted">Commencée {fmtTime(m.started_at).replace(/^[AH]/, (c) => c.toLowerCase())}{m.started_by && <> par {displayName(m.started_by)}</>}</small>
       <b>Présents ({m.present.length})</b>
       <div className="row wrap">{m.present.map((u: any) => <span key={u.id} title={displayName(u)}><Avatar user={u} size={26} noFrame /></span>)}</div>
@@ -69,7 +70,7 @@ export function MeetingSettings({ serverId, channelId }: { serverId: number; cha
   return (
     <div className="col">
       <Toggle checked={d.enabled} onChange={(on) => { if (!on) save({ enabled: false }); else if (notes.length) save({ enabled: true, note_id: notes[0].id }); else toast("Créez d'abord une note pour ranger les comptes rendus", 'error'); }} label="Comptes rendus de réunion" hint="Ajoute un bouton dans l'appel pour en commencer un." />
-      {d.enabled && <><label>Ranger les notes dans<select value={d.note_id ?? ''} onChange={(e) => save({ note_id: Number(e.target.value) })}>{!d.note_id && <option value="">Une note que vous ne voyez pas</option>}{notes.map((n: any) => <option key={n.id} value={n.id}>{n.name}</option>)}</select></label>
+      {d.enabled && <><label>Ranger les notes dans<select value={d.note_id ?? ''} onChange={(e) => save({ note_id: Number(e.target.value) })}>{!d.note_id && <option value="">Une note que vous ne voyez pas</option>}{notes.map((n: any) => <option translate="no" key={n.id} value={n.id}>{n.name}</option>)}</select></label>
         <label>Qui peut commencer<select value={d.team_only ? 1 : 0} onChange={(e) => save({ team_only: e.target.value === '1' })}><option value={0}>Les personnes qui peuvent écrire</option><option value={1}>L'équipe de modération</option></select></label>
         <small className="hint">Tout l'appel est prévenu par un bandeau. Aucun son n'est enregistré.</small></>}
     </div>

@@ -115,7 +115,7 @@ function Sheet({ shared, onClose }: { shared: Shared; onClose: () => void }) {
           return (
             <button key={d.id} className="share-row" role="checkbox" aria-checked={on} disabled={busy} onClick={() => setSel(on ? sel.filter((x) => x !== d.id) : sel.length >= 10 ? sel : [...sel, d.id])}>
               {d.avatar ? <Avatar user={d.avatar} size={42} /> : <span className="forward-icon"><Ic n={d.icon} /></span>}
-              <span><b>{d.label}</b><small className="muted">{d.sub}{d.e2ee ? ' chiffré' : ''}</small></span>
+              <span><b translate="no">{d.label}</b><small className="muted">{d.sub}{d.e2ee ? ' chiffré' : ''}</small></span>
               <i className={on ? 'on' : ''}>{on && <Ic n="check" />}</i>
             </button>
           );

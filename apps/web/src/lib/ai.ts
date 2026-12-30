@@ -3,6 +3,7 @@
 import { api } from './api';
 import { uiConfirm } from './dialog';
 import { settings, updateSettings } from './settings';
+import { loc } from './i18n';
 
 export const LANGS: [string, string][] = [
   ['fr', 'Français'], ['en', 'Anglais'], ['es', 'Espagnol'], ['de', 'Allemand'], ['it', 'Italien'], ['pt', 'Portugais'], ['ar', 'Arabe'], ['ja', 'Japonais'],
@@ -12,7 +13,7 @@ export const LANGS: [string, string][] = [
 export function langName(code?: string | null): string {
   if (!code) return 'langue inconnue';
   try {
-    return new Intl.DisplayNames(['fr'], { type: 'language' }).of(code) ?? code;
+    return new Intl.DisplayNames([loc()], { type: 'language' }).of(code) ?? code;
   } catch {
     return code;
   }

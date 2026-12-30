@@ -24,7 +24,7 @@ export function StoryBar() {
       </div>
       {groups.filter((g) => g.user.id !== me?.id).map((g) => (
         <button key={g.user.id} role="listitem" className={`story-ring ${g.fresh ? 'fresh' : ''}`} onClick={() => openModal('storyOpen', { userId: g.user.id })}
-          title={`Story de ${displayName(g.user)}${g.fresh ? ', nouvelle' : ''}`}><Avatar user={g.user} size={58} /><small>{displayName(g.user)}</small></button>
+          title={`Story de ${displayName(g.user)}${g.fresh ? ', nouvelle' : ''}`}><Avatar user={g.user} size={58} /><small translate="no">{displayName(g.user)}</small></button>
       ))}
     </div>
   );
@@ -100,7 +100,7 @@ export function StoryNew() {
           <fieldset className="story-who"><legend>Qui peut la voir ?</legend>
             <label className="vx-line"><input type="radio" name="who" checked={who === 'all'} onChange={() => setWho('all')} /><span><b>Tous mes amis</b>{friends != null && <small>{people(friends)}</small>}</span></label>
             <label className="vx-line"><input type="radio" name="who" checked={who === 'list'} disabled={!lists.length} onChange={() => setWho('list')} /><span><b>Une liste</b><small>{picked ? `${picked.name}, ${people(picked.members.length)}` : 'Aucune liste pour le moment'}</small></span></label>
-            {who === 'list' && <select aria-label="Liste" value={picked?.id} onChange={(e) => setList(Number(e.target.value))}>{lists.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select>}
+            {who === 'list' && <select aria-label="Liste" value={picked?.id} onChange={(e) => setList(Number(e.target.value))}>{lists.map((l) => <option translate="no" key={l.id} value={l.id}>{l.name}</option>)}</select>}
           </fieldset>
           <Toggle checked={replies} onChange={setReplies} label="Proposer de répondre" hint="Les réponses arrivent en message privé." />
           <small className="hint">Visible 24 heures, puis effacée du serveur. La story n'est pas chiffrée de bout en bout.</small>
@@ -183,11 +183,11 @@ export function StoryOpen({ userId }: { userId: number }) {
         <button className="story-tap next" aria-label="Story suivante" onPointerDown={() => setHold(true)} onPointerUp={() => setHold(false)} onPointerLeave={() => setHold(false)} onClick={() => go(1)} />
         <header>
           <div className="story-bars">{group.items.map((x, k) => <i key={x.id}><b style={{ width: `${k < i ? 100 : k > i ? 0 : Math.min(100, (t / SECONDS) * 100)}%` }} /></i>)}</div>
-          <div className="row"><Avatar user={group.user} size={38} /><span className="grow"><b>{displayName(group.user)}</b><small>{ago(item.created_at)}</small></span>
+          <div className="row"><Avatar user={group.user} size={38} /><span className="grow"><b translate="no">{displayName(group.user)}</b><small>{ago(item.created_at)}</small></span>
             <button className="icon-btn" title="Signaler" aria-label="Signaler" onClick={() => openModal('report', { targetType: 'user', targetId: group.user.id })}><Ic n="flag" /></button>
             <button className="icon-btn" title="Fermer" aria-label="Fermer" autoFocus onClick={closeModal}><Ic n="x" /></button></div>
         </header>
-        {item.text && <b className={`story-text ${item.photo ? 'over' : ''}`}>{item.text}</b>}
+        {item.text && <b translate="no" className={`story-text ${item.photo ? 'over' : ''}`}>{item.text}</b>}
         {item.replies && <form onSubmit={(e) => { e.preventDefault(); void send(); }}><input value={reply} maxLength={1000} placeholder={`Répondre à ${displayName(group.user)}`} aria-label={`Répondre à ${displayName(group.user)}`} onChange={(e) => setReply(e.target.value)} />
           <button className="icon-btn" title="Envoyer" aria-label="Envoyer" disabled={!reply.trim()}><Ic n="send" /></button></form>}
       </div>
@@ -211,9 +211,9 @@ export function StoryViews() {
   return (
     <Modal title="Ma story" footer={<><button className="danger foot-left" onClick={() => void remove()}>Supprimer la story</button><button className="primary" onClick={() => openModal('storyNew')}><Ic n="plus" /> Ajouter</button></>}>
       {items.length > 1 && <div className="vx-chips" role="group" aria-label="Mes stories">{items.map((x, k) => <button key={x.id} className={x.id === it.id ? 'on' : ''} aria-pressed={x.id === it.id} onClick={() => setN(k)}>{ago(x.created_at)}</button>)}</div>}
-      <div className={`story-frame small ${it.photo ? '' : `story-bg-${it.style}`}`}>{it.photo && (url ? <img src={url} alt="Ma story" /> : <Spinner />)}{it.text && <b>{it.text}</b>}</div>
+      <div className={`story-frame small ${it.photo ? '' : `story-bg-${it.style}`}`}>{it.photo && (url ? <img src={url} alt="Ma story" /> : <Spinner />)}{it.text && <b translate="no">{it.text}</b>}</div>
       <div className="row"><b className="grow">{it.views ? `Vue par ${it.views} personne${it.views > 1 ? 's' : ''}` : 'Pas encore vue'}</b><small className="muted">encore {left} h</small></div>
-      {views?.map((v) => <div key={v.user.id} className="vx-line"><Avatar user={v.user} size={36} /><span><b>{displayName(v.user)}</b><small>{ago(v.at)}</small></span></div>)}
+      {views?.map((v) => <div key={v.user.id} className="vx-line"><Avatar user={v.user} size={36} /><span><b translate="no">{displayName(v.user)}</b><small>{ago(v.at)}</small></span></div>)}
       <small className="hint">Partagée avec : {it.list || 'tous mes amis'}</small>
     </Modal>
   );

@@ -25,7 +25,7 @@ function Thread({ list, mine, empty }: { list: Msg[]; mine: (m: Msg) => boolean;
       {list.map((m) => (
         <div key={m.id} className={`pause-msg ${mine(m) ? 'own' : ''}`}>
           <small>{mine(m) ? 'Vous' : m.team ? `${typeof m.author === 'string' ? m.author : displayName(m.author)}, équipe VELOX` : displayName(m.author)} · {fmtTime(m.at)}</small>
-          <p>{m.content}</p>
+          <p translate="no">{m.content}</p>
         </div>
       ))}
       <div ref={end} />

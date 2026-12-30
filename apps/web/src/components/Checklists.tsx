@@ -60,7 +60,7 @@ export function Checklist({ m, secret, serverId }: { m: Message; secret?: Secret
   };
   return (
     <div className="checklist">
-      <div className="cl-head"><Ic n="checklist" /><b>{m.encrypted ? secret?.title ?? '…' : c.title}</b><small>{done} sur {items.length}</small></div>
+      <div className="cl-head"><Ic n="checklist" /><b translate="no">{m.encrypted ? secret?.title ?? '…' : c.title}</b><small>{done} sur {items.length}</small></div>
       <div className="cl-bar" role="progressbar" aria-valuemin={0} aria-valuemax={items.length} aria-valuenow={done}><i style={{ width: `${items.length ? (done / items.length) * 100 : 0}%` }} /></div>
       {items.map((i) => {
         const on = !!i.checked_at;

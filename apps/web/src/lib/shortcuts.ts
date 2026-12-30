@@ -6,6 +6,7 @@ import { closeModal, navigate, openModal, S, toast } from './store';
 import { isDesktopApp, settings, updateSettings } from './settings';
 import { setOverlay, useOverlay } from './overlay';
 import { toggleDeafen, toggleMute, useVoice } from './voice';
+import { t } from './i18n';
 
 type Def = { id: string; label: string; keys: string; global?: boolean; run: () => void };
 
@@ -105,6 +106,6 @@ function syncHotkeys() {
     if (!list.length) return;
     const fresh = taken.filter((t) => !useShortcuts.getState().taken.includes(t));
     useShortcuts.setState({ taken });
-    if (fresh.length) toast(`Raccourci déjà pris par un autre programme : ${fresh.map((t) => SHORTCUTS.find((s) => s.id === t)?.label).join(', ')}`, 'error');
+    if (fresh.length) toast(`Raccourci déjà pris par un autre programme : ${fresh.map((id) => t(SHORTCUTS.find((s) => s.id === id)?.label ?? '')).join(', ')}`, 'error');
   }, () => { /* application plus ancienne */ });
 }

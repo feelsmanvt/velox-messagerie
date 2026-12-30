@@ -1,6 +1,7 @@
 // Cadre commun des fenêtres de réglages. Sur ordinateur : liste rangée par sujet, à gauche.
 // Sur téléphone : la liste occupe l'écran, une rubrique s'ouvre à la place, « Retour » y revient.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { t as tr } from '../lib/i18n';
 import { closeModal } from '../lib/store';
 import { Ic, type IconName } from './Icon';
 import { Modal, useNarrow } from './ui';
@@ -48,7 +49,7 @@ export function SettingsShell<K extends string>({ title, groups, tab, setTab, di
 
   const t = plain(q.trim());
   const list = groups
-    .map(([name, items]) => [name, items.filter((i) => !t || plain(`${i.label} ${name} ${i.words ?? ''}`).includes(t))] as const)
+    .map(([name, items]) => [name, items.filter((i) => !t || plain(`${i.label} ${name} ${i.words ?? ''} ${tr(i.label)} ${tr(name)}`).includes(t))] as const)
     .filter(([, items]) => items.length);
   const label = groups.flatMap(([, items]) => items).find((i) => i.key === tab)?.label;
 

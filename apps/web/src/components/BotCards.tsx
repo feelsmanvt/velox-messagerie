@@ -10,6 +10,7 @@ import { Ic } from './Icon';
 import { EmojiPicker } from './Pickers';
 import { SpoilerImage } from './Spoiler';
 import { Avatar, Modal, Toggle } from './ui';
+import { loc } from '../lib/i18n';
 
 type BotState = { enabled: boolean; config: any };
 type CardProps = { state: BotState; channels: any[]; roles: any[]; onSave: (s: BotState) => Promise<void> | void };
@@ -65,14 +66,14 @@ export function RaidSettings({ serverId, state, channels, roles, onSave }: CardP
           <label>Salon de l'alerte
             <select value={c.channel_id ?? ''} onChange={(e) => void set({ channel_id: e.target.value ? Number(e.target.value) : null })}>
               <option value="">Choisir un salon…</option>
-              {channels.map((x: any) => <option key={x.id} value={x.id}>#{x.name}</option>)}
+              {channels.map((x: any) => <option translate="no" key={x.id} value={x.id}>#{x.name}</option>)}
             </select>
           </label>
           {!c.channel_id && <small className="muted">Choisissez un salon réservé à l'équipe : sans salon, aucune alerte n'est envoyée.</small>}
           <label>Rôle à prévenir
             <select value={c.role_id ?? ''} onChange={(e) => void set({ role_id: e.target.value ? Number(e.target.value) : null })}>
               <option value="">Aucun</option>
-              {roles.map((r: any) => <option key={r.id} value={r.id}>{r.name}</option>)}
+              {roles.map((r: any) => <option translate="no" key={r.id} value={r.id}>{r.name}</option>)}
             </select>
           </label>
           <label>Durée proposée pour l'arrêt des arrivées
@@ -110,20 +111,20 @@ export function HonorSettings({ state, channels, onSave }: CardProps) {
           <label>Salon des meilleurs moments
             <select value={c.channel_id ?? ''} onChange={(e) => void set({ channel_id: e.target.value ? Number(e.target.value) : null })}>
               <option value="">Choisir un salon…</option>
-              {channels.map((x: any) => <option key={x.id} value={x.id}>#{x.name}</option>)}
+              {channels.map((x: any) => <option translate="no" key={x.id} value={x.id}>#{x.name}</option>)}
             </select>
           </label>
           <label>Salons ignorés
             <select value="" onChange={(e) => e.target.value && void set({ ignored: [...ignored, Number(e.target.value)] })}>
               <option value="">{ignored.length ? 'Ajouter un salon…' : 'Aucun'}</option>
-              {channels.filter((x: any) => !ignored.includes(x.id)).map((x: any) => <option key={x.id} value={x.id}>#{x.name}</option>)}
+              {channels.filter((x: any) => !ignored.includes(x.id)).map((x: any) => <option translate="no" key={x.id} value={x.id}>#{x.name}</option>)}
             </select>
           </label>
           {ignored.length > 0 && (
             <div className="role-chips">
               {ignored.map((id) => {
                 const ch = channels.find((x: any) => x.id === id);
-                return ch && <span key={id} className="role-chip">#{ch.name}<button className="icon-btn" title="Ne plus ignorer" onClick={() => void set({ ignored: ignored.filter((x) => x !== id) })}><Ic n="x" /></button></span>;
+                return ch && <span key={id} className="role-chip"><span translate="no">#{ch.name}</span><button className="icon-btn" title="Ne plus ignorer" onClick={() => void set({ ignored: ignored.filter((x) => x !== id) })}><Ic n="x" /></button></span>;
               })}
             </div>
           )}
@@ -148,7 +149,7 @@ export function CountersCard({ serverId, state, onSave }: { serverId: number; st
       {state.enabled && (
         <div className="bot-body">
           {list.map((c: any) => (
-            <div key={c.id} className="counter-line"><span>{c.name}</span><button className="small" onClick={() => openModal('counter', { serverId, channel: c })}>Modifier</button></div>
+            <div key={c.id} className="counter-line"><span translate="no">{c.name}</span><button className="small" onClick={() => openModal('counter', { serverId, channel: c })}>Modifier</button></div>
           ))}
           <div><button onClick={() => openModal('counter', { serverId })}><Ic n="plus" /> Ajouter un compteur</button></div>
           <small className="muted">Si vous coupez le bot, les compteurs disparaissent de la liste et reviennent quand vous le rallumez.</small>
@@ -175,7 +176,7 @@ export function CountingCard({ serverId, state, channels, onSave }: { serverId: 
           <label>Salon du comptage
             <select value={c.channel_id ?? ''} onChange={(e) => { setNow({ ...now, count: 0 }); void set({ channel_id: e.target.value ? Number(e.target.value) : null }); }}>
               <option value="">Choisir un salon…</option>
-              {channels.filter((x: any) => x.kind === 'text' && !x.gallery).map((x: any) => <option key={x.id} value={x.id}>#{x.name}</option>)}
+              {channels.filter((x: any) => x.kind === 'text' && !x.gallery).map((x: any) => <option translate="no" key={x.id} value={x.id}>#{x.name}</option>)}
             </select>
           </label>
           <label>Si quelqu'un se trompe
@@ -230,7 +231,7 @@ function age(iso: string) {
 }
 
 const Account = ({ u }: { u: any }) => (
-  <span className="raid-account"><Avatar user={u} size={28} noFrame /><span><b>{displayName(u)}</b><small>Compte créé {age(u.created_at)}{!u.member && ' · parti'}</small></span></span>
+  <span className="raid-account"><Avatar user={u} size={28} noFrame /><span><b translate="no">{displayName(u)}</b><small>Compte créé {age(u.created_at)}{!u.member && ' · parti'}</small></span></span>
 );
 
 async function answerRaid(id: number, action: string, done: (a: any) => void) {
@@ -290,7 +291,7 @@ export function RaidStopCard({ id }: { id: number }) {
   if (a === null) return <div className="bot-panel muted">Cette alerte n'est plus disponible.</div>;
   const paused = until > Date.now();
   const end = new Date(until);
-  const when = end.toLocaleString('fr-FR', end.toDateString() === new Date().toDateString() ? { hour: '2-digit', minute: '2-digit' } : { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+  const when = end.toLocaleString(loc(), end.toDateString() === new Date().toDateString() ? { hour: '2-digit', minute: '2-digit' } : { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
   return (
     <div className="bot-panel raid-card" data-status={paused ? 'paused' : 'open'}>
       <h4><Ic n="door" /> {paused ? `Arrivées arrêtées${a.actor ? ` par ${displayName(a.actor)}` : ''}` : 'Arrivées rouvertes'}</h4>
@@ -366,8 +367,8 @@ export function HonorCard({ id }: { id: number }) {
   const text = (c.content ?? '').replace(/^\[\[fwd:\d+:\d+\]\]\n?/, '');
   return (
     <div className="bot-panel honor-card">
-      <div className="honor-head"><b><Emoji e={c.emoji} /> {c.count}</b><span className="muted">#{c.channel_name}</span></div>
-      <div className="row"><Avatar user={c.author} size={32} /><b>{displayName(c.author)}</b></div>
+      <div className="honor-head"><b><Emoji e={c.emoji} /> {c.count}</b><span translate="no" className="muted">#{c.channel_name}</span></div>
+      <div className="row"><Avatar user={c.author} size={32} /><b translate="no">{displayName(c.author)}</b></div>
       {text && <div className="msg-content" dangerouslySetInnerHTML={{ __html: renderMarkdown(text) }} />}
       {img && <SpoilerImage hidden={!!img.spoiler}><img className="honor-img" src={mediaUrl(img.url)} alt={img.name ?? ''} loading="lazy" onClick={() => openModal('image', { url: mediaUrl(img.url), name: img.name ?? 'image' })} /></SpoilerImage>}
       {others > 0 && <small className="muted">{img ? 'et ' : ''}{plural(others, 'autre fichier', 'autres fichiers')}</small>}

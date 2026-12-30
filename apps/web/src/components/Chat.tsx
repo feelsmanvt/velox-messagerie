@@ -37,6 +37,7 @@ import { MaskedBar } from './Masked';
 import { Avatar, Empty, fmtDuration, useNarrow, useOutsideClose } from './ui';
 import { VoicePlayer } from './VoicePlayer';
 import { GalleryPicker, hasGallery } from './GalleryPicker';
+import { loc } from '../lib/i18n';
 
 export default function ChatView({ channelId, side }: { channelId: number; /** Discussion affichée à droite du salon. */ side?: boolean }) {
   const route = useStore((s) => s.route);
@@ -110,7 +111,7 @@ export default function ChatView({ channelId, side }: { channelId: number; /** D
           <b onClick={() => other && openModal('profile', { userId: other.id })}>{title}</b>
           {isThread && <ThreadOrigin id={channelId} />}
           {!isThread && serverChannel?.kind === 'announcement' && <FollowButton serverId={serverId!} channel={serverChannel} />}
-          {serverChannel?.topic && <small>{serverChannel.topic}</small>}
+          {serverChannel?.topic && <small translate="no">{serverChannel.topic}</small>}
           {pc && !pc.e2ee && <small className="e2ee-line">Conversation avec un bot : non chiffrée</small>}
         </div>
         {isThread ? (
@@ -166,7 +167,7 @@ export default function ChatView({ channelId, side }: { channelId: number; /** D
 
       {locked ? (
         <div className="locked-bar">
-          <Ic n="frozen" /> Conversation gelée suite à la perte d'une flamme — déblocage {lockedUntil ? new Date(lockedUntil).toLocaleString('fr-FR') : 'bientôt'}.
+          <Ic n="frozen" /> Conversation gelée suite à la perte d'une flamme — déblocage {lockedUntil ? new Date(lockedUntil).toLocaleString(loc()) : 'bientôt'}.
           {me?.is_owner && <b> Immunité Owner : vous pouvez écrire.</b>}
         </div>
       ) : null}
@@ -380,7 +381,7 @@ function MessageList({ channelId, serverId, isPrivate, contact, onReply, onEdit 
         return (
           <div key={m.nonce ?? m.id}>
             {notes.length > 0 && prev && notesBetween(+new Date(prev.created_at), +new Date(m.created_at))}
-            {newDay && <div className="day-sep"><span>{new Date(m.created_at).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span></div>}
+            {newDay && <div className="day-sep"><span>{new Date(m.created_at).toLocaleDateString(loc(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span></div>}
             <MessageItem m={m} grouped={grouped && !newDay} onReply={onReply} onEdit={onEdit} serverId={serverId} readBy={readBy[m.id]} />
           </div>
         );
@@ -786,7 +787,7 @@ function Composer({ channelId, serverId, replyTo, clearReply, editing, clearEdit
               body: { user_id: who.id, down: nm === 'derank', seconds: d ?? 0, reason: args.slice(d ? 2 : 1).join(' '), channel_id: channelId },
             });
             setText('');
-            toast(`${who.name} : ${r.from?.name ?? 'aucun grade'} → ${r.to?.name ?? 'aucun grade'}${r.expires_at ? ` jusqu'au ${new Date(r.expires_at).toLocaleString()}` : ''}`);
+            toast(`${who.name} : ${r.from?.name ?? 'aucun grade'} → ${r.to?.name ?? 'aucun grade'}${r.expires_at ? ` jusqu'au ${new Date(r.expires_at).toLocaleString(loc())}` : ''}`);
             return;
           }
           let seconds = 0;
@@ -1075,7 +1076,7 @@ function Composer({ channelId, serverId, replyTo, clearReply, editing, clearEdit
       )}
       {(replyTo || editing) && (
         <div className="reply-bar">
-          {editing ? 'Modification du message' : <><Ic n="reply" /> Réponse à <b>{displayName(replyTo!.author)}</b></>}
+          {editing ? 'Modification du message' : <><Ic n="reply" /> Réponse à <b translate="no">{displayName(replyTo!.author)}</b></>}
           <button className="icon-btn" onClick={() => { clearReply(); clearEdit(); setText(''); }}><Ic n="x" /></button>
         </div>
       )}
@@ -1084,7 +1085,7 @@ function Composer({ channelId, serverId, replyTo, clearReply, editing, clearEdit
           {files.map((f, i) => (
             <div key={i} className={`file-preview ${/^(image|video)\//.test(f.mime) ? 'media' : ''} ${f.spoiler && !f.viewOnce ? 'spoiled' : ''}`}>
               {f.mime.startsWith('image/') ? <div className="file-preview-img"><BlobImg blob={f.blob} /></div> : <span><Ic n={f.mime.startsWith('video/') ? 'video' : 'file'} /></span>}
-              <small>{f.name}</small>
+              <small translate="no">{f.name}</small>
               <button className="icon-btn" title="Retirer" aria-label={`Retirer ${f.name}`} onClick={() => setFiles(files.filter((_, j) => j !== i))}><Ic n="x" /></button>
               {canViewOnce && f.mime.startsWith('image/') && (
                 <button className={`spoiler-toggle ${f.viewOnce ? 'on' : ''}`} aria-pressed={!!f.viewOnce} onClick={() => setFiles(files.map((x, j) => (j === i ? { ...x, viewOnce: !x.viewOnce } : x)))}>

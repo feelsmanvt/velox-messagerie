@@ -66,7 +66,7 @@ export function MemberRoles({ serverId, userId, compact }: { serverId: number; u
             {manage && <span className="mr-box">{on && <Ic n="check" />}</span>}
             <span className="mr-dot" style={{ background: r.color || 'var(--muted)' }} />
             <RoleIcon role={r} />
-            <span className="mr-name">{r.name}</span>
+            <span translate="no" className="mr-name">{r.name}</span>
           </button>
         );
       })}
@@ -103,7 +103,7 @@ export function MemberRoleChips({ serverId, userId }: { serverId: number; userId
           <span key={r.id} className="role-chip" onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); setMenu({ x: e.clientX, y: e.clientY, role: r }); }}>
             <span className="mr-dot" style={{ background: r.color || 'var(--muted)' }} />
             <RoleIcon role={r} />
-            {r.name}
+            <span translate="no">{r.name}</span>
           </span>
         ))}
         {!mine.length && <span className="hint">Aucun rôle</span>}
@@ -179,7 +179,7 @@ export function MemberMenu({ serverId, userId, x, y, onClose }: { serverId: numb
         <div className="mm-title">Applications</div>
         {appCmds.map((c) => (
           <button key={`${c.bot_id}:${c.name}`} onClick={() => { onClose(); const ch = (S().route as any).channelId; if (ch) void runAppCommand(ch, c, userId); else toast('Ouvrez un salon du serveur', 'error'); }}>
-            <Ic n="bot" /> {c.name} <small style={{ opacity: 0.6 }}>· {c.bot?.username}</small>
+            <Ic n="bot" /> {c.name} <small translate="no" style={{ opacity: 0.6 }}>· {c.bot?.username}</small>
           </button>
         ))}
       </>}

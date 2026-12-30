@@ -368,7 +368,7 @@ export default function NotesView({ serverId, channelId }: { serverId: number; c
 function NoteTitle({ note, onSave }: { note: Note; onSave: (b: Record<string, unknown>) => Promise<void> }) {
   const [v, setV] = useState(note.name);
   useEffect(() => setV(note.name), [note.name]);
-  if (!note.rights.edit) return <h1 className="note-title">{note.name}</h1>;
+  if (!note.rights.edit) return <h1 translate="no" className="note-title">{note.name}</h1>;
   const commit = () => {
     const t = v.trim();
     if (!t) return setV(note.name);
@@ -390,7 +390,7 @@ function NoteTitle({ note, onSave }: { note: Note; onSave: (b: Record<string, un
 function Description({ note, onSave }: { note: Note; onSave: (d: string) => void }) {
   const [v, setV] = useState(note.description);
   useEffect(() => setV(note.description), [note.description]);
-  if (!note.rights.edit) return note.description ? <p className="note-desc">{note.description}</p> : null;
+  if (!note.rights.edit) return note.description ? <p translate="no" className="note-desc">{note.description}</p> : null;
   return (
     <input
       className="note-desc"
@@ -680,7 +680,7 @@ function Explorer({ serverId, current, all, tag, setTag, canCreate, onNew, onImp
         </select>
         <select value={author} onChange={(e) => setAuthor(e.target.value)} aria-label="Auteur">
           <option value="">Tous les auteurs</option>
-          {authors.map((a) => <option key={a} value={a}>{displayName(getUser(a))}</option>)}
+          {authors.map((a) => <option translate="no" key={a} value={a}>{displayName(getUser(a))}</option>)}
         </select>
         <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Tri">
           <option value="updated">Dernière modification</option>
@@ -805,7 +805,7 @@ function Info({ note, draft, all, serverId, catName, onMeta }: { note: Note; dra
   return (
     <div className="note-info">
       <dl>
-        <dt>Titre</dt><dd>{note.name}</dd>
+        <dt>Titre</dt><dd translate="no">{note.name}</dd>
         <dt>Auteur</dt><dd>{note.author_id ? displayName(getUser(note.author_id)) : '—'}</dd>
         <dt>Créée le</dt><dd>{fmtDate(note.created_at)}</dd>
         <dt>Modifiée le</dt><dd>{fmtDate(note.updated_at)}{note.updated_by ? ` par ${displayName(getUser(note.updated_by))}` : ''}</dd>
@@ -818,7 +818,7 @@ function Info({ note, draft, all, serverId, catName, onMeta }: { note: Note; dra
           {canMove ? (
             <select value={note.category_id ?? 0} onChange={(e) => void onMeta({ category_id: Number(e.target.value) })} aria-label="Dossier">
               <option value={0}>Sans dossier</option>
-              {sp?.categories.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              {sp?.categories.map((c: any) => <option translate="no" key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           ) : catName(note.category_id)}
         </dd>
@@ -881,7 +881,7 @@ function Comments({ note, meId }: { note: Note; meId: number }) {
     <div key={c.id} className="note-comment" style={{ marginLeft: Math.min(depth, 3) * 16 }}>
       <div className="note-comment-head">
         <Avatar user={getUser(c.author_id ?? 0)} size={22} />
-        <b>{displayName(getUser(c.author_id ?? 0))}</b>
+        <b translate="no">{displayName(getUser(c.author_id ?? 0))}</b>
         <small title={fmtDate(c.created_at)}>{fmtTime(c.created_at)}{c.edited_at ? ' (modifié)' : ''}</small>
       </div>
       {editing === c.id ? (

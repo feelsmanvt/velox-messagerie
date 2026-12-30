@@ -4,7 +4,7 @@ import { uiConfirm } from '../lib/dialog';
 // carte d'ouverture de ticket, classement des niveaux et création de giveaway.
 import { useEffect, useState } from 'react';
 import { api, mediaUrl } from '../lib/api';
-import { currentLang } from '../lib/i18n';
+import { currentLang, loc } from '../lib/i18n';
 import { cacheUsers, closeModal, displayName, getUser, hasPerm, navigate, openModal, PERMS, S, toast, useStore } from '../lib/store';
 import { Ic } from './Icon';
 import { EmojiPicker } from './Pickers';
@@ -74,7 +74,7 @@ export function BotsTab({ serverId }: { serverId: number }) {
             <label>Salon des annonces
               <select value={xp.config.channel_id ?? ''} onChange={(e) => void save('xp', { ...xp, config: { ...xp.config, channel_id: e.target.value ? Number(e.target.value) : undefined } })}>
                 <option value="">Le salon où le membre a écrit</option>
-                {textChannels.map((c: any) => <option key={c.id} value={c.id}>#{c.name}</option>)}
+                {textChannels.map((c: any) => <option translate="no" key={c.id} value={c.id}>#{c.name}</option>)}
               </select>
             </label>
             <label>Délai entre deux gains d'XP
@@ -89,7 +89,7 @@ export function BotsTab({ serverId }: { serverId: number }) {
                 <input type="number" min={1} max={500} value={r.level} style={{ width: 80 }}
                   onChange={(e) => void save('xp', { ...xp, config: { ...xp.config, rewards: rewards.map((x, j) => (j === i ? { ...x, level: Number(e.target.value) } : x)) } })} />
                 <select value={r.role_id} onChange={(e) => void save('xp', { ...xp, config: { ...xp.config, rewards: rewards.map((x, j) => (j === i ? { ...x, role_id: Number(e.target.value) } : x)) } })}>
-                  {roles.map((ro: any) => <option key={ro.id} value={ro.id}>{ro.name}</option>)}
+                  {roles.map((ro: any) => <option translate="no" key={ro.id} value={ro.id}>{ro.name}</option>)}
                 </select>
                 <button className="icon-btn" onClick={() => void save('xp', { ...xp, config: { ...xp.config, rewards: rewards.filter((_, j) => j !== i) } })}><Ic n="x" /></button>
               </div>
@@ -112,7 +112,7 @@ export function BotsTab({ serverId }: { serverId: number }) {
                 return (
                   <span key={rid} className="role-chip">
                     <span className="role-dot" style={{ background: ro?.color || 'var(--muted)' }} />
-                    {ro?.name ?? 'Rôle supprimé'}
+                    {ro ? <span translate="no">{ro.name}</span> : 'Rôle supprimé'}
                     <button className="icon-btn" title="Retirer" onClick={() => void save('tickets', { ...tk, config: { ...tk.config, staff_roles: tkRoles.filter((x) => x !== rid) } })}><Ic n="x" /></button>
                   </span>
                 );
@@ -120,7 +120,7 @@ export function BotsTab({ serverId }: { serverId: number }) {
               {roles.some((ro: any) => !tkRoles.includes(ro.id)) && tkRoles.length < 10 && (
                 <select value="" onChange={(e) => e.target.value && void save('tickets', { ...tk, config: { ...tk.config, staff_roles: [...tkRoles, Number(e.target.value)] } })}>
                   <option value="">Ajouter un rôle…</option>
-                  {roles.filter((ro: any) => !tkRoles.includes(ro.id)).map((ro: any) => <option key={ro.id} value={ro.id}>{ro.name}</option>)}
+                  {roles.filter((ro: any) => !tkRoles.includes(ro.id)).map((ro: any) => <option translate="no" key={ro.id} value={ro.id}>{ro.name}</option>)}
                 </select>
               )}
             </div>
@@ -128,13 +128,13 @@ export function BotsTab({ serverId }: { serverId: number }) {
             <label>Catégorie des tickets
               <select value={tk.config.category_id ?? ''} onChange={(e) => void save('tickets', { ...tk, config: { ...tk.config, category_id: e.target.value ? Number(e.target.value) : undefined } })}>
                 <option value="">Sans catégorie</option>
-                {(sp.categories ?? []).map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                {(sp.categories ?? []).map((c: any) => <option translate="no" key={c.id} value={c.id}>{c.name}</option>)}
               </select>
             </label>
             <label>Salon des transcripts
               <select value={tk.config.transcript_channel_id ?? ''} onChange={(e) => void save('tickets', { ...tk, config: { ...tk.config, transcript_channel_id: e.target.value ? Number(e.target.value) : undefined } })}>
                 <option value="">Aucun (pas de transcript publié)</option>
-                {textChannels.map((c: any) => <option key={c.id} value={c.id}>#{c.name}</option>)}
+                {textChannels.map((c: any) => <option translate="no" key={c.id} value={c.id}>#{c.name}</option>)}
               </select>
             </label>
             <small className="muted">À la fermeture d'un ticket, toute la conversation est enregistrée et publiée dans ce salon. Seuls l'auteur du ticket, le créateur du serveur et les rôles choisis peuvent l'ouvrir.</small>
@@ -168,8 +168,8 @@ export function BotsTab({ serverId }: { serverId: number }) {
                 const cat = (sp.categories ?? []).find((k: any) => k.id === c.category_id);
                 return (
                   <div key={id} className="chan-picked-row">
-                    <span className="chan-picked-name">{c.emoji ? <><StatusEmoji value={c.emoji} /> </> : '# '}{c.name}</span>
-                    {cat && <small className="muted">{cat.name}</small>}
+                    <span className="chan-picked-name" translate="no">{c.emoji ? <><StatusEmoji value={c.emoji} /> </> : '# '}{c.name}</span>
+                    {cat && <small translate="no" className="muted">{cat.name}</small>}
                     <button className="icon-btn" title="Ne plus créer de fils dans ce salon"
                       onClick={() => void save('autothread', { ...at, config: { ...at.config, channels: atChannels.filter((x) => x !== id) } })}><Ic n="x" /></button>
                   </div>
@@ -207,7 +207,7 @@ export function BotsTab({ serverId }: { serverId: number }) {
                       {i > 0 && <Ic n="right" />}
                       <span className="role-chip">
                         <span className="role-dot" style={{ background: ro?.color || 'var(--muted)' }} />
-                        {ro?.icon ? `${ro.icon} ` : ''}{ro?.name}
+                        <span translate="no">{ro?.icon ? `${ro.icon} ` : ''}{ro?.name}</span>
                         <button className="icon-btn" title="Retirer de l'échelle" onClick={() => void save('grades', { ...gr, config: { ...gr.config, ladder: ladder.filter((x) => x !== rid) } })}><Ic n="x" /></button>
                       </span>
                     </span>
@@ -218,7 +218,7 @@ export function BotsTab({ serverId }: { serverId: number }) {
             {roles.some((ro: any) => !ladder.includes(ro.id)) && ladder.length < 15 && (
               <select value="" onChange={(e) => e.target.value && void save('grades', { ...gr, config: { ...gr.config, ladder: byPos([...ladder, Number(e.target.value)]) } })}>
                 <option value="">Ajouter un grade…</option>
-                {roles.filter((ro: any) => !ladder.includes(ro.id)).sort((a: any, b: any) => b.position - a.position).map((ro: any) => <option key={ro.id} value={ro.id}>{ro.name}</option>)}
+                {roles.filter((ro: any) => !ladder.includes(ro.id)).sort((a: any, b: any) => b.position - a.position).map((ro: any) => <option translate="no" key={ro.id} value={ro.id}>{ro.name}</option>)}
               </select>
             )}
             {ladder.length < 2 && <small className="muted">Choisissez au moins deux grades.</small>}
@@ -235,7 +235,7 @@ export function BotsTab({ serverId }: { serverId: number }) {
             <label>Rôle donné à l'arrivée
               <select value={ar.config.role_id ?? ''} onChange={(e) => void save('autorole', { ...ar, config: { ...ar.config, role_id: e.target.value ? Number(e.target.value) : undefined } })}>
                 <option value="">Choisir un rôle…</option>
-                {roles.slice().sort((a: any, b: any) => b.position - a.position).map((ro: any) => <option key={ro.id} value={ro.id}>{ro.name}</option>)}
+                {roles.slice().sort((a: any, b: any) => b.position - a.position).map((ro: any) => <option translate="no" key={ro.id} value={ro.id}>{ro.name}</option>)}
               </select>
             </label>
             {ar.config.role_id && (
@@ -262,7 +262,7 @@ export function BotsTab({ serverId }: { serverId: number }) {
             <label>Salon des remerciements
               <select value={bt.config.channel_id ?? ''} onChange={(e) => void save('boost', { ...bt, config: { ...bt.config, channel_id: e.target.value ? Number(e.target.value) : undefined } })}>
                 <option value="">Choisir un salon…</option>
-                {boostChannels.map((c: any) => <option key={c.id} value={c.id}>#{c.name}</option>)}
+                {boostChannels.map((c: any) => <option translate="no" key={c.id} value={c.id}>#{c.name}</option>)}
               </select>
             </label>
             {!bt.config.channel_id && <small className="muted">Choisissez un salon pour activer les remerciements.</small>}
@@ -369,7 +369,7 @@ export function GiveawayModal({ serverId, channelId }: { serverId: number; chann
       </label>
       <label>Salon
         <select value={channel} onChange={(e) => setChannel(Number(e.target.value))}>
-          {chans.map((c: any) => <option key={c.id} value={c.id}>#{c.name}</option>)}
+          {chans.map((c: any) => <option translate="no" key={c.id} value={c.id}>#{c.name}</option>)}
         </select>
       </label>
       <button className="primary full" disabled={busy || !prize.trim() || !channel} onClick={() => void create()}><Ic n="gift" /> Publier le giveaway</button>
@@ -518,7 +518,7 @@ export function LevelsModal({ serverId, userId }: { serverId: number; userId?: n
             <li key={x.user.id} className={x.user.id === uid ? 'me' : ''}>
               <span className="lb-pos">{i + 1}</span>
               <Avatar user={x.user} size={28} />
-              <span className="lb-name">{displayName(x.user)}</span>
+              <span translate="no" className="lb-name">{displayName(x.user)}</span>
               <span className="lb-lvl">Niv. {x.level}</span>
               <small className="muted">{x.xp} XP</small>
             </li>
@@ -542,7 +542,7 @@ export function renderBotText(content: string): string | null {
   const lang = currentLang();
   let m = /^\[\[levelup:(\d+):(\d+)\]\]$/.exec(content.trim());
   if (m) {
-    const t = { fr: '{u} passe au niveau {l} !', en: '{u} reached level {l}!', ja: '{u}がレベル{l}になりました！', es: '¡{u} sube al nivel {l}!' }[lang] ?? '{u} passe au niveau {l} !';
+    const t = { fr: '{u} passe au niveau {l} !', en: '{u} reached level {l}!', ja: '{u}がレベル{l}になりました！', es: '¡{u} sube al nivel {l}!', de: '{u} hat Level {l} erreicht!', pt: '{u} chegou ao nível {l}!' }[lang] ?? '{u} passe au niveau {l} !';
     return t.replace('{u}', who(Number(m[1]))).replace('{l}', `<b>${m[2]}</b>`);
   }
   // Sanction de modération : [[mod:action:cible:auteur:secondes]] puis la raison à la ligne.
@@ -550,20 +550,20 @@ export function renderBotText(content: string): string | null {
   if (mod) {
     const [, action, target, actor, secs] = mod;
     const T: Record<string, Record<string, string>> = {
-      ban: { fr: '{u} a été banni par {a}', en: '{u} was banned by {a}', ja: '{u}は{a}によってBANされました', es: '{u} fue baneado por {a}' },
-      unban: { fr: '{u} a été débanni par {a}', en: '{u} was unbanned by {a}', ja: '{u}は{a}によってBAN解除されました', es: '{u} fue desbaneado por {a}' },
-      kick: { fr: '{u} a été expulsé par {a}', en: '{u} was kicked by {a}', ja: '{u}は{a}によってキックされました', es: '{u} fue expulsado por {a}' },
-      timeout: { fr: '{u} a été exclu temporairement ({d}) par {a}', en: '{u} was timed out ({d}) by {a}', ja: '{u}は{a}によってタイムアウトされました（{d}）', es: '{u} fue aislado ({d}) por {a}' },
-      quarantine: { fr: '{u} a été mis en quarantaine par {a}', en: '{u} was quarantined by {a}', ja: '{u}は{a}によって隔離されました', es: '{u} fue puesto en cuarentena por {a}' },
-      quarantine0: { fr: '{u} a été mis en quarantaine', en: '{u} was quarantined', ja: '{u}は隔離されました', es: '{u} fue puesto en cuarentena' },
-      untimeout: { fr: "L'exclusion de {u} a été levée par {a}", en: "{u}'s timeout was removed by {a}", ja: '{u}のタイムアウトは{a}によって解除されました', es: 'El aislamiento de {u} fue retirado por {a}' },
+      ban: { fr: '{u} a été banni par {a}', en: '{u} was banned by {a}', ja: '{u}は{a}によってBANされました', es: '{u} fue baneado por {a}', de: '{u} wurde von {a} gesperrt', pt: '{u} foi banido por {a}' },
+      unban: { fr: '{u} a été débanni par {a}', en: '{u} was unbanned by {a}', ja: '{u}は{a}によってBAN解除されました', es: '{u} fue desbaneado por {a}', de: '{u} wurde von {a} entsperrt', pt: '{u} foi desbanido por {a}' },
+      kick: { fr: '{u} a été expulsé par {a}', en: '{u} was kicked by {a}', ja: '{u}は{a}によってキックされました', es: '{u} fue expulsado por {a}', de: '{u} wurde von {a} entfernt', pt: '{u} foi expulso por {a}' },
+      timeout: { fr: '{u} a été exclu temporairement ({d}) par {a}', en: '{u} was timed out ({d}) by {a}', ja: '{u}は{a}によってタイムアウトされました（{d}）', es: '{u} fue aislado ({d}) por {a}', de: '{u} wurde von {a} vorübergehend ausgeschlossen ({d})', pt: '{u} foi suspenso temporariamente ({d}) por {a}' },
+      quarantine: { fr: '{u} a été mis en quarantaine par {a}', en: '{u} was quarantined by {a}', ja: '{u}は{a}によって隔離されました', es: '{u} fue puesto en cuarentena por {a}', de: '{u} wurde von {a} unter Quarantäne gestellt', pt: '{u} foi colocado em quarentena por {a}' },
+      quarantine0: { fr: '{u} a été mis en quarantaine', en: '{u} was quarantined', ja: '{u}は隔離されました', es: '{u} fue puesto en cuarentena', de: '{u} wurde unter Quarantäne gestellt', pt: '{u} foi colocado em quarentena' },
+      untimeout: { fr: "L'exclusion de {u} a été levée par {a}", en: "{u}'s timeout was removed by {a}", ja: '{u}のタイムアウトは{a}によって解除されました', es: 'El aislamiento de {u} fue retirado por {a}', de: 'Der Ausschluss von {u} wurde von {a} aufgehoben', pt: 'A suspensão de {u} foi retirada por {a}' },
     };
     const t = (T[actor === '0' ? action + '0' : action] ?? T[action])?.[lang] ?? T[action]?.fr;
     if (!t) return null;
     const s = Number(secs);
     const dur = s >= 86400 ? `${Math.round(s / 86400)} j` : s >= 3600 ? `${Math.round(s / 3600)} h` : `${Math.max(1, Math.round(s / 60))} min`;
     const reason = mod[5]?.trim();
-    const rl = { fr: 'Raison', en: 'Reason', ja: '理由', es: 'Motivo' }[lang] ?? 'Raison';
+    const rl = { fr: 'Raison', en: 'Reason', ja: '理由', es: 'Motivo', de: 'Grund', pt: 'Motivo' }[lang] ?? 'Raison';
     const esc = (x: string) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     return t.replace('{u}', who(Number(target))).replace('{a}', who(Number(actor))).replace('{d}', dur) + (reason ? ` — ${rl} : ${esc(reason)}` : '');
   }
@@ -572,7 +572,7 @@ export function renderBotText(content: string): string | null {
   if (rk) {
     const [, kind, target, actor, from, to, secs] = rk;
     const role = (id: string) => {
-      if (id === '0') return `<i>${{ fr: 'aucun grade', en: 'no rank', ja: 'ランクなし', es: 'sin rango' }[lang] ?? 'aucun grade'}</i>`;
+      if (id === '0') return `<i>${{ fr: 'aucun grade', en: 'no rank', ja: 'ランクなし', es: 'sin rango', de: 'kein Rang', pt: 'sem patente' }[lang] ?? 'aucun grade'}</i>`;
       for (const sp of Object.values(S().servers) as any[]) {
         const r = sp?.roles?.find((x: any) => String(x.id) === id);
         if (r) return `<b style="color:${esc(r.color || 'inherit')}">${esc(r.name)}</b>`;
@@ -580,24 +580,24 @@ export function renderBotText(content: string): string | null {
       return '<b>?</b>';
     };
     const T: Record<string, Record<string, string>> = {
-      up: { fr: '{u} monte de grade : {f} → {t} (par {a})', en: '{u} was promoted: {f} → {t} (by {a})', ja: '{u}が昇格しました：{f} → {t}（{a}）', es: '{u} sube de rango: {f} → {t} (por {a})' },
-      down: { fr: '{u} descend de grade : {f} → {t} (par {a})', en: '{u} was demoted: {f} → {t} (by {a})', ja: '{u}が降格しました：{f} → {t}（{a}）', es: '{u} baja de rango: {f} → {t} (por {a})' },
-      expire: { fr: 'Fin du grade temporaire de {u} : {f} → {t}', en: "{u}'s temporary rank ended: {f} → {t}", ja: '{u}の一時的なランクが終了しました：{f} → {t}', es: 'Fin del rango temporal de {u}: {f} → {t}' },
+      up: { fr: '{u} monte de grade : {f} → {t} (par {a})', en: '{u} was promoted: {f} → {t} (by {a})', ja: '{u}が昇格しました：{f} → {t}（{a}）', es: '{u} sube de rango: {f} → {t} (por {a})', de: '{u} wurde befördert: {f} → {t} (von {a})', pt: '{u} subiu de patente: {f} → {t} (por {a})' },
+      down: { fr: '{u} descend de grade : {f} → {t} (par {a})', en: '{u} was demoted: {f} → {t} (by {a})', ja: '{u}が降格しました：{f} → {t}（{a}）', es: '{u} baja de rango: {f} → {t} (por {a})', de: '{u} wurde herabgestuft: {f} → {t} (von {a})', pt: '{u} baixou de patente: {f} → {t} (por {a})' },
+      expire: { fr: 'Fin du grade temporaire de {u} : {f} → {t}', en: "{u}'s temporary rank ended: {f} → {t}", ja: '{u}の一時的なランクが終了しました：{f} → {t}', es: 'Fin del rango temporal de {u}: {f} → {t}', de: 'Befristeter Rang von {u} beendet: {f} → {t}', pt: 'Fim da patente temporária de {u}: {f} → {t}' },
     };
     const s = Number(secs);
-    const unit = (n: number, k: 'd' | 'h' | 'm') => `${n} ${{ d: { fr: 'j', en: 'd', ja: '日', es: 'd' }, h: { fr: 'h', en: 'h', ja: '時間', es: 'h' }, m: { fr: 'min', en: 'min', ja: '分', es: 'min' } }[k][lang] ?? k}`;
+    const unit = (n: number, k: 'd' | 'h' | 'm') => `${n} ${{ d: { fr: 'j', en: 'd', ja: '日', es: 'd', de: 'T.', pt: 'd' }, h: { fr: 'h', en: 'h', ja: '時間', es: 'h', de: 'Std.', pt: 'h' }, m: { fr: 'min', en: 'min', ja: '分', es: 'min', de: 'Min.', pt: 'min' } }[k][lang] ?? k}`;
     const dur = s >= 86400 ? unit(Math.round(s / 86400), 'd') : s >= 3600 ? unit(Math.round(s / 3600), 'h') : unit(Math.max(1, Math.round(s / 60)), 'm');
-    const pendant = { fr: ' pendant {d}', en: ' for {d}', ja: '（{d}間）', es: ' durante {d}' }[lang] ?? ' pendant {d}';
+    const pendant = { fr: ' pendant {d}', en: ' for {d}', ja: '（{d}間）', es: ' durante {d}', de: ' für {d}', pt: ' por {d}' }[lang] ?? ' pendant {d}';
     const reason = rk[7]?.trim();
-    const rl = { fr: 'Raison', en: 'Reason', ja: '理由', es: 'Motivo' }[lang] ?? 'Raison';
+    const rl = { fr: 'Raison', en: 'Reason', ja: '理由', es: 'Motivo', de: 'Grund', pt: 'Motivo' }[lang] ?? 'Raison';
     const t = (T[kind][lang] ?? T[kind].fr).replace('{u}', who(Number(target))).replace('{a}', who(Number(actor))).replace('{f}', role(from)).replace('{t}', role(to));
     return '🎖️ ' + t + (s > 0 ? pendant.replace('{d}', dur) : '') + (reason ? ` — ${rl} : ${esc(reason)}` : '');
   }
   m = /^\[\[giveaway-end:(\d+):([\d,]*)\]\]$/.exec(content.trim());
   if (m) {
     const ids = m[2] ? m[2].split(',').map(Number) : [];
-    if (!ids.length) return { fr: 'Giveaway terminé : aucun participant.', en: 'Giveaway ended: no entries.', ja: 'ギブアウェイ終了：参加者なし', es: 'Sorteo terminado: sin participantes.' }[lang] ?? '';
-    const t = { fr: 'Félicitations {w}, vous avez gagné le giveaway !', en: 'Congratulations {w}, you won the giveaway!', ja: 'おめでとうございます {w}、ギブアウェイに当選しました！', es: '¡Felicidades {w}, ganaste el sorteo!' }[lang] ?? '';
+    if (!ids.length) return { fr: 'Giveaway terminé : aucun participant.', en: 'Giveaway ended: no entries.', ja: 'ギブアウェイ終了：参加者なし', es: 'Sorteo terminado: sin participantes.', de: 'Gewinnspiel beendet: keine Teilnehmer.', pt: 'Sorteio encerrado: sem participantes.' }[lang] ?? '';
+    const t = { fr: 'Félicitations {w}, vous avez gagné le giveaway !', en: 'Congratulations {w}, you won the giveaway!', ja: 'おめでとうございます {w}、ギブアウェイに当選しました！', es: '¡Felicidades {w}, ganaste el sorteo!', de: 'Glückwunsch {w}, Sie haben das Gewinnspiel gewonnen!', pt: 'Parabéns {w}, você ganhou o sorteio!' }[lang] ?? '';
     return t.replace('{w}', ids.map(who).join(', '));
   }
   return null;
@@ -649,7 +649,7 @@ export function ReportCard({ reportId, channelId }: { reportId: number; channelI
         <>
           <div className="rep-line"><b>Motif :</b> {r.reason}</div>
           {r.details && <div className="rep-line"><b>Détails :</b> {r.details}</div>}
-          {p && <div className="rep-line"><b>Personne signalée :</b> <span className="mention" data-user={p.id}>@{p.display_name || p.username}</span> ({r.snapshot.messages.length} message{r.snapshot.messages.length > 1 ? 's' : ''} conservé{r.snapshot.messages.length > 1 ? 's' : ''})</div>}
+          {p && <div className="rep-line"><b>Personne signalée :</b> <span translate="no" className="mention" data-user={p.id}>@{p.display_name || p.username}</span> ({r.snapshot.messages.length} message{r.snapshot.messages.length > 1 ? 's' : ''} conservé{r.snapshot.messages.length > 1 ? 's' : ''})</div>}
           {r.reporter_id && <div className="rep-line"><b>Signalé par :</b> <span className="mention" data-user={r.reporter_id}>@{getUser(r.reporter_id) ? displayName(getUser(r.reporter_id)!) : 'utilisateur'}</span></div>}
           <button className="primary" onClick={() => openModal('reportEvidence', { report: r })}><Ic n="eye" /> Voir le dossier</button>
         </>
@@ -666,21 +666,21 @@ export function ReportEvidenceModal({ report: r }: { report: any }) {
   const media = (u?: string | null) => (u ? mediaUrl(u) : '');
   return (
     <Modal title={`Dossier du signalement #${r.id}`} wide>
-      <p className="hint">Instantané pris le {new Date(r.snapshot?.taken_at ?? r.created_at).toLocaleString()}. Il reste identique même si la personne modifie son profil ou supprime ses messages.</p>
+      <p className="hint">Instantané pris le {new Date(r.snapshot?.taken_at ?? r.created_at).toLocaleString(loc())}. Il reste identique même si la personne modifie son profil ou supprime ses messages.</p>
       <div className="rep-profile">
         {p.banner_url ? <img className="rep-banner" src={media(p.banner_url)} alt="" /> : <div className="rep-banner" style={{ background: p.accent_color || undefined }} />}
         <div className="rep-id">
           {p.avatar_url ? <img className="rep-avatar" src={media(p.avatar_url)} alt="" /> : <div className="rep-avatar rep-letter">{(p.username ?? '?').slice(0, 1).toUpperCase()}</div>}
           <div>
-            <b>{p.display_name || p.username}</b> <small className="muted">@{p.username} · ID {p.id}</small>
+            <b translate="no">{p.display_name || p.username}</b> <small className="muted">@{p.username} · ID {p.id}</small>
             {p.nickname && <div><small>Surnom sur le serveur : {p.nickname}</small></div>}
             {p.custom_status && <div><small>Statut : {p.custom_status}</small></div>}
           </div>
         </div>
-        {p.bio && <div className="rep-bio">{p.bio}</div>}
+        {p.bio && <div translate="no" className="rep-bio">{p.bio}</div>}
         <div className="rep-facts">
-          <span>Compte créé le {p.created_at ? new Date(p.created_at).toLocaleDateString() : '?'}</span>
-          {p.joined_at && <span>Arrivé sur le serveur le {new Date(p.joined_at).toLocaleDateString()}</span>}
+          <span>Compte créé le {p.created_at ? new Date(p.created_at).toLocaleDateString(loc()) : '?'}</span>
+          {p.joined_at && <span>Arrivé sur le serveur le {new Date(p.joined_at).toLocaleDateString(loc())}</span>}
           <span>Niveau {p.level ?? 0}</span>
           <span>{p.messages_sent ?? 0} messages au total</span>
           {(p.roles ?? []).length > 0 && <span>Rôles : {p.roles.join(', ')}</span>}
@@ -692,7 +692,7 @@ export function ReportEvidenceModal({ report: r }: { report: any }) {
         <div className="rep-msgs">
           {msgs.map((m) => (
             <div key={m.id} className={'rep-msg' + (r.target_type === 'message' && r.target_id === m.id ? ' reported' : '')}>
-              <small className="muted">{new Date(m.created_at).toLocaleString()}{m.channel_name ? ` · #${m.channel_name}` : ''}{m.edited_at ? ' · modifié' : ''}</small>
+              <small className="muted">{new Date(m.created_at).toLocaleString(loc())}{m.channel_name ? ` · #${m.channel_name}` : ''}{m.edited_at ? ' · modifié' : ''}</small>
               <div>{m.encrypted ? <i className="muted">Message chiffré de bout en bout (illisible pour la modération)</i> : m.content || <i className="muted">(sans texte)</i>}</div>
               {(m.attachments ?? []).map((a: any, i: number) => <a key={i} href="#" onClick={(e) => { e.preventDefault(); openModal('image', { url: mediaUrl(a.url ?? a), name: a.name ?? '' }); }}><Ic n="clip" /> {a.name ?? 'pièce jointe'}</a>)}
             </div>
@@ -717,7 +717,7 @@ export function TranscriptCard({ id }: { id: number }) {
         <div className="muted">Transcript d'un ticket fermé (réservé à la modération et à l'auteur du ticket).</div>
       ) : (
         <>
-          <div><b>#{t.channel_name}</b> · {t.messages.length} message{t.messages.length > 1 ? 's' : ''}</div>
+          <div><b translate="no">#{t.channel_name}</b> · {t.messages.length} message{t.messages.length > 1 ? 's' : ''}</div>
           <div className="gw-meta">
             {t.owner_id && <span>Ouvert par <span className="mention" data-user={t.owner_id}>@{getUser(t.owner_id) ? displayName(getUser(t.owner_id)!) : 'utilisateur'}</span></span>}
             {t.closed_by && <span>Fermé par <span className="mention" data-user={t.closed_by}>@{getUser(t.closed_by) ? displayName(getUser(t.closed_by)!) : 'utilisateur'}</span></span>}
@@ -736,12 +736,12 @@ function transcriptLine(m: any): string {
   const who = m.author ? (m.author.display_name || m.author.username) + ' (@' + m.author.username + ')' : 'Système';
   const body = m.encrypted ? '[message chiffré]' : (m.content ?? '').replace(/\[\[[a-z-]+:[^\]]*\]\]/g, '[carte de bot]');
   const files = (m.attachments ?? []).map((a: any) => ' [fichier : ' + (a.name ?? a.url ?? '') + ']').join('');
-  return `[${new Date(m.created_at).toLocaleString()}] ${who} : ${body}${files}`;
+  return `[${new Date(m.created_at).toLocaleString(loc())}] ${who} : ${body}${files}`;
 }
 
 function downloadTranscript(t: any) {
   const head = `Transcript du ticket #${t.channel_name}
-Ouvert le ${t.opened_at ? new Date(t.opened_at).toLocaleString() : '?'} · fermé le ${new Date(t.created_at).toLocaleString()}
+Ouvert le ${t.opened_at ? new Date(t.opened_at).toLocaleString(loc()) : '?'} · fermé le ${new Date(t.created_at).toLocaleString(loc())}
 
 `;
   const blob = new Blob([head + t.messages.map(transcriptLine).join('\n')], { type: 'text/plain;charset=utf-8' });
@@ -755,12 +755,12 @@ Ouvert le ${t.opened_at ? new Date(t.opened_at).toLocaleString() : '?'} · ferm�
 export function TranscriptModal({ transcript: t }: { transcript: any }) {
   return (
     <Modal title={`Transcript — #${t.channel_name}`} wide footer={<button onClick={() => downloadTranscript(t)}><Ic n="download" /> Télécharger (.txt)</button>}>
-      <p className="hint">Ouvert le {t.opened_at ? new Date(t.opened_at).toLocaleString() : '?'} · fermé le {new Date(t.created_at).toLocaleString()}</p>
+      <p className="hint">Ouvert le {t.opened_at ? new Date(t.opened_at).toLocaleString(loc()) : '?'} · fermé le {new Date(t.created_at).toLocaleString(loc())}</p>
       {!t.messages.length ? <Empty icon={<Ic n="message" />} title="Aucun message." /> : (
         <div className="rep-msgs">
           {t.messages.map((m: any) => (
             <div key={m.id} className="rep-msg">
-              <small className="muted">{new Date(m.created_at).toLocaleString()} · {m.author ? (m.author.display_name || m.author.username) : 'Système'}</small>
+              <small className="muted">{new Date(m.created_at).toLocaleString(loc())} · {m.author ? (m.author.display_name || m.author.username) : 'Système'}</small>
               <div>{transcriptLine(m).replace(/^\[[^\]]*\] [^:]* : /, '')}</div>
             </div>
           ))}
@@ -850,7 +850,7 @@ export function RoleMenuModal({ serverId }: { serverId: number }) {
     <Modal title="Menu de rôles">
       <label>Salon
         <select value={channel} onChange={(e) => setChannel(Number(e.target.value))}>
-          {channels.map((c: any) => <option key={c.id} value={c.id}>#{c.name}</option>)}
+          {channels.map((c: any) => <option translate="no" key={c.id} value={c.id}>#{c.name}</option>)}
         </select>
       </label>
       <label>Titre
@@ -864,7 +864,7 @@ export function RoleMenuModal({ serverId }: { serverId: number }) {
             {e.emoji ? (e.emoji.startsWith('<:') ? <span dangerouslySetInnerHTML={{ __html: renderMarkdown(e.emoji) }} /> : e.emoji) : <Ic n="smile" />}
           </button>
           <select value={e.role_id} onChange={(ev) => set(i, { role_id: Number(ev.target.value) })}>
-            {roles.map((r: any) => <option key={r.id} value={r.id}>{r.name}</option>)}
+            {roles.map((r: any) => <option translate="no" key={r.id} value={r.id}>{r.name}</option>)}
           </select>
           <button className="icon-btn" onClick={() => setEntries((es) => es.filter((_, j) => j !== i))}><Ic n="x" /></button>
           {picker === i && (
@@ -931,13 +931,13 @@ function AutoModCard({ state, channels, roles, onSave }: { state: BotState; chan
           <label>Salon du journal AutoMod
             <select value={c.log_channel ?? ''} onChange={(e) => set({ log_channel: e.target.value ? Number(e.target.value) : null })}>
               <option value="">Aucun</option>
-              {channels.map((ch: any) => <option key={ch.id} value={ch.id}>#{ch.name}</option>)}
+              {channels.map((ch: any) => <option translate="no" key={ch.id} value={ch.id}>#{ch.name}</option>)}
             </select>
           </label>
           <b>Rôles exemptés</b>
-          <div className="tag-row">{roles.map((r: any) => <button key={r.id} className={`forum-tag ${(c.exempt_roles ?? []).includes(r.id) ? 'active' : ''}`} onClick={() => toggleId('exempt_roles', r.id)}>{r.name}</button>)}</div>
+          <div className="tag-row">{roles.map((r: any) => <button translate="no" key={r.id} className={`forum-tag ${(c.exempt_roles ?? []).includes(r.id) ? 'active' : ''}`} onClick={() => toggleId('exempt_roles', r.id)}>{r.name}</button>)}</div>
           <b>Salons exemptés</b>
-          <div className="tag-row">{channels.map((ch: any) => <button key={ch.id} className={`forum-tag ${(c.exempt_channels ?? []).includes(ch.id) ? 'active' : ''}`} onClick={() => toggleId('exempt_channels', ch.id)}>#{ch.name}</button>)}</div>
+          <div className="tag-row">{channels.map((ch: any) => <button translate="no" key={ch.id} className={`forum-tag ${(c.exempt_channels ?? []).includes(ch.id) ? 'active' : ''}`} onClick={() => toggleId('exempt_channels', ch.id)}>#{ch.name}</button>)}</div>
           <small className="muted">Les membres qui peuvent gérer les messages et le propriétaire ne sont jamais bloqués.</small>
         </div>
       )}

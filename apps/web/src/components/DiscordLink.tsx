@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { t } from '../lib/i18n';
 import { api, publicBase, setToken } from '../lib/api';
 import { uiConfirm } from '../lib/dialog';
 import { openExternal } from '../lib/external';
@@ -40,7 +41,7 @@ export function DiscordLinkPage() {
     }
   }, []);
   useEffect(() => {
-    document.title = 'Lier Discord à VELOX';
+    document.title = t('Lier Discord à VELOX');
     // Le code de Discord ne reste ni dans l'adresse ni dans l'historique.
     history.replaceState(null, '', PAGE);
     if (back.error) setError(back.error === 'access_denied' ? 'Vous avez annulé sur Discord. Rien n’a été lié.' : 'Discord a refusé la demande. Rien n’a été lié.');
@@ -68,13 +69,13 @@ export function DiscordLinkPage() {
     <div className="auth-page"><div className="auth-glow" />
       <main className="auth-card sec-card" data-discord-link>
         <div className="sec-brand"><img src="/logo.svg" alt="" width={28} height={28} /> VELOX</div>
-        {done ? <><h1>Discord est lié</h1><p>Le compte Discord <b>{done}</b> est lié à <b>@{name}</b>.</p>{home}</>
+        {done ? <><h1>Discord est lié</h1><p>Le compte Discord <b>{done}</b> est lié à <b translate="no">@{name}</b>.</p>{home}</>
           : error ? <><h1>Liaison impossible</h1><p role="alert">{error}</p>{status?.available && <button className="primary big" disabled={busy} onClick={() => { setError(''); }}>Recommencer</button>}{home}</>
           : !status ? <Spinner />
           : !status.available ? <><h1>Liaison indisponible</h1><p>La liaison avec Discord n’est pas configurée sur ce serveur.</p>{home}</>
-          : back.code ? <><h1>Terminer la liaison</h1><p>Lier ce compte Discord à <b>@{name}</b> ?</p><button className="primary big" disabled={busy} onClick={() => void finish()}>Lier à @{name}</button>{home}</>
-          : status.linked ? <><h1>Discord est déjà lié</h1><p><b>{status.linked.username}</b> est lié à <b>@{name}</b>.</p><button className="primary big" disabled={busy} onClick={() => void start()}>Lier un autre compte</button>{home}</>
-          : <><h1>Lier Discord à VELOX</h1><p>Compte VELOX : <b>@{name}</b>. VELOX garde seulement l’identifiant et le pseudo Discord. Ils ne sont pas affichés sur votre profil.</p><button className="primary big" disabled={busy} onClick={() => void start()}>Continuer avec Discord</button><button onClick={() => setLogin(true)}>Utiliser un autre compte VELOX</button></>}
+          : back.code ? <><h1>Terminer la liaison</h1><p>Lier ce compte Discord à <b translate="no">@{name}</b> ?</p><button className="primary big" disabled={busy} onClick={() => void finish()}>Lier à @{name}</button>{home}</>
+          : status.linked ? <><h1>Discord est déjà lié</h1><p><b translate="no">{status.linked.username}</b> est lié à <b translate="no">@{name}</b>.</p><button className="primary big" disabled={busy} onClick={() => void start()}>Lier un autre compte</button>{home}</>
+          : <><h1>Lier Discord à VELOX</h1><p>Compte VELOX : <b translate="no">@{name}</b>. VELOX garde seulement l’identifiant et le pseudo Discord. Ils ne sont pas affichés sur votre profil.</p><button className="primary big" disabled={busy} onClick={() => void start()}>Continuer avec Discord</button><button onClick={() => setLogin(true)}>Utiliser un autre compte VELOX</button></>}
       </main>
     </div>
   );

@@ -8,10 +8,11 @@ import { openModal, S, setS, toast, useStore } from '../lib/store';
 import { Ic } from './Icon';
 import { PausedContact } from './PauseChats';
 import { Avatar, Empty, Modal, Spinner, Toggle } from './ui';
+import { loc } from '../lib/i18n';
 
 export const isSecurityPage = () => location.pathname.replace(/\/$/, '') === '/securite';
-const fmt = (iso: string) => new Date(iso).toLocaleString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-const hour = (iso: string) => new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+const fmt = (iso: string) => new Date(iso).toLocaleString(loc(), { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+const hour = (iso: string) => new Date(iso).toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' });
 /** Ouvert par la messagerie après la connexion : réglages du mot de passe. */
 const OPEN = 'velox.openPassword';
 export function takeOpenPassword(): boolean {
@@ -130,7 +131,7 @@ export function PausedPage() {
         <h1>Votre compte est en pause</h1>
         <p>L'équipe VELOX a mis ce compte en pause. Vos messages, vos amis et vos serveurs sont gardés.</p>
         <dl className="sec-list">
-          {p.reason && <><dt>Raison</dt><dd>{p.reason}</dd></>}
+          {p.reason && <><dt>Raison</dt><dd translate="no">{p.reason}</dd></>}
           <dt>Retour automatique</dt><dd>{p.until ? fmt(p.until) : 'Sans date pour le moment'}</dd>
         </dl>
         {p.contact ? <PausedContact token={p.contact} /> : <a className="btn big" href={contact ? `mailto:${contact}` : 'https://chat.velox-panel.org/aide/'} target="_blank" rel="noreferrer">Contacter l'équipe</a>}
@@ -170,7 +171,7 @@ export function PauseAdmin({ user: fixed }: { user?: any }) {
     load();
   };
   const row = (u: any, act: React.ReactNode) => (
-    <div key={u.id} className="friend-row"><Avatar user={u} size={34} noFrame /><div className="row-info"><b>{u.display_name || u.username}</b><small>@{u.username}{u.paused && ` · ${u.until ? `jusqu'au ${fmt(u.until)}` : 'sans date'} · ${u.reason}`}</small></div>{act}</div>
+    <div key={u.id} className="friend-row"><Avatar user={u} size={34} noFrame /><div className="row-info"><b translate="no">{u.display_name || u.username}</b><small>@{u.username}{u.paused && ` · ${u.until ? `jusqu'au ${fmt(u.until)}` : 'sans date'} · ${u.reason}`}</small></div>{act}</div>
   );
   const shown = fixed ? list?.filter((u) => u.id === fixed.id) : list;
   return (

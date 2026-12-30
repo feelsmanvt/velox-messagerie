@@ -7,6 +7,7 @@ import { openModal, toast, useStore } from '../lib/store';
 import { settings, updateSettings, useSettings } from '../lib/settings';
 import { GIF_SOURCES, loadPrivateGifs, toggleFavGif, togglePrivateGif, usePrivateGifs, type Gif, type PrivateGif } from '../lib/gifs';
 import { decryptFileUrl } from '../lib/crypto';
+import { loc } from '../lib/i18n';
 
 const CATEGORIES: [string, string][] = [
   ['😀', '😀😃😄😁😆😅🤣😂🙂🙃😉😊😇🥰😍🤩😘😗😚😙😋😛😜🤪😝🤑🤗🤭🤫🤔🤐🤨😐😑😶😏😒🙄😬🤥😌😔😪🤤😴😷🤒🤕🤢🤮🥵🥶🥴😵🤯🤠🥳😎🤓🧐😕😟🙁😮😯😲😳🥺😦😧😨😰😥😢😭😱😖😣😞😓😩😫🥱😤😡😠🤬😈👿💀☠️💩🤡👹👺👻👽👾🤖'],
@@ -39,7 +40,7 @@ const SPECIAL_NAMES = ['drapeau blanc white flag', 'drapeau noir black flag', 'd
 let flagNames: string[] | null = null;
 function getFlagNames(): string[] {
   if (flagNames) return flagNames;
-  const fr = new Intl.DisplayNames(['fr'], { type: 'region' });
+  const fr = new Intl.DisplayNames([loc()], { type: 'region' });
   const en = new Intl.DisplayNames(['en'], { type: 'region' });
   flagNames = [...SPECIAL_NAMES, ...FLAG_CODES.split(' ').map((c) => norm(`drapeau flag ${c} ${fr.of(c) ?? ''} ${en.of(c) ?? ''}`))];
   return flagNames;

@@ -6,6 +6,7 @@ import { addPasskey, deviceName, passkeysSupported, setPasskeyAccount } from '..
 import { S, toast } from '../lib/store';
 import { Ic } from './Icon';
 import { PasswordInput } from './PasswordInput';
+import { loc } from '../lib/i18n';
 
 type Key = { id: number; name: string; mobile: boolean; created_at: string; last_used_at?: string | null };
 
@@ -14,7 +15,7 @@ function day(iso: string) {
   const n = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(iso).setHours(0, 0, 0, 0)) / 86400000);
   if (n <= 0) return "aujourd'hui";
   if (n === 1) return 'hier';
-  return 'le ' + d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', ...(d.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) });
+  return 'le ' + d.toLocaleDateString(loc(), { day: 'numeric', month: 'long', ...(d.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) });
 }
 
 export function PasskeySection() {
@@ -70,7 +71,7 @@ export function PasskeySection() {
         {keys?.map((k) => (
           <div key={k.id} className="passkey-row">
             <Ic n={k.mobile ? 'phoneDevice' : 'laptop'} />
-            <span><b>{k.name}</b><small className="muted">Ajoutée {day(k.created_at)}{k.last_used_at ? ` · utilisée ${day(k.last_used_at)}` : ' · jamais utilisée'}</small></span>
+            <span><b translate="no">{k.name}</b><small className="muted">Ajoutée {day(k.created_at)}{k.last_used_at ? ` · utilisée ${day(k.last_used_at)}` : ' · jamais utilisée'}</small></span>
             <button disabled={busy} onClick={async () => {
               const name = await uiPrompt('Nom de la clé', k.name);
               if (name?.trim()) void run(async () => setKeys((await api(`/me/passkeys/${k.id}`, { method: 'PATCH', body: { name } })).keys));

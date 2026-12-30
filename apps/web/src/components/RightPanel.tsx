@@ -22,6 +22,7 @@ import { Avatar, Empty, fmtDate, fmtTime, RoleIcon, UserBadges, PRESENCE_LABEL, 
 import { DateJumpButton } from './DateJump';
 import { PreviewPanel } from './RolePreview';
 import { usePreview } from '../lib/preview';
+import { f, loc, t } from '../lib/i18n';
 
 export default function RightPanel() {
   const route0 = useStore((s) => s.route);
@@ -74,9 +75,9 @@ function MemberRow({ m, roles, serverId }: { m: any; roles?: any[]; serverId?: n
       <Avatar user={user} size={32} presence />
       <span className="member-info">
         <span className="member-name"><span style={nameStyle(user, top?.color, top?.gradient)}>{m.nickname || displayName(user)}</span> <RoleIcon role={top} className={roleIconClass(top)} /> <UserBadges user={user} /></span>
-        <small>
+        <small translate="no">
           <StatusEmoji value={user.custom_status_emoji} /> {user.custom_status_text ||
-            (act ? ({ playing: 'Joue à ', listening: 'Écoute ', watching: 'Regarde ', velox: 'Utilise ' } as any)[act.type] + act.name : '')}
+            (act ? f(({ playing: 'Joue à {0}', listening: 'Écoute {0}', watching: 'Regarde {0}', velox: 'Utilise {0}' } as any)[act.type] ?? '{0}', act.name) : '')}
         </small>
       </span>
     </button>
@@ -154,9 +155,9 @@ function ProfileMini({ userId }: { userId?: number }) {
       <ProfileEffect code={user.profile_effect} color={user.accent_color} />
       <div className="pm-banner" style={bannerStyle(user, mediaUrl)} />
       <Avatar user={user} size={80} presence />
-      <h3><span style={nameStyle(user)}>{displayName(user)}</span> <UserBadges user={user} /></h3>
+      <h3><span translate="no" style={nameStyle(user)}>{displayName(user)}</span> <UserBadges user={user} /></h3>
       <small>@{user.username} · {PRESENCE_LABEL[presence]}</small>
-      <div className="pm-level">Niveau {user.level} · {user.title}</div>
+      <div className="pm-level">Niveau {user.level} · {t(user.title ?? '')}</div>
       {user.bio && <div className="msg-content" dangerouslySetInnerHTML={{ __html: renderMarkdown(user.bio) }} />}
       <small className="hint">Membre depuis le {fmtDate(user.created_at)}</small>
       <button onClick={() => openModal('profile', { userId: user.id })}>Voir le profil complet</button>
@@ -171,7 +172,7 @@ function MiniMessage({ m, onClick }: { m: Message; onClick?: () => void }) {
   }, [m.content]);
   return (
     <div className="mini-msg" onClick={onClick}>
-      <div className="mini-head"><Avatar user={m.author} size={20} /> <b>{displayName(m.author)}</b> <time>{fmtTime(m.created_at)}</time></div>
+      <div className="mini-head"><Avatar user={m.author} size={20} /> <b translate="no">{displayName(m.author)}</b> <time>{fmtTime(m.created_at)}</time></div>
       <div className="msg-content" dangerouslySetInnerHTML={{ __html: renderMarkdown(text || (m.attachments.length ? 'Pièce jointe' : m.checklist ? `Liste : ${m.checklist.title}` : '')) }} />
     </div>
   );
@@ -456,8 +457,8 @@ function Events({ serverId }: { serverId: number }) {
       {list && !list.length && <Empty icon={<Ic n="calendar" />} title="Aucun événement à venir" />}
       {view === 'list' && list?.map((e) => (
         <div key={e.id} className="event-card">
-          <small className="ok-text">{new Date(e.starts_at).toLocaleString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</small>
-          <b>{e.title}</b>
+          <small className="ok-text">{new Date(e.starts_at).toLocaleString(loc(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</small>
+          <b translate="no">{e.title}</b>
           {e.location && <small><Ic n="globe" /> {e.location}</small>}
           {e.description && <div className="msg-content" dangerouslySetInnerHTML={{ __html: renderMarkdown(e.description) }} />}
           <div className="row">

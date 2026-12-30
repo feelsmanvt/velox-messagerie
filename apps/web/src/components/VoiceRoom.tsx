@@ -373,7 +373,7 @@ function CallStage({ channelId, compact }: { channelId: number; compact?: boolea
     <div className="call-stage" ref={stageRef}>
       <div className="call-top">
         <button className="icon-btn" onClick={minimize} title="Réduire l'appel"><Ic n="down" /></button>
-        <div className="call-title"><Ic n={compact ? 'phone' : 'volume'} /> <span>{name}</span></div>
+        <div className="call-title"><Ic n={compact ? 'phone' : 'volume'} /> <span translate="no">{name}</span></div>
         <button className="icon-btn" onClick={() => void browserPip()} title="Fenêtre flottante"><Ic n="pip" /></button>
         {compact && <button className="icon-btn" onClick={toChat} title="Discussion"><Ic n="message" /></button>}
       </div>
@@ -445,7 +445,7 @@ export function CallMini() {
         {speaker && v.speaking[speaker.user_id] && <span className="call-mini-live" />}
       </div>
       <div className="call-mini-bar">
-        <span className="call-mini-name">{name}</span>
+        <span translate="no" className="call-mini-name">{name}</span>
         <button className={v.muted ? 'off' : ''} onClick={toggleMute} title="Micro"><Ic n={v.muted ? 'micOff' : 'mic'} /></button>
         <button className="hang" onClick={() => void leaveVoice()} title="Raccrocher"><Ic n="hangup" /></button>
       </div>
@@ -471,7 +471,7 @@ export default function VoiceRoom({ channelId, compact }: { channelId: number; c
         <div className="vgrid small">
           {participants.map((p) => {
             const u = getUser(p.user_id);
-            return <div key={p.user_id} className="vtile"><Avatar user={u} size={56} /><div className="vtile-name">{displayName(u)}</div></div>;
+            return <div key={p.user_id} className="vtile"><Avatar user={u} size={56} /><div translate="no" className="vtile-name">{displayName(u)}</div></div>;
           })}
         </div>
         {!participants.length && <p className="hint">Personne n'est connecté pour le moment.</p>}

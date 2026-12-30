@@ -5,11 +5,12 @@ import { cancelQueued, clearOffline, imagesSupported, offlinePrefs, offlineUsage
 import { S, toast, useStore, type Message } from '../lib/store';
 import { Ic } from './Icon';
 import { fmtBytes, Toggle } from './ui';
+import { loc, f } from '../lib/i18n';
 
 const clock = (at: number) => {
   const d = new Date(at);
-  const t = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-  return d.toDateString() === new Date().toDateString() ? `à ${t}` : `le ${d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })} à ${t}`;
+  const t = d.toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' });
+  return d.toDateString() === new Date().toDateString() ? f('à {0}', t) : f('le {0} à {1}', d.toLocaleDateString(loc(), { day: 'numeric', month: 'long' }), t);
 };
 
 export function OfflineBar({ channelId }: { channelId: number }) {

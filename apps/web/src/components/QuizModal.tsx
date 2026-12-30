@@ -29,11 +29,11 @@ export function QuizModal({ manage }: { manage?: boolean }) {
     <Modal title={manage ? 'Mes quiz' : 'Choisir un quiz'}>
       {!data ? <Spinner /> : (
         <div className="quiz-list">
-          {!manage && <><h4>Fournis par VELOX</h4>{data.ready.map((r) => <div key={r.id}><span><b>{r.title}</b><small className="muted">{count(r.count)}</small></span><button className="small primary" onClick={() => start(r.id)}>Lancer</button></div>)}<h4>Mes quiz</h4></>}
+          {!manage && <><h4>Fournis par VELOX</h4>{data.ready.map((r) => <div key={r.id}><span><b translate="no">{r.title}</b><small className="muted">{count(r.count)}</small></span><button className="small primary" onClick={() => start(r.id)}>Lancer</button></div>)}<h4>Mes quiz</h4></>}
           {!data.mine.length && <p className="hint">Vous n'avez pas encore de quiz.</p>}
           {data.mine.map((m) => (
             <div key={m.id}>
-              <span><b>{m.title}</b><small className="muted">{count(m.questions.length)}</small></span>
+              <span><b translate="no">{m.title}</b><small className="muted">{count(m.questions.length)}</small></span>
               <button className="icon-btn" title="Modifier" aria-label={`Modifier ${m.title}`} onClick={() => setEdit(structuredClone(m))}><Ic n="edit" /></button>
               <button className="icon-btn" title="Supprimer" aria-label={`Supprimer ${m.title}`} onClick={() => void remove(m)}><Ic n="trash" /></button>
               {!manage && <button className="small primary" onClick={() => start(m.id)}>Lancer</button>}

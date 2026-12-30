@@ -7,6 +7,7 @@ import { Avatar, ContextMenu, Empty, fmtDate, type MenuItem, Modal, Spinner } fr
 import { api } from '../lib/api';
 import { uiConfirm, uiPrompt } from '../lib/dialog';
 import { cacheUsers, displayName, goToMessage, loadMembers, toast, useStore } from '../lib/store';
+import { loc } from '../lib/i18n';
 
 type Column = { id: number; name: string; position: number; done: boolean };
 type Subtask = { id: number; title: string; done: boolean };
@@ -37,7 +38,7 @@ const dueLabel = (iso: string) => {
   if (n === 1) return 'Demain';
   if (n === -1) return 'Hier';
   const [y, m, d] = iso.split('-').map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', ...(y !== new Date().getFullYear() ? { year: 'numeric' } : {}) });
+  return new Date(y, m - 1, d).toLocaleDateString(loc(), { day: 'numeric', month: 'short', ...(y !== new Date().getFullYear() ? { year: 'numeric' } : {}) });
 };
 const fail = (e: any) => toast(e?.message ?? 'Action impossible', 'error');
 
@@ -167,7 +168,7 @@ export function ProjectView({ serverId, channelId }: { serverId: number; channel
         {(people.length > 0 || filter > 0) && (
           <select aria-label="Filtrer par responsable" value={filter} onChange={(e) => setFilter(Number(e.target.value))}>
             <option value={0}>Tous les responsables</option>
-            {people.map((p) => <option key={p.id} value={p.id}>{displayName(p)}</option>)}
+            {people.map((p) => <option translate="no" key={p.id} value={p.id}>{displayName(p)}</option>)}
           </select>
         )}
         {rights.manage && <button className="project-col-add icon-btn" title="Ajouter une colonne" aria-label="Ajouter une colonne" onClick={() => void addColumn()}><Ic n="columns" /></button>}
@@ -243,7 +244,7 @@ function ProjectCalendar({ tasks, doneCols, canEdit, onOpen, onDate }: { tasks: 
   const today = isoOf(new Date());
   return (
     <div className="project-cal">
-      <div className="row"><button className="icon-btn" aria-label="Mois précédent" onClick={() => go(-1)}><Ic n="back" /></button><b className="cal-title">{month.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}</b><button className="icon-btn" aria-label="Mois suivant" onClick={() => go(1)}><Ic n="right" /></button><button className="small" onClick={() => setMonth(new Date(new Date().getFullYear(), new Date().getMonth(), 1))}>Aujourd'hui</button></div>
+      <div className="row"><button className="icon-btn" aria-label="Mois précédent" onClick={() => go(-1)}><Ic n="back" /></button><b className="cal-title">{month.toLocaleDateString(loc(), { month: 'long', year: 'numeric' })}</b><button className="icon-btn" aria-label="Mois suivant" onClick={() => go(1)}><Ic n="right" /></button><button className="small" onClick={() => setMonth(new Date(new Date().getFullYear(), new Date().getMonth(), 1))}>Aujourd'hui</button></div>
       <div className="cal-grid">
         {['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'].map((d) => <span key={d} className="cal-head">{d}</span>)}
         {days.slice(0, weeks).map((d) => {
@@ -408,7 +409,7 @@ function TaskSheet({ serverId, channelId, columns, task, canEdit, canDelete, sta
         <div className="task-side">
           <label>Colonne
             <select value={v.column_id} disabled={!canEdit} onChange={(e) => { const c = Number(e.target.value); if (task) onMove(c); else setDraft({ ...draft, column_id: c }); }}>
-              {columns.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              {columns.map((c) => <option translate="no" key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </label>
           <div className="field">

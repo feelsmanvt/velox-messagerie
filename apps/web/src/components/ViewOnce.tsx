@@ -6,11 +6,12 @@ import { decryptBytes, type PlainPayload } from '../lib/crypto';
 import { closeModal, displayName, getUser, type Message, openModal, toast, useStore } from '../lib/store';
 import { Ic } from './Icon';
 import { Avatar } from './ui';
+import { loc } from '../lib/i18n';
 
 const hour = (iso: string) => {
   const d = new Date(iso);
-  const h = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-  return d.toDateString() === new Date().toDateString() ? `à ${h}` : `le ${d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })} à ${h}`;
+  const h = d.toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' });
+  return d.toDateString() === new Date().toDateString() ? `à ${h}` : `le ${d.toLocaleDateString(loc(), { day: 'numeric', month: 'long' })} à ${h}`;
 };
 
 export function ViewOnce({ m, secret }: { m: Message; secret?: PlainPayload['view_once'] }) {
@@ -64,7 +65,7 @@ export function ViewOnceViewer({ url, author, at }: { url: string; author: any; 
     <div className="modal-backdrop vo-view" ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Photo à vue unique" onContextMenu={(e) => e.preventDefault()}>
       <header>
         <Avatar user={author} size={36} noFrame />
-        <span><b>{displayName(author)}</b><small>{new Date(at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</small></span>
+        <span><b translate="no">{displayName(author)}</b><small>{new Date(at).toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' })}</small></span>
         <button className="icon-btn" aria-label="Fermer" onClick={close}><Ic n="x" /></button>
       </header>
       <div className="vo-photo"><img src={url} alt="Photo à vue unique" draggable={false} /></div>

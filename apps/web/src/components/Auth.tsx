@@ -5,6 +5,7 @@ import { api, ApiError, setToken } from '../lib/api';
 import { dropStaleKeys, setupKeys } from '../lib/crypto';
 import { loginWithPasskey, passkeysSupported } from '../lib/passkey';
 import { useStore } from '../lib/store';
+import { currentLang } from '../lib/i18n';
 import { forgetReferral, pendingReferral } from '../lib/social';
 import { savedAccounts, type SavedAccount } from '../lib/accounts';
 import { switchAccount } from '../lib/session';
@@ -28,7 +29,7 @@ function Turnstile({ siteKey, onToken }: { siteKey: string; onToken: (t: string)
       id = window.turnstile.render(ref.current, {
         sitekey: siteKey,
         theme: 'dark',
-        language: 'fr',
+        language: currentLang(),
         callback: (t: string) => onToken(t),
         'expired-callback': () => onToken(''),
         'error-callback': () => onToken(''),
@@ -204,7 +205,7 @@ export default function Auth({ onAuthed, onPick }: { onAuthed: () => void; onPic
             {savedAccounts().map((a) => (
               <button type="button" key={a.id} className="saved-account" onClick={() => (onPick ? onPick(a) : void switchAccount(a.id))}>
                 <Avatar user={a as any} size={28} noFrame />
-                <span>{a.display_name || a.username}</span>
+                <span translate="no">{a.display_name || a.username}</span>
                 <Ic n="right" />
               </button>
             ))}

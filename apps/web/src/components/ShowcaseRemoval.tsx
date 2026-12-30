@@ -51,7 +51,7 @@ export function RemovedList({ reload, onChange }: { reload: number; onChange: ()
       <h2><Ic n="eyeOff" /> Retirés de la vitrine</h2>
       {list.map((s) => (
         <div key={s.id} className="vx-line">
-          <span><b>{s.name}</b><small>{s.reason}</small></span>
+          <span><b translate="no">{s.name}</b><small translate="no">{s.reason}</small></span>
           {s.slug && <a className="btn-link" href={`/server/${s.slug}`}>Voir la page</a>}
           <button disabled={busy} onClick={async () => { setBusy(true); await api(`/admin/showcase/id:${s.id}`, { method: 'DELETE' }).catch(() => {}); setBusy(false); onChange(); }}>Remettre</button>
         </div>

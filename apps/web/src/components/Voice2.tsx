@@ -44,7 +44,7 @@ export function SoundboardPanel({ channelId, onClose }: { channelId: number; onC
       {!d && <Spinner />}
       {d && !d.sounds.length && <Empty icon={<Ic n="music" />} title="Aucun son">L'équipe du serveur peut en ajouter dans Paramètres → Emojis & sons.</Empty>}
       <div className="sound-grid">
-        {d?.sounds.map((s) => <button key={s.id} className="sound-btn" onClick={() => void play(s)}>{s.emoji || '🔊'} <span>{s.name}</span></button>)}
+        {d?.sounds.map((s) => <button key={s.id} className="sound-btn" onClick={() => void play(s)}>{s.emoji || '🔊'} <span translate="no">{s.name}</span></button>)}
       </div>
       <label className="call-row">
         <Ic n="mute" /><span><b>Couper les sons des autres</b></span>

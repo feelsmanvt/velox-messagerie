@@ -26,6 +26,7 @@ import { api, mediaUrl, publicBase, uploadFile } from '../lib/api';
 import {
   closeModal, displayName, hasPerm, loadMembers, navigate, openModal, PERM_LABELS, PERMS, refreshServer, refreshServerList, S, toast, useStore, EMPTY_ARR } from '../lib/store';
 import { Avatar, Badge, ContextMenu, copy, Empty, fmtDate, Modal, Toggle, type MenuItem, RoleIcon } from './ui';
+import { loc, t } from '../lib/i18n';
 
 type Tab = 'overview' | 'stats' | 'boost' | 'integrations' | 'welcome' | 'bots' | 'roles' | 'members' | 'bans' | 'invites' | 'emojis' | 'audit' | 'danger' | 'page' | 'autoroles' | 'applications' | 'allies' | 'reviews' | 'backup' | 'automations' | 'economy' | 'reports' | 'sanctions' | 'duty';
 
@@ -277,7 +278,7 @@ function Roles({ serverId }: { serverId: number }) {
         <button className="primary" onClick={() => void create()}><Ic n="plus" /> Créer un rôle</button>
         {sorted.map((r: any) => (
           <div key={r.id} {...(r.is_default ? {} : bind(r.id, 'roles'))} className={`role-item ${selId === r.id ? 'active' : ''} ${r.is_default ? '' : bind(r.id, 'roles').className}`} onClick={() => setSelId(r.id)} onContextMenu={(e) => { e.preventDefault(); setRoleMenu({ x: e.clientX, y: e.clientY, role: r }); }}>
-            <span className="role-dot" style={{ background: r.color ?? '#99aab5' }} /> <RoleIcon role={r} /> {r.name}
+            <span className="role-dot" style={{ background: r.color ?? '#99aab5' }} /> <RoleIcon role={r} /> <span translate="no">{r.name}</span>
             {!r.is_default && (
               <span className="role-move">
                 <button className="icon-btn" title="Monter" onClick={(e) => { e.stopPropagation(); void move(r, 1); }}>▲</button>
@@ -446,7 +447,7 @@ function InviteLinks({ serverId }: { serverId: number }) {
             <tr key={i.code}>
               <td className="mono">{i.code}</td>
               <td>{i.uses}{i.max_uses ? ` / ${i.max_uses}` : ''}</td>
-              <td>{i.expires_at ? new Date(i.expires_at).toLocaleString('fr-FR') : 'Jamais'}</td>
+              <td>{i.expires_at ? new Date(i.expires_at).toLocaleString(loc()) : 'Jamais'}</td>
               <td className="row">
                 <button className="icon-btn" onClick={() => copy(inviteLink(i.code))}><Ic n="copy" /></button>
                 <button className="icon-btn danger" onClick={async () => { await api(`/invites/${i.code}`, { method: 'DELETE' }); void load(); }}><Ic n="trash" /></button>
@@ -591,7 +592,7 @@ function VerificationLevel({ serverId }: { serverId: number }) {
     try {
       await api(`/servers/${serverId}/verification`, { method: 'PUT', body: { level } });
       await refreshServer(serverId);
-      toast(`Vérification : ${VERIF_LEVELS[level][0]}`);
+      toast(`Vérification : ${t(VERIF_LEVELS[level][0])}`);
     } catch (e: any) {
       toast(e.message, 'error');
     }

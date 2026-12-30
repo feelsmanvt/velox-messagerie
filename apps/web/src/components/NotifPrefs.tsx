@@ -4,6 +4,7 @@ import { useSettings } from '../lib/settings';
 import { toast } from '../lib/store';
 import { Ic } from './Icon';
 import { Modal, Toggle } from './ui';
+import { tl } from '../lib/i18n';
 
 const LEVELS: NotifLevel[] = ['all', 'mentions', 'none'];
 const HINT: Record<NotifLevel, string> = {
@@ -30,7 +31,7 @@ export function NotifPrefsModal({ kind, id, serverId, name }: { kind: 'server' |
   const level = own.level;
   const sound = own.sound ?? inheritedSound;
   const effective = level ?? inherited;
-  const inheritLabel = kind === 'channel' ? `Comme le serveur (${LEVEL_LABEL[inherited].toLowerCase()})` : `Par défaut (${LEVEL_LABEL[inherited].toLowerCase()})`;
+  const inheritLabel = kind === 'channel' ? `Comme le serveur (${tl(LEVEL_LABEL[inherited])})` : `Par défaut (${tl(LEVEL_LABEL[inherited])})`;
 
   return (
     <Modal title={<><Ic n="bell" /> Notifications · {name}</>}>

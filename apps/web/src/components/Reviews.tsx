@@ -6,10 +6,11 @@ import { closeModal, displayName, openModal, toast, useStore } from '../lib/stor
 import { Ic } from './Icon';
 import { onTeam } from './PauseChats';
 import { Avatar, Modal, Spinner } from './ui';
+import { loc, t } from '../lib/i18n';
 
 const LABELS = ['', 'Décevant', 'Moyen', 'Correct', 'Bien', 'Excellent'];
-const note = (n: number) => Number(n).toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-const count = (n: number) => `${n.toLocaleString('fr-FR')} avis`;
+const note = (n: number) => Number(n).toLocaleString(loc(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const count = (n: number) => `${n.toLocaleString(loc())} avis`;
 
 export function Stars({ n }: { n: number }) {
   return <span className="stars" role="img" aria-label={`${n} sur 5`}>{[1, 2, 3, 4, 5].map((i) => <Ic key={i} n="star" className={i <= Math.round(n) ? 'on' : ''} />)}</span>;
@@ -44,7 +45,7 @@ function ago(at: string) {
   if (d < 1) return "aujourd'hui";
   if (d < 7) return `il y a ${d} jour${d > 1 ? 's' : ''}`;
   const x = new Date(at);
-  return x.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', ...(x.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' as const } : {}) });
+  return x.toLocaleDateString(loc(), { day: 'numeric', month: 'long', ...(x.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' as const } : {}) });
 }
 
 /** `path` : route de la liste. `manage` : l'équipe du serveur peut répondre et signaler. */
@@ -83,10 +84,10 @@ export function ReviewList({ path, manage, reload = 0, onSummary }: { path: stri
         <article key={r.id} className="review">
           <header>
             <Avatar user={r.user.id ? r.user : { ...r.user, id: tint(r.user.username) }} size={34} />
-            <div><b>{displayName(r.user)}</b><small>Membre depuis {new Date(r.since).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}</small></div>
+            <div><b translate="no">{displayName(r.user)}</b><small>Membre depuis {new Date(r.since).toLocaleDateString(loc(), { month: 'long', year: 'numeric' })}</small></div>
             <div className="review-note"><Stars n={r.stars} /><small>{ago(r.at)}</small></div>
           </header>
-          {r.content && <p>{r.content}</p>}
+          {r.content && <p translate="no">{r.content}</p>}
           {edit?.id === r.id ? (
             <div className="review-edit">
               <textarea autoFocus rows={3} maxLength={1000} aria-label="Réponse de l'équipe" value={edit!.text} onChange={(e) => setEdit({ id: r.id, text: e.target.value })} />
@@ -128,7 +129,7 @@ export function ReviewsModal({ serverId }: { serverId: number }) {
   return (
     <Modal title={`Avis sur ${name}`} wide footer={mine && (mine.can || mine.review
       ? <button className="primary grow" onClick={() => openModal('review', { serverId })}>{mine.review ? 'Modifier mon avis' : 'Donner mon avis'}</button>
-      : <span className="hint grow">{mine.reason}</span>)}>
+      : <span translate="no" className="hint grow">{mine.reason}</span>)}>
       <div className="col reviews-modal">
         {s && <RatingSummary s={s} />}
         <ReviewList path={`/servers/${serverId}/reviews`} onSummary={setS} />
@@ -158,11 +159,11 @@ export function ReviewModal({ serverId }: { serverId: number }) {
       <button className="primary" disabled={busy || !d.can || !stars} onClick={() => void run(api(`/servers/${serverId}/review`, { method: 'PUT', body: { stars, content: text } }), 'Merci pour votre avis !')}>Publier</button>
     </>}>
       <div className="star-pick" role="radiogroup" aria-label="Note">
-        {[1, 2, 3, 4, 5].map((i) => <button key={i} role="radio" aria-checked={stars === i} aria-label={`${i} sur 5, ${LABELS[i]}`} onClick={() => setStars(i)}><Ic n="star" className={i <= stars ? 'on' : ''} /></button>)}
+        {[1, 2, 3, 4, 5].map((i) => <button key={i} role="radio" aria-checked={stars === i} aria-label={`${i} sur 5, ${t(LABELS[i])}`} onClick={() => setStars(i)}><Ic n="star" className={i <= stars ? 'on' : ''} /></button>)}
         <small>{LABELS[stars] || 'Choisissez une note'}</small>
       </div>
       <label>Commentaire<textarea rows={4} maxLength={1000} placeholder="Facultatif" value={text} onChange={(e) => setText(e.target.value)} /></label>
-      {!d.can && <p className="hint">{d.reason}</p>}
+      {!d.can && <p translate="no" className="hint">{d.reason}</p>}
       <p className="hint">Votre pseudo est affiché avec l'avis. L'équipe du serveur peut y répondre ou le signaler, mais pas le supprimer.</p>
     </Modal>
   );

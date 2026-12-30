@@ -106,7 +106,7 @@ export function AnnotBar({ channelId }: { channelId: number }) {
             {([['none', 'Personne'], ['all', 'Tout le monde'], ['some', 'Personnes choisies']] as const).map(([m, l]) => <label key={m}><input type="radio" name="annot-who" checked={mode === m} onChange={() => pick(m)} />{l}</label>)}
             {mode === 'some' && (
               <div className="annot-people">
-                {people.map((u) => <label key={u}><Avatar user={getUser(u)} size={26} /><span>{displayName(getUser(u))}</span><input type="checkbox" className="switch" checked={chosen.includes(u)} onChange={(e) => void openAnnotations(e.target.checked ? [...chosen, u] : chosen.filter((x) => x !== u))} /></label>)}
+                {people.map((u) => <label key={u}><Avatar user={getUser(u)} size={26} /><span translate="no">{displayName(getUser(u))}</span><input type="checkbox" className="switch" checked={chosen.includes(u)} onChange={(e) => void openAnnotations(e.target.checked ? [...chosen, u] : chosen.filter((x) => x !== u))} /></label>)}
                 {!people.length && <small className="muted">Personne d'autre dans l'appel.</small>}
               </div>
             )}

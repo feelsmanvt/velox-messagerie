@@ -246,7 +246,7 @@ export function DiscordImportModal({ serverId, guildId }: { serverId?: number; g
       {chk?.bot_present && !chk.verified && (
         <div className="dimport-box">
           <div className="bot-sub">3. Prouver que le serveur est à vous</div>
-          <p>Le bot est bien sur <b>{chk.guild?.name}</b>. {oauth ? 'Connectez-vous avec Discord, puis recopiez ici le code affiché :' : 'Prouvez que ce serveur Discord est à vous :'}</p>
+          <p>Le bot est bien sur <b translate="no">{chk.guild?.name}</b>. {oauth ? 'Connectez-vous avec Discord, puis recopiez ici le code affiché :' : 'Prouvez que ce serveur Discord est à vous :'}</p>
           {oauth && (
             <>
               <div className="dimport-method">Il faut être propriétaire du serveur Discord ou y avoir la permission « Administrateur ».</div>

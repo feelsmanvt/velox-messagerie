@@ -6,6 +6,7 @@ import { joinBySlug, joinServer } from '../lib/join';
 import { closeModal, hasPerm, navigate, openModal, PERMS, refreshServer, S, toast, useStore } from '../lib/store';
 import { Ic } from './Icon';
 import { Empty, Modal, Spinner } from './ui';
+import { loc, f, t } from '../lib/i18n';
 
 export function Mini({ sv, size = 42 }: { sv: { name: string; icon_url?: string | null }; size?: number }) {
   return <span className="sp-icon" style={{ width: size, height: size, fontSize: size / 3 }}>{sv.icon_url ? <img src={mediaUrl(sv.icon_url)} alt="" /> : sv.name.slice(0, 2).toUpperCase()}</span>;
@@ -72,8 +73,8 @@ export function FollowModal({ serverId, channelId }: { serverId: number; channel
       <p>Les prochaines annonces de ce salon seront publiées dans le vôtre.</p>
       {!managed.length ? (ready ? <p className="hint">Il faut gérer les salons d'un autre serveur pour y recevoir ces annonces.</p> : <Spinner />) : (
         <>
-          <label>Votre serveur<select value={sid} onChange={(e) => setTarget(Number(e.target.value))}>{managed.map((s: any) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
-          <label>Salon où les publier<select value={cid} onChange={(e) => setChan(Number(e.target.value))}>{chans.map((c: any) => <option key={c.id} value={c.id}># {c.name}</option>)}</select></label>
+          <label>Votre serveur<select value={sid} onChange={(e) => setTarget(Number(e.target.value))}>{managed.map((s: any) => <option translate="no" key={s.id} value={s.id}>{s.name}</option>)}</select></label>
+          <label>Salon où les publier<select value={cid} onChange={(e) => setChan(Number(e.target.value))}>{chans.map((c: any) => <option translate="no" key={c.id} value={c.id}># {c.name}</option>)}</select></label>
         </>
       )}
       <small className="hint">Les mentions sont retirées : personne n'est notifié en masse. L'équipe de {name} voit que vous suivez ce salon et peut y mettre fin.</small>
@@ -106,8 +107,8 @@ type Data = { channel_id: number | null; allies: Ally[]; received: Ally[]; sent:
 const day = (iso: string) => {
   const d = new Date(iso);
   const n = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(iso).setHours(0, 0, 0, 0)) / 86400_000);
-  if (n === 0) return `à ${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`;
-  return n === 1 ? 'hier' : `le ${d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}`;
+  if (n === 0) return f('à {0}', d.toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' }));
+  return n === 1 ? t('hier') : f('le {0}', d.toLocaleDateString(loc(), { day: 'numeric', month: 'long' }));
 };
 
 function useAllies(serverId: number) {
@@ -131,19 +132,19 @@ export function AlliesTab({ serverId }: { serverId: number }) {
   return (
     <div className="col">
       <div className="row"><h3 className="grow">Serveurs alliés</h3><button className="primary" onClick={() => openModal('allyPropose', { serverId })}><Ic n="handshake" /> Proposer une alliance</button></div>
-      <label>Canal des alliés<select value={d.channel_id ?? ''} onChange={(e) => void run(api(`/servers/${serverId}/allies-channel`, { method: 'PUT', body: { channel_id: Number(e.target.value) || null } }), 'Canal des alliés enregistré')}><option value="">Aucun</option>{writable(serverId).map((c: any) => <option key={c.id} value={c.id}># {c.name}</option>)}</select></label>
+      <label>Canal des alliés<select value={d.channel_id ?? ''} onChange={(e) => void run(api(`/servers/${serverId}/allies-channel`, { method: 'PUT', body: { channel_id: Number(e.target.value) || null } }), 'Canal des alliés enregistré')}><option value="">Aucun</option>{writable(serverId).map((c: any) => <option translate="no" key={c.id} value={c.id}># {c.name}</option>)}</select></label>
       <small className="hint">Les annonces de vos alliés y arrivent, et les vôtres arrivent dans le leur.</small>
       {d.received.length > 0 && <h4>{d.received.length > 1 ? 'Demandes reçues' : 'Demande reçue'}</h4>}
-      {d.received.map((a) => <div key={a.id} className="vx-line"><Mini sv={a} /><span><b>{a.name}</b>{a.message && <small>« {a.message} »</small>}</span><button onClick={() => void run(api(`/servers/${serverId}/allies/${a.id}`, { body: { accept: false } }))}>Refuser</button><button className="primary" onClick={() => void run(api(`/servers/${serverId}/allies/${a.id}`, { body: { accept: true } }), `Vous êtes alliés avec ${a.name}`)}>Accepter</button></div>)}
+      {d.received.map((a) => <div key={a.id} className="vx-line"><Mini sv={a} /><span><b translate="no">{a.name}</b>{a.message && <small translate="no">« {a.message} »</small>}</span><button onClick={() => void run(api(`/servers/${serverId}/allies/${a.id}`, { body: { accept: false } }))}>Refuser</button><button className="primary" onClick={() => void run(api(`/servers/${serverId}/allies/${a.id}`, { body: { accept: true } }), `Vous êtes alliés avec ${a.name}`)}>Accepter</button></div>)}
       <h4>Alliés ({d.allies.length})</h4>
       {!d.allies.length && <p className="hint">Aucun allié pour le moment.</p>}
       {d.allies.map((a) => (
-        <div key={a.id} className="vx-line"><Mini sv={a} /><span><b>{a.name}</b><small>Alliés depuis le {new Date(a.since!).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}{a.last && ` · dernière annonce ${day(a.last.at)}`}</small></span>
+        <div key={a.id} className="vx-line"><Mini sv={a} /><span><b translate="no">{a.name}</b><small>Alliés depuis le {new Date(a.since!).toLocaleDateString(loc(), { day: 'numeric', month: 'long' })}{a.last && ` · dernière annonce ${day(a.last.at)}`}</small></span>
           {inside(a) ? <button onClick={() => visit(a)}>Voir</button> : a.slug && <a className="btn-link" href={`/server/${a.slug}`} target="_blank" rel="noopener">Voir</a>}
           <button onClick={async () => { if (await uiConfirm(`Mettre fin à l'alliance avec ${a.name} ?`)) void run(api(`/servers/${serverId}/allies/${a.id}`, { method: 'DELETE' })); }}>Mettre fin</button></div>
       ))}
       {d.sent.length > 0 && <h4>{d.sent.length > 1 ? 'Demandes envoyées' : 'Demande envoyée'}</h4>}
-      {d.sent.map((a) => <div key={a.id} className="vx-line"><Mini sv={a} /><span><b>{a.name}</b><small>En attente de leur réponse</small></span><button onClick={() => void run(api(`/servers/${serverId}/allies/${a.id}`, { method: 'DELETE' }))}>Annuler</button></div>)}
+      {d.sent.map((a) => <div key={a.id} className="vx-line"><Mini sv={a} /><span><b translate="no">{a.name}</b><small>En attente de leur réponse</small></span><button onClick={() => void run(api(`/servers/${serverId}/allies/${a.id}`, { method: 'DELETE' }))}>Annuler</button></div>)}
       <small className="hint">L'alliance commence quand les deux serveurs ont accepté. Chacun peut y mettre fin à tout moment.</small>
     </div>
   );
@@ -176,8 +177,8 @@ export function ProposeModal({ serverId }: { serverId: number }) {
   return (
     <Modal title="Proposer une alliance" onClose={back} footer={<><button onClick={back}>Annuler</button><button className="primary" disabled={!pick || busy} onClick={() => void send()}>Envoyer la demande</button></>}>
       <label>Serveur<input autoFocus type="search" placeholder="Nom du serveur ou adresse de sa page" maxLength={100} value={q} onChange={(e) => { setQ(e.target.value); setPick(null); }} /></label>
-      {pick ? <div className="vx-line on"><Mini sv={pick} size={34} /><span><b>{pick.name}</b><small>{pick.members} membre{pick.members > 1 ? 's' : ''}</small></span><Ic n="check" /></div>
-        : list?.map((s) => <button key={s.id} className="vx-line" onClick={() => setPick(s)}><Mini sv={s} size={34} /><span><b>{s.name}</b><small>{s.members} membre{s.members > 1 ? 's' : ''}</small></span></button>)}
+      {pick ? <div className="vx-line on"><Mini sv={pick} size={34} /><span><b translate="no">{pick.name}</b><small>{pick.members} membre{pick.members > 1 ? 's' : ''}</small></span><Ic n="check" /></div>
+        : list?.map((s) => <button key={s.id} className="vx-line" onClick={() => setPick(s)}><Mini sv={s} size={34} /><span><b translate="no">{s.name}</b><small>{s.members} membre{s.members > 1 ? 's' : ''}</small></span></button>)}
       {!pick && list?.length === 0 && <p className="hint">Aucun serveur trouvé. On peut proposer une alliance aux serveurs publics, à ceux qui ont une page publique et aux vôtres.</p>}
       <label>Message (facultatif)<textarea rows={2} maxLength={300} value={message} onChange={(e) => setMessage(e.target.value)} /></label>
     </Modal>
@@ -196,7 +197,7 @@ export function AlliesPanel({ serverId }: { serverId: number }) {
         const inside = mine.some((s: any) => s.id === a.server_id);
         return (
           <div key={a.id} className="ally-card">
-            <div className="row"><Mini sv={a} size={38} /><span><b>{a.name}</b><small>{a.members} membre{a.members! > 1 ? 's' : ''}</small></span></div>
+            <div className="row"><Mini sv={a} size={38} /><span><b translate="no">{a.name}</b><small>{a.members} membre{a.members! > 1 ? 's' : ''}</small></span></div>
             {a.last && <p>Dernière annonce : {a.last.text.length > 140 ? a.last.text.slice(0, 140) + '…' : a.last.text}</p>}
             {(inside || a.public || a.slug) && <button onClick={() => visit(a)}>{inside ? 'Ouvrir' : 'Rejoindre'}</button>}
           </div>
@@ -236,10 +237,10 @@ export function CounterModal({ serverId, channel, categoryId }: { serverId: numb
   return (
     <Modal title={channel ? 'Modifier le compteur' : 'Ajouter un compteur'} footer={<>{channel && <button className="danger" onClick={() => void remove()}>Supprimer</button>}<span className="grow" /><button onClick={closeModal}>Annuler</button><button className="primary" disabled={busy || !d.text.includes('[nombre]') || (d.what === 'role' && !d.role_id)} onClick={() => void save()}>{channel ? 'Enregistrer' : 'Ajouter'}</button></>}>
       <label>Ce qu'il compte<select value={d.what} onChange={(e) => { const w = WHAT.find((x) => x[0] === e.target.value)!; const auto = WHAT.some((x) => x[2].replace('{n}', '[nombre]') === d.text); setD({ ...d, what: w[0], text: auto ? w[2].replace('{n}', '[nombre]') : d.text }); }}>{WHAT.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
-      {d.what === 'role' && <label>Rôle<select value={d.role_id ?? ''} onChange={(e) => { const r = roles.find((x: any) => x.id === Number(e.target.value)); setD({ ...d, role_id: r?.id ?? null, text: d.text === 'Rôle : [nombre]' && r ? `${r.name.slice(0, 30)} : [nombre]` : d.text }); }}><option value="">Choisir un rôle</option>{roles.map((r: any) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></label>}
+      {d.what === 'role' && <label>Rôle<select value={d.role_id ?? ''} onChange={(e) => { const r = roles.find((x: any) => x.id === Number(e.target.value)); setD({ ...d, role_id: r?.id ?? null, text: d.text === 'Rôle : [nombre]' && r ? `${r.name.slice(0, 30)} : [nombre]` : d.text }); }}><option value="">Choisir un rôle</option>{roles.map((r: any) => <option translate="no" key={r.id} value={r.id}>{r.name}</option>)}</select></label>}
       <label>Nom affiché<input value={d.text} maxLength={48} onChange={(e) => setD({ ...d, text: e.target.value })} /><small className="hint">[nombre] est remplacé par le compte.</small></label>
-      {sp.categories.length > 0 && <label>Catégorie<select value={d.category_id ?? ''} onChange={(e) => setD({ ...d, category_id: Number(e.target.value) || null })}><option value="">Aucune</option>{sp.categories.map((x: any) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>}
-      <div className="field"><b>Aperçu</b><div className="counter-demo"><Ic n="lock" /> {d.text.replace('[nombre]', Number(sample).toLocaleString('fr-FR'))}</div></div>
+      {sp.categories.length > 0 && <label>Catégorie<select value={d.category_id ?? ''} onChange={(e) => setD({ ...d, category_id: Number(e.target.value) || null })}><option value="">Aucune</option>{sp.categories.map((x: any) => <option translate="no" key={x.id} value={x.id}>{x.name}</option>)}</select></label>}
+      <div className="field"><b>Aperçu</b><div className="counter-demo"><Ic n="lock" /> {d.text.replace('[nombre]', Number(sample).toLocaleString(loc()))}</div></div>
       <small className="hint">Personne ne peut l'ouvrir ni y écrire. Le nombre se met à jour toutes les 5 minutes au plus.</small>
     </Modal>
   );

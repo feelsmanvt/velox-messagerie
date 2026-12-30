@@ -35,7 +35,7 @@ export default function ConnectedSites() {
     <div className="vi-item" key={s.id}>
       <SiteLogo app={s} />
       <div className="grow">
-        <b>{s.name}</b> {s.status === 'deleted' ? <span className="badge">Supprimé</span> : <Verified app={s} />}
+        <b translate="no">{s.name}</b> {s.status === 'deleted' ? <span className="badge">Supprimé</span> : <Verified app={s} />}
         <small>{s.active ? `${s.profile} · dernière connexion le ${dateTime(s.last_used)}${s.expires_at ? ` · expire le ${dayOf(s.expires_at)}` : ''}` : hostOf(s.website)}</small>
       </div>
       <button onClick={() => setOpen(s.id)}>{s.active ? 'Gérer' : 'Voir'}</button>
@@ -64,7 +64,7 @@ export default function ConnectedSites() {
           <h3>Demandes de suppression</h3>
           <div>
             {data.erasures.map((e: any) => (
-              <div className="vi-item" key={e.ref}><div className="grow"><b>{e.name}</b><small>{e.ref} · {dayOf(e.at)}</small></div><span className={`badge ${ERASURE[e.status][1]}`}>{ERASURE[e.status][0]}</span></div>
+              <div className="vi-item" key={e.ref}><div className="grow"><b translate="no">{e.name}</b><small>{e.ref} · {dayOf(e.at)}</small></div><span className={`badge ${ERASURE[e.status][1]}`}>{ERASURE[e.status][0]}</span></div>
             ))}
           </div>
         </>
@@ -115,7 +115,7 @@ function SiteDetail({ id, onBack }: { id: number; onBack: () => void }) {
       <div className="row">
         <button className="icon-btn" aria-label="Retour" onClick={onBack}><Ic n="back" /></button>
         <SiteLogo app={s} />
-        <div className="grow"><b>{s.name}</b> <Verified app={s} /><small className="hint">{hostOf(s.website)}</small></div>
+        <div className="grow"><b translate="no">{s.name}</b> <Verified app={s} /><small className="hint">{hostOf(s.website)}</small></div>
         {s.status !== 'deleted' && <button onClick={() => void report()}><Ic n="flag" /> Signaler</button>}
       </div>
       <div className="vi-tabs" role="tablist">

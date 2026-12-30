@@ -1,3 +1,4 @@
+import { loc } from './i18n';
 // Calculs du tableur : =SOMME(B2:B5), =MOYENNE(…), =MIN(…), =MAX(…), + - * / et parenthèses.
 // Un petit analyseur dédié : le contenu des cases n'est jamais exécuté comme du code.
 export type Cells = Record<string, { v: string; b?: boolean }>;
@@ -22,7 +23,7 @@ export function toNumber(v: string): number | null {
 }
 
 export function show(n: number): string {
-  return Number.isFinite(n) ? n.toLocaleString('fr-FR', { maximumFractionDigits: 6 }) : '#DIV/0';
+  return Number.isFinite(n) ? n.toLocaleString(loc(), { maximumFractionDigits: 6 }) : '#DIV/0';
 }
 
 export type Computed = { text: string; num: number | null; error?: boolean };

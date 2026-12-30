@@ -204,7 +204,7 @@ export function PlayerSlot({ track }: { track?: Track }) {
     return (
       <div className="act-slot act-empty">
         {track.img && <img src={trackImage(track)} alt="" />}
-        <b>{track.title}</b>
+        <b translate="no">{track.title}</b>
         <small className="muted">Sur Android, les vidéos YouTube s'ouvrent dans YouTube. Les fichiers se lisent ici.</small>
         <button className="primary" onClick={() => (window as any).VeloxAndroid.openUrl?.(`https://www.youtube.com/watch?v=${track.v}&t=${Math.floor(expectedPos(useAct.getState().act!.data))}s`)}><Ic n="play" /> Ouvrir dans YouTube</button>
       </div>

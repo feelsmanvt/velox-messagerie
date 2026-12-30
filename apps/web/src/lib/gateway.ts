@@ -25,6 +25,7 @@ import {
   openModal,
 } from './store';
 import { onVoiceJoined, onVoiceSignal, onVoiceStateUpdate, useVoice } from './voice';
+import { loc, t as tr } from './i18n';
 
 let ws: WebSocket | null = null;
 let retry = 0;
@@ -290,8 +291,8 @@ async function notifyMessage(m: any) {
   if (!android && (!('Notification' in window) || Notification.permission !== 'granted')) return;
   const author = displayName(m.author);
   // Notifications respectueuses : contenu masqué par défaut pour les messages privés.
-  let body = isPrivate ? 'Nouveau message privé' : 'Vous avez été mentionné';
-  if (masked) body = 'Nouveau message';
+  let body = isPrivate ? tr('Nouveau message privé') : tr('Vous avez été mentionné');
+  if (masked) body = tr('Nouveau message');
   else if (s.showPreviews && !s.privacyMode) {
     if (m.encrypted) {
       try {
@@ -484,7 +485,7 @@ function handle(t: string, d: any) {
       if (st.me) setS({ me: { ...st.me, settings: d } });
       break;
     case 'LEVEL_UP':
-      toast(`⭐ Niveau ${d.level} atteint — ${d.title} !`);
+      toast(`⭐ Niveau ${d.level} atteint — ${tr(d.title)} !`);
       if (st.me) setS({ me: { ...st.me, level: d.level, xp: d.xp } });
       break;
     case 'SERVER_CREATE':
@@ -493,7 +494,7 @@ function handle(t: string, d: any) {
       break;
     case 'MEMBER_TIMEOUT': {
       const name = S().servers[d.server_id]?.server?.name ?? 'ce serveur';
-      if (d.until) toast(`Vous êtes exclu temporairement de ${name} jusqu'au ${new Date(d.until).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}`, 'error');
+      if (d.until) toast(`Vous êtes exclu temporairement de ${name} jusqu'au ${new Date(d.until).toLocaleString(loc(), { dateStyle: 'short', timeStyle: 'short' })}`, 'error');
       else toast(`Votre exclusion de ${name} a été levée`);
       break;
     }
@@ -602,8 +603,8 @@ function handle(t: string, d: any) {
       setS({ notifications: [d, ...st.notifications].slice(0, 100) });
       if (isConcealed(d.data?.channel_id)) break;
       if (d.kind === 'new_login') { toast('Nouvelle connexion à votre compte : ouvrez la boîte de réception', 'error'); playNotify(); }
-      if (d.kind === 'achievement') toast(`Succès débloqué : ${d.data.name}`);
-      if (d.kind === 'plus_granted') toast(`VELOX+ activé jusqu'au ${new Date(d.data.until).toLocaleDateString('fr-FR')}`);
+      if (d.kind === 'achievement') toast(`Succès débloqué : ${tr(d.data.name)}`);
+      if (d.kind === 'plus_granted') toast(`VELOX+ activé jusqu'au ${new Date(d.data.until).toLocaleDateString(loc())}`);
       else if (d.kind === 'boosts_granted') toast(`${d.data.count} boost(s) offert(s) : placez-les via « Booster le serveur »`);
       else if (d.kind === 'friend_request') { toast(`👋 ${d.data.username} vous a envoyé une demande d'ami`); playNotify(); }
       else if (d.kind === 'server_invite') { toast(`${d.data.username} vous invite sur « ${d.data.server_name} »`); playNotify(); }
@@ -616,7 +617,7 @@ function handle(t: string, d: any) {
       else if (d.kind === 'task_assigned') { toast(`Nouvelle tâche : ${d.data.title}`); playNotify(); }
       else if (d.kind === 'task_due') { toast(`À terminer ${d.data.today ? "aujourd'hui" : 'demain'} : ${d.data.title}`); playNotify(); }
       else if (d.kind === 'birthday') { toast(`C'est l'anniversaire de ${displayName(d.actor ?? { id: d.data.from, username: d.data.username } as any)}`); playNotify(); void api<number[]>('/me/birthdays/today').then((birthdays) => setS({ birthdays })).catch(() => {}); }
-      else if (d.kind === 'quest') { toast(`Quête terminée : ${d.data.title} (+${d.data.xp} XP)`); window.dispatchEvent(new Event('velox:quest')); }
+      else if (d.kind === 'quest') { toast(`Quête terminée : ${tr(d.data.title)} (+${d.data.xp} XP)`); window.dispatchEvent(new Event('velox:quest')); }
       else if (d.kind === 'referral') { toast(`${d.data.username} a rejoint VELOX grâce à vous`); playNotify(); }
       else if (d.kind === 'players_soon') { toast(`Dans 10 minutes : ${d.data.title}`); playNotify(); }
       else if (d.kind === 'event_reminder') { toast(`📅 Bientôt : ${d.data.title}`); playNotify(); }

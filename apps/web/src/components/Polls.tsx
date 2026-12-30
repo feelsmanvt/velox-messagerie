@@ -9,11 +9,12 @@ import { decryptPayload, encryptPayload, type SecretPoll } from '../lib/crypto';
 import { uiConfirm } from '../lib/dialog';
 import { channelInfo } from '../lib/send';
 import { closeModal, displayName, hasPerm, type Message, patchMessage, PERMS, toast, useStore } from '../lib/store';
+import { loc, f } from '../lib/i18n';
 
 const when = (iso: string) => {
   const d = new Date(iso);
-  const day = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'short', ...(d.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) });
-  return `${day} à ${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`;
+  const day = d.toLocaleDateString(loc(), { weekday: 'long', day: 'numeric', month: 'short', ...(d.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) });
+  return f('{0} à {1}', day, d.toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' }));
 };
 const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`;
 

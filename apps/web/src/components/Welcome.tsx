@@ -37,7 +37,7 @@ export default function Welcome() {
                     <i style={{ background: t.bg3 }} /><i className="own" style={{ background: t.accent }} /><i style={{ background: t.bg3 }} />
                   </span>
                 </span>
-                <span className="wt-name">{s.theme === name && <Ic n="check" />} <span>{name}</span></span>
+                <span className="wt-name">{s.theme === name && <Ic n="check" />} <span translate="no">{name}</span></span>
               </button>
             ))}
           </div>

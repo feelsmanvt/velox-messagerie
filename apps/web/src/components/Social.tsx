@@ -9,13 +9,14 @@ import { closeModal, displayName, getUser, hasPerm, openModal, PERMS, toast, use
 import { Hare } from './Hare';
 import { Ic, type IconName } from './Icon';
 import { Avatar, copy, Empty, fmtDate, fmtTime, Modal, Spinner, Toggle } from './ui';
+import { loc, f, t } from '../lib/i18n';
 
 const fail = (e: any) => toast(e.message, 'error');
 
 // ------------------------------------------------------------------ Surnom privé et listes
 
 /** Heure seule : la date est déjà écrite à côté. */
-const hourOf = (iso: string | number | Date) => new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+const hourOf = (iso: string | number | Date) => new Date(iso).toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' });
 
 export function LabelModal({ userId }: { userId: number }) {
   const u: any = useStore((s) => s.users[userId]) ?? getUser(userId);
@@ -121,7 +122,7 @@ export function BirthdaysSettings({ state, channels, onSave }: { state: { enable
       <header><Ic n="cake" /><div><b>Anniversaires</b><small>Une carte le matin même, seulement pour les membres qui l'ont choisi.</small></div>
         <Toggle checked={state.enabled} onChange={(v) => onSave({ ...state, enabled: v })} label="" /></header>
       {state.enabled && <div className="bot-body">
-        <label>Publier dans<select value={c.channel_id ?? ''} onChange={(e) => set({ channel_id: e.target.value ? Number(e.target.value) : null })}><option value="">Salon principal</option>{channels.map((x) => <option key={x.id} value={x.id}>#{x.name}</option>)}</select></label>
+        <label>Publier dans<select value={c.channel_id ?? ''} onChange={(e) => set({ channel_id: e.target.value ? Number(e.target.value) : null })}><option value="">Salon principal</option>{channels.map((x) => <option translate="no" key={x.id} value={x.id}>#{x.name}</option>)}</select></label>
         <label>Petit mot (facultatif)<input maxLength={200} value={text} placeholder="Tout le serveur te souhaite une belle journée." onChange={(e) => setText(e.target.value)} onBlur={() => text !== (c.text ?? '') && set({ text })} /></label>
         <small className="muted">Chaque membre choisit dans « Mon profil » si ce serveur peut fêter son anniversaire. Personne d'autre ne voit sa date.</small>
       </div>}
@@ -149,7 +150,7 @@ export function QuestsPage() {
           <div className="row"><span className="grow muted">Les mêmes pour tout le monde. Nouvelles quêtes lundi, dans {days} jour{days > 1 ? 's' : ''}.</span><span className="vx-tag">{done} finie{done > 1 ? 's' : ''} sur 3</span></div>
           {d.items.map((q: any) => (
             <section key={q.code} className="quest-card" data-done={q.done || undefined}>
-              <div className="row"><Ic n={q.icon as IconName} /><span className="grow"><b>{q.title}</b><small>{q.done ? 'Terminée' : q.count ? `${q.count} sur ${q.goal} (${q.unit})` : 'Pas encore commencée'}</small></span><span className="vx-tag">{q.done ? `${q.xp} XP reçus` : `+${q.xp} XP`}</span></div>
+              <div className="row"><Ic n={q.icon as IconName} /><span className="grow"><b>{q.title}</b><small>{q.done ? 'Terminée' : q.count ? `${q.count} sur ${q.goal} (${t(q.unit)})` : 'Pas encore commencée'}</small></span><span className="vx-tag">{q.done ? `${q.xp} XP reçus` : `+${q.xp} XP`}</span></div>
               <div className="inv-bar" role="progressbar" aria-label={q.title} aria-valuemin={0} aria-valuemax={q.goal} aria-valuenow={q.count}><i style={{ width: `${(q.count / q.goal) * 100}%` }} /></div>
             </section>
           ))}
@@ -174,9 +175,9 @@ export function ReferralTab() {
       <h3>Parrainage</h3>
       <p className="hint">Invitez un ami avec votre lien. Le badge arrive dès son inscription.</p>
       <div className="row"><input readOnly aria-label="Mon lien de parrainage" value={d.url.replace(/^https?:\/\//, '')} onFocus={(e) => e.target.select()} /><button className="primary" onClick={() => copy(d.url)}><Ic n="copy" /> Copier</button></div>
-      <div className="ref-ranks">{RANKS.map(([min, name, color]) => <div key={min} className={n >= min ? 'on' : ''}><Hare size={64} color={color} /><b>{name}</b><small>{min} ami{min > 1 ? 's' : ''}</small></div>)}</div>
+      <div className="ref-ranks">{RANKS.map(([min, name, color]) => <div key={min} className={n >= min ? 'on' : ''}><Hare size={64} color={color} /><b translate="no">{name}</b><small>{min} ami{min > 1 ? 's' : ''}</small></div>)}</div>
       <b>Amis inscrits ({n})</b>
-      {d.friends.map((f: any) => <div key={f.user.id} className="vx-line"><Avatar user={f.user} size={36} /><span><b>{displayName(f.user)}</b><small>Inscription le {fmtDate(f.at)}</small></span></div>)}
+      {d.friends.map((f: any) => <div key={f.user.id} className="vx-line"><Avatar user={f.user} size={36} /><span><b translate="no">{displayName(f.user)}</b><small>Inscription le {fmtDate(f.at)}</small></span></div>)}
       {!n && <small className="hint">Personne pour le moment.</small>}
     </div>
   );
@@ -209,7 +210,7 @@ export function PlayersNew({ channelId, serverId }: { channelId: number; serverI
         <label>Quand<input type="datetime-local" value={at} min={local(new Date())} onChange={(e) => setAt(e.target.value)} /></label>
         <label>Places, vous compris<input type="number" min={2} max={50} value={places} onChange={(e) => setPlaces(Number(e.target.value))} /></label>
       </div>
-      <label>Salon vocal<select value={voice ?? ''} onChange={(e) => setVoice(Number(e.target.value) || null)}><option value="">Aucun</option>{voices.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}</select></label>
+      <label>Salon vocal<select value={voice ?? ''} onChange={(e) => setVoice(Number(e.target.value) || null)}><option value="">Aucun</option>{voices.map((v) => <option translate="no" key={v.id} value={v.id}>{v.name}</option>)}</select></label>
       <small className="hint">Les personnes inscrites reçoivent un rappel 10 minutes avant.</small>
     </Modal>
   );
@@ -217,7 +218,7 @@ export function PlayersNew({ channelId, serverId }: { channelId: number; serverI
 
 const when = (iso: string) => {
   const d = new Date(iso), t = new Date();
-  return d.toDateString() === t.toDateString() ? fmtTime(iso) : `${d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })}, ${hourOf(iso)}`;
+  return d.toDateString() === t.toDateString() ? fmtTime(iso) : `${d.toLocaleDateString(loc(), { weekday: 'short', day: 'numeric', month: 'short' })}, ${hourOf(iso)}`;
 };
 
 export function PlayersCard({ id, serverId }: { id: number; serverId?: number | null }) {
@@ -233,7 +234,7 @@ export function PlayersCard({ id, serverId }: { id: number; serverId?: number | 
   const close = async () => { if (await uiConfirm('Fermer cette recherche ? Plus personne ne pourra s’inscrire.', { ok: 'Fermer' })) await api(`/player-searches/${id}`, { method: 'DELETE' }).then(setD, fail); };
   return (
     <div className="bot-panel players-card">
-      <div className="row"><Ic n="game" /><span className="grow"><b>{d.title}</b>{d.note && <small className="muted">{d.note}</small>}</span>
+      <div className="row"><Ic n="game" /><span className="grow"><b translate="no">{d.title}</b>{d.note && <small translate="no" className="muted">{d.note}</small>}</span>
         {!over && (author || (!!serverId && hasPerm(serverId, PERMS.MANAGE_MESSAGES, d.channel_id))) && <button className="icon-btn" title="Fermer la recherche" aria-label="Fermer la recherche" onClick={() => void close()}><Ic n="x" /></button>}</div>
       <div className="card-facts"><span><Ic n="clock" /> {when(d.starts_at)}</span>
         {d.voice && <button className="link-btn" onClick={() => void openChannel(d.voice.id, serverId)}><Ic n="volume" /> {d.voice.name}</button>}
@@ -283,15 +284,15 @@ export function DatesCard({ id, serverId }: { id: number; serverId?: number | nu
   const pick = (i: number) => void api(`/date-polls/${id}`, { method: 'PUT', body: { picks: picks.includes(i) ? picks.filter((x) => x !== i) : [...picks, i] } }).then(setD, fail);
   const free = d.best == null ? 0 : d.answers.filter((a: any) => a.picks.includes(d.best)).length;
   const away = d.answers.length - free;
-  const long = (iso: string) => `${new Date(iso).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })} à ${hourOf(iso)}`;
+  const long = (iso: string) => f('{0} à {1}', new Date(iso).toLocaleDateString(loc(), { weekday: 'long', day: 'numeric', month: 'long' }), hourOf(iso));
   const staff = d.author_id === me?.id || (!!serverId && hasPerm(serverId, PERMS.MANAGE_MESSAGES, d.channel_id));
   const cell = (on: boolean): ReactNode => <Ic n={on ? 'check' : 'minus'} />;
   return (
     <div className="bot-panel dates-card">
-      <div className="row"><Ic n="dateSearch" /><span className="grow"><b>{d.title}</b><small className="muted">{d.answers.length} réponse{d.answers.length > 1 ? 's' : ''}{d.closed ? ' · terminé' : d.ends_at ? ` · se termine ${long(d.ends_at)}` : ''}</small></span>
+      <div className="row"><Ic n="dateSearch" /><span className="grow"><b translate="no">{d.title}</b><small className="muted">{d.answers.length} réponse{d.answers.length > 1 ? 's' : ''}{d.closed ? ' · terminé' : d.ends_at ? ` · se termine ${long(d.ends_at)}` : ''}</small></span>
         {!d.closed && staff && <button className="icon-btn" title="Fermer les réponses" aria-label="Fermer les réponses" onClick={async () => { if (await uiConfirm('Fermer les réponses ?', { ok: 'Fermer' })) void api(`/date-polls/${id}`, { method: 'DELETE' }).then(setD, fail); }}><Ic n="x" /></button>}</div>
       <div className="dates-scroll"><table>
-        <thead><tr><th scope="col"><span className="sr-only">Personne</span></th>{d.slots.map((s: string, i: number) => <th key={s} scope="col" className={i === d.best ? 'best' : ''}><b>{new Date(s).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' })}</b><small>{hourOf(s)}</small></th>)}</tr></thead>
+        <thead><tr><th scope="col"><span className="sr-only">Personne</span></th>{d.slots.map((s: string, i: number) => <th key={s} scope="col" className={i === d.best ? 'best' : ''}><b>{new Date(s).toLocaleDateString(loc(), { weekday: 'short', day: 'numeric' })}</b><small>{hourOf(s)}</small></th>)}</tr></thead>
         <tbody>
           {others.map((a: any) => <tr key={a.user.id}><th scope="row"><span><Avatar user={a.user} size={26} /> {displayName(a.user)}</span></th>{d.slots.map((s: string, i: number) => <td key={s}><span className={a.picks.includes(i) ? 'yes' : ''} role="img" aria-label={a.picks.includes(i) ? 'Libre' : 'Pas libre'}>{cell(a.picks.includes(i))}</span></td>)}</tr>)}
           {me && (!d.closed || mine) && <tr><th scope="row"><span><Avatar user={me} size={26} /> Vous</span></th>{d.slots.map((s: string, i: number) => <td key={s}><button className={picks.includes(i) ? 'yes' : ''} disabled={d.closed} aria-pressed={picks.includes(i)} aria-label={`Libre ${long(s)}`} onClick={() => pick(i)}>{cell(picks.includes(i))}</button></td>)}</tr>}

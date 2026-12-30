@@ -147,7 +147,7 @@ export function MediaViewer({ url, name, kind = 'image', time = 0, onClose = clo
           : <img ref={media} src={url} alt={name ?? ''} style={style} draggable={false} />}
       </div>
       <div className="lightbox-bar mv-bar" onClick={(e) => e.stopPropagation()}>
-        <span className="mv-name">{name}</span>
+        <span translate="no" className="mv-name">{name}</span>
         <button className="icon-btn" title="Dézoomer (−)" disabled={z.s <= MIN} onClick={() => zoomTo(z.s / 1.25)}><Ic n="zoomOut" /></button>
         <button className="mv-pct" title="Taille réelle (0)" onClick={() => zoomTo(1)}>{Math.round(z.s * 100)} %</button>
         <button className="icon-btn" title="Zoomer (+)" disabled={z.s >= MAX} onClick={() => zoomTo(z.s * 1.25)}><Ic n="zoomIn" /></button>

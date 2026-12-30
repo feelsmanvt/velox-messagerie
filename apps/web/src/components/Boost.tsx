@@ -7,6 +7,7 @@ import { openModal, refreshServer, refreshServerList, S, toast, useStore, type S
 import { Ic } from './Icon';
 import { ProfileEffect } from './ProfileEffects';
 import { copy, Modal, Toggle } from './ui';
+import { loc, t as tr } from '../lib/i18n';
 
 export const TIERS = [
   { level: 1, boosts: 2, name: 'Étincelle', perks: ['Flamme du serveur, 1 bouclier par mois', "Effet animé sur l'icône", 'Lien court personnalisé'] },
@@ -27,7 +28,7 @@ export function effectsFor(level: number, banner: boolean): string[] {
   return level >= 3 ? [...BASIC, ...PREMIUM] : BASIC;
 }
 
-const tierName = (level: number) => TIERS.find((t) => t.level === level)?.name ?? '';
+const tierName = (level: number) => tr(TIERS.find((t) => t.level === level)?.name ?? '');
 
 export function BoostBadge({ level, compact }: { level?: number | null; compact?: boolean }) {
   if (!level) return null;
@@ -122,7 +123,7 @@ export function BoostModal({ serverId }: { serverId: number }) {
         <b>{SOURCE_LABEL[b.source] ?? 'Boost'}</b>
         <small>
           {b.server_id ? (b.server_id === serverId ? 'Placé sur ce serveur' : `Placé sur « ${b.server_name ?? 'un autre serveur'} »`) : 'Disponible'}
-          {b.expires_at ? ` · jusqu'au ${new Date(b.expires_at).toLocaleDateString('fr-FR')}` : ''}
+          {b.expires_at ? ` · jusqu'au ${new Date(b.expires_at).toLocaleDateString(loc())}` : ''}
         </small>
       </div>
       {action}
@@ -134,7 +135,7 @@ export function BoostModal({ serverId }: { serverId: number }) {
         <Ic n="rocket" />
         <div>
           <b>{cur ? `Niveau ${cur} · ${tierName(cur)}` : 'Serveur non boosté'} — {total} boost{total > 1 ? 's' : ''}</b>
-          <small>{next ? `Encore ${Math.max(0, next.boosts - total)} boost${next.boosts - total > 1 ? 's' : ''} pour le niveau ${next.level} (${next.name}).` : 'Niveau maximal atteint.'}</small>
+          <small>{next ? `Encore ${Math.max(0, next.boosts - total)} boost${next.boosts - total > 1 ? 's' : ''} pour le niveau ${next.level} (${tr(next.name)}).` : 'Niveau maximal atteint.'}</small>
         </div>
       </div>
       {next && <div className="boost-progress"><span style={{ width: `${Math.min(100, (total / next.boosts) * 100)}%` }} /></div>}
@@ -167,7 +168,7 @@ export function BoostModal({ serverId }: { serverId: number }) {
             </button>
             {TIERS.map((t) => (
               <button type="button" key={t.level} className={`boost-tier ${level === t.level ? 'on' : ''}`} onClick={() => setLevel(t.level)} aria-pressed={level === t.level}>
-                <b><Ic n="rocket" /> Niveau {t.level} · {t.name}</b>
+                <b><Ic n="rocket" /> Niveau {t.level} · {tr(t.name)}</b>
                 <small>{t.boosts} boosts</small>
                 <ul>{t.perks.map((p) => <li key={p}>{p}</li>)}</ul>
               </button>
@@ -229,7 +230,7 @@ export function BoostTab({ serverId }: { serverId: number }) {
       <div className="boost-tiers compact">
         {TIERS.map((t) => (
           <div key={t.level} className={`boost-tier ${level >= t.level ? 'on' : 'locked'}`}>
-            <b>{level >= t.level ? <Ic n="check" /> : <Ic n="lock" />} Niveau {t.level} · {t.name} <small>({t.boosts} boosts)</small></b>
+            <b>{level >= t.level ? <Ic n="check" /> : <Ic n="lock" />} Niveau {t.level} · {tr(t.name)} <small>({t.boosts} boosts)</small></b>
             <ul>{t.perks.map((p) => <li key={p}>{p}</li>)}</ul>
           </div>
         ))}
@@ -348,8 +349,8 @@ export function IntegrationsTab({ serverId }: { serverId: number }) {
         <div key={w.id} className="integ-item">
           {w.avatar_url ? <img className="integ-avatar" src={mediaUrl(w.avatar_url)} alt="" /> : <span className="integ-avatar"><Ic n="webhook" /></span>}
           <div className="grow">
-            <b>{w.name}</b>
-            <small>{chanName(w.channel_id)} · {w.last_used_at ? 'dernier envoi ' + new Date(w.last_used_at).toLocaleString('fr-FR') : 'jamais utilisé'}</small>
+            <b translate="no">{w.name}</b>
+            <small>{chanName(w.channel_id)} · {w.last_used_at ? 'dernier envoi ' + new Date(w.last_used_at).toLocaleString(loc()) : 'jamais utilisé'}</small>
           </div>
           <button className="icon-btn" title="Changer l'avatar" disabled={busy} onClick={() => {
             const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*';
@@ -369,7 +370,7 @@ export function IntegrationsTab({ serverId }: { serverId: number }) {
       }); }}>
         <input value={newIn.name} maxLength={32} placeholder="Nom" onChange={(e) => setNewIn({ ...newIn, name: e.target.value })} />
         <select value={newIn.channel_id} onChange={(e) => setNewIn({ ...newIn, channel_id: Number(e.target.value) })}>
-          {textChannels.map((c) => <option key={c.id} value={c.id}>#{c.name}</option>)}
+          {textChannels.map((c) => <option translate="no" key={c.id} value={c.id}>#{c.name}</option>)}
         </select>
         <button className="primary" disabled={busy || !newIn.channel_id}><Ic n="plus" /> Créer</button>
       </form>
@@ -383,7 +384,7 @@ export function IntegrationsTab({ serverId }: { serverId: number }) {
             <b className="ellipsis">{h.url}</b>
             <small>{h.events.map((e: string) => EVENT_LABELS[e] ?? e).join(', ')}</small>
             <small className={h.last_error ? 'error-text' : ''}>
-              {h.last_at ? `${h.last_status ? 'HTTP ' + h.last_status : 'Échec'} le ${new Date(h.last_at).toLocaleString('fr-FR')}` : 'Aucun envoi'}{h.last_error ? ' · ' + h.last_error : ''}
+              {h.last_at ? `${h.last_status ? 'HTTP ' + h.last_status : 'Échec'} le ${new Date(h.last_at).toLocaleString(loc())}` : 'Aucun envoi'}{h.last_error ? ' · ' + h.last_error : ''}
               {!h.enabled && h.failures > 0 ? ' · désactivé après trop d\'échecs' : ''}
             </small>
           </div>
@@ -437,7 +438,7 @@ export function IntegrationsTab({ serverId }: { serverId: number }) {
       }); }}>
         <input className="grow" type="url" value={newFeed.url} placeholder="https://exemple.org/feed.xml" onChange={(e) => setNewFeed({ ...newFeed, url: e.target.value })} />
         <select style={{ flex: '0 1 200px', width: 'auto' }} value={newFeed.channel_id} onChange={(e) => setNewFeed({ ...newFeed, channel_id: Number(e.target.value) })}>
-          {textChannels.map((c) => <option key={c.id} value={c.id}>#{c.name}</option>)}
+          {textChannels.map((c) => <option translate="no" key={c.id} value={c.id}>#{c.name}</option>)}
         </select>
         <button className="primary" disabled={busy || !newFeed.url}><Ic n="plus" /> Suivre</button>
       </form>

@@ -6,6 +6,7 @@ import { uiConfirm } from '../lib/dialog';
 import { cacheUsers, closeModal, displayName, getUser, openModal, toast, useStore } from '../lib/store';
 import { Ic } from './Icon';
 import { Avatar, Empty, fmtTime, Modal, Spinner } from './ui';
+import { loc } from '../lib/i18n';
 
 const fail = (e: any) => toast(e.message, 'error');
 const split = (id: string) => ({ c: id.charCodeAt(0) - 65, r: +id.slice(1) });
@@ -179,7 +180,7 @@ export function SheetView({ serverId, channelId }: { serverId: number; channelId
           ))}</tbody></table>
         {count < MAX_ROWS && <button className="sheet-more" onClick={() => setRows(Math.min(MAX_ROWS, count + 50))}><Ic n="plus" /> 50 lignes de plus</button>}
       </div>
-      <small className="hint sheet-foot">{nums.length > 1 ? `Sélection : somme ${nums.reduce((x, y) => x + y, 0).toLocaleString('fr-FR')}, moyenne ${(nums.reduce((x, y) => x + y, 0) / nums.length).toLocaleString('fr-FR')}, ${nums.length} nombres.` : edit ? 'Les personnes qui peuvent écrire dans le salon modifient les cases. Les autres lisent. 26 colonnes et 500 lignes au maximum.' : 'Vous pouvez lire ce tableur. Il faut pouvoir écrire dans le salon pour le modifier.'}</small>
+      <small className="hint sheet-foot">{nums.length > 1 ? `Sélection : somme ${nums.reduce((x, y) => x + y, 0).toLocaleString(loc())}, moyenne ${(nums.reduce((x, y) => x + y, 0) / nums.length).toLocaleString(loc())}, ${nums.length} nombres.` : edit ? 'Les personnes qui peuvent écrire dans le salon modifient les cases. Les autres lisent. 26 colonnes et 500 lignes au maximum.' : 'Vous pouvez lire ce tableur. Il faut pouvoir écrire dans le salon pour le modifier.'}</small>
     </div>
   );
 }

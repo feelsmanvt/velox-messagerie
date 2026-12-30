@@ -1,5 +1,5 @@
 // « Mon lièvre » (tenue, photo de profil), le lièvre des flammes et la carte de saison.
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api, uploadFile } from '../lib/api';
 import { updateSettings, useSettings } from '../lib/settings';
 import { navigate, openModal, S, setS, toast, useStore } from '../lib/store';
@@ -7,6 +7,7 @@ import { mediaUrl } from '../lib/api';
 import { Hare, HARE_COLORS, HARE_ITEMS, hareSvg, type HareItem, type HareLook, type HareSlot } from './Hare';
 import { Ic } from './Icon';
 import { Spinner } from './ui';
+import { loc, t } from '../lib/i18n';
 
 const fail = (e: any) => toast(e.message, 'error');
 const TABS: [string, string, (i: HareItem) => boolean][] = [
@@ -39,7 +40,7 @@ export function HarePage() {
   const has = (i: HareItem) => (!i.how && !i.plus) || owned.includes(i.code);
   const items = HARE_ITEMS.filter(TABS.find((t) => t[0] === tab)![2]);
   const wear = (i: HareItem) => {
-    if (!has(i)) return toast(i.plus ? 'Collection réservée à VELOX+' : `À gagner : ${i.how}`);
+    if (!has(i)) return toast(i.plus ? 'Collection réservée à VELOX+' : `À gagner : ${t(i.how ?? '')}`);
     setLook({ ...look, [i.slot]: look[i.slot] === i.code ? null : i.code });
   };
   const random = () => {
@@ -79,7 +80,7 @@ export function HarePage() {
           <div className="hare-grid">
             {tab !== 'plus' && <button onClick={() => setLook(tab === 'all' ? { color: look.color } : { ...look, [tab]: null })}><Hare size={62} color={look.color} /><small>Aucun</small></button>}
             {items.map((i) => (
-              <button key={i.code} className={look[i.slot] === i.code ? 'on' : ''} aria-pressed={look[i.slot] === i.code} data-locked={!has(i) || undefined} title={has(i) ? i.name : i.plus ? `${i.name} : collection VELOX+` : `${i.name} : ${i.how}`} onClick={() => wear(i)}>
+              <button key={i.code} className={look[i.slot] === i.code ? 'on' : ''} aria-pressed={look[i.slot] === i.code} data-locked={!has(i) || undefined} title={has(i) ? i.name : i.plus ? `${t(i.name)} : collection VELOX+` : `${t(i.name)} : ${t(i.how ?? '')}`} onClick={() => wear(i)}>
                 <Hare size={62} color={look.color} {...{ [i.slot]: i.code }} /><small>{i.name}</small>{(i.how || i.plus) && <span className="hare-lock"><Ic n={i.plus ? 'crown' : has(i) ? 'check' : 'gift'} /></span>}
               </button>
             ))}
@@ -160,7 +161,7 @@ export function SeasonCard() {
   const [d, setD] = useState<any>(null);
   const on = s.seasonDecor !== false;
   useEffect(() => { if (on) void api('/me/season').then((r) => setD(r.season)).catch(() => {}); }, [on]);
-  const until = useMemo(() => d && new Date(d.until + 'T12:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }), [d]);
+  const until = d && new Date(d.until + 'T12:00').toLocaleDateString(loc(), { day: 'numeric', month: 'long' });
   if (!on || !d || !SEASONS[d.code]) return null;
   // Tout est déjà récupéré : la carte peut être rangée pour la saison.
   if (s.seasonSeen === `${d.code}-${d.until}`) return null;
@@ -171,7 +172,7 @@ export function SeasonCard() {
       <Hare size={96} {...x.look} />
       <div className="col">
         <b>{x.title}</b>
-        <span className="muted">Jusqu'au {until} : {d.stickers.length} autocollants et {x.gift} pour votre lièvre.</span>
+        <span className="muted">Jusqu'au {until} : {d.stickers.length} autocollants et {t(x.gift)} pour votre lièvre.</span>
         <div className="season-stickers">{d.stickers.map((k: any) => <img key={k.id} src={mediaUrl(k.url)} alt={k.name} title={k.name} />)}</div>
         <div className="row wrap">
           {d.claimed ? <><button className="primary" onClick={() => navigate({ view: 'home', page: 'hare' })}><Ic n="hare" /> Voir mon lièvre</button><button onClick={() => void updateSettings({ seasonSeen: `${d.code}-${d.until}` })}>Ranger la carte</button></>

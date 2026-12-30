@@ -10,10 +10,11 @@ import { boardImage, Canvas } from './ActivityBoard';
 import { noEmbed, playerFullscreen, PlayerSlot, setVolume, usePlayer } from './ActivityPlayer';
 import { Ic } from './Icon';
 import { Avatar, fmtDuration, Modal, useOutsideClose } from './ui';
+import { f, t } from '../lib/i18n';
 
 const nameOf = (id: number) => displayName(getUser(id));
 const meId = () => S().me?.id ?? 0;
-const list = (ids: number[]) => ids.map(nameOf).join(', ').replace(/, ([^,]*)$/, ' et $1');
+const list = (ids: number[]) => ids.map(nameOf).join(', ').replace(/^(.*), ([^,]*)$/, (_, a, b) => f('{0} et {1}', a, b));
 const kindOf = (k: ActKind) => ACTIVITIES.find((a) => a.kind === k)!;
 
 /** Arrête l'activité ; demande d'abord si d'autres personnes sont dans l'appel. */
@@ -21,7 +22,7 @@ export async function askStop() {
   const a = useAct.getState().act;
   if (!a) return;
   const others = (S().voiceStates[a.channel_id] ?? []).some((p) => p.user_id !== meId());
-  if (others && !(await uiConfirm(`Arrêter « ${kindOf(a.kind).label} » pour tout le monde ?`))) return;
+  if (others && !(await uiConfirm(`Arrêter « ${t(kindOf(a.kind).label)} » pour tout le monde ?`))) return;
   stopActivity();
 }
 export const activityName = (k: ActKind) => kindOf(k).label;
@@ -33,7 +34,7 @@ export function ActivityMenu({ onClose }: { onClose: () => void }) {
   const people = useAct((s) => s.people);
   if (running) return (
     <div className="menu-act running" ref={ref} role="dialog" aria-label="Activité en cours">
-      <b>Activité en cours : {kindOf(running).label}</b>
+      <b>Activité en cours : {t(kindOf(running).label)}</b>
       <button onClick={() => { onClose(); useAct.setState({ people: !people }); }}><Ic n={people ? kindOf(running).icon : 'users'} /> {people ? "Afficher l'activité" : 'Afficher les personnes'}</button>
       <button className="danger" onClick={() => { onClose(); void askStop(); }}><Ic n="stop" /> Arrêter l'activité</button>
     </div>
@@ -91,7 +92,7 @@ function Chat() {
   );
 }
 const Line = ({ by, children }: { by: number; children: ReactNode }) => (
-  <div className="act-it top"><Avatar user={getUser(by)} size={28} /><div><b>{nameOf(by)}</b><span>{children}</span></div></div>
+  <div className="act-it top"><Avatar user={getUser(by)} size={28} /><div><b translate="no">{nameOf(by)}</b><span>{children}</span></div></div>
 );
 
 function Side({ first, children }: { first: string; children: ReactNode }) {
@@ -202,7 +203,7 @@ function Media({ people }: { people: ReactNode }) {
             <div key={t.id} className={`act-it ${t.id === d.current ? 'on' : ''}`}>
               <button className="act-pick" title="Lire pour tous" onClick={() => act('play', { id: t.id })}>
                 <span className="th">{t.img ? <img src={trackImage(t)} alt="" /> : <Ic n={t.id === d.current ? 'play' : t.mime?.startsWith('video/') || t.t === 'yt' ? 'video' : 'music'} />}</span>
-                <span><b>{t.title}</b><small>{sub(t)}</small></span>
+                <span><b translate="no">{t.title}</b><small>{sub(t)}</small></span>
               </button>
               <button className="icon-btn" title="Retirer" aria-label={`Retirer ${t.title}`} onClick={() => act('remove', { id: t.id })}><Ic n="x" /></button>
             </div>
@@ -344,7 +345,7 @@ function Podium({ scores, title }: { scores: Record<string, number>; title: stri
   return (
     <div className="act-podium">
       <Ic n="trophy" /><h3>{title}</h3>
-      {rows.map(([u, p], i) => <div key={u}><b>{i + 1}</b><Avatar user={getUser(Number(u))} size={30} /><span>{nameOf(Number(u))}</span><b>{p}</b></div>)}
+      {rows.map(([u, p], i) => <div key={u}><b>{i + 1}</b><Avatar user={getUser(Number(u))} size={30} /><span translate="no">{nameOf(Number(u))}</span><b>{p}</b></div>)}
       {!rows.length && <p className="hint">Personne n'a marqué de point.</p>}
     </div>
   );
@@ -420,12 +421,12 @@ function Quiz({ people }: { people: ReactNode }) {
         <div className={`act-stage ${wait ? 'act-lobby' : 'quiz'}`}>
           {wait ? (
             <>
-              {d.phase === 'end' ? <Podium scores={d.scores} title={d.title} /> : <><h3>{d.title}</h3><p className="muted">{d.n} question{d.n > 1 ? 's' : ''}, 20 secondes chacune. Plus vous répondez vite, plus vous marquez de points.</p></>}
+              {d.phase === 'end' ? <Podium scores={d.scores} title={d.title} /> : <><h3 translate="no">{d.title}</h3><p className="muted">{d.n} question{d.n > 1 ? 's' : ''}, 20 secondes chacune. Plus vous répondez vite, plus vous marquez de points.</p></>}
               <button className="primary" onClick={() => act('begin')}>{d.phase === 'end' ? 'Rejouer' : 'Commencer'}</button>
             </>
           ) : (
             <>
-              <h3>{d.q}</h3>
+              <h3 translate="no">{d.q}</h3>
               <div className="quiz-a">
                 {d.a?.map((x, i) => (
                   <button key={i} className={`${reveal && d.c === i ? 'good' : ''} ${d.mine === i ? 'mine' : ''} ${reveal && d.mine === i && d.c !== i ? 'bad' : ''}`} disabled={reveal || d.mine != null} aria-pressed={d.mine === i} onClick={() => act('answer', { c: i })}>
@@ -443,7 +444,7 @@ function Quiz({ people }: { people: ReactNode }) {
       </div>
       <Side first="Questions">
         <div className="act-list act-about">
-          <b>{d.title}</b>
+          <b translate="no">{d.title}</b>
           <span className="muted">{d.n} question{d.n > 1 ? 's' : ''} {d.author ? `écrite${d.n > 1 ? 's' : ''} par ${nameOf(d.author)}` : `fournie${d.n > 1 ? 's' : ''} par VELOX`}.</span>
           <span className="muted">Chaque personne peut créer son quiz et le garder pour une prochaine fois.</span>
           <button onClick={() => openModal('quizzes', { manage: true })}><Ic n="edit" /> Mes quiz</button>
@@ -466,7 +467,7 @@ export function ActivityStage() {
     <div className="act-people">
       {states.map((p) => (
         <div key={p.user_id} className={`act-p ${v.speaking[p.user_id] ? 's' : ''}`}>
-          <Avatar user={getUser(p.user_id)} size={26} /><span>{nameOf(p.user_id)}</span>
+          <Avatar user={getUser(p.user_id)} size={26} /><span translate="no">{nameOf(p.user_id)}</span>
           {scores && <b>{scores[p.user_id] ?? 0}</b>}
           {done.includes(p.user_id) && <Ic n="check" />}{p.state?.muted && <Ic n="micOff" />}
         </div>

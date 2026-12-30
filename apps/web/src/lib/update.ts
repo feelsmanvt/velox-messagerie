@@ -5,10 +5,11 @@
 import { create } from 'zustand';
 import { API_BASE, clientKind } from './api';
 import { S, navigate, setS, type Route } from './store';
+import { loc } from './i18n';
 
 declare const __BUILD_TIME__: string;
 export const BUILD_AT = Date.parse(__BUILD_TIME__);
-export const BUILD_LABEL = new Date(BUILD_AT).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
+export const buildLabel = () => new Date(BUILD_AT).toLocaleString(loc(), { dateStyle: 'short', timeStyle: 'short' });
 
 const MARK = 'velox.maj';
 /** Temps laissé à l'écran « Mise à jour en cours » pour s'afficher avant le rechargement. */

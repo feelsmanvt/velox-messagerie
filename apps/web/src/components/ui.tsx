@@ -5,6 +5,7 @@ import { extImg } from '../lib/extimg';
 import { emojiUrl } from '../lib/markdown';
 import { closeModal, displayName, User, useStore } from '../lib/store';
 import { Medal, PlusBadge, StaffBadge } from './Badges';
+import { loc, t } from '../lib/i18n';
 
 export const PRESENCE_LABEL: Record<string, string> = {
   online: 'En ligne',
@@ -84,16 +85,16 @@ export function Spinner() {
 export function fmtTime(iso: string) {
   const d = new Date(iso);
   const now = new Date();
-  const time = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  const time = d.toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' });
   if (d.toDateString() === now.toDateString()) return `Aujourd'hui à ${time}`;
   const y = new Date(now);
   y.setDate(now.getDate() - 1);
   if (d.toDateString() === y.toDateString()) return `Hier à ${time}`;
-  return `${d.toLocaleDateString('fr-FR')} ${time}`;
+  return `${d.toLocaleDateString(loc())} ${time}`;
 }
 
 export function fmtDate(iso?: string | null) {
-  return iso ? new Date(iso).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' }) : '—';
+  return iso ? new Date(iso).toLocaleString(loc(), { dateStyle: 'medium', timeStyle: 'short' }) : '—';
 }
 
 export function fmtBytes(n: number) {
@@ -223,7 +224,7 @@ export class Boundary extends Component<{ children: ReactNode; label?: string; r
   render() {
     if (!this.state.error) return this.props.children;
     if (this.props.compact) {
-      return <div className="boundary-line">Ce {this.props.label ?? 'élément'} n'a pas pu s'afficher ({this.state.error.message}).</div>;
+      return <div className="boundary-line">Ce {t(this.props.label ?? 'élément')} n'a pas pu s'afficher ({this.state.error.message}).</div>;
     }
     return (
       <div className="boundary">
@@ -272,7 +273,7 @@ export const useNarrow = () => useMedia('(max-width: 720px)');
 export function RoleIcon({ role, className }: { role?: { name?: string; icon?: string | null; icon_url?: string | null } | null; className?: string }) {
   if (!role?.icon_url && !role?.icon) return null;
   return (
-    <span className={(className ?? 'role-icon') + (role.icon_url ? ' img' : '')} title={role.name}>
+    <span className={(className ?? 'role-icon') + (role.icon_url ? ' img' : '')} title={role.name} translate="no">
       {role.icon_url ? <img src={mediaUrl(role.icon_url)} alt="" loading="lazy" draggable={false} /> : role.icon}
     </span>
   );

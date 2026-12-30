@@ -59,9 +59,9 @@ export function LinkEmbed({ url }: { url: string }) {
   return (
     <div className="link-embed" style={e.color ? { borderLeftColor: e.color } : undefined}>
       {e.provider && <div className="le-provider">{e.provider}</div>}
-      {e.author && <div className="le-author">{e.author}</div>}
-      {e.title && <a href="#" className="le-title" data-link={e.url} rel="noopener noreferrer">{e.title}</a>}
-      {e.description && !v && <div className="le-desc">{e.description}</div>}
+      {e.author && <div translate="no" className="le-author">{e.author}</div>}
+      {e.title && <a translate="no" href="#" className="le-title" data-link={e.url} rel="noopener noreferrer">{e.title}</a>}
+      {e.description && !v && <div translate="no" className="le-desc">{e.description}</div>}
       {player && play && !(window as any).VeloxAndroid ? (
         <div className={`le-media le-player ${vertical ? 'vertical' : ''}`}>
           <iframe src={player} title={e.title ?? 'Vidéo'} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />

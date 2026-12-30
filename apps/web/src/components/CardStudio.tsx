@@ -8,6 +8,7 @@ import { AchievementBadge } from './Badges';
 import { Ic } from './Icon';
 import { FitCard, QrCode } from './ProfileIdCard';
 import { copy, Modal, Spinner, Toggle } from './ui';
+import { loc } from '../lib/i18n';
 
 type Mine = {
   id: number; profile_id: number | null; url: string; qr: Qr; enabled: boolean; open: boolean; expires_at: string | null; max_uses: number | null; uses: number; opens: number; card: CardData; image_key: string; image_ready: boolean;
@@ -156,7 +157,7 @@ export default function CardStudio() {
               </div>
             )}
             {o.show.server && (
-              <label>Serveur<select value={o.server_id ?? ''} onChange={(e) => set({ server_id: Number(e.target.value) || null })}><option value="">Choisir un serveur</option>{servers.map((s: any) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
+              <label>Serveur<select value={o.server_id ?? ''} onChange={(e) => set({ server_id: Number(e.target.value) || null })}><option value="">Choisir un serveur</option>{servers.map((s: any) => <option translate="no" key={s.id} value={s.id}>{s.name}</option>)}</select></label>
             )}
           </div>
         </div>
@@ -175,7 +176,7 @@ export default function CardStudio() {
           <label>Durée du lien
             <select value={d.expires_at ? 'set' : '0'} onChange={(e) => save({ expires_days: Number(e.target.value) })}>
               <option value="0">Illimitée</option>
-              {d.expires_at && <option value="set" disabled>Jusqu'au {new Date(d.expires_at).toLocaleDateString('fr-FR')}</option>}
+              {d.expires_at && <option value="set" disabled>Jusqu'au {new Date(d.expires_at).toLocaleDateString(loc())}</option>}
               {[[1, '1 jour'], [7, '7 jours'], [30, '30 jours'], [365, '1 an']].map(([v, l]) => <option key={v} value={v}>{l}</option>)}
             </select>
           </label>

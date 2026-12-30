@@ -117,7 +117,7 @@ export function VoicePlayer({ url, duration: initial, mime, priv, preview }: Pro
         <div className="vp-transcript">
           {phrases.length ? <small>Texte du message (touchez une phrase pour l'écouter)</small> : <small>Aucune parole détectée</small>}
           {phrases.map((p, i) => (
-            <button key={i} className={`vp-phrase ${time > 0 && time >= p.start && time < (phrases[i + 1]?.start ?? Infinity) ? 'on' : ''}`} onClick={() => seekTo(p.start, true)}>{p.text}</button>
+            <button translate="no" key={i} className={`vp-phrase ${time > 0 && time >= p.start && time < (phrases[i + 1]?.start ?? Infinity) ? 'on' : ''}`} onClick={() => seekTo(p.start, true)}>{p.text}</button>
           ))}
         </div>
       )}

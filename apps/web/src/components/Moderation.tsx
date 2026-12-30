@@ -7,6 +7,7 @@ import { openChannel } from '../lib/open';
 import { closeModal, displayName, hasPerm, type Message, openModal, PERMS, S, toast, useStore } from '../lib/store';
 import { Ic } from './Icon';
 import { Avatar, Empty, fmtDate, fmtTime, Modal, Spinner, Toggle } from './ui';
+import { loc, t, tl } from '../lib/i18n';
 
 const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`;
 const fail = (e: any) => toast(e.message, 'error');
@@ -59,9 +60,9 @@ export function ReportModal({ targetType, targetId, message }: { targetType: str
   };
   const what = { message: 'ce message', user: 'cette personne', server: 'ce serveur', review: 'cet avis' }[targetType] ?? '';
   return (
-    <Modal title={`Signaler ${what}`} footer={<><button onClick={closeModal}>Annuler</button><button className="primary" disabled={!reason || busy} onClick={() => void send()}>Envoyer</button></>}>
+    <Modal title={`Signaler ${t(what)}`} footer={<><button onClick={closeModal}>Annuler</button><button className="primary" disabled={!reason || busy} onClick={() => void send()}>Envoyer</button></>}>
       <div className="col">
-        {message && <div className="vx-line"><Avatar user={message.author} size={34} /><span><b>{displayName(message.author)}</b><small>{message.encrypted ? 'Message chiffré : décrivez le problème' : (message.content || 'Pièce jointe').slice(0, 200)}</small></span></div>}
+        {message && <div className="vx-line"><Avatar user={message.author} size={34} /><span><b translate="no">{displayName(message.author)}</b><small>{message.encrypted ? 'Message chiffré : décrivez le problème' : (message.content || 'Pièce jointe').slice(0, 200)}</small></span></div>}
         <label>Raison
           <select value={reason} onChange={(e) => setReason(e.target.value)}><option value="">Choisir une raison…</option>{REASONS.map((r) => <option key={r}>{r}</option>)}</select>
         </label>
@@ -94,8 +95,8 @@ function CaseLine({ serverId, c, onTake }: { serverId: number; c: any; onTake: (
         <Ic n="flag" />
         <span><b>{c.reason}</b><small>{who}{c.channel_name ? ` dans ${c.channel_name}` : ''} · {plural(c.count, 'signalement', 'signalements')} · {ago(c.created_at)}</small></span>
       </button>
-      {c.status === 'open' ? <button onClick={() => onTake(c.id)}>Prendre</button> : c.assignee && <span className="mod-who"><Avatar user={c.assignee} size={24} noFrame /><small>{displayName(c.assignee)}</small></span>}
-      <span className="vx-tag">{c.status === 'open' ? 'Nouveau' : c.status === 'taken' ? 'Pris en charge' : OUTCOME[c.outcome] ?? 'Fermé'}</span>
+      {c.status === 'open' ? <button onClick={() => onTake(c.id)}>Prendre</button> : c.assignee && <span className="mod-who"><Avatar user={c.assignee} size={24} noFrame /><small translate="no">{displayName(c.assignee)}</small></span>}
+      <span className="vx-tag">{c.status === 'open' ? 'Nouveau' : c.status === 'taken' ? 'Pris en charge' : t(OUTCOME[c.outcome] ?? 'Fermé')}</span>
     </div>
   );
 }
@@ -164,7 +165,7 @@ function ReportStats({ serverId }: { serverId: number }) {
       </div>
       <div className="vx-two mod-charts">
         <section><b>Cas par semaine</b>
-          <div className="mod-bars">{d.weeks.slice(-13).map((w: any) => <div key={w.at} title={`Semaine du ${fmtDate(w.at)} : ${w.n}`}><i style={{ height: `${(w.n / top) * 90}px` }} /><small>{new Date(w.at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}</small></div>)}</div>
+          <div className="mod-bars">{d.weeks.slice(-13).map((w: any) => <div key={w.at} title={`Semaine du ${fmtDate(w.at)} : ${w.n}`}><i style={{ height: `${(w.n / top) * 90}px` }} /><small>{new Date(w.at).toLocaleDateString(loc(), { day: 'numeric', month: 'short' })}</small></div>)}</div>
         </section>
         <section><b>Salons les plus signalés</b>
           {!d.channels.length && <small className="hint">Aucun message signalé.</small>}
@@ -223,19 +224,19 @@ export function ReportCaseModal({ serverId, id }: { serverId: number; id: number
   };
   const goPass = () => { setAsk(ask === 'pass' ? null : 'pass'); if (!team.length) void api(`/servers/${serverId}/team`).then((r: any) => setTeam(r), fail); };
   return (
-    <Modal title={`Cas ${c.id} : ${c.reason.toLowerCase()}`} onClose={back} footer={closed ? <button onClick={back}>Retour</button> : <>
+    <Modal title={`Cas ${c.id} : ${tl(c.reason)}`} onClose={back} footer={closed ? <button onClick={back}>Retour</button> : <>
       {!c.velox && <button className="foot-left" disabled={busy} onClick={async () => { if (await uiConfirm("Envoyer ce cas à l'équipe VELOX ? Elle verra le message et le dossier.", { ok: 'Transmettre' })) void send({ action: 'velox' }); }}>Transmettre à VELOX</button>}
       <button disabled={busy} onClick={() => void close(false)}>Fermer sans suite</button><button className="primary" disabled={busy} onClick={() => void close(true)}>Fermer le cas</button></>}>
       <div className="col mod-case-view">
         <div className="row">
-          <span className="grow hint">{closed ? `${OUTCOME[c.outcome] ?? 'Fermé'}, ${ago(c.closed_at)}` : c.assignee ? `Pris en charge par ${displayName(c.assignee)}, ${ago(c.assigned_at)}` : 'Personne ne s\'en occupe encore'}{c.velox ? " · l'équipe VELOX l'a aussi" : ''}</span>
+          <span className="grow hint">{closed ? `${t(OUTCOME[c.outcome] ?? 'Fermé')}, ${ago(c.closed_at)}` : c.assignee ? `Pris en charge par ${displayName(c.assignee)}, ${ago(c.assigned_at)}` : 'Personne ne s\'en occupe encore'}{c.velox ? " · l'équipe VELOX l'a aussi" : ''}</span>
           {!closed && !c.assignee && <button disabled={busy} onClick={() => void send({ action: 'take' })}>Prendre</button>}
           {!closed && <button disabled={busy} aria-expanded={ask === 'pass'} onClick={goPass}>Passer à quelqu'un</button>}
         </div>
         {ask === 'pass' && <div className="vx-chips">{team.filter((m) => m.id !== c.assignee?.id && m.id !== uid).map((m) => <button key={m.id} disabled={busy} onClick={() => void send({ action: 'pass', user_id: m.id })}><Avatar user={m} size={20} noFrame /> {displayName(m)}</button>)}</div>}
         <div className="mod-target">
           <div className="row"><Avatar user={c.target} size={34} />
-            <span className="grow"><b>{name}</b><small>{[c.channel_name, c.joined_at ? `membre depuis ${ago(c.joined_at, '')}` : c.member ? '' : "n'est plus sur le serveur", plural(c.warns, 'avertissement', 'avertissements'), c.quarantined ? 'en quarantaine' : ''].filter(Boolean).join(' · ')}</small></span>
+            <span className="grow"><b translate="no">{name}</b><small>{[c.channel_name, c.joined_at ? `membre depuis ${ago(c.joined_at, '')}` : c.member ? '' : "n'est plus sur le serveur", plural(c.warns, 'avertissement', 'avertissements'), c.quarantined ? 'en quarantaine' : ''].filter(Boolean).join(' · ')}</small></span>
             {c.target_type === 'message' && c.exists && c.visible ? <button onClick={() => { closeModal(); void openChannel(c.channel_id, serverId, c.target_id); }}><Ic n="eye" /> Voir</button>
               : uid && c.target_type === 'user' && <button onClick={() => openModal('profile', { userId: uid, serverId })}><Ic n="user" /> Profil</button>}
           </div>
@@ -256,7 +257,7 @@ export function ReportCaseModal({ serverId, id }: { serverId: number; id: number
           </div>
         )}
         {ask === 'time' && <div className="vx-chips">{TIMES.map(([s, l]) => <button key={s} disabled={busy} onClick={() => void act('timeout', () => api(`/servers/${serverId}/moderate`, { body: { action: 'timeout', user_id: uid, seconds: s, reason: c.reason } }))}>{l}</button>)}</div>}
-        {c.notes.length > 0 && <ul className="mod-notes">{c.notes.map((n: any) => <li key={n.id} data-kind={n.kind}><small>{n.author ? displayName(n.author) : 'Compte supprimé'}{n.kind === 'action' ? ` ${n.content}` : ''} · {fmtTime(n.created_at)}</small>{n.kind === 'note' && <p>{n.content}</p>}</li>)}</ul>}
+        {c.notes.length > 0 && <ul className="mod-notes">{c.notes.map((n: any) => <li key={n.id} data-kind={n.kind}><small>{n.author ? displayName(n.author) : 'Compte supprimé'}{n.kind === 'action' ? ` ${n.content}` : ''} · {fmtTime(n.created_at)}</small>{n.kind === 'note' && <p translate="no">{n.content}</p>}</li>)}</ul>}
         <label>Notes de l'équipe<textarea rows={2} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} /></label>
         {note.trim() && <div><button disabled={busy} onClick={async () => { if (await send({ action: 'note', text: note })) setNote(''); }}>Ajouter la note</button></div>}
         <small className="hint">Les notes restent entre vous. Les personnes qui ont signalé savent seulement que le cas est fermé.</small>
@@ -309,7 +310,7 @@ export function SanctionsTab({ serverId }: { serverId: number }) {
           <select value={d.expire_days} onChange={(e) => setD({ ...d, expire_days: Number(e.target.value) })}>{[...new Set([...EXPIRES, d.expire_days])].sort((a, b) => a - b).map((n) => <option key={n} value={n}>{n} jours</option>)}</select>
         </label>
         <label>Prévenir dans
-          <select value={d.channel_id ?? ''} onChange={(e) => setD({ ...d, channel_id: e.target.value ? Number(e.target.value) : null })}><option value="">Aucun salon</option>{(all ?? []).filter((c: any) => c.kind === 'text').map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
+          <select value={d.channel_id ?? ''} onChange={(e) => setD({ ...d, channel_id: e.target.value ? Number(e.target.value) : null })}><option value="">Aucun salon</option>{(all ?? []).filter((c: any) => c.kind === 'text').map((c: any) => <option translate="no" key={c.id} value={c.id}>{c.name}</option>)}</select>
         </label>
       </div>
       <small className="hint">Aucun bannissement automatique. La personne voit combien d'avertissements il lui reste avant la suite.</small>
@@ -335,7 +336,7 @@ export function DutyTab({ serverId }: { serverId: number }) {
   const now = items.filter((d) => d.now);
   const remove = async (d: any) => {
     if (!manage && d.user.id !== me.id) return;
-    if (await uiConfirm(`Retirer la garde de ${displayName(d.user)}, ${LONG[d.weekday - 1].toLowerCase()} ${span(d)} ?`, { ok: 'Retirer', danger: true })) await api(`/servers/${serverId}/duty/${d.id}`, { method: 'DELETE' }).then((r: any) => setItems(r.items), fail);
+    if (await uiConfirm(`Retirer la garde de ${displayName(d.user)}, ${tl(LONG[d.weekday - 1])} ${span(d)} ?`, { ok: 'Retirer', danger: true })) await api(`/servers/${serverId}/duty/${d.id}`, { method: 'DELETE' }).then((r: any) => setItems(r.items), fail);
   };
   return (
     <div className="col mod-tab">
@@ -348,7 +349,7 @@ export function DutyTab({ serverId }: { serverId: number }) {
         {DAYS.map((l, i) => (
           <div key={l} className="duty-day"><small>{l}</small>
             <div>{items.filter((d) => d.weekday === i + 1).map((d) => (
-              <button key={d.id} className={d.user.id === me.id ? 'mine' : ''} style={{ top: `${(d.start / 1440) * 100}%`, height: `${((d.end - d.start) / 1440) * 100}%` }} title={`${displayName(d.user)}, ${LONG[i]} ${span(d)}${manage || d.user.id === me.id ? ' : cliquer pour retirer' : ''}`} onClick={() => void remove(d)}><b>{d.user.id === me.id ? 'Vous' : displayName(d.user)}</b><span>{span(d)}</span></button>
+              <button key={d.id} className={d.user.id === me.id ? 'mine' : ''} style={{ top: `${(d.start / 1440) * 100}%`, height: `${((d.end - d.start) / 1440) * 100}%` }} title={`${displayName(d.user)}, ${t(LONG[i])} ${span(d)}${manage || d.user.id === me.id ? ' : cliquer pour retirer' : ''}`} onClick={() => void remove(d)}><b>{d.user.id === me.id ? 'Vous' : displayName(d.user)}</b><span>{span(d)}</span></button>
             ))}</div>
           </div>
         ))}
@@ -386,7 +387,7 @@ function DutyForm({ serverId, manage, onDone }: { serverId: number; manage: bool
 type CardProps = { state: { enabled: boolean; config: any }; channels: any[]; onSave: (s: any) => Promise<void> | void };
 
 function ChannelSelect({ value, channels, empty, onChange }: { value: any; channels: any[]; empty: string; onChange: (v: number | null) => void }) {
-  return <select value={value ?? ''} onChange={(e) => onChange(e.target.value ? Number(e.target.value) : null)}><option value="">{empty}</option>{channels.map((x: any) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>;
+  return <select value={value ?? ''} onChange={(e) => onChange(e.target.value ? Number(e.target.value) : null)}><option value="">{empty}</option>{channels.map((x: any) => <option translate="no" key={x.id} value={x.id}>{x.name}</option>)}</select>;
 }
 
 export function QuarantineSettings({ serverId, state, channels, onSave }: CardProps & { serverId: number }) {
@@ -407,7 +408,7 @@ export function QuarantineSettings({ serverId, state, channels, onSave }: CardPr
           <Toggle checked={!!c.raid} onChange={(raid) => set({ raid })} label="Les arrivées pendant une alerte Anti-raid" />
           <Toggle checked={!!c.warns} onChange={(warns) => set({ warns })} label={<>À partir de <select aria-label="Nombre d'avertissements" value={c.warn_count ?? 3} onClick={(e) => e.stopPropagation()} onChange={(e) => set({ warn_count: Number(e.target.value) })}>{[1, 2, 3, 4, 5, 10].map((n) => <option key={n}>{n}</option>)}</select> avertissements</>} />
           {list.map((q) => (
-            <div key={q.user.id} className="vx-line"><Avatar user={q.user} size={30} /><span><b>{displayName(q.user)}</b><small>{q.reason || 'Sans raison'} · {ago(q.created_at)}</small></span>
+            <div key={q.user.id} className="vx-line"><Avatar user={q.user} size={30} /><span><b translate="no">{displayName(q.user)}</b><small>{q.reason || 'Sans raison'} · {ago(q.created_at)}</small></span>
               <button onClick={() => void api(`/servers/${serverId}/quarantine/${q.user.id}`, { method: 'DELETE' }).then(load, fail)}>Faire sortir</button></div>
           ))}
           <small className="muted">Tout est coupé au départ. L'équipe peut toujours isoler quelqu'un depuis son profil. Ses rôles lui sont rendus à la sortie.</small>
@@ -466,7 +467,7 @@ export function AppealCard({ id }: { id: number }) {
             : `Banni le ${fmtDate(a.banned_at)}${a.banned_by ? ` par ${displayName(a.banned_by)}` : ''}${a.ban_reason ? ` · ${a.ban_reason}` : ''}`}</small></span>
         <span className="vx-tag">{done ? (a.status === 'accepted' ? 'Accepté' : 'Refusé') : 'À traiter'}</span>
       </div>
-      {!done && <p>{a.message}</p>}
+      {!done && <p translate="no">{a.message}</p>}
       {!done && a.can_answer && (
         <div className="bot-actions"><button className="primary" onClick={() => void answer(true)}>Accepter</button><button onClick={() => void answer(false)}>Refuser</button>
           <button onClick={() => openModal('modFile', { serverId: a.server_id, user: a.user })}><Ic n="folderOpen" /> Voir le dossier</button></div>

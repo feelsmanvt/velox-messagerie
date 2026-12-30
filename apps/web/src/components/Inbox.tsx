@@ -4,6 +4,7 @@ import { type ReactNode, useEffect, useState } from 'react';
 import { api } from '../lib/api';
 import { isConcealed } from '../lib/masked';
 import { mentionsToText } from '../lib/markdown';
+import { t } from '../lib/i18n';
 import { openChannel } from '../lib/open';
 import { closeModal, displayName, findChannel, navigate, type Notif, openModal, refreshServerList, S, setS, toast, useStore } from '../lib/store';
 import { AchievementBadge, PlusBadge } from './Badges';
@@ -35,7 +36,7 @@ function notifText(n: any): [ReactNode, string] {
     case 'flame_proposal': return [<Ic n="flame" />, `${who} vous propose une flamme`];
     case 'flame_lost': return [<Ic n="frozen" />, `Flamme perdue après ${d.count} jour(s) — conversation gelée 24 h`];
     case 'event_reminder': return [<Ic n="calendar" />, `« ${d.title} » commence bientôt`];
-    case 'achievement': return [<AchievementBadge code={d.code} size={22} />, `Succès débloqué : ${d.name ?? d.code}`];
+    case 'achievement': return [<AchievementBadge code={d.code} size={22} />, `Succès débloqué : ${t(d.name ?? d.code)}`];
     case 'plus_granted': return [<PlusBadge size={22} />, `VELOX+ vous a été offert jusqu'au ${fmtDate(d.until)}`];
     case 'boosts_granted': return [<Ic n="rocket" />, `${d.count} boost${d.count > 1 ? 's' : ''} d'un mois vous ${d.count > 1 ? 'ont' : 'a'} été offert${d.count > 1 ? 's' : ''} : placez-les sur le serveur de votre choix`];
     case 'level_up': return [<Ic n="sparkles" />, `Niveau ${d.level} atteint !`];

@@ -6,6 +6,7 @@ import { closeModal, displayName, hasPerm, openModal, PERMS, toast, useStore } f
 import { openDm } from './Friends';
 import { Ic } from './Icon';
 import { Avatar, Empty, Modal, Spinner } from './ui';
+import { loc, t } from '../lib/i18n';
 
 type Question = { title: string; kind: 'long' | 'choice' | 'yesno'; required: boolean; choices: string[] };
 type Form = { id?: number; title: string; purpose: 'join' | 'role'; role_id: number | null; reviewer_role_id: number | null; questions: Question[]; retry_days: number; open: boolean };
@@ -51,7 +52,7 @@ export function ApplyModal({ formId, via }: { formId: number; via?: string }) {
   if (f.state === 'refused' || !f.open) return (
     <Modal title={title} footer={<button onClick={closeModal}>Fermer</button>}>
       {head}
-      <div className="vx-note"><Ic n="clock" /><div><b>{f.open ? "Votre candidature n'a pas été retenue" : 'Les candidatures sont fermées pour le moment'}</b>{f.open && <small>Vous pourrez réessayer à partir du {new Date(f.until).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}.</small>}</div></div>
+      <div className="vx-note"><Ic n="clock" /><div><b>{f.open ? "Votre candidature n'a pas été retenue" : 'Les candidatures sont fermées pour le moment'}</b>{f.open && <small>Vous pourrez réessayer à partir du {new Date(f.until).toLocaleString(loc(), { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}.</small>}</div></div>
     </Modal>
   );
   return (
@@ -129,13 +130,13 @@ export function ApplicationsTab({ serverId }: { serverId: number }) {
           <div className="appl-list">
             {d.pending.map((a) => (
               <button key={a.id} className={a.id === cur.id ? 'on' : ''} onClick={() => { setSel(a.id); setMsg(''); }}>
-                <Avatar user={a.user} size={34} /><span><b>{displayName(a.user)}</b><small>{a.form}</small></span>
+                <Avatar user={a.user} size={34} /><span><b translate="no">{displayName(a.user)}</b><small>{a.form}</small></span>
               </button>
             ))}
           </div>
           <div className="appl-card">
-            <button className="appl-who" onClick={() => openModal('profile', { userId: cur.user.id, serverId })}><Avatar user={cur.user} size={44} /><span><b>{displayName(cur.user)}</b><small>{about(cur)}</small></span></button>
-            {cur.answers.map((x: any, i: number) => <div key={i} className="appl-answer"><small>{x.q}</small><p>{x.a || 'Sans réponse'}</p></div>)}
+            <button className="appl-who" onClick={() => openModal('profile', { userId: cur.user.id, serverId })}><Avatar user={cur.user} size={44} /><span><b translate="no">{displayName(cur.user)}</b><small>{about(cur)}</small></span></button>
+            {cur.answers.map((x: any, i: number) => <div key={i} className="appl-answer"><small translate="no">{x.q}</small><p>{x.a || 'Sans réponse'}</p></div>)}
             <label>Message envoyé avec la réponse (facultatif)<input value={msg} maxLength={500} onChange={(e) => setMsg(e.target.value)} /></label>
             <div className="row">
               <button onClick={() => { closeModal(); void openDm(cur.user.id); }}><Ic n="message" /> Lui écrire</button>
@@ -163,7 +164,7 @@ function Forms({ serverId, forms, reload }: { serverId: number; forms: Form[]; r
       {!forms.length && <p className="hint">Un formulaire sert à entrer sur le serveur, ou à demander un rôle. L'équipe lit les réponses, puis accepte ou refuse.</p>}
       {forms.map((f) => (
         <button key={f.id} className="vx-line" onClick={() => setEdit(f)}>
-          <span><b>{f.title}</b><small>{f.purpose === 'join' ? 'Entrer sur le serveur' : 'Obtenir un rôle'} · {f.questions.length} question{f.questions.length > 1 ? 's' : ''}</small></span>
+          <span><b translate="no">{f.title}</b><small>{f.purpose === 'join' ? 'Entrer sur le serveur' : 'Obtenir un rôle'} · {f.questions.length} question{f.questions.length > 1 ? 's' : ''}</small></span>
           <span className="vx-tag">{f.open ? 'Ouvert' : 'Fermé'}</span><Ic n="right" />
         </button>
       ))}
@@ -198,18 +199,18 @@ function FormEditor({ serverId, form, hasJoin, done }: { serverId: number; form:
       <div className="row"><button className="icon-btn" title="Retour" aria-label="Retour" onClick={() => void done()}><Ic n="back" /></button><input className="grow" autoFocus={!form.id} aria-label="Nom du formulaire" placeholder="Nom du formulaire" maxLength={60} value={d.title} onChange={(e) => setD({ ...d, title: e.target.value })} /><span className="vx-tag">{d.open ? 'Ouvert' : 'Fermé'}</span></div>
       <div className="vx-two">
         <label>Sert à<select value={d.purpose} disabled={!!form.id} onChange={(e) => setD({ ...d, purpose: e.target.value as Form['purpose'] })}><option value="role">Obtenir un rôle</option><option value="join" disabled={hasJoin}>Entrer sur le serveur</option></select></label>
-        {d.purpose === 'role' && <label>Rôle donné si accepté<select value={d.role_id ?? ''} onChange={(e) => setD({ ...d, role_id: Number(e.target.value) || null })}><option value="">Choisir un rôle</option>{roles.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></label>}
+        {d.purpose === 'role' && <label>Rôle donné si accepté<select value={d.role_id ?? ''} onChange={(e) => setD({ ...d, role_id: Number(e.target.value) || null })}><option value="">Choisir un rôle</option>{roles.map((r) => <option translate="no" key={r.id} value={r.id}>{r.name}</option>)}</select></label>}
       </div>
       <h4>Questions ({d.questions.length} sur 10)</h4>
       {d.questions.map((x, i) => (q?.i === i ? <QuestionEditor key={i} value={q.v} cancel={() => setQ(null)} save={(v) => { questions(d.questions.map((y, j) => (j === i ? v : y))); setQ(null); }} /> : (
-        <div key={i} className="vx-line"><em>{i + 1}</em><span><b>{x.title}</b><small>{x.kind === 'choice' ? `Choix : ${x.choices.join(', ')}` : KIND[x.kind]}{x.required ? ', obligatoire' : ''}</small></span>
+        <div key={i} className="vx-line"><em>{i + 1}</em><span><b translate="no">{x.title}</b><small>{x.kind === 'choice' ? `Choix : ${x.choices.join(', ')}` : t(KIND[x.kind])}{x.required ? ', obligatoire' : ''}</small></span>
           <button className="icon-btn" title="Modifier" aria-label="Modifier la question" onClick={() => setQ({ i, v: x })}><Ic n="edit" /></button>
           <button className="icon-btn" title="Retirer" aria-label="Retirer la question" onClick={() => { setQ(null); questions(d.questions.filter((_, j) => j !== i)); }}><Ic n="trash" /></button></div>
       )))}
       {q?.i === -1 ? <QuestionEditor value={q.v} cancel={() => setQ(null)} save={(v) => { questions([...d.questions, v]); setQ(null); }} />
         : <div><button disabled={d.questions.length >= 10} onClick={() => setQ({ i: -1, v: { title: '', kind: 'long', required: true, choices: ['', ''] } })}><Ic n="plus" /> Ajouter une question</button></div>}
       <div className="vx-two">
-        <label>Qui traite les demandes<select value={d.reviewer_role_id ?? ''} onChange={(e) => setD({ ...d, reviewer_role_id: Number(e.target.value) || null })}><option value="">Équipe (Gérer le serveur)</option>{roles.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
+        <label>Qui traite les demandes<select value={d.reviewer_role_id ?? ''} onChange={(e) => setD({ ...d, reviewer_role_id: Number(e.target.value) || null })}><option value="">Équipe (Gérer le serveur)</option>{roles.map((r) => <option translate="no" key={r.id} value={r.id}>{r.name}</option>)}</select></label>
         <label>Après un refus<select value={d.retry_days} onChange={(e) => setD({ ...d, retry_days: Number(e.target.value) })}>{WAIT.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
       </div>
       {d.purpose === 'join' && <p className="hint">Personne n'entre sans être accepté, même avec une invitation. Fermer le formulaire ferme aussi les entrées ; supprimez-le pour les rouvrir à tous.</p>}

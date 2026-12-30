@@ -37,7 +37,7 @@ export function MaskModal({ channelId, name }: { channelId: number; name: string
   return (
     <Modal title="Masquer cette conversation">
       <form className="mask" onSubmit={(e) => { e.preventDefault(); void save(); }}>
-        <p><b>{name}</b><br /><span className="hint">Disparaîtra de la liste et de la recherche</span></p>
+        <p><b translate="no">{name}</b><br /><span className="hint">Disparaîtra de la liste et de la recherche</span></p>
         <CodeInput value={code} onChange={setCode} label={forgot ? 'Nouveau code des discussions masquées' : 'Code des discussions masquées'} />
         <small className="hint">6 chiffres, différents du code qui ouvre VELOX. Le même code sert pour toutes vos conversations masquées.</small>
         {forgot && <label>Mot de passe VELOX<PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" /></label>}

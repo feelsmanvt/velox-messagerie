@@ -7,6 +7,7 @@ import { isDesktopApp } from '../lib/settings';
 import { closeModal, displayName, openModal, S, toast, useStore } from '../lib/store';
 import { Ic } from './Icon';
 import { Modal, Toggle } from './ui';
+import { t } from '../lib/i18n';
 
 export const Keys = ({ combo }: { combo: string }) => <span className="keys">{keyNames(combo).map((k, i) => <kbd key={i} className="key">{k}</kbd>)}</span>;
 
@@ -41,11 +42,11 @@ export function ShortcutsTab() {
       {shown.map((s) => {
         const k = keysOf(s.id);
         const twin = SHORTCUTS.find((x) => x.id !== s.id && k && keysOf(x.id) === k);
-        const note = rec === s.id ? error || 'Appuyez sur les touches voulues' : twin ? `Déjà utilisé par « ${twin.label} »` : taken.includes(s.id) ? 'Pris par un autre programme' : s.global && isDesktopApp() ? 'Marche aussi quand VELOX est réduit, pendant un appel' : '';
+        const note = rec === s.id ? error || 'Appuyez sur les touches voulues' : twin ? `Déjà utilisé par « ${t(twin.label)} »` : taken.includes(s.id) ? 'Pris par un autre programme' : s.global && isDesktopApp() ? 'Marche aussi quand VELOX est réduit, pendant un appel' : '';
         return (
           <div key={s.id} className="vx-line shortcut" data-state={rec === s.id ? 'rec' : twin || taken.includes(s.id) ? 'warn' : undefined}><Ic n="keyboard" /><span><b>{s.label}</b>{note && <small role={rec === s.id ? 'status' : undefined}>{note}</small>}</span>
             {rec === s.id ? <><span className="vx-tag">En attente…</span><button className="small" onClick={() => setRec(null)}>Annuler</button></>
-              : <><Keys combo={k} />{mine[s.id] !== undefined && <button className="icon-btn" aria-label={`Remettre ${s.label}`} title="Remettre" onClick={() => setKeys(s.id, null)}><Ic n="retry" /></button>}<button className="small" aria-label={`Changer ${s.label}`} onClick={() => { setError(''); setRec(s.id); }}>Changer</button></>}</div>
+              : <><Keys combo={k} />{mine[s.id] !== undefined && <button className="icon-btn" aria-label={`Remettre ${t(s.label)}`} title="Remettre" onClick={() => setKeys(s.id, null)}><Ic n="retry" /></button>}<button className="small" aria-label={`Changer ${t(s.label)}`} onClick={() => { setError(''); setRec(s.id); }}>Changer</button></>}</div>
         );
       })}
       <small className="hint">Réglage de cet appareil. Tab et les flèches parcourent toute l'application, Échap ferme une fenêtre.</small>

@@ -12,6 +12,7 @@ import MailBroadcast from './MailBroadcast';
 import { AdminGifts } from './Features';
 import AdminIdentity from './AdminIdentity';
 import { PauseAdmin } from './Security';
+import { loc } from '../lib/i18n';
 
 type Tab = 'help' | 'overview' | 'users' | 'pause' | 'staff' | 'plus' | 'servers' | 'performance' | 'reports' | 'maintenance' | 'announcements' | 'versions' | 'mail' | 'security' | 'shop' | 'identity';
 
@@ -96,7 +97,7 @@ function Bars({ data, label }: { data: { day: string; count: number }[]; label: 
       <h4>{label}</h4>
       <div className="bars">
         {data.map((d) => (
-          <div key={d.day} className="bar" title={`${new Date(d.day).toLocaleDateString('fr-FR')} : ${d.count}`}>
+          <div key={d.day} className="bar" title={`${new Date(d.day).toLocaleDateString(loc())} : ${d.count}`}>
             <span style={{ height: `${(d.count / max) * 100}%` }} />
           </div>
         ))}
@@ -200,7 +201,7 @@ function UserDetail({ id, onChange, onDeleted }: { id: number; onChange: () => v
         <dt>2FA</dt><dd>{u.totp_enabled ? 'activée' : 'non'}</dd>
         <dt>Signalements reçus</dt><dd>{u.reports_against}</dd>
         <dt>Boosts</dt><dd>{boosts.length ? `${used.length} utilisé${used.length > 1 ? 's' : ''} · ${boosts.length - used.length} utilisable${boosts.length - used.length > 1 ? 's' : ''} (sur ${boosts.length})` : 'aucun'}</dd>
-        {banned && <><dt>Banni jusqu'au</dt><dd>{new Date(u.banned_until).getFullYear() > 9000 ? 'définitivement' : new Date(u.banned_until).toLocaleString('fr-FR')} — {u.ban_reason}</dd></>}
+        {banned && <><dt>Banni jusqu'au</dt><dd>{new Date(u.banned_until).getFullYear() > 9000 ? 'définitivement' : new Date(u.banned_until).toLocaleString(loc())} — {u.ban_reason}</dd></>}
       </dl>
       {boosts.length > 0 && (
         <>
@@ -219,7 +220,7 @@ function UserDetail({ id, onChange, onDeleted }: { id: number; onChange: () => v
       <h4>Dernières connexions</h4>
       <ul className="compact-list">
         {u.recent_logins.map((l: any, i: number) => (
-          <li key={i}>{l.success ? <Ic n="check" /> : <Ic n="x" />} {new Date(l.created_at).toLocaleString('fr-FR')} · {l.client} · {l.device} · {l.ip}</li>
+          <li key={i}>{l.success ? <Ic n="check" /> : <Ic n="x" />} {new Date(l.created_at).toLocaleString(loc())} · {l.client} · {l.device} · {l.ip}</li>
         ))}
       </ul>
       {!u.is_owner && (
@@ -506,7 +507,7 @@ function Reports() {
           <div className="row">
             <Badge>{r.target_type}</Badge> <b>{r.target_label ?? r.target_id}</b>
             <span className="grow" />
-            <small>par {r.reporter ?? 'compte supprimé'} · {new Date(r.created_at).toLocaleString('fr-FR')}</small>
+            <small>par {r.reporter ?? 'compte supprimé'} · {new Date(r.created_at).toLocaleString(loc())}</small>
           </div>
           <p><b>{r.reason}</b>{r.details && ` — ${r.details}`}</p>
           <div className="row">
@@ -589,7 +590,7 @@ function Announcements() {
           <div className="row">
             <b>{a.title}</b> <Badge>{a.level}</Badge>
             <span className="grow" />
-            <small>{new Date(a.created_at).toLocaleString('fr-FR')}</small>
+            <small>{new Date(a.created_at).toLocaleString(loc())}</small>
             {a.active ? <button onClick={async () => { await api(`/admin/announcements/${a.id}`, { method: 'DELETE' }); reload(); }}>Terminer</button> : <small className="hint">terminée</small>}
           </div>
           <p>{a.body}</p>
@@ -653,7 +654,7 @@ function Security() {
         <tbody>
           {list?.filter((e) => !kind || e.kind === kind).map((e) => (
             <tr key={e.id}>
-              <td>{new Date(e.created_at).toLocaleString('fr-FR')}</td>
+              <td>{new Date(e.created_at).toLocaleString(loc())}</td>
               <td>{icons[e.kind] ?? '•'} {e.kind}</td>
               <td>{e.user_id ?? '—'}</td>
               <td className="mono">{e.ip}</td>

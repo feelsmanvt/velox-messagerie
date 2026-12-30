@@ -5,7 +5,7 @@ import { LANGUAGES } from '../lib/i18n';
 import { isDesktopApp, settings, updateSettings, useSettings } from '../lib/settings';
 import { SHORTCUTS, keysOf } from '../lib/shortcuts';
 import { closeModal, openModal, S, toast } from '../lib/store';
-import { BUILD_LABEL } from '../lib/update';
+import { buildLabel } from '../lib/update';
 import { Hare } from './Hare';
 import { Ic } from './Icon';
 import { Keys } from './Shortcuts';
@@ -60,7 +60,7 @@ function device() {
   const ua = navigator.userAgent;
   const os = /Android ([\d.]+)/.exec(ua)?.[0] ?? (/iPhone|iPad/.test(ua) ? 'iOS' : /Windows/.test(ua) ? 'Windows' : /Mac OS/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : 'Système inconnu');
   const app = (window as any).VeloxAndroid?.version ? `Application Android ${(window as any).VeloxAndroid.version()}` : isDesktopApp() ? 'Application PC' : /Edg\//.test(ua) ? 'Edge' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Navigateur';
-  return `VELOX du ${BUILD_LABEL} · ${app} · ${os} · fenêtre ${innerWidth} × ${innerHeight}`;
+  return `VELOX du ${buildLabel()} · ${app} · ${os} · fenêtre ${innerWidth} × ${innerHeight}`;
 }
 
 export function BugModal({ what: start = '' }: { what?: string }) {
@@ -83,7 +83,7 @@ export function BugModal({ what: start = '' }: { what?: string }) {
     <Modal title="Signaler un bug" footer={<><button onClick={closeModal}>Annuler</button><button className="primary" disabled={busy || what.trim().length < 10} onClick={() => void send()}>Envoyer</button></>}>
       <label>Que s'est-il passé ?<textarea autoFocus rows={3} maxLength={2000} value={what} onChange={(e) => setWhat(e.target.value)} /></label>
       <label>Comment le refaire<textarea rows={2} maxLength={2000} value={how} onChange={(e) => setHow(e.target.value)} /></label>
-      {file ? <div className="vx-line"><Ic n="image" /><span><b>{file.name}</b><small>{Math.max(1, Math.round(file.size / 1024))} Ko</small></span><button className="small" onClick={() => setFile(null)}>Retirer</button></div>
+      {file ? <div className="vx-line"><Ic n="image" /><span><b translate="no">{file.name}</b><small>{Math.max(1, Math.round(file.size / 1024))} Ko</small></span><button className="small" onClick={() => setFile(null)}>Retirer</button></div>
         : <label className="btn bug-file"><Ic n="image" /> Ajouter une capture<input type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></label>}
       <Toggle checked={join} onChange={setJoin} label="Joindre les informations de l'appareil" hint={info} />
       <small className="hint">Aucun message, contact ou mot de passe n'est joint. Regardez votre capture avant d'envoyer.</small>

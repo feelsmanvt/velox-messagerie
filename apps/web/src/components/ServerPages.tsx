@@ -9,9 +9,10 @@ import { RatingSummary, RatingTag, ReviewList } from './Reviews';
 import { RemovedList, TakeDownModal } from './ShowcaseRemoval';
 import { displayName } from '../lib/store';
 import { Avatar, ContextMenu, Empty, Spinner } from './ui';
+import { loc, t } from '../lib/i18n';
 
 const go = (path: string) => { location.href = path; };
-const people = (n: number) => `${n.toLocaleString('fr-FR')} membre${n > 1 ? 's' : ''}`;
+const people = (n: number) => `${n.toLocaleString(loc())} membre${n > 1 ? 's' : ''}`;
 
 /** Compte connecté, lu une fois : ces pages s'affichent hors de l'application. */
 function useMe() {
@@ -29,7 +30,7 @@ function Top({ slug, me }: { slug?: string; me?: any }) {
       <a className="sp-logo" href="/"><VeloxMark />VELOX</a>
       <a className="sp-link" href="/server">Serveurs</a>
       <span className="grow" />
-      {logged ? <>{me && <span className="sp-me"><Avatar user={me} size={28} /><b>{displayName(me)}</b>{me.is_owner && <span className="vx-tag">OWNER</span>}</span>}<button onClick={() => go('/')}>Ouvrir VELOX</button></> : (
+      {logged ? <>{me && <span className="sp-me"><Avatar user={me} size={28} /><b translate="no">{displayName(me)}</b>{me.is_owner && <span className="vx-tag">OWNER</span>}</span>}<button onClick={() => go('/')}>Ouvrir VELOX</button></> : (
         <>
           <button onClick={() => enter('/')}>Se connecter</button>
           <button className="primary" onClick={() => enter('/?inscription')}>Créer un compte</button>
@@ -68,7 +69,7 @@ function Page({ slug }: { slug: string }) {
       <Top slug={slug} me={me} />
       <main className="sp-main sp-reviews">
         <div className="sp-side">
-          <div className="sp-who"><Icon sv={d} size={64} /><div><h1>{d.name}</h1>{d.members !== undefined && <small className="hint">{people(d.members)}</small>}</div></div>
+          <div className="sp-who"><Icon sv={d} size={64} /><div><h1 translate="no">{d.name}</h1>{d.members !== undefined && <small className="hint">{people(d.members)}</small>}</div></div>
           {tabBar}
           <RatingSummary s={d.rating} bars />
           <div className="sp-join"><button className="primary big" onClick={join}>Rejoindre le serveur</button></div>
@@ -84,20 +85,20 @@ function Page({ slug }: { slug: string }) {
       <div className="sp-banner" style={banner(d)} />
       <main className="sp-main sp-server">
         <div className="sp-about">
-          <div className="sp-title"><Icon sv={d} size={96} /><h1>{d.name}</h1></div>
+          <div className="sp-title"><Icon sv={d} size={96} /><h1 translate="no">{d.name}</h1></div>
           {tabBar}
           {tab === '' && <>
           {d.intro && <p className="sp-intro">{d.intro}</p>}
           {d.tags.length > 0 && <div className="sp-tags">{d.tags.map((t: string) => <span key={t}>{t}</span>)}</div>}
-          {d.announcement && <section className="sp-card"><h2><Ic n="megaphone" /> Dernière annonce</h2><p className="sp-news">{d.announcement.text}</p><small className="hint">{new Date(d.announcement.at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}</small></section>}
+          {d.announcement && <section className="sp-card"><h2><Ic n="megaphone" /> Dernière annonce</h2><p translate="no" className="sp-news">{d.announcement.text}</p><small className="hint">{new Date(d.announcement.at).toLocaleDateString(loc(), { day: 'numeric', month: 'long' })}</small></section>}
           </>}
           {tab === 'regles' && <section className="sp-card"><h2><Ic n="book" /> Règles du serveur</h2><div className="msg-content" dangerouslySetInnerHTML={{ __html: renderMarkdown(d.rules) }} /></section>}
         </div>
         <aside>
           <section className="sp-card">
             <div className="sp-stats">
-              {d.members !== undefined && <div><b>{d.members.toLocaleString('fr-FR')}</b><small>membre{d.members > 1 ? 's' : ''}</small></div>}
-              {d.online !== undefined && <div><b>{d.online.toLocaleString('fr-FR')}</b><small>en ligne</small></div>}
+              {d.members !== undefined && <div><b>{d.members.toLocaleString(loc())}</b><small>membre{d.members > 1 ? 's' : ''}</small></div>}
+              {d.online !== undefined && <div><b>{d.online.toLocaleString(loc())}</b><small>en ligne</small></div>}
               <div><b>{d.year}</b><small>création</small></div>
             </div>
             <button className="sp-rating" onClick={() => setTab('avis')}><RatingTag rating={d.rating} /> <small>{d.rating.count ? `${d.rating.count} avis` : 'Aucun avis'}</small></button>
@@ -128,7 +129,7 @@ function Showcase() {
   const [turn, setTurn] = useState(0);
   const [menu, setMenu] = useState<{ x: number; y: number; slug: string } | null>(null);
   const [take, setTake] = useState<string | null>(null);
-  useEffect(() => { document.title = 'Trouver un serveur · VELOX'; }, []);
+  useEffect(() => { document.title = t('Trouver un serveur · VELOX'); }, []);
   useEffect(() => {
     let on = true;
     const t = setTimeout(() => {
@@ -143,7 +144,7 @@ function Showcase() {
       <div className="sp-tile-banner" style={banner(s)}>{me?.is_owner && <button className="icon-btn sp-more" aria-label={`Actions pour ${s.name}`} onClick={(e) => { e.preventDefault(); setMenu({ x: e.clientX, y: e.clientY, slug: s.slug }); }}><Ic n="more" /></button>}</div>
       <div className="sp-tile-head">
         <Icon sv={s} size={38} />
-        <div><b>{s.name}</b><small>{s.members != null && <>{people(s.members)} · </>}<RatingTag rating={s.rating} /></small></div>
+        <div><b translate="no">{s.name}</b><small>{s.members != null && <>{people(s.members)} · </>}<RatingTag rating={s.rating} /></small></div>
         {s.boosted && <span className="sp-boost"><Ic n="rocket" /> Boosté</span>}
       </div>
       {s.intro && <p>{s.intro}</p>}

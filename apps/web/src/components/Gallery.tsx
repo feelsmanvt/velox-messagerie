@@ -100,7 +100,7 @@ export function GalleryView({ channelId, serverId, asChat }: { channelId: number
     <div className="gallery">
       <div className="gal-bar">
         <b>Plus récentes</b><span className="grow" />
-        <select aria-label="Filtrer par personne" value={author} onChange={(e) => setAuthor(Number(e.target.value))}><option value={0}>Tout le monde</option>{authors.map((u) => <option key={u.id} value={u.id}>{displayName(u)}</option>)}</select>
+        <select aria-label="Filtrer par personne" value={author} onChange={(e) => setAuthor(Number(e.target.value))}><option value={0}>Tout le monde</option>{authors.map((u) => <option translate="no" key={u.id} value={u.id}>{displayName(u)}</option>)}</select>
         <button onClick={() => asChat()}><Ic n="list" /> <span>Voir comme un salon</span></button>
       </div>
       <div className="gal-scroll">

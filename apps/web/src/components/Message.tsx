@@ -34,6 +34,7 @@ import { Poll, PollResult } from './Polls';
 import { TranslationBox, useTranslation } from './Translate';
 import { VoicePlayer } from './VoicePlayer';
 import { Avatar, Boundary, ContextMenu, copy, fmtBytes, fmtDuration, fmtTime, MenuItem, useSeen, UserBadges, RoleIcon } from './ui';
+import { loc } from '../lib/i18n';
 
 const QUICK_REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🔥', '', '👀'];
 
@@ -193,7 +194,7 @@ function ReplyPreview({ r }: { r: any }) {
   }, [r.content, r.encrypted]);
   return (
     <div className="reply-preview" onClick={() => document.getElementById('msg-' + r.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' })}>
-      ↪ <Avatar user={r.author} size={16} noFrame /> <b>{displayName(r.author)}</b> <span>{r.author?.banned ? 'Message d’un utilisateur banni' : (mentionsToText(text) || (r.kind === 'checklist' ? 'Liste à cocher' : r.kind === 'players' ? 'Recherche de joueurs' : r.kind === 'dates' ? 'Recherche de date' : '[pièce jointe]')).slice(0, 120)}</span>
+      ↪ <Avatar user={r.author} size={16} noFrame /> <b translate="no">{displayName(r.author)}</b> <span>{r.author?.banned ? 'Message d’un utilisateur banni' : (mentionsToText(text) || (r.kind === 'checklist' ? 'Liste à cocher' : r.kind === 'players' ? 'Recherche de joueurs' : r.kind === 'dates' ? 'Recherche de date' : '[pièce jointe]')).slice(0, 120)}</span>
     </div>
   );
 }
@@ -454,7 +455,7 @@ function MessageItem({ m, grouped, onReply, onEdit, serverId, readBy }: Props) {
       <div className="msg-row">
         <div className="msg-gutter">
           {grouped ? (
-            <time className="hover-time">{new Date(m.created_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</time>
+            <time className="hover-time">{new Date(m.created_at).toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' })}</time>
           ) : (
             <button className="avatar-btn" onClick={() => author && !m.webhook && openModal('profile', { userId: author.id, serverId })} onContextMenu={m.webhook ? undefined : authorMenu}>
               {m.webhook && !m.webhook.avatar_url ? <span className="webhook-avatar">{SHARED[m.webhook.source ?? ''] ? m.webhook.name.slice(0, 2).toUpperCase() : <Ic n={m.webhook.source === 'rss' ? 'rss' : AUTO.includes(m.webhook.source ?? '') ? 'zap' : 'webhook'} />}</span> : <Avatar user={author} size={40} />}
@@ -474,8 +475,8 @@ function MessageItem({ m, grouped, onReply, onEdit, serverId, readBy }: Props) {
               {m.encrypted && (payload && keyChanged(m.author_id)
                 ? <span className="e2ee-tag" title="La clé de chiffrement de cette personne a changé : vérifiez que c'est bien elle avant de lui faire confiance"><Ic n="alert" /></span>
                 : <span className="e2ee-tag" title="Chiffré de bout en bout"><Ic n="lock" /></span>)}
-              <time title={new Date(m.created_at).toLocaleString('fr-FR')}>{fmtTime(m.created_at)}</time>
-              {m.expires_at && <span className="ephemeral" title={'Autodestruction : ' + new Date(m.expires_at).toLocaleString('fr-FR')}><Ic n="clock" /></span>}
+              <time title={new Date(m.created_at).toLocaleString(loc())}>{fmtTime(m.created_at)}</time>
+              {m.expires_at && <span className="ephemeral" title={'Autodestruction : ' + new Date(m.expires_at).toLocaleString(loc())}><Ic n="clock" /></span>}
             </div>
           )}
           {m.kind === 'flame_photo' && <div className="flame-tag"><Ic n="flame" /> Photo de flamme du jour</div>}
@@ -490,7 +491,7 @@ function MessageItem({ m, grouped, onReply, onEdit, serverId, readBy }: Props) {
             isKlipy(text) ? <SentGif src={text} url={text} name="GIF" /> : text && <div className={`msg-content ${big ? 'jumbo' : ''} ${ONLY_CODE.test(text) ? 'only-code' : ''}`} onClick={(e) => void giveBack(e, m)} dangerouslySetInnerHTML={{ __html: (m.webhook ? null : renderCommand(text, m.author_id ?? 0, !!m.reply_to_id || !!m.reply_to || answered)) ?? renderMarkdown(text) }} />
           )}
           {m.edited_at && <span className="edited">(modifié)</span>}
-          {m.webhook?.source === 'ally_own' && !!m.webhook.also?.length && <small className="hint">Votre annonce, envoyée aussi à {new Intl.ListFormat('fr').format(m.webhook.also)}</small>}
+          {m.webhook?.source === 'ally_own' && !!m.webhook.also?.length && <small className="hint">Votre annonce, envoyée aussi à {new Intl.ListFormat(loc()).format(m.webhook.also)}</small>}
           {m.queued && <QueuedNote m={m} />}
           {text && inviteCodes(text).map((c) => <InviteEmbed key={c} code={c} />)}
           {!banned && text && cardCodes(text).map((c) => <CardEmbed key={'c' + c} code={c} />)}
@@ -621,8 +622,8 @@ function ForwardTag({ author, channel }: { author: number; channel: number }) {
   return (
     <div className="fwd-tag">
       <Ic n="forward" /> Transféré
-      {u && <> · de <b>{displayName(u)}</b></>}
-      {c && !c.members && <> dans <b>#{c.name}</b></>}
+      {u && <> · de <b translate="no">{displayName(u)}</b></>}
+      {c && !c.members && <> dans <b translate="no">#{c.name}</b></>}
     </div>
   );
 }
@@ -653,19 +654,19 @@ function BotEmbed({ e }: { e: any }) {
     <div className="bot-embed" style={e.color ? ({ '--embed-color': e.color } as React.CSSProperties) : undefined}>
       <div className="be-main">
         {e.author?.name && (
-          <div className="be-author">{e.author.icon && <img {...extImg(e.author.icon)} alt="" />}{e.author.url ? <a href={e.author.url} target="_blank" rel="noreferrer noopener">{e.author.name}</a> : e.author.name}</div>
+          <div className="be-author">{e.author.icon && <img {...extImg(e.author.icon)} alt="" />}{e.author.url ? <a translate="no" href={e.author.url} target="_blank" rel="noreferrer noopener">{e.author.name}</a> : e.author.name}</div>
         )}
-        {e.title && (e.url ? <a className="be-title" href={e.url} target="_blank" rel="noreferrer noopener">{e.title}</a> : <b className="be-title">{e.title}</b>)}
+        {e.title && (e.url ? <a translate="no" className="be-title" href={e.url} target="_blank" rel="noreferrer noopener">{e.title}</a> : <b translate="no" className="be-title">{e.title}</b>)}
         {e.description && <div className="be-desc" dangerouslySetInnerHTML={{ __html: renderMarkdown(e.description) }} />}
         {e.fields?.length > 0 && (
           <div className="be-fields">
             {e.fields.map((f: any, i: number) => (
-              <div key={i} className={`be-field ${f.inline ? 'inline' : ''}`}><b>{f.name}</b><div dangerouslySetInnerHTML={{ __html: renderMarkdown(f.value) }} /></div>
+              <div key={i} className={`be-field ${f.inline ? 'inline' : ''}`}><b translate="no">{f.name}</b><div dangerouslySetInnerHTML={{ __html: renderMarkdown(f.value) }} /></div>
             ))}
           </div>
         )}
         {e.image && <img className="be-image" {...extImg(e.image)} alt="" loading="lazy" />}
-        {(e.footer || e.timestamp) && <small className="be-footer">{e.footer}{e.footer && e.timestamp ? ' • ' : ''}{e.timestamp ? new Date(e.timestamp).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : ''}</small>}
+        {(e.footer || e.timestamp) && <small className="be-footer">{e.footer}{e.footer && e.timestamp ? ' • ' : ''}{e.timestamp ? new Date(e.timestamp).toLocaleString(loc(), { dateStyle: 'short', timeStyle: 'short' }) : ''}</small>}
       </div>
       {e.thumbnail && <img className="be-thumb" {...extImg(e.thumbnail)} alt="" loading="lazy" />}
     </div>

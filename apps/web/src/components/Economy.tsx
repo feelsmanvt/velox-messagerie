@@ -5,9 +5,10 @@ import { uiConfirm } from '../lib/dialog';
 import { displayName, toast, useStore } from '../lib/store';
 import { Ic } from './Icon';
 import { Avatar, fmtTime, Modal, Spinner, Toggle } from './ui';
+import { loc } from '../lib/i18n';
 
 const fail = (e: any) => toast(e.message, 'error');
-const n = (x: number) => x.toLocaleString('fr-FR');
+const n = (x: number) => x.toLocaleString(loc());
 
 export function EconomyTab({ serverId }: { serverId: number }) {
   const [bot, setBot] = useState<any>(null);
@@ -34,7 +35,7 @@ export function EconomyTab({ serverId }: { serverId: number }) {
         {c.games && <div className="vx-two">{num('max_bet', 'Mise maximum', 'Sans limite')}{num('max_loss', 'Perte maximum par jour', 'Sans limite')}</div>}
         <b>Boutique de rôles</b>
         {d?.items.map((i: any) => <div key={i.id} className="vx-line"><Ic n="shield" /><span><b className="no-i18n">{i.name}</b><small>{i.days ? `${i.days} jours` : 'Sans limite de durée'}{i.note && ` · ${i.note}`}</small></span><b>{n(i.price)}</b><button className="icon-btn danger" aria-label={`Retirer ${i.name}`} onClick={async () => { if (await uiConfirm(`Retirer « ${i.name} » de la boutique ? Les membres qui l'ont le gardent.`)) void api(`/servers/${serverId}/economy/items/${i.id}`, { method: 'DELETE' }).then(loadShop, fail); }}><Ic n="trash" /></button></div>)}
-        <div className="auto-test"><div className="vx-two"><label>Rôle<select value={item.role_id} onChange={(e) => setItem({ ...item, role_id: Number(e.target.value) })}><option value={0}>Choisir un rôle</option>{roles.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></label><label>Prix<input type="number" min={1} value={item.price} onChange={(e) => setItem({ ...item, price: Math.floor(Number(e.target.value)) })} /></label></div>
+        <div className="auto-test"><div className="vx-two"><label>Rôle<select value={item.role_id} onChange={(e) => setItem({ ...item, role_id: Number(e.target.value) })}><option value={0}>Choisir un rôle</option>{roles.map((r) => <option translate="no" key={r.id} value={r.id}>{r.name}</option>)}</select></label><label>Prix<input type="number" min={1} value={item.price} onChange={(e) => setItem({ ...item, price: Math.floor(Number(e.target.value)) })} /></label></div>
           <div className="vx-two"><label>Durée<select value={item.days} onChange={(e) => setItem({ ...item, days: Number(e.target.value) })}>{[[0, 'Sans limite'], [1, '1 jour'], [7, '7 jours'], [30, '30 jours'], [90, '90 jours'], [365, '1 an']].map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label><label>Description<input maxLength={120} value={item.note} onChange={(e) => setItem({ ...item, note: e.target.value })} /></label></div>
           <button className="primary" disabled={!item.role_id || item.price < 1} onClick={add}><Ic n="plus" /> Mettre en vente</button></div>
         <small className="hint">Les pièces ne s'achètent pas et ne valent pas d'argent. Un rôle avec des droits d'équipe ne peut pas être vendu.</small>
@@ -68,7 +69,7 @@ export function EconomyShop({ serverId }: { serverId: number }) {
           <div className="vx-line"><Ic n="loader" /><span><b>Roue</b><small>{d.wheel_at ? `Prochain tour : ${fmtTime(d.wheel_at)}` : 'De 0 à 3 fois la mise, une fois par heure'}</small></span><button className="small" disabled={busy || !!d.wheel_at || bet < 1 || bet > max} onClick={() => play('wheel')}>Tourner</button></div></div>
         {last && <p className="eco-result" role="status">{last.game === 'flip' ? `C'est ${last.result}. ` : `La roue s'arrête sur ${String(d.wheel[last.result]).replace('.', ',')} fois la mise. `}{last.delta > 0 ? `Vous gagnez ${n(last.delta)}.` : last.delta < 0 ? `Vous perdez ${n(-last.delta)}.` : 'Vous récupérez votre mise.'}</p>}
         {c.max_loss > 0 && <small className="hint">Pertes aujourd'hui : {n(d.lost)} sur {n(c.max_loss)} au maximum.</small>}</>}
-      {d.top.length > 0 && <><b>Classement</b>{d.top.map((x: any, i: number) => <div key={x.user.id} className="vx-line"><span className="eco-rank">{i + 1}</span><Avatar user={x.user} size={26} /><span><b>{displayName(x.user)}</b></span><b>{n(x.balance)}</b></div>)}</>}
+      {d.top.length > 0 && <><b>Classement</b>{d.top.map((x: any, i: number) => <div key={x.user.id} className="vx-line"><span className="eco-rank">{i + 1}</span><Avatar user={x.user} size={26} /><span><b translate="no">{displayName(x.user)}</b></span><b>{n(x.balance)}</b></div>)}</>}
       <small className="hint">Monnaie fictive, propre à ce serveur. Elle ne s'achète pas et ne vaut pas d'argent.</small>
     </Modal>
   );

@@ -69,7 +69,7 @@ export function TranslationBox({ t }: { t: ReturnType<typeof useTranslation> }) 
   return (
     <div className="translation">
       <small>Traduit de : {langName(t.tr.detected)}</small>
-      <div className="translation-text">{t.tr.text}</div>
+      <div translate="no" className="translation-text">{t.tr.text}</div>
       <button className="translation-hide" onClick={() => void t.flip()}><Ic n="translate" /> Masquer la traduction</button>
     </div>
   );

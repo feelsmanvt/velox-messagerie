@@ -7,13 +7,14 @@ import { renderMarkdown } from '../lib/markdown';
 import { closeModal, navigate, openModal, S, setS, toast, useStore } from '../lib/store';
 import { Ic, type IconName } from './Icon';
 import { Empty, Modal, Toggle } from './ui';
+import { f, t } from '../lib/i18n';
 
 type Answer = { id: string; label: string; icon: string; roles: any[]; channels: any[] };
 type Question = { id: string; title: string; multiple: boolean; answers: Answer[] };
 
 const ICONS: IconName[] = ['sparkles', 'camera', 'image', 'palette', 'game', 'music', 'video', 'code', 'globe', 'users', 'star', 'flame', 'trophy', 'calendar', 'bell', 'megaphone', 'help', 'compass'];
 const iconOf = (n: string): IconName => ((ICONS as string[]).includes(n) ? (n as IconName) : 'sparkles');
-const and = (l: string[]) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} et ${l[l.length - 1]}`);
+const and = (l: string[]) => (l.length < 2 ? l.join('') : f('{0} et {1}', l.slice(0, -1).join(', '), l[l.length - 1]));
 
 /** Ce qu'une réponse apporte : « Ouvre #a et #b · Donne le rôle X ». */
 function gives(a: Answer) {
@@ -45,13 +46,13 @@ function Questions({ name, questions, required, initial, onDone, onSkip, onClose
       <div className="srv-welcome">
         <div className="srv-welcome-steps" role="progressbar" aria-valuemin={1} aria-valuemax={questions.length} aria-valuenow={i + 1}>{questions.map((x, k) => <i key={x.id} className={k <= i ? 'on' : ''} />)}</div>
         <div>
-          <h3>{q.title}</h3>
+          <h3 translate="no">{q.title}</h3>
           <small className="muted">Question {i + 1} sur {questions.length} · {q.multiple ? 'Plusieurs réponses possibles' : 'Une seule réponse'}</small>
         </div>
         {q.answers.map((a) => (
           <button key={a.id} className={`srv-welcome-answer ${mine.includes(a.id) ? 'on' : ''}`} aria-pressed={mine.includes(a.id)} onClick={() => flip(a.id)}>
             <Ic n={iconOf(a.icon)} />
-            <span><b>{a.label}</b>{gives(a) && <small>{gives(a)}</small>}</span>
+            <span><b translate="no">{a.label}</b>{gives(a) && <small>{gives(a)}</small>}</span>
             {mine.includes(a.id) && <Ic n="check" />}
           </button>
         ))}
@@ -215,10 +216,10 @@ export function WelcomeSettings({ serverId }: { serverId: number }) {
                   <label>Réponse<input autoFocus={!!q.title} maxLength={60} value={a.label} onChange={(e) => setA(q, a.id, { label: e.target.value })} /></label>
                   <div className="srv-welcome-icons" role="group" aria-label="Icône">{ICONS.map((n) => <button key={n} className={`icon-btn ${iconOf(a.icon) === n ? 'active' : ''}`} aria-label={n} onClick={() => setA(q, a.id, { icon: n })}><Ic n={n} /></button>)}</div>
                   <b>Salons ouverts</b>
-                  <div className="tag-row">{channels.map((c: any) => <button key={c.id} className={`forum-tag ${a.channels.includes(c.id) ? 'active' : ''}`} onClick={() => setA(q, a.id, { channels: flip(a.channels, c.id) })}>#{c.name}</button>)}</div>
+                  <div className="tag-row">{channels.map((c: any) => <button translate="no" key={c.id} className={`forum-tag ${a.channels.includes(c.id) ? 'active' : ''}`} onClick={() => setA(q, a.id, { channels: flip(a.channels, c.id) })}>#{c.name}</button>)}</div>
                   <small className="muted">Pour qu'un salon ne s'ouvre qu'avec cette réponse, rendez-le d'abord privé dans ses permissions.</small>
                   <b>Rôles donnés</b>
-                  <div className="tag-row">{roles.map((r: any) => <button key={r.id} className={`forum-tag ${a.roles.includes(r.id) ? 'active' : ''}`} onClick={() => setA(q, a.id, { roles: flip(a.roles, r.id) })}>{r.name}</button>)}</div>
+                  <div className="tag-row">{roles.map((r: any) => <button translate="no" key={r.id} className={`forum-tag ${a.roles.includes(r.id) ? 'active' : ''}`} onClick={() => setA(q, a.id, { roles: flip(a.roles, r.id) })}>{r.name}</button>)}</div>
                   {q.answers.length > 1 && <div><button className="danger" onClick={() => setQ(q.id, { answers: q.answers.filter((x) => x.id !== a.id) })}><Ic n="trash" /> Supprimer la réponse</button></div>}
                 </div>
               )}

@@ -1,4 +1,5 @@
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
+import { t } from '../lib/i18n';
 import { api, setToken } from '../lib/api';
 import { uiPrompt } from '../lib/dialog';
 import { loadConfig } from '../lib/session';
@@ -43,7 +44,7 @@ export default function Authorize() {
   }, [params]);
 
   useEffect(() => {
-    document.title = 'Se connecter avec VELOX';
+    document.title = t('Se connecter avec VELOX');
     void loadConfig().then(load);
   }, [load]);
 
@@ -53,7 +54,7 @@ export default function Authorize() {
   else if (login)
     view = (
       <div className="vi-login">
-        <div className="vi-login-for"><SiteLogo app={data.app} size={28} /> <span>Connectez-vous pour continuer vers <b>{data.app.name}</b> ({hostOf(data.app.website)})</span></div>
+        <div className="vi-login-for"><SiteLogo app={data.app} size={28} /> <span>Connectez-vous pour continuer vers <b translate="no">{data.app.name}</b> ({hostOf(data.app.website)})</span></div>
         <Auth onAuthed={() => void load()} onPick={(a) => { setToken(a.token); void load(); }} />
       </div>
     );
@@ -178,7 +179,7 @@ function Consent({ data, params, onError, onSwitch }: { data: any; params: Recor
               {data.testers.map((t: any) => (
                 <label className="vi-prof" key={t.id}>
                   <input type="radio" name="vi-tester" checked={tester === t.id} onChange={() => setTester(t.id)} />
-                  <Ic n="flask" /><span className="grow"><b>{t.name}</b>{t.suspended && <small className="hint">Suspendu : la connexion doit échouer</small>}</span><span className="vi-tick"><Ic n="check" /></span>
+                  <Ic n="flask" /><span className="grow"><b translate="no">{t.name}</b>{t.suspended && <small className="hint">Suspendu : la connexion doit échouer</small>}</span><span className="vi-tick"><Ic n="check" /></span>
                 </label>
               ))}
             </div>

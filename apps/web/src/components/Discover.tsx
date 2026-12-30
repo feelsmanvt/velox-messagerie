@@ -131,7 +131,7 @@ function BotDirectory() {
           <div key={b.id} className="card">
             <header>
               <Avatar user={b} size={40} />
-              <div><b>{b.username}</b> <span className={`bot-tag ${b.verified ? 'verified' : ''}`}>{b.verified && <Ic n="check" />}BOT</span><br /><small>{b.servers} serveur(s){b.owner ? ` · par ${b.owner.username}` : ''}</small></div>
+              <div><b translate="no">{b.username}</b> <span className={`bot-tag ${b.verified ? 'verified' : ''}`}>{b.verified && <Ic n="check" />}BOT</span><br /><small>{b.servers} serveur(s){b.owner ? ` · par ${b.owner.username}` : ''}</small></div>
             </header>
             <p>{b.description || 'Aucune description.'}</p>
             {b.commands.length > 0 && <div className="cmds">{b.commands.map((c: any) => (c.type === 'slash' ? '/' : '☰ ') + c.name).join('  ')}</div>}
@@ -139,7 +139,7 @@ function BotDirectory() {
               <div className="row">
                 {managed.length > 1 && (
                   <select className="grow" value={pick[b.id] ?? managed[0].id} onChange={(e) => setPick({ ...pick, [b.id]: e.target.value })}>
-                    {managed.map((sv: any) => <option key={sv.id} value={sv.id}>{sv.name}</option>)}
+                    {managed.map((sv: any) => <option translate="no" key={sv.id} value={sv.id}>{sv.name}</option>)}
                   </select>
                 )}
                 <button className="primary" onClick={() => void add(b)}><Ic n="plus" /> Ajouter{managed.length === 1 ? ` à ${managed[0].name}` : ''}</button>

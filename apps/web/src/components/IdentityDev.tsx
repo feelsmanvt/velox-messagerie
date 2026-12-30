@@ -32,7 +32,7 @@ export default function IdentityDev() {
         {apps.map((a) => (
           <div className="vi-item" key={a.id}>
             <SiteLogo app={a} />
-            <div className="grow"><b>{a.name}</b> <Verified app={a} /> {a.test_mode && <span className="badge"><Ic n="flask" /> Mode test</span>}<small>{hostOf(a.website)}</small></div>
+            <div className="grow"><b translate="no">{a.name}</b> <Verified app={a} /> {a.test_mode && <span className="badge"><Ic n="flask" /> Mode test</span>}<small>{hostOf(a.website)}</small></div>
             <button onClick={() => setOpen(a.id)}>Régler</button>
           </div>
         ))}
@@ -141,7 +141,7 @@ function AppDetail({ id, secret, setSecret, onBack }: { id: number; secret: stri
       <div className="row">
         <button className="icon-btn" aria-label="Retour" onClick={onBack}><Ic n="back" /></button>
         <SiteLogo app={a} />
-        <div className="grow"><b>{a.name}</b> <Verified app={a} /> {a.test_mode && <span className="badge"><Ic n="flask" /> Mode test</span>}<small className="hint">{hostOf(a.website)}</small></div>
+        <div className="grow"><b translate="no">{a.name}</b> <Verified app={a} /> {a.test_mode && <span className="badge"><Ic n="flask" /> Mode test</span>}<small className="hint">{hostOf(a.website)}</small></div>
       </div>
       {a.status === 'suspended' && <div className="form-error">Application suspendue par l'équipe VELOX : {a.status_reason}</div>}
       {secret && (
@@ -233,7 +233,7 @@ function AppDetail({ id, secret, setSecret, onBack }: { id: number; secret: stri
           <div>{a.testers.map((t: any) => (
             <div className="vi-item vi-wrap" key={t.id}>
               <Ic n="flask" />
-              <div className="grow"><b>{t.name}</b><small>{t.suspended ? 'Compte bloqué : la connexion doit échouer' : t.profile.email}</small></div>
+              <div className="grow"><b translate="no">{t.name}</b><small>{t.suspended ? 'Compte bloqué : la connexion doit échouer' : t.profile.email}</small></div>
               {!t.suspended && <button disabled={busy} onClick={() => void run(() => api(`/me/apps/${id}/testers/${t.id}/revoke`, { method: 'POST' }), "Retrait d'accès envoyé")}>Retirer l'accès</button>}
               {!t.suspended && <button disabled={busy} onClick={() => void run(() => api(`/me/apps/${id}/testers/${t.id}/erase`, { method: 'POST' }), 'Demande de suppression envoyée')}>Demander la suppression</button>}
               <button className="icon-btn" aria-label={`Supprimer ${t.name}`} onClick={() => void run(() => api(`/me/apps/${id}/testers/${t.id}`, { method: 'DELETE' }))}><Ic n="trash" /></button>

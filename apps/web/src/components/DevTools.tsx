@@ -8,6 +8,7 @@ import { e2eeReady } from '../lib/crypto';
 import { settings, updateSettings } from '../lib/settings';
 import { currentChannelId, useStore } from '../lib/store';
 import { copy, fmtBytes } from './ui';
+import { loc } from '../lib/i18n';
 
 let ver = 0;
 const unsub = subscribeDev(() => ver++);
@@ -96,7 +97,7 @@ function DevPanel({ onClose }: { onClose: () => void }) {
                       </>
                     ) : (
                       <>
-                        <td>{n.kind === 'ws-in' ? <Ic n="download" /> : <Ic n="upload" />}</td><td className="mono">{n.method}</td><td>{fmtBytes(n.size ?? 0)}</td><td>{new Date(n.at).toLocaleTimeString('fr-FR')}</td>
+                        <td>{n.kind === 'ws-in' ? <Ic n="download" /> : <Ic n="upload" />}</td><td className="mono">{n.method}</td><td>{fmtBytes(n.size ?? 0)}</td><td>{new Date(n.at).toLocaleTimeString(loc())}</td>
                       </>
                     )}
                   </tr>
@@ -116,7 +117,7 @@ function DevPanel({ onClose }: { onClose: () => void }) {
           <div className="dt-console">
             {devlog.logs.filter((l) => !filter || l.message.toLowerCase().includes(filter.toLowerCase())).map((l) => (
               <div key={l.id} className={`dt-log ${l.level}`}>
-                <time>{new Date(l.at).toLocaleTimeString('fr-FR')}</time> <span>{l.message}</span>
+                <time>{new Date(l.at).toLocaleTimeString(loc())}</time> <span translate="no">{l.message}</span>
               </div>
             ))}
           </div>

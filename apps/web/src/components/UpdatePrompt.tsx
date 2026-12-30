@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { api, clientKind } from '../lib/api';
 import { openExternal } from '../lib/external';
 import { S, setS, toast, useStore } from '../lib/store';
-import { BUILD_LABEL, installDesktop, interfaceReady, newsUrl, reloadInterface, resumeAfterUpdate, useUpdate } from '../lib/update';
+import { buildLabel, installDesktop, interfaceReady, newsUrl, reloadInterface, resumeAfterUpdate, useUpdate } from '../lib/update';
 import { useVoice } from '../lib/voice';
 import { Ic } from './Icon';
 
@@ -302,7 +302,7 @@ export function UpdateCheck() {
         <div>
           <b>{label}</b>
           <small>{installed ? `Version installée : ${installed}` : 'Toujours à jour automatiquement'}</small>
-          <small>Interface du {BUILD_LABEL}{kind !== 'web' ? ' — se met à jour sans réinstaller' : ''}</small>
+          <small>Interface du {buildLabel()}{kind !== 'web' ? ' — se met à jour sans réinstaller' : ''}</small>
         </div>
       </div>
       <button className="primary" disabled={busy} onClick={() => void check()}>
@@ -327,7 +327,7 @@ export function UpdateCheck() {
             <>
               <p><Ic n="check" /> Tout est à jour.</p>
               {res.latest && <small className="muted">Application : {res.latest} (dernière version)</small>}
-              <small className="muted">Interface : dernière version, du {BUILD_LABEL}</small>
+              <small className="muted">Interface : dernière version, du {buildLabel()}</small>
             </>
           )}
         </div>

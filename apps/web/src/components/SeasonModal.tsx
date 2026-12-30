@@ -4,10 +4,11 @@ import { api } from '../lib/api';
 import { closeModal, refreshServer, toast } from '../lib/store';
 import { Ic } from './Icon';
 import { Modal, Spinner, Toggle } from './ui';
+import { loc } from '../lib/i18n';
 
 export const seasonDay = (at: string, month: 'long' | 'short' = 'long') => {
   const d = new Date(at);
-  return `${d.getDate() === 1 ? '1er' : d.getDate()} ${d.toLocaleDateString('fr-FR', { month })}`;
+  return `${d.getDate() === 1 ? '1er' : d.getDate()} ${d.toLocaleDateString(loc(), { month })}`;
 };
 /** Étiquette dans la liste des salons, quand le salon est fermé. */
 export function SeasonBadge({ at, short }: { at?: string | null; short?: boolean }) {

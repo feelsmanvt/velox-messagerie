@@ -1,3 +1,4 @@
+import { loc } from '../lib/i18n';
 import { FlameHare } from './HarePage';
 import { Ic } from './Icon';
 import { TimezoneSelect } from './TimezoneSelect';
@@ -88,7 +89,7 @@ export function FlamePanel({ channelId }: { channelId: number }) {
         <>
           <div className="flame-deadline">
             <Ic n="alarm" /> Échéance 23h59 ({f.timezone}) — <b>{countdown}</b>
-            <small>Heure du serveur : {new Date(f.server_time).toLocaleTimeString('fr-FR')}</small>
+            <small>Heure du serveur : {new Date(f.server_time).toLocaleTimeString(loc())}</small>
           </div>
           <ul className="flame-members">
             {f.members.map((m: any) => (
@@ -106,7 +107,7 @@ export function FlamePanel({ channelId }: { channelId: number }) {
       {f?.status === 'lost' && (
         <>
           <p>La flamme s'est éteinte. Le record ({f.best} jours) et l'historique sont conservés.</p>
-          {locked ? <p className="hint"><Ic n="frozen" /> Conversation gelée jusqu'au {new Date(state.locked_until).toLocaleString('fr-FR')}</p> : (
+          {locked ? <p className="hint"><Ic n="frozen" /> Conversation gelée jusqu'au {new Date(state.locked_until).toLocaleString(loc())}</p> : (
             <button className="primary" onClick={() => act(`/flames/${f.id}/restart`)}><Ic n="flame" /> Rallumer la flamme</button>
           )}
         </>
@@ -118,7 +119,7 @@ export function FlamePanel({ channelId }: { channelId: number }) {
           <ul className="flame-history">
             {f.history.slice(0, 20).map((h: any) => (
               <li key={h.id}>
-                {h.event === 'validated' ? <Ic n="flame" /> : h.event === 'lost' || h.event === 'ended' ? <Ic n="frozen" /> : h.event === 'started' ? <Ic n="sparkles" /> : <Ic n="retry" />} {h.day ? new Date(h.day).toLocaleDateString('fr-FR') : ''} — {
+                {h.event === 'validated' ? <Ic n="flame" /> : h.event === 'lost' || h.event === 'ended' ? <Ic n="frozen" /> : h.event === 'started' ? <Ic n="sparkles" /> : <Ic n="retry" />} {h.day ? new Date(h.day).toLocaleDateString(loc()) : ''} — {
                   { validated: `jour ${h.count} validé`, lost: `perdue après ${h.count} j`, ended: `terminée après ${h.count} j`, started: 'allumée', restarted: 'relancée' }[h.event as string]
                 }
               </li>

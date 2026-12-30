@@ -5,6 +5,7 @@ import { api } from '../lib/api';
 import { displayName, toast } from '../lib/store';
 import { Ic, type IconName } from './Icon';
 import { Avatar, RoleIcon } from './ui';
+import { loc } from '../lib/i18n';
 
 type Entry = { id: number; action: string; target_type: string; target_id: number | null; details: any; created_at: string; hash: string; actor: any };
 type Data = { chain_intact: boolean; entries: Entry[]; users: Record<string, any>; roles: Record<string, any>; channels: Record<string, any> };
@@ -85,7 +86,7 @@ export function AuditLog({ serverId }: { serverId: number }) {
     const reason = () => d.reason && chips.push(<span key="r" className="au-chip">Raison : {d.reason}</span>);
     const t = e.target_id;
     switch (e.action) {
-      case 'server_create': return { text: <>a créé le serveur{d.name ? <> <b>{d.name}</b></> : null}</>, chips };
+      case 'server_create': return { text: <>a créé le serveur{d.name ? <> <b translate="no">{d.name}</b></> : null}</>, chips };
       case 'server_update': {
         if (d.name) chips.push(<span key="n" className="au-chip">Nom : {d.name}</span>);
         if (d.description != null) chips.push(<span key="d" className="au-chip">Description</span>);
@@ -131,7 +132,7 @@ export function AuditLog({ serverId }: { serverId: number }) {
         if (d.count != null) chips.push(<span key="c" className="au-chip">{d.count} règle{d.count > 1 ? 's' : ''}</span>);
         return { text: <>a modifié les permissions du salon {ctx.chan(t)}</>, chips };
       case 'channels_reorder': return { text: <>a réorganisé les salons</>, chips };
-      case 'category_create': return { text: <>a créé la catégorie <b>{d.name}</b></>, chips };
+      case 'category_create': return { text: <>a créé la catégorie <b translate="no">{d.name}</b></>, chips };
       case 'category_update': return { text: <>a modifié la catégorie <b>{d.name ?? ''}</b></>, chips };
       case 'category_delete': return { text: <>a supprimé la catégorie <b>{d.name ?? ''}</b></>, chips };
       case 'member_kick': reason(); return { text: <>a expulsé {ctx.user(t)}</>, chips };
@@ -168,8 +169,8 @@ export function AuditLog({ serverId }: { serverId: number }) {
         };
       case 'invite_create': return { text: <>a créé l'invitation <code>{d.code}</code></>, chips };
       case 'invite_delete': return { text: <>a supprimé l'invitation <code>{d.code ?? ''}</code></>, chips };
-      case 'emoji_create': return { text: <>a ajouté l'{d.kind === 'sticker' ? 'autocollant' : 'emoji'} <b>:{d.name}:</b></>, chips };
-      case 'emoji_delete': return { text: <>a supprimé un emoji{d.name ? <> <b>:{d.name}:</b></> : null}</>, chips };
+      case 'emoji_create': return { text: <>a ajouté l'{d.kind === 'sticker' ? 'autocollant' : 'emoji'} <b translate="no">:{d.name}:</b></>, chips };
+      case 'emoji_delete': return { text: <>a supprimé un emoji{d.name ? <> <b translate="no">:{d.name}:</b></> : null}</>, chips };
       case 'event_create': return { text: <>a créé l'événement <b>{d.title ?? d.name ?? ''}</b></>, chips };
       case 'event_update': return { text: <>a modifié l'événement <b>{d.title ?? d.name ?? ''}</b></>, chips };
       case 'event_delete': return { text: <>a supprimé l'événement <b>{d.title ?? d.name ?? ''}</b></>, chips };
@@ -180,7 +181,7 @@ export function AuditLog({ serverId }: { serverId: number }) {
       case 'reaction_remove': return { text: <>a retiré une réaction</>, chips };
       case 'ticket_close':
         if (d.transcript) chips.push(<span key="t" className="au-chip">Transcript enregistré</span>);
-        return { text: <>a fermé le ticket <b>{d.name}</b></>, chips };
+        return { text: <>a fermé le ticket <b translate="no">{d.name}</b></>, chips };
       case 'bot_update': {
         const n = BOT_NAMES[d.bot] ?? d.bot;
         return { text: d.enabled === false ? <>a désactivé le bot <b>{n}</b></> : <>a activé ou réglé le bot <b>{n}</b></>, chips };
@@ -191,36 +192,36 @@ export function AuditLog({ serverId }: { serverId: number }) {
       case 'page_update': return { text: d.enabled ? <>a réglé la page publique <b>/server/{d.slug}</b></> : <>a désactivé la page publique</>, chips };
       case 'application_form':
         chips.push(<span key="o" className="au-chip">{d.open ? 'Ouvert' : 'Fermé'}</span>);
-        return { text: <>a enregistré le formulaire <b>{d.name}</b></>, chips };
-      case 'application_form_delete': return { text: <>a supprimé le formulaire <b>{d.name}</b></>, chips };
+        return { text: <>a enregistré le formulaire <b translate="no">{d.name}</b></>, chips };
+      case 'application_form_delete': return { text: <>a supprimé le formulaire <b translate="no">{d.name}</b></>, chips };
       case 'application_accept':
-      case 'application_refuse': return { text: <>a {e.action === 'application_accept' ? 'accepté' : 'refusé'} la candidature de {ctx.user(t)} pour <b>{d.name}</b></>, chips };
+      case 'application_refuse': return { text: <>a {e.action === 'application_accept' ? 'accepté' : 'refusé'} la candidature de {ctx.user(t)} pour <b translate="no">{d.name}</b></>, chips };
       case 'role_give':
-        if (d.until) chips.push(<span key="u" className="au-chip"><Ic n="hourglass" /> jusqu'au {new Date(d.until).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}</span>);
+        if (d.until) chips.push(<span key="u" className="au-chip"><Ic n="hourglass" /> jusqu'au {new Date(d.until).toLocaleString(loc(), { dateStyle: 'short', timeStyle: 'short' })}</span>);
         return { text: <>a donné le rôle {ctx.role(d.role_id, d.name)} à {ctx.user(t)}</>, chips };
       case 'role_take': return { text: <>a retiré le rôle {ctx.role(d.role_id, d.name)} à {ctx.user(t)}</>, chips };
       case 'auto_role':
         chips.push(<span key="k" className="au-chip">{d.kind === 'active' ? `${d.days} jours actifs` : `Membre depuis ${d.days} jours`}</span>);
         if (!d.enabled) chips.push(<span key="e" className="au-chip">En pause</span>);
         return { text: <>a réglé le rôle automatique {ctx.role(t)}</>, chips };
-      case 'automation_create': return { text: <>a créé l'automatisation <b>{d.name}</b></>, chips };
-      case 'automation_update': return { text: <>{d.enabled === true ? 'a activé' : d.enabled === false ? 'a coupé' : 'a modifié'} l'automatisation <b>{d.name}</b></>, chips };
-      case 'automation_delete': return { text: <>a supprimé l'automatisation <b>{d.name}</b></>, chips };
+      case 'automation_create': return { text: <>a créé l'automatisation <b translate="no">{d.name}</b></>, chips };
+      case 'automation_update': return { text: <>{d.enabled === true ? 'a activé' : d.enabled === false ? 'a coupé' : 'a modifié'} l'automatisation <b translate="no">{d.name}</b></>, chips };
+      case 'automation_delete': return { text: <>a supprimé l'automatisation <b translate="no">{d.name}</b></>, chips };
       case 'economy_item': return { text: <>a mis le rôle {ctx.role(t)} en vente pour <b>{d.price}</b> pièces</>, chips };
       case 'economy_buy': return { text: <>a acheté le rôle {ctx.role(t)} pour <b>{d.price}</b> pièces</>, chips };
       case 'auto_role_delete': return { text: <>a supprimé la règle du rôle automatique {ctx.role(t)}</>, chips };
-      case 'follow_add': return { text: <>a suivi le salon <b>{d.name}</b> dans {ctx.chan(t)}</>, chips };
-      case 'follow_remove': return { text: <>a mis fin au suivi avec <b>{d.name}</b> ({ctx.chan(t)})</>, chips };
+      case 'follow_add': return { text: <>a suivi le salon <b translate="no">{d.name}</b> dans {ctx.chan(t)}</>, chips };
+      case 'follow_remove': return { text: <>a mis fin au suivi avec <b translate="no">{d.name}</b> ({ctx.chan(t)})</>, chips };
       case 'allies_channel': return { text: t ? <>a choisi {ctx.chan(t)} comme canal des alliés</> : <>a retiré le canal des alliés</>, chips };
-      case 'alliance_propose': return { text: <>a proposé une alliance à <b>{d.name}</b></>, chips };
-      case 'alliance_accept': return { text: <>a accepté l'alliance avec <b>{d.name}</b></>, chips };
-      case 'alliance_refuse': return { text: <>a refusé l'alliance de <b>{d.name}</b></>, chips };
-      case 'alliance_end': return { text: <>a mis fin à l'alliance avec <b>{d.name}</b></>, chips };
-      case 'backup_create': return { text: <>a fait une copie du serveur : <b>{d.name}</b></>, chips };
+      case 'alliance_propose': return { text: <>a proposé une alliance à <b translate="no">{d.name}</b></>, chips };
+      case 'alliance_accept': return { text: <>a accepté l'alliance avec <b translate="no">{d.name}</b></>, chips };
+      case 'alliance_refuse': return { text: <>a refusé l'alliance de <b translate="no">{d.name}</b></>, chips };
+      case 'alliance_end': return { text: <>a mis fin à l'alliance avec <b translate="no">{d.name}</b></>, chips };
+      case 'backup_create': return { text: <>a fait une copie du serveur : <b translate="no">{d.name}</b></>, chips };
       case 'backup_delete': return { text: <>a supprimé une copie du serveur</>, chips };
       case 'backup_restore': return { text: <>a restauré une copie du serveur</>, chips };
       case 'review_reply': return { text: d.removed ? <>a retiré la réponse à un avis</> : <>a répondu à un avis</>, chips };
-      case 'showcase_removed': return { text: <>a retiré le serveur de la vitrine : <b>{d.reason}</b></>, chips };
+      case 'showcase_removed': return { text: <>a retiré le serveur de la vitrine : <b translate="no">{d.reason}</b></>, chips };
       case 'showcase_restored': return { text: <>a remis le serveur dans la vitrine</>, chips };
       case 'channel_season': return { text: d.removed ? <>a retiré les dates d'ouverture de {ctx.chan(t)}</> : <>a réglé les dates d'ouverture de {ctx.chan(t)}</>, chips };
       case 'role_menu_create': return { text: <>a publié un menu de rôles dans {ctx.chan(d.channel_id)}</>, chips };
@@ -253,7 +254,7 @@ export function AuditLog({ serverId }: { serverId: number }) {
     y.setDate(today.getDate() - 1);
     if (d.toDateString() === today.toDateString()) return "Aujourd'hui";
     if (d.toDateString() === y.toDateString()) return 'Hier';
-    return d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    return d.toLocaleDateString(loc(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   };
   let lastDay = '';
 
@@ -293,19 +294,19 @@ export function AuditLog({ serverId }: { serverId: number }) {
                 <span className="audit-ico" style={{ ['--cc' as any]: meta.color }} title={meta.label}><Ic n={meta.icon} /></span>
                 <div className="audit-main">
                   <div className="audit-text">
-                    {e.actor ? <span className="au-actor"><Avatar user={e.actor} size={18} /><b>{displayName(e.actor)}</b></span> : <span className="au-actor"><Ic n="bot" /><b>VELOX</b></span>}{' '}
+                    {e.actor ? <span className="au-actor"><Avatar user={e.actor} size={18} /><b translate="no">{displayName(e.actor)}</b></span> : <span className="au-actor"><Ic n="bot" /><b>VELOX</b></span>}{' '}
                     {text}
                   </div>
                   {chips.length > 0 && <div className="audit-chips">{chips}</div>}
                   {open === e.id && (
                     <div className="audit-more" onClick={(ev) => ev.stopPropagation()}>
-                      <div><span>Date</span>{new Date(e.created_at).toLocaleString('fr-FR')}</div>
+                      <div><span>Date</span>{new Date(e.created_at).toLocaleString(loc())}</div>
                       <div><span>Action</span><code>{e.action}</code></div>
                       <div><span>Sceau</span><code className="mono">{e.hash}</code></div>
                     </div>
                   )}
                 </div>
-                <time title={new Date(e.created_at).toLocaleString('fr-FR')}>{new Date(e.created_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</time>
+                <time title={new Date(e.created_at).toLocaleString(loc())}>{new Date(e.created_at).toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' })}</time>
               </div>
             </div>
           );

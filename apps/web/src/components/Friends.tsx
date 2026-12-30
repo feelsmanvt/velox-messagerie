@@ -144,10 +144,10 @@ export default function FriendsHome() {
                 }}>
                 <Avatar user={r.user} size={38} presence />
                 <div className="row-info">
-                  <b>{displayName(r.user)} {names[r.user.id] && <span className="muted real-name">{r.user.display_name || r.user.username}</span>} <UserBadges user={r.user} /> {birthdays.includes(r.user.id) && <span title="C'est son anniversaire"><Ic n="cake" /></span>}</b>
+                  <b>{displayName(r.user)} {names[r.user.id] && <span translate="no" className="muted real-name">{r.user.display_name || r.user.username}</span>} <UserBadges user={r.user} /> {birthdays.includes(r.user.id) && <span title="C'est son anniversaire"><Ic n="cake" /></span>}</b>
                   <small>
                     {r.status === 'incoming' ? 'Demande reçue' : r.status === 'outgoing' ? 'Demande envoyée' : r.status === 'blocked' ? 'Bloqué' :
-                      r.user.custom_status_text || PRESENCE_LABEL[pres(r)]}
+                      (r.user.custom_status_text && <span translate="no">{r.user.custom_status_text}</span>) || PRESENCE_LABEL[pres(r)]}
                   </small>
                 </div>
                 <div className="row" onClick={(e) => e.stopPropagation()}>
@@ -222,7 +222,7 @@ function AddFriend({ onDone }: { onDone: () => void }) {
       {results.map((u) => (
         <div key={u.id} className="friend-row">
           <Avatar user={u} size={32} />
-          <div className="row-info"><b>{displayName(u)}</b><small>@{u.username}</small></div>
+          <div className="row-info"><b translate="no">{displayName(u)}</b><small translate="no">@{u.username}</small></div>
           <button onClick={() => void send(u.username)}><Ic n="plus" /> Ajouter</button>
         </div>
       ))}

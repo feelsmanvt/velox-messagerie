@@ -1,4 +1,4 @@
-import { Component, StrictMode, type ReactNode } from 'react';
+import { Component, StrictMode, useEffect, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import Authorize, { isAuthorizePage } from './components/Authorize';
@@ -8,6 +8,7 @@ import { isSecurityPage, SecurityPage } from './components/Security';
 import ServerPages from './components/ServerPages';
 import { cardPageCode } from './lib/card';
 import { getToken } from './lib/api';
+import { onLanguage } from './lib/i18n';
 import { serverPage } from './lib/join';
 import { catchReferral } from './lib/social';
 import { installConsoleCapture } from './lib/devtools';
@@ -57,10 +58,17 @@ class AppCrash extends Component<{ children: ReactNode }, { error: Error | null 
   }
 }
 
+/** Page demandée, refaite quand la langue change : les dates et les textes composés suivent. */
+function Page() {
+  const [, redraw] = useState(0);
+  useEffect(() => onLanguage(() => redraw((n) => n + 1)), []);
+  return isAuthorizePage() ? <Authorize /> : isIdeasPage() ? <IdeasPage /> : isSecurityPage() ? <SecurityPage /> : isDiscordPage() ? <DiscordLinkPage /> : cardPageCode() ? <CardPage /> : serverPage() !== null ? <ServerPages /> : <App />;
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <AppCrash>
-      {isAuthorizePage() ? <Authorize /> : isIdeasPage() ? <IdeasPage /> : isSecurityPage() ? <SecurityPage /> : isDiscordPage() ? <DiscordLinkPage /> : cardPageCode() ? <CardPage /> : serverPage() !== null ? <ServerPages /> : <App />}
+      <Page />
     </AppCrash>
   </StrictMode>,
 );

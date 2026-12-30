@@ -71,6 +71,7 @@ import { SeasonModal } from './SeasonModal';
 import { AppealModal, isolateMember, ReportCaseModal, ReportModal } from './Moderation';
 import { Avatar, Badge, copy, Empty, fmtDate, fmtTime, Modal, UserBadges, PRESENCE_LABEL, StatusEmoji, Toggle } from './ui';
 import { AchievementBadge, PlusBadge } from './Badges';
+import { loc, t } from '../lib/i18n';
 
 export default function ModalHost() {
   const modal = useStore((s) => s.modal);
@@ -214,7 +215,7 @@ function GoTo() {
       <div className="goto-list" ref={listRef}>
         {items.map((i, n) => (
           <button key={i.key} className={`goto-item ${n === sel ? 'sel' : ''}`} onMouseEnter={() => setSel(n)} onClick={() => pick(i)}>
-            <Ic n={i.icon as any} /><span className="goto-name">{i.name}</span><small>{i.where}</small>
+            <Ic n={i.icon as any} /><span className="goto-name" translate="no">{i.name}</span><small>{i.where}</small>
           </button>
         ))}
         {!items.length && <p className="goto-none">Aucun résultat</p>}
@@ -279,24 +280,24 @@ function Profile({ userId, serverId: sid }: { userId: number; serverId?: number 
             {isMe && serverId && isMember && <button onClick={() => openModal('serverProfile', { serverId })}><Ic n="user" /> Profil sur ce serveur</button>}
           </div>
         </div>
-        <h2><span style={nameStyle(u)}>{u.display_name || u.username}</span> {u.bot && <span className="bot-tag">BOT</span>} <UserBadges user={u} /> {(() => {
+        <h2><span translate="no" style={nameStyle(u)}>{u.display_name || u.username}</span> {u.bot && <span className="bot-tag">BOT</span>} <UserBadges user={u} /> {(() => {
           // Un seul badge de succès, choisi par la personne dans « Niveaux & succès ».
           const code = u.style?.badge;
           const x = code && u.achievements?.includes(code) ? catalog.find((y) => y.code === code) : null;
-          return x ? <span className="feat-badge"><AchievementBadge code={x.code} size={22} title={`${x.name} — ${x.description}`} /></span> : null;
+          return x ? <span className="feat-badge"><AchievementBadge code={x.code} size={22} title={`${t(x.name)} — ${t(x.description)}`} /></span> : null;
         })()}</h2>
         <small>@{u.username} · {PRESENCE_LABEL[presence]}</small>
         {privateName && <small className="hint">Votre surnom : {privateName}</small>}
-        {(u.custom_status_text || u.custom_status_emoji) && <p><StatusEmoji value={u.custom_status_emoji} /> {u.custom_status_text}</p>}
+        {(u.custom_status_text || u.custom_status_emoji) && <p translate="no"><StatusEmoji value={u.custom_status_emoji} /> {u.custom_status_text}</p>}
         {a && (
           <div className="activity-card">
             <small>{({ playing: 'JOUE À', listening: 'ÉCOUTE', watching: 'REGARDE', velox: 'UTILISE' } as any)[a.type] ?? 'ACTIVITÉ'}</small>
-            <b>{a.name}</b>
+            <b translate="no">{a.name}</b>
             {a.details && <small>{a.details}</small>}
             {a.since && a.type !== 'velox' && <small>{sinceLabel(a.since)}</small>}
           </div>
         )}
-        <div className="pm-level"><Ic n="sparkles" /> Niveau {u.level} · {u.title}</div>
+        <div className="pm-level"><Ic n="sparkles" /> Niveau {u.level} · {t(u.title)}</div>
         {serverId && isMember && (
           <>
             <h4>Rôles sur {serverName}</h4>
@@ -447,7 +448,7 @@ function InviteFriends({ serverId }: { serverId: number }) {
       <div className="invite-friends">
         {friends.map((u) => (
           <div key={u.id} className="invite-friend">
-            <Avatar user={u} size={32} /> <span className="grow">{displayName(u)}</span>
+            <Avatar user={u} size={32} /> <span translate="no" className="grow">{displayName(u)}</span>
             <button disabled={sent.includes(u.id)} onClick={() => void invite(u.id)}>{sent.includes(u.id) ? 'Invité' : 'Inviter'}</button>
           </div>
         ))}
@@ -473,8 +474,8 @@ function JoinInvite({ code }: { code: string }) {
       {inv && (
         <div className="invite-preview">
           <div className="sc-icon">{inv.server.icon_url ? <img src={mediaUrl(inv.server.icon_url)} alt="" /> : inv.server.name.slice(0, 2)}</div>
-          <h3>{inv.server.name}</h3>
-          <p>{inv.server.description}</p>
+          <h3 translate="no">{inv.server.name}</h3>
+          <p translate="no">{inv.server.description}</p>
           <small><Ic n="users" /> {inv.server.member_count} membre(s)</small>
           <button className="primary full" onClick={() => void join()}>Rejoindre le serveur</button>
         </div>
@@ -630,7 +631,7 @@ function EditChannel({ serverId, channel, categoryId, kind }: { serverId: number
       <label>{d.kind === 'note' ? 'Dossier (catégorie)' : 'Catégorie'}
         <select value={d.category_id ?? ''} onChange={(e) => setD({ ...d, category_id: e.target.value ? Number(e.target.value) : null })}>
           <option value="">Aucune</option>
-          {sp?.categories.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          {sp?.categories.map((c: any) => <option translate="no" key={c.id} value={c.id}>{c.name}</option>)}
         </select>
       </label>
       <div className="row">
@@ -742,7 +743,7 @@ function ChannelPermissions({ serverId, kind, value, onChange }: { serverId: num
           <div className="bot-sub">Rôles</div>
           {roleTargets.map((r) => (
             <div key={'r' + r.id} className={`perm-target ${sel?.kind === 'role' && sel.id === r.id ? 'active' : ''}`} onClick={() => setSel({ kind: 'role', id: r.id })}>
-              <span style={r.color ? { color: r.color } : undefined}>{r.name}</span>
+              <span translate="no" style={r.color ? { color: r.color } : undefined}>{r.name}</span>
               {!r.is_default && <button type="button" className="icon-btn" title="Retirer" onClick={(e) => { e.stopPropagation(); remove('role', r.id); }}><Ic n="x" /></button>}
             </div>
           ))}
@@ -779,7 +780,7 @@ function ChannelPermissions({ serverId, kind, value, onChange }: { serverId: num
                   const v = (cur?.deny ?? 0) & bit ? 'deny' : (cur?.allow ?? 0) & bit ? 'allow' : 'inherit';
                   return (
                     <div key={bit} className="perm-row">
-                      <span><b>{name}</b><small>{hint}</small></span>
+                      <span><b translate="no">{name}</b><small>{hint}</small></span>
                       <span className="access-seg tri">
                         <button type="button" className={v === 'deny' ? 'on deny' : ''} onClick={() => setBit(bit, 'deny')} title="Refuser"><Ic n="ban" /></button>
                         <button type="button" className={v === 'inherit' ? 'on' : ''} onClick={() => setBit(bit, 'inherit')} title="Hériter">/</button>
@@ -939,8 +940,8 @@ function ReactionsModal({ message, serverId, initial }: { message: Message; serv
               <div key={u.id} className="forward-row">
                 <Avatar user={u} size={32} />
                 <div className="row-info">
-                  <b>{displayName(u)}</b>
-                  <small>@{u.username}</small>
+                  <b translate="no">{displayName(u)}</b>
+                  <small translate="no">@{u.username}</small>
                 </div>
                 {(canModerate || u.id === me?.id) && (
                   <button className="icon-btn" title={u.id === me?.id ? 'Retirer ma réaction' : 'Retirer cette réaction'} onClick={() => void remove(current.emoji, u)}>
@@ -973,10 +974,10 @@ function MessageInfo({ message: m }: { message: Message }) {
     <Modal title="Informations sur le message">
       <dl>
         <dt>Identifiant</dt><dd className="mono">{m.id}</dd>
-        <dt>Auteur</dt><dd>{displayName(m.author)}</dd>
-        <dt>Envoyé</dt><dd>{new Date(m.created_at).toLocaleString('fr-FR')}</dd>
-        {m.edited_at && <><dt>Modifié</dt><dd>{new Date(m.edited_at).toLocaleString('fr-FR')}</dd></>}
-        {m.expires_at && <><dt>Suppression programmée</dt><dd>{new Date(m.expires_at).toLocaleString('fr-FR')}</dd></>}
+        <dt>Auteur</dt><dd translate="no">{displayName(m.author)}</dd>
+        <dt>Envoyé</dt><dd>{new Date(m.created_at).toLocaleString(loc())}</dd>
+        {m.edited_at && <><dt>Modifié</dt><dd>{new Date(m.edited_at).toLocaleString(loc())}</dd></>}
+        {m.expires_at && <><dt>Suppression programmée</dt><dd>{new Date(m.expires_at).toLocaleString(loc())}</dd></>}
         <dt>Chiffrement</dt><dd>{m.encrypted ? 'De bout en bout (AES-256-GCM + ECDH P-256)' : 'Transport (TLS)'}</dd>
         <dt>Pièces jointes</dt><dd>{m.attachments.length}</dd>
       </dl>
@@ -998,7 +999,7 @@ function BookmarkItem({ m }: { m: any }) {
   return (
     <div className="mini-msg" onClick={() => goToMessage(m.channel.id, m.channel.server_id)}>
       <div className="mini-head">
-        <Avatar user={m.author} size={20} /> <b>{displayName(m.author)}</b>
+        <Avatar user={m.author} size={20} /> <b translate="no">{displayName(m.author)}</b>
         <small>{m.channel.kind === 'dm' ? 'Message privé' : m.channel.name ? `#${m.channel.name}` : 'Groupe'}</small>
         <time>{fmtTime(m.created_at)}</time>
       </div>
@@ -1070,14 +1071,14 @@ function UserPicker({ selected, onChange, exclude = [] }: { selected: any[]; onC
   return (
     <div className="col">
       <div className="chips">
-        {selected.map((u) => <span key={u.id} className="chip" onClick={() => toggle(u)}>{displayName(u)} ✕</span>)}
+        {selected.map((u) => <span translate="no" key={u.id} className="chip" onClick={() => toggle(u)}>{displayName(u)} ✕</span>)}
         <input autoComplete="off" placeholder="Rechercher un ami ou un pseudo" value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
       <div className="pick-list">
         {list.map((u) => (
           <label key={u.id} className="friend-row">
             <input type="checkbox" checked={selected.some((x) => x.id === u.id)} onChange={() => toggle(u)} />
-            <Avatar user={u} size={26} /> {displayName(u)} <small className="hint">@{u.username}</small>
+            <Avatar user={u} size={26} /> {displayName(u)} <small translate="no" className="hint">@{u.username}</small>
           </label>
         ))}
         {!list.length && <p className="hint">Aucun résultat.</p>}
@@ -1259,7 +1260,7 @@ function EventModal({ serverId, event, draft, onDone }: { serverId: number; even
       <label>Salon vocal
         <select value={d.channel_id ?? ''} onChange={(e) => setD({ ...d, channel_id: e.target.value ? Number(e.target.value) : null })}>
           <option value="">Aucun (lieu externe)</option>
-          {sp?.channels.filter((c) => c.kind === 'voice').map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          {sp?.channels.filter((c) => c.kind === 'voice').map((c) => <option translate="no" key={c.id} value={c.id}>{c.name}</option>)}
         </select>
       </label>
       {!d.channel_id && <input placeholder="Lieu" value={d.location} onChange={(e) => setD({ ...d, location: e.target.value })} />}

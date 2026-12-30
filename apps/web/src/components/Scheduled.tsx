@@ -7,6 +7,7 @@ import { buildBody, channelInfo, extractMentions } from '../lib/send';
 import { closeModal, displayName, findChannel, S, toast } from '../lib/store';
 import { Ic } from './Icon';
 import { Empty, Modal } from './ui';
+import { loc } from '../lib/i18n';
 
 const localInput = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 
@@ -24,7 +25,7 @@ export function ScheduleModal({ channelId, text: initial }: { channelId: number;
       const at = futureDate(when);
       const { content, encrypted, attachments, mentions } = await buildBody(channelId, text, [], extractMentions(text));
       await api(`/channels/${channelId}/scheduled`, { body: { content, encrypted, attachments, mentions, send_at: at.toISOString() } });
-      toast(`Message programmé pour le ${at.toLocaleString('fr-FR')}`);
+      toast(`Message programmé pour le ${at.toLocaleString(loc())}`);
       closeModal();
     } catch (e: any) {
       toast(e.message, 'error');
@@ -93,7 +94,7 @@ function ScheduledCard({ s, editing, onEdit, onChange }: { s: any; editing: bool
   const date = new Date(s.send_at);
   return (
     <article className={`sched-card ${editing ? 'editing' : ''}`}>
-      <div className="sched-when"><Ic n="clock" /> {date.toLocaleString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', ...(date.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) })} · {place(s.channel_id)}</div>
+      <div className="sched-when"><Ic n="clock" /> {date.toLocaleString(loc(), { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', ...(date.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) })} · {place(s.channel_id)}</div>
       {editing ? (
         <>
           <label>Message<textarea rows={4} value={text} onChange={(e) => setText(e.target.value)} /></label>

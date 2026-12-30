@@ -33,7 +33,7 @@ import { refreshActivity } from '../lib/activity';
 import { logout } from '../lib/session';
 import { deviceZoom, discordPresence, isDesktopApp, setDiscordPresence, zoomSupported, DEFAULTS, FONTS, setDeviceZoom, settings, THEMES, updateSettings, useSettings } from '../lib/settings';
 import { playSound, SOUNDS } from '../lib/sounds';
-import { LANGUAGES } from '../lib/i18n';
+import { LANGUAGES, loc, t as tr } from '../lib/i18n';
 import { openModal, getUser, displayName, S, setS, toast, useStore } from '../lib/store';
 import { SettingsShell, type SettingsGroup } from './SettingsShell';
 import { Avatar, Badge, copy, fmtDate, Modal, Toggle, useNarrow } from './ui';
@@ -445,7 +445,7 @@ function AchievementsTab() {
       <div className="xp-bar"><span style={{ width: `${pct}%` }} /></div>
       <small className="hint">{me.xp} XP · prochain niveau à {p.next_level_xp} XP</small>
       {rewards && (
-        <p className="hint">Titres : {rewards.titles.map((t: any) => `${t.title} (niv. ${t.level})`).join(' · ')}</p>
+        <p className="hint">Titres : {rewards.titles.map((t: any) => `${tr(t.title)} (niv. ${t.level})`).join(' · ')}</p>
       )}
       <h4>Succès ({mine.length}/{catalog.length})</h4>
       <div className="achievements">
@@ -675,7 +675,7 @@ function SessionsTab() {
           <span className="big-icon">{icon(s.client)}</span>
           <div className="session-info">
             <b>{s.device} {s.current && <Badge color="var(--ok)">Cet appareil</Badge>}</b>
-            <small>{s.location} · {s.ip} · actif {new Date(s.last_seen).toLocaleString('fr-FR')}</small>
+            <small>{s.location} · {s.ip} · actif {new Date(s.last_seen).toLocaleString(loc())}</small>
           </div>
           {!s.current && <button onClick={async () => { await api(`/me/sessions/${s.id}`, { method: 'DELETE' }); load(); }}>Déconnecter</button>}
         </div>
@@ -693,7 +693,7 @@ function SessionsTab() {
         <tbody>
           {history.map((h, i) => (
             <tr key={i} className={h.success ? '' : 'err'}>
-              <td>{new Date(h.created_at).toLocaleString('fr-FR')}</td><td>{h.success ? 'Réussie' : 'Échec'}</td>
+              <td>{new Date(h.created_at).toLocaleString(loc())}</td><td>{h.success ? 'Réussie' : 'Échec'}</td>
               <td>{icon(h.client)} {h.client}</td><td>{h.device}</td><td>{h.location}</td><td className="mono">{h.ip}</td>
             </tr>
           ))}
@@ -1024,7 +1024,7 @@ function NotificationsTab() {
       {perm !== 'granted' && typeof Notification !== 'undefined' && <button onClick={async () => setPerm(await Notification.requestPermission())}>Autoriser les notifications</button>}
       {clientKind() === 'android' && <Toggle checked={s.androidBackground} onChange={(v) => void updateSettings({ androidBackground: v })} label="Rester connecté en arrière-plan" hint="Reçoit messages privés et appels même application fermée (une notification discrète « VELOX connecté » reste affichée)." />}
       {clientKind() === 'web' && perm === 'granted' && s.desktopNotifications && (
-        <div className="row">
+        <div className="row" style={{ flexWrap: 'wrap' }}>
           <p className="muted">Les notifications arrivent aussi quand aucun onglet VELOX n'est ouvert (Web Push).</p>
           <button onClick={() => void testPush()}><Ic n="bell" /> Envoyer une notification de test</button>
         </div>
@@ -1083,7 +1083,7 @@ function DeveloperTab() {
           <div className="col wallpaper-box">
             <b>Fond d'écran</b>
             <small className="hint">Une image, un GIF ou une vidéo (MP4, WebM) derrière toute l'interface. Réglages possibles dans le CSS : <code>--wallpaper-dim</code>, <code>--wallpaper-blur</code>, <code>--panel-opacity</code>.</small>
-            <div className="row">
+            <div className="row" style={{ flexWrap: 'wrap' }}>
               <input ref={wpInput} type="file" accept="image/*,video/mp4,video/webm" hidden onChange={(e) => void pickWallpaper(e.target.files?.[0])} />
               <button disabled={wpBusy} onClick={() => wpInput.current?.click()}><Ic n="image" /> {wpBusy ? 'Envoi…' : 'Choisir un fichier'}</button>
               <button onClick={async () => { const u = await uiPrompt("Adresse de l'image ou de la vidéo (https://…)", ''); if (u && /^https:\/\//i.test(u.trim())) setWallpaper(u.trim()); else if (u) toast('Adresse https:// attendue', 'error'); }}><Ic n="link" /> Depuis une adresse</button>

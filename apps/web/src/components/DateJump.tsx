@@ -5,6 +5,7 @@ import { api } from '../lib/api';
 import { jumpToDate, toast } from '../lib/store';
 import { Ic } from './Icon';
 import { useNarrow } from './ui';
+import { loc } from '../lib/i18n';
 
 const daysCount = (y: number, m: number) => new Date(y, m + 1, 0).getDate();
 const secs = (d: Date) => Math.max(0, Math.floor(d.getTime() / 1000));
@@ -55,7 +56,7 @@ function DatePanel({ channelId, anchor, onClose, onJump }: { channelId: number; 
       else {
         onClose();
         onJump?.();
-        if (d && new Date(at).toDateString() !== d.toDateString()) toast(`Aucun message ce jour-là : voici le suivant, du ${new Date(at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}`);
+        if (d && new Date(at).toDateString() !== d.toDateString()) toast(`Aucun message ce jour-là : voici le suivant, du ${new Date(at).toLocaleDateString(loc(), { day: 'numeric', month: 'long', year: 'numeric' })}`);
       }
     } catch (e: any) {
       toast(e.message, 'error');
@@ -73,7 +74,7 @@ function DatePanel({ channelId, anchor, onClose, onJump }: { channelId: number; 
         {phone && <><i className="date-grip" /><b className="date-title">Aller à une date</b></>}
         <div className="date-head">
           <button className="icon-btn" aria-label="Mois précédent" disabled={month.y < 2000} onClick={() => move(-1)}><Ic n="left" /></button>
-          <b>{new Date(month.y, month.m, 1).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}</b>
+          <b>{new Date(month.y, month.m, 1).toLocaleDateString(loc(), { month: 'long', year: 'numeric' })}</b>
           <button className="icon-btn" aria-label="Mois suivant" disabled={current} onClick={() => move(1)}><Ic n="right" /></button>
         </div>
         <div className="date-grid">
@@ -83,7 +84,7 @@ function DatePanel({ channelId, anchor, onClose, onJump }: { channelId: number; 
             const d = new Date(month.y, month.m, i + 1);
             return (
               <button key={i} type="button" className={`${marks.has(i) ? 'has' : ''} ${d.getTime() === today.getTime() ? 'today' : ''}`} disabled={busy || d > today}
-                aria-label={d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) + (marks.has(i) ? ', avec des messages' : '')} onClick={() => void go(d)}>{i + 1}</button>
+                aria-label={d.toLocaleDateString(loc(), { day: 'numeric', month: 'long' }) + (marks.has(i) ? ', avec des messages' : '')} onClick={() => void go(d)}>{i + 1}</button>
             );
           })}
         </div>

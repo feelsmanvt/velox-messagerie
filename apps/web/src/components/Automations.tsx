@@ -5,6 +5,7 @@ import { uiConfirm } from '../lib/dialog';
 import { displayName, EMPTY_ARR, toast, useStore } from '../lib/store';
 import { Ic, type IconName } from './Icon';
 import { Empty, fmtTime, Spinner, Toggle } from './ui';
+import { t } from '../lib/i18n';
 
 const fail = (e: any) => toast(e.message, 'error');
 type Rule = { id?: number; name: string; enabled: boolean; trigger: any; conditions: any[]; actions: any[] };
@@ -54,7 +55,7 @@ export function AutomationsTab({ serverId }: { serverId: number }) {
       <div className="row"><h3 className="grow">Automatisations ({d.list.length} sur {d.max})</h3><button className="primary" disabled={d.list.length >= d.max} onClick={() => setEdit({ name: '', enabled: true, trigger: { type: 'join' }, conditions: [], actions: [{ type: 'message', ...NEW.message }] })}><Ic n="plus" /> Créer</button></div>
       {!d.list.length && <Empty icon={<Ic n="zap" />} title="Aucune automatisation">Accueillir les nouveaux, ranger les photos, bloquer les liens : tout se choisit ici, sans code.</Empty>}
       {d.list.map((r: any) => (
-        <div key={r.id} className="vx-line"><Ic n={TRIGGERS[keyOf(r.trigger)]?.[0] ?? 'zap'} /><span><b className="no-i18n">{r.name}</b><small>{TRIGGERS[keyOf(r.trigger)]?.[1]}{where(r.trigger)} · {r.runs} fois ce mois-ci · avec les droits de {displayName(r.creator)}</small></span>
+        <div key={r.id} className="vx-line"><Ic n={TRIGGERS[keyOf(r.trigger)]?.[0] ?? 'zap'} /><span><b className="no-i18n">{r.name}</b><small>{t(TRIGGERS[keyOf(r.trigger)]?.[1] ?? '')}{where(r.trigger)} · {r.runs} fois ce mois-ci · avec les droits de {displayName(r.creator)}</small></span>
           <Toggle checked={r.enabled} label="" onChange={(enabled) => void api(`/servers/${serverId}/automations/${r.id}`, { method: 'PATCH', body: { enabled } }).then(load, fail)} />
           <button className="icon-btn" aria-label={`Modifier ${r.name}`} onClick={() => setEdit(r)}><Ic n="edit" /></button>
           <button className="icon-btn danger" aria-label={`Supprimer ${r.name}`} onClick={async () => { if (await uiConfirm(`Supprimer « ${r.name} » ?`, { ok: 'Supprimer', danger: true })) void api(`/servers/${serverId}/automations/${r.id}`, { method: 'DELETE' }).then(load, fail); }}><Ic n="trash" /></button></div>
@@ -83,7 +84,7 @@ function Editor({ serverId, rule, onClose }: { serverId: number; rule: Rule; onC
   };
   const setA = (i: number, p: any) => up({ actions: r.actions.map((a, x) => (x === i ? { ...a, ...p } : a)) });
   const setC = (i: number, p: any) => up({ conditions: r.conditions.map((c, x) => (x === i ? { ...c, ...p } : c)) });
-  const roleSelect = (v: number, on: (n: number) => void) => <select aria-label="Rôle" value={v} onChange={(e) => on(Number(e.target.value))}><option value={0}>Choisir un rôle</option>{roles.map((x: any) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>;
+  const roleSelect = (v: number, on: (n: number) => void) => <select aria-label="Rôle" value={v} onChange={(e) => on(Number(e.target.value))}><option value={0}>Choisir un rôle</option>{roles.map((x: any) => <option translate="no" key={x.id} value={x.id}>{x.name}</option>)}</select>;
   const incomplete = !r.name.trim() || !r.actions.length || r.actions.some((a) => ('role_id' in a && !a.role_id) || ('text' in a && !a.text.trim()) || (a.type === 'message' && !a.channel_id && !isMsg)) || r.conditions.some((c) => 'role_id' in c && !c.role_id) || ((t.what === 'words' || t.what === 'exact') && !t.words?.length);
   const save = async () => {
     setBusy(true);
@@ -110,7 +111,7 @@ function Editor({ serverId, rule, onClose }: { serverId: number; rule: Rule; onC
       {r.actions.map((a, i) => (
         <section key={i} className="auto-step" data-state={test?.out ? (test.out.steps[i]?.ok ? 'ok' : 'ko') : undefined}><Ic n={ACTIONS[a.type][0]} /><div className="col"><small>{i ? 'Puis' : 'Alors'}</small>
           <select aria-label="Action" value={a.type} onChange={(e) => up({ actions: r.actions.map((x, y) => (y === i ? { type: e.target.value, ...NEW[e.target.value] } : x)) })}>{Object.entries(ACTIONS).filter(([k]) => can(k)).map(([k, v]) => <option key={k} value={k}>{v[1]}</option>)}</select>
-          {a.type === 'message' && <><select aria-label="Salon du message" value={a.channel_id ?? 0} onChange={(e) => setA(i, { channel_id: Number(e.target.value) || null })}><option value={0}>{isMsg ? "Là où c'est arrivé" : 'Choisir un salon'}</option>{texts.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
+          {a.type === 'message' && <><select aria-label="Salon du message" value={a.channel_id ?? 0} onChange={(e) => setA(i, { channel_id: Number(e.target.value) || null })}><option value={0}>{isMsg ? "Là où c'est arrivé" : 'Choisir un salon'}</option>{texts.map((c: any) => <option translate="no" key={c.id} value={c.id}>{c.name}</option>)}</select>
             <textarea rows={3} maxLength={1500} value={a.text} placeholder="Bienvenue {user} sur {server} !" aria-label="Message" onChange={(e) => setA(i, { text: e.target.value })} /><small className="muted">{'{user}'} : la personne. {'{server}'} : le nom du serveur.</small></>}
           {a.type === 'notify' && <input maxLength={300} value={a.text} placeholder="{user} a envoyé un lien" aria-label="Alerte" onChange={(e) => setA(i, { text: e.target.value })} />}
           {a.type === 'react' && <><input maxLength={80} value={a.emoji} aria-label="Emoji" onChange={(e) => setA(i, { emoji: e.target.value })} /><small className="muted">La réaction est ajoutée à votre nom.</small></>}
@@ -141,7 +142,7 @@ function Words({ value, onChange }: { value: string[]; onChange: (w: string[]) =
 function ChannelPick({ list, value, onChange }: { list: any[]; value: number[]; onChange: (v: number[]) => void }) {
   return (
     <div className="vx-chips">{value.map((id) => <button key={id} className="on" aria-label="Retirer ce salon" onClick={() => onChange(value.filter((x) => x !== id))}>{list.find((c) => c.id === id)?.name ?? 'Salon supprimé'} <Ic n="x" /></button>)}
-      <select aria-label="Limiter à un salon" value={0} onChange={(e) => onChange([...value, Number(e.target.value)])}><option value={0}>{value.length ? 'Ajouter un salon' : 'Dans tous les salons'}</option>{list.filter((c) => !value.includes(c.id)).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></div>
+      <select aria-label="Limiter à un salon" value={0} onChange={(e) => onChange([...value, Number(e.target.value)])}><option value={0}>{value.length ? 'Ajouter un salon' : 'Dans tous les salons'}</option>{list.filter((c) => !value.includes(c.id)).map((c) => <option translate="no" key={c.id} value={c.id}>{c.name}</option>)}</select></div>
   );
 }
 

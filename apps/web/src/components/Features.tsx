@@ -12,6 +12,7 @@ import { Ic } from './Icon';
 import { cropImage } from '../lib/crop';
 import { ProfileEffect } from './ProfileEffects';
 import { Avatar, copy, Empty, fmtDate, fmtTime, Modal, Spinner, Toggle } from './ui';
+import { loc } from '../lib/i18n';
 
 /** Ouvre un message (salon, discussion ou conversation privée). */
 export const openMessage = (channelId: number, serverId?: number | null, messageId?: number) => void openChannel(channelId, serverId, messageId);
@@ -33,7 +34,7 @@ export function ReminderModal({ message }: { message: any }) {
   const save = async (at: Date) => {
     try {
       await api('/me/reminders', { body: { message_id: message.id, channel_id: message.channel_id, remind_at: at.toISOString(), note } });
-      toast(`Rappel le ${at.toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}`);
+      toast(`Rappel le ${at.toLocaleString(loc(), { dateStyle: 'short', timeStyle: 'short' })}`);
       closeModal();
     } catch (e: any) {
       toast(e.message, 'error');
@@ -70,7 +71,7 @@ export function RemindersModal() {
       {list?.map((r) => (
         <div key={r.id} className="friend-row">
           <div className="row-info" onClick={() => r.channel_id && openMessage(r.channel_id, r.server_id, r.message_id)} style={{ cursor: r.channel_id ? 'pointer' : undefined }}>
-            <b>{new Date(r.remind_at).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}</b>
+            <b>{new Date(r.remind_at).toLocaleString(loc(), { dateStyle: 'short', timeStyle: 'short' })}</b>
             <small>{r.note || r.preview || 'Message'}</small>
           </div>
           <button className="icon-btn danger" title="Supprimer" onClick={async () => { await api(`/me/reminders/${r.id}`, { method: 'DELETE' }); void load(); }}><Ic n="trash" /></button>
@@ -117,7 +118,7 @@ export function GlobalSearch({ serverId }: { serverId?: number }) {
           <div key={m.id} className="search-hit" onClick={() => openMessage(m.channel_id, res.channels[m.channel_id]?.server_id, m.id)}>
             <Avatar user={m.author} size={32} />
             <div className="grow">
-              <div><b>{displayName(m.author)}</b> <small>{where(res.channels[m.channel_id])} · {fmtTime(m.created_at)}</small></div>
+              <div><b translate="no">{displayName(m.author)}</b> <small>{where(res.channels[m.channel_id])} · {fmtTime(m.created_at)}</small></div>
               <div className="msg-content" dangerouslySetInnerHTML={{ __html: renderMarkdown(m.content || (m.attachments?.length ? '📎 Pièce jointe' : '')) }} />
             </div>
           </div>
@@ -147,7 +148,7 @@ export function StatsTab({ serverId }: { serverId: number }) {
   useEffect(() => void api(`/servers/${serverId}/stats`).then(setD).catch((e) => toast(e.message, 'error')), [serverId]);
   if (!d) return <Spinner />;
   const s = d.summary;
-  const day = (x: string) => new Date(x).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+  const day = (x: string) => new Date(x).toLocaleDateString(loc(), { day: 'numeric', month: 'short' });
   const tiles: [string, number | string][] = [
     ['Membres', d.members], ['En ligne', d.online], ['Messages (30 j)', s.messages_30d], ['Actifs (7 j)', s.active_7d],
     ['Actifs (30 j)', s.active_30d], ['Arrivées (30 j)', s.joins_30d], ['Départs (30 j)', s.leaves_30d], ['Salons', s.channels],
@@ -162,7 +163,7 @@ export function StatsTab({ serverId }: { serverId: number }) {
       <Bars values={d.days.map((x: any) => x.joins)} labels={d.days.map((x: any) => day(x.day))} color="var(--ok, #3ba55d)" height={50} />
       <Bars values={d.days.map((x: any) => x.leaves)} labels={d.days.map((x: any) => day(x.day))} color="var(--danger, #ed4245)" height={50} />
       <h4>Salons les plus actifs (30 j)</h4>
-      {d.top_channels.map((c: any) => <div key={c.id} className="row-between"><span>#{c.name}</span><b>{c.messages}</b></div>)}
+      {d.top_channels.map((c: any) => <div key={c.id} className="row-between"><span translate="no">#{c.name}</span><b>{c.messages}</b></div>)}
       {!d.top_channels.length && <small className="hint">Aucun message ces 30 derniers jours.</small>}
       <h4><Ic n="stats" /> Statistiques avancées</h4>
       {!d.advanced && <p className="hint">Heures d'activité, provenance des membres et rétention : disponibles si le propriétaire a VELOX+ ou si le serveur est au niveau 3 de boost.</p>}
@@ -225,7 +226,7 @@ export function ModCases({ serverId, userId }: { serverId: number; userId: numbe
           <Ic n={(CASE_LABEL[c.kind]?.[1] ?? 'gavel') as any} />
           <div className="grow">
             <b>{CASE_LABEL[c.kind]?.[0] ?? c.kind}</b> <small>{fmtTime(c.created_at)} · {c.moderator ? displayName(c.moderator) : 'Système'}</small>
-            {c.reason && <div>{c.reason}</div>}
+            {c.reason && <div translate="no">{c.reason}</div>}
           </div>
           {hasPerm(serverId, PERMS.BAN_MEMBERS) && (
             <button className="icon-btn danger" title="Supprimer du dossier" onClick={async () => { if (await uiConfirm('Retirer cette entrée du dossier ?')) { await api(`/servers/${serverId}/cases/${c.id}`, { method: 'DELETE' }); void load(); } }}><Ic n="trash" /></button>
@@ -287,7 +288,7 @@ function Card({ kind, code, name, desc, children, owned }: { kind: 'frame' | 'ef
   return (
     <div className={`shop-item ${owned ? 'owned' : ''}`}>
       <ShopPreview kind={kind} code={code} />
-      <b>{name}</b>
+      <b translate="no">{name}</b>
       {desc && <small>{desc}</small>}
       {children}
     </div>
@@ -434,7 +435,7 @@ export function AdminGifts() {
       <h4>Derniers objets offerts</h4>
       {d.items.map((x: any) => (
         <div key={x.id} className="friend-row">
-          <div className="row-info"><b>{x.username}</b><small>{x.name ?? x.item} {x.quantity > 1 ? `× ${x.quantity}` : ''} · {fmtDate(x.created_at)}</small></div>
+          <div className="row-info"><b translate="no">{x.username}</b><small>{x.name ?? x.item} {x.quantity > 1 ? `× ${x.quantity}` : ''} · {fmtDate(x.created_at)}</small></div>
           <button className="icon-btn danger" title="Retirer" onClick={async () => { if (await uiConfirm('Retirer cet objet ?')) { await api(`/admin/items/${x.id}`, { method: 'DELETE' }); void load(); } }}><Ic n="trash" /></button>
         </div>
       ))}
@@ -491,7 +492,7 @@ export function ThemeGallery() {
       <p className="hint">Des thèmes CSS créés par la communauté. Ils sont vérifiés à la publication (pas de scripts ni de ressources externes) et s'appliquent sans le Mode Développeur.</p>
       <div className="row wrap">
         {(['popular', 'recent', 'mine'] as const).map((k) => <button key={k} className={sort === k ? 'primary' : ''} onClick={() => setSort(k)}>{{ popular: 'Populaires', recent: 'Récents', mine: 'Mes thèmes' }[k]}</button>)}
-        <input className="grow" placeholder="Rechercher un thème" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input className="grow" style={{ minWidth: 150 }} placeholder="Rechercher un thème" value={q} onChange={(e) => setQ(e.target.value)} />
         <button onClick={() => setEdit({})}><Ic n="plus" /> Publier un thème</button>
       </div>
       {active && <div className="row-between notice"><span>Thème actif : <b>{loadSettings().galleryThemeName}</b></span><button onClick={remove}>Retirer</button></div>}
@@ -505,8 +506,8 @@ export function ThemeGallery() {
                 : <img className="theme-wp" src={mediaUrl(t.wallpaper)} alt="" loading="lazy" />)}
               <div className="theme-colors">{(t.colors ?? []).slice(0, 5).map((c: string, i: number) => <span key={i} style={{ background: c }} />)}</div>
             </div>
-            <b>{t.name}</b>
-            <small>{t.description}</small>
+            <b translate="no">{t.name}</b>
+            <small translate="no">{t.description}</small>
             <small className="theme-meta" title={`par ${t.author ? displayName(t.author) : '?'}`}>
               par {t.author ? displayName(t.author) : '?'} · {t.installs} installation{t.installs > 1 ? 's' : ''}{t.hidden ? ' · masqué' : ''}
             </small>
@@ -672,7 +673,7 @@ function BotCard({ bot, onChange, onToken }: { bot: any; onChange: () => void; o
     <section className="bot-card">
       <div className="row">
         <label className="avatar-pick" title="Changer l'image"><Avatar user={bot} size={44} /><input type="file" accept="image/*" hidden onChange={(e) => void avatar(e.target.files?.[0])} /></label>
-        <div className="grow"><b>{bot.username}</b> <span className={`bot-tag ${bot.verified ? 'verified' : ''}`}>{bot.verified && <Ic n="check" />}BOT</span><br /><small>ID {bot.id} · {bot.servers} serveur(s) · {bot.commands.length} commande(s)</small></div>
+        <div className="grow"><b translate="no">{bot.username}</b> <span className={`bot-tag ${bot.verified ? 'verified' : ''}`}>{bot.verified && <Ic n="check" />}BOT</span><br /><small>ID {bot.id} · {bot.servers} serveur(s) · {bot.commands.length} commande(s)</small></div>
         <button onClick={() => copy(String(bot.id))} title="Copier l'ID"><Ic n="copy" /></button>
       </div>
       <label>Description<textarea rows={2} maxLength={400} value={d.description} onChange={(e) => setD({ ...d, description: e.target.value })} /></label>
@@ -754,7 +755,7 @@ export function ServerApps({ serverId }: { serverId: number }) {
           }
         }}>Ajouter</button>
       </div>
-      {preview && <div className="row"><Avatar user={preview} size={28} /><b>{preview.username}</b><small>{preview.description}</small></div>}
+      {preview && <div className="row"><Avatar user={preview} size={28} /><b translate="no">{preview.username}</b><small translate="no">{preview.description}</small></div>}
       {preview === false && <small className="error-text">Bot introuvable ou privé.</small>}
       {list?.map((b) => (
         <div key={b.id} className="friend-row">
@@ -812,7 +813,7 @@ export function MonthCalendar({ events, onPick }: { events: any[]; onPick?: (e: 
     <div className="month-cal">
       <div className="row-between">
         <button className="icon-btn" onClick={() => shift(-1)}>‹</button>
-        <b>{month.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}</b>
+        <b>{month.toLocaleDateString(loc(), { month: 'long', year: 'numeric' })}</b>
         <button className="icon-btn" onClick={() => shift(1)}>›</button>
       </div>
       <div className="cal-grid">
@@ -822,7 +823,7 @@ export function MonthCalendar({ events, onPick }: { events: any[]; onPick?: (e: 
           return (
             <div key={d.toISOString()} className={`cal-cell ${d.getMonth() !== month.getMonth() ? 'other' : ''} ${key(d) === today ? 'today' : ''}`}>
               <small>{d.getDate()}</small>
-              {evs.slice(0, 2).map((e) => <span key={e.id} className="cal-event" title={e.title} onClick={() => onPick?.(e)}>{e.title}</span>)}
+              {evs.slice(0, 2).map((e) => <span translate="no" key={e.id} className="cal-event" title={e.title} onClick={() => onPick?.(e)}>{e.title}</span>)}
               {evs.length > 2 && <small className="hint">+{evs.length - 2}</small>}
             </div>
           );

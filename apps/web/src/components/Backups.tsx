@@ -5,14 +5,15 @@ import { uiConfirm, uiPrompt } from '../lib/dialog';
 import { refreshServer, toast } from '../lib/store';
 import { Ic, type IconName } from './Icon';
 import { ContextMenu, Modal, Spinner, Toggle } from './ui';
+import { loc, f, t } from '../lib/i18n';
 
 const s = (n: number) => (n > 1 ? 's' : '');
-const and = (l: string[]) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} et ${l[l.length - 1]}`);
-const few = (l: string[]) => (l.length > 6 ? `${l.slice(0, 5).join(', ')} et ${l.length - 5} autres` : and(l));
-const day = (at: string) => new Date(at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+const and = (l: string[]) => (l.length < 2 ? l.join('') : f('{0} et {1}', l.slice(0, -1).join(', '), l[l.length - 1]));
+const few = (l: string[]) => (l.length > 6 ? f('{0} et {#1} autres', l.slice(0, 5).join(', '), l.length - 5) : and(l));
+const day = (at: string) => new Date(at).toLocaleDateString(loc(), { day: 'numeric', month: 'long' });
 function when(at: string) {
   const d = new Date(at);
-  return `${d.toDateString() === new Date().toDateString() ? "Aujourd'hui" : day(at)} à ${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`;
+  return f('{0} à {1}', d.toDateString() === new Date().toDateString() ? t("Aujourd'hui") : day(at), d.toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' }));
 }
 
 export function BackupsTab({ serverId }: { serverId: number }) {
@@ -44,7 +45,7 @@ export function BackupsTab({ serverId }: { serverId: number }) {
       {d.items.map((b: any) => (
         <div key={b.id} className="vx-line backup-line">
           <Ic n="archive" />
-          <span><b>{b.name}</b><small>{when(b.at)}{b.by ? `, par ${b.by}` : ''} · {b.channels} salon{s(b.channels)}, {b.roles} rôle{s(b.roles)}</small></span>
+          <span><b translate="no">{b.name}</b><small>{when(b.at)}{b.by ? `, par ${b.by}` : ''} · {b.channels} salon{s(b.channels)}, {b.roles} rôle{s(b.roles)}</small></span>
           <button onClick={() => setRestore(b)}>Restaurer</button>
           <button className="icon-btn" aria-label={`Actions pour « ${b.name} »`} onClick={(e) => setMenu({ x: e.clientX, y: e.clientY, b })}><Ic n="more" /></button>
         </div>
@@ -78,14 +79,14 @@ function RestoreModal({ serverId, backup, onClose }: { serverId: number; backup:
   const rows: [keyof typeof on, IconName, string, string][] = [];
   if (d) {
     const nc = d.channels.length, nk = d.categories.length, nr = d.roles.length, nn = d.names.length;
-    if (nc + nk) rows.push(['channels', 'plus', `Recréer ${[nc ? `${nc} salon${s(nc)}` : '', nk ? `${nk} catégorie${s(nk)}` : ''].filter(Boolean).join(' et ')}`, few([...d.channels, ...d.categories]) + (nc ? `, vide${s(nc)} : les messages ne reviennent pas` : '')]);
+    if (nc + nk) rows.push(['channels', 'plus', `Recréer ${and([nc ? t(`${nc} salon${s(nc)}`) : '', nk ? t(`${nk} catégorie${s(nk)}`) : ''].filter(Boolean))}`, few([...d.channels, ...d.categories]) + (nc ? `, vide${s(nc)} : les messages ne reviennent pas` : '')]);
     if (nr) rows.push(['roles', 'shield', `Recréer ${nr} rôle${s(nr)}`, `${few(d.roles)}, à redonner aux membres`]);
     if (nn) rows.push(['names', 'edit', nn > 1 ? `Remettre ${nn} noms et permissions` : 'Remettre 1 nom et ses permissions', few(d.names)]);
     if (d.settings.length) { const t = and(d.settings); rows.push(['settings', 'settings', 'Remettre les réglages du serveur', t[0].toUpperCase() + t.slice(1)]); }
   }
-  const kept = d ? [d.kept_channels.length ? `${d.kept_channels.length > 1 ? 'Les salons' : 'Le salon'} ${few(d.kept_channels)}` : '', d.kept_roles.length ? `${d.kept_roles.length > 1 ? 'les rôles' : 'le rôle'} ${few(d.kept_roles)}` : ''].filter(Boolean) : [];
+  const kept = d ? [d.kept_channels.length ? `${d.kept_channels.length > 1 ? t('Les salons') : t('Le salon')} ${few(d.kept_channels)}` : '', d.kept_roles.length ? `${d.kept_roles.length > 1 ? t('les rôles') : t('le rôle')} ${few(d.kept_roles)}` : ''].filter(Boolean) : [];
   const many = d && d.kept_channels.length + d.kept_roles.length > 1;
-  const keptText = kept.length ? `${kept.join(' et ').replace(/^l/, 'L')}, créé${many ? 's' : ''} depuis, reste${many ? 'nt' : ''}. ` : '';
+  const keptText = kept.length ? t(`${and(kept).replace(/^./, (c) => c.toUpperCase())}, créé${many ? 's' : ''} depuis, reste${many ? 'nt' : ''}.`) + ' ' : '';
   return (
     <Modal title={`Restaurer la copie du ${day(backup.at)}`} onClose={onClose} footer={<><button onClick={onClose}>{d && !rows.length ? 'Fermer' : 'Annuler'}</button>{(!d || rows.length > 0) && <button className="primary" disabled={busy || !rows.some((r) => on[r[0]])} onClick={() => void send()}>Restaurer</button>}</>}>
       {!d ? <Spinner /> : !rows.length ? <p>Rien n'a changé depuis cette copie : il n'y a rien à restaurer.</p> : (
@@ -93,7 +94,7 @@ function RestoreModal({ serverId, backup, onClose }: { serverId: number; backup:
           {rows.map(([k, icon, title, hint]) => (
             <label key={k} className="vx-line restore-line"><Ic n={icon} /><span><b>{title}</b><small>{hint}</small></span><input type="checkbox" className="switch" checked={on[k]} onChange={(e) => setOn({ ...on, [k]: e.target.checked })} /></label>
           ))}
-          <div className="vx-note"><Ic n="check" /><div><b>Rien n'est supprimé</b><small>{keptText}Une copie de l'état actuel est faite avant.</small></div></div>
+          <div className="vx-note"><Ic n="check" /><div><b>Rien n'est supprimé</b><small><span translate="no">{keptText}</span>Une copie de l'état actuel est faite avant.</small></div></div>
         </div>
       )}
     </Modal>
