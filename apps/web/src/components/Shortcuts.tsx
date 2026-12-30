@@ -62,7 +62,9 @@ const ASKED = 'velox-demarrage-demande';
 export async function askAutostart() {
   if (!isDesktopApp() || localStorage.getItem(ASKED)) return;
   const st = await invoke('autostart_get').catch(() => null);
-  if (!st || st.on || S().modal) return;
+  if (!st || st.on) return;
+  // Visite guidée ou autre fenêtre en cours : on attend qu'elle soit finie.
+  if (S().modal || document.querySelector('.tour')) return void setTimeout(() => void askAutostart(), 5000);
   localStorage.setItem(ASKED, '1');
   openModal('autostart');
 }

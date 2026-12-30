@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { api } from '../lib/api';
 import { toast } from '../lib/store';
 import { Ic } from './Icon';
-import { copy, Empty, fmtDate, fmtTime, Modal, Spinner } from './ui';
+import { copy, Empty, fmtTime, Modal, Spinner } from './ui';
 
 const CODE = {
   py: `# Dans le même dossier : velox.py et .env (VELOX_BOT_TOKEN=…)
@@ -56,7 +56,7 @@ export function HookLog({ serverId, hookId, name }: { serverId: number; hookId: 
     <Modal title={`Journal de ${name}`} wide>
       <select aria-label="Filtrer" value={only} onChange={(e) => setOnly(e.target.value)}><option value="all">Tous les envois</option><option value="ko">Échecs</option><option value="ok">Réussis</option></select>
       {!list ? <Spinner /> : !shown.length ? <Empty icon={<Ic n="plug" />} title="Aucun envoi" /> : shown.map((d) => (
-        <div key={d.id} className="col hook-log"><div className="vx-line"><Ic n={good(d) ? 'check' : 'x'} /><button className="link-line" aria-expanded={open === d.id} onClick={() => setOpen(open === d.id ? 0 : d.id)}><b className="no-i18n">{d.event}</b><small>{fmtDate(d.at)} à {fmtTime(d.at)} · {d.next_at ? `nouvel essai à ${fmtTime(d.next_at)}` : good(d) ? `${d.ms} ms` : d.tries.length > 1 ? `${d.tries.length} essais, abandonné` : `${d.ms} ms`}</small></button>
+        <div key={d.id} className="col hook-log"><div className="vx-line"><Ic n={good(d) ? 'check' : 'x'} /><button className="link-line" aria-expanded={open === d.id} onClick={() => setOpen(open === d.id ? 0 : d.id)}><b className="no-i18n">{d.event}</b><small>{fmtTime(d.at)} · {d.next_at ? `nouvel essai : ${fmtTime(d.next_at)}` : good(d) ? `${d.ms} ms` : d.tries.length > 1 ? `${d.tries.length} essais, abandonné` : `${d.ms} ms`}</small></button>
           <span className="vx-tag">{d.status ?? 'Échec'}</span>{!good(d) && d.can_retry && <button className="small" onClick={() => retry(d)}><Ic n="sync" /> Renvoyer</button>}</div>
           {open === d.id && <div className="auto-test"><b>{d.error ?? `Réponse HTTP ${d.status}`}</b><small>Essais faits : {d.tries.map((t: string) => fmtTime(t)).join(', ')}</small></div>}</div>
       ))}

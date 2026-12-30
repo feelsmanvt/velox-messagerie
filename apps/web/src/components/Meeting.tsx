@@ -43,7 +43,7 @@ function Panel({ m, mine, any }: { m: any; mine?: number; any: boolean }) {
   return (
     <aside className="meeting-panel" aria-label="Compte rendu">
       <b>Réunion du {new Date(m.started_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}</b>
-      <small className="muted">Commencée à {fmtTime(m.started_at)}{m.started_by && <> par {displayName(m.started_by)}</>}</small>
+      <small className="muted">Commencée {fmtTime(m.started_at).replace(/^[AH]/, (c) => c.toLowerCase())}{m.started_by && <> par {displayName(m.started_by)}</>}</small>
       <b>Présents ({m.present.length})</b>
       <div className="row wrap">{m.present.map((u: any) => <span key={u.id} title={displayName(u)}><Avatar user={u} size={26} noFrame /></span>)}</div>
       {GROUPS.map(([k, l, i]) => { const list = m.lines.filter((x: any) => x.kind === k); return list.length > 0 && (

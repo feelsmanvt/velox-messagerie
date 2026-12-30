@@ -319,6 +319,8 @@ async function notifyMessage(m: any) {
 
 function openFromNotification(channelId: number, serverId: number) {
   void openChannel(channelId, serverId);
+  // Sur téléphone, le menu resté ouvert cachait la conversation demandée.
+  document.dispatchEvent(new CustomEvent('velox:close-nav'));
 }
 (window as any).__veloxOpen = openFromNotification;
 listenPushClicks(openFromNotification);

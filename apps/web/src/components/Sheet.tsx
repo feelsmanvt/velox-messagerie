@@ -5,7 +5,7 @@ import { calculator, COLS, MAX_ROWS, toCsv, type Cells } from '../lib/sheet';
 import { uiConfirm } from '../lib/dialog';
 import { cacheUsers, closeModal, displayName, getUser, openModal, toast, useStore } from '../lib/store';
 import { Ic } from './Icon';
-import { Avatar, Empty, fmtDate, fmtTime, Modal, Spinner } from './ui';
+import { Avatar, Empty, fmtTime, Modal, Spinner } from './ui';
 
 const fail = (e: any) => toast(e.message, 'error');
 const split = (id: string) => ({ c: id.charCodeAt(0) - 65, r: +id.slice(1) });
@@ -195,7 +195,7 @@ export function SheetHistory({ channelId, edit, name, done }: { channelId: numbe
     <Modal title={`Historique de ${name}`} footer={<button className="primary" onClick={closeModal}>Fermer</button>}>
       {!list ? <Spinner /> : !list.length ? <Empty icon={<Ic n="history" />} title="Aucune modification pour le moment" /> : (
         <div className="col">{list.map((r, i) => (
-          <div key={r.id} className="vx-line">{r.author ? <Avatar user={r.author} size={30} /> : <Ic n="user" />}<span><b>{r.author ? displayName(r.author) : 'Compte supprimé'} · {r.label}</b><small>{fmtDate(r.at)} à {fmtTime(r.at)}</small></span>
+          <div key={r.id} className="vx-line">{r.author ? <Avatar user={r.author} size={30} /> : <Ic n="user" />}<span><b>{r.author ? displayName(r.author) : 'Compte supprimé'} · {r.label}</b><small>{fmtTime(r.at)}</small></span>
             {i === 0 ? <span className="badge">Version actuelle</span> : edit && <button onClick={() => void back(r)}>Revenir ici</button>}</div>
         ))}<small className="hint">Revenir en arrière crée une nouvelle version. Rien n'est perdu.</small></div>
       )}

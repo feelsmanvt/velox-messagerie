@@ -125,7 +125,9 @@ struct Peer {
     user: i64,
     pc: Arc<RTCPeerConnection>,
     senders: Mutex<HashMap<String, Arc<RTCRtpSender>>>,
-    making_offer: AtomicBool,
+    /// Une seule négociation à la fois : la réponse à une offre part toujours avant l'offre suivante.
+    /// Dans le désordre, la connexion du participant resterait bloquée.
+    nego: Mutex<()>,
     /// Une renégociation est nécessaire dès que l'état de signalisation redevient stable.
     dirty: AtomicBool,
 }
@@ -224,7 +226,7 @@ impl Sfu {
             user,
             pc: pc.clone(),
             senders: Mutex::new(HashMap::new()),
-            making_offer: AtomicBool::new(false),
+            nego: Mutex::new(()),
             dirty: AtomicBool::new(false),
         });
 
@@ -394,6 +396,7 @@ impl Sfu {
         };
         let Some(peer) = room.peers.lock().await.get(&user).cloned() else { return };
         let pc = &peer.pc;
+        let _one = peer.nego.lock().await;
         if let Some(desc) = data.get("description").filter(|d| !d.is_null()) {
             // Les candidats glissés dans le SDP passent le même filtre que ceux envoyés séparément.
             let mut desc = desc.clone();
@@ -405,7 +408,7 @@ impl Sfu {
                 RTCSdpType::Offer => {
                     // Serveur impoli : en cas de collision, l'offre du client est ignorée
                     // (le client, courtois, annule la sienne et répond à celle du serveur).
-                    if peer.making_offer.load(Ordering::SeqCst) || pc.signaling_state() != RTCSignalingState::Stable {
+                    if pc.signaling_state() != RTCSignalingState::Stable {
                         return;
                     }
                     let res: anyhow::Result<()> = async {
@@ -506,7 +509,9 @@ async fn attach(peer: &Arc<Peer>, fwd: &Arc<Forward>) {
 /// Offre du serveur (nouvelles pistes ou pistes retirées).
 async fn negotiate(st: &AppState, channel: i64, peer: &Arc<Peer>) {
     let pc = &peer.pc;
-    if pc.signaling_state() != RTCSignalingState::Stable || peer.making_offer.swap(true, Ordering::SeqCst) {
+    let _one = peer.nego.lock().await;
+    // La première offre vient toujours du participant : avant elle, il ne nous attend pas encore.
+    if pc.signaling_state() != RTCSignalingState::Stable || pc.remote_description().await.is_none() {
         peer.dirty.store(true, Ordering::SeqCst);
         return;
     }
@@ -517,7 +522,6 @@ async fn negotiate(st: &AppState, channel: i64, peer: &Arc<Peer>) {
         Ok(pc.local_description().await)
     }
     .await;
-    peer.making_offer.store(false, Ordering::SeqCst);
     match res {
         Ok(Some(desc)) => send_signal(st, peer.user, channel, json!({ "description": desc })),
         Ok(None) => {}

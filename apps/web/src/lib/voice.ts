@@ -285,6 +285,10 @@ let connTimer: number | undefined;
 /** Début de la tentative en cours, pour ne pas laisser « Connexion… » tourner sans fin. */
 let tryingSince = 0;
 const STUCK_AFTER = 15_000;
+/** Relais du serveur : connexion refaite toute seule si elle n'aboutit pas, deux fois au plus. */
+const REDO_AFTER = 7_000;
+let redone = 0;
+let redoAt = 0;
 
 function computeConn(): VoiceUI['conn'] {
   if (!gatewayOpen()) return 'lost';
@@ -302,6 +306,18 @@ function updateConn() {
   if (!v.channelId) return;
   const c = computeConn();
   tryingSince = c === 'connecting' ? tryingSince || Date.now() : 0;
+  if (c === 'connected') redone = redoAt = 0;
+  else if (mode === 'sfu' && joined && c !== 'waiting') {
+    redoAt ||= Date.now();
+    if (redone < 2 && Date.now() - redoAt > REDO_AFTER) {
+      redone++;
+      redoAt = 0;
+      gatewaySend('VOICE_LEAVE', {});
+      gatewaySend('VOICE_JOIN', { channel_id: v.channelId, video: v.video });
+      pushState();
+      return;
+    }
+  } else redoAt = 0;
   const stuck = !!tryingSince && Date.now() - tryingSince > STUCK_AFTER;
   if (c !== v.conn || stuck !== v.stuck) useVoice.setState({ conn: c, stuck });
 }
@@ -477,7 +493,7 @@ export async function leaveVoice() {
   const v = useVoice.getState();
   if (!v.channelId) return;
   joined = false;
-  tryingSince = 0;
+  tryingSince = redone = redoAt = 0;
   clearInterval(connTimer);
   gatewaySend('VOICE_LEAVE', {});
   peers.forEach((_, id) => closePeer(id));

@@ -4,7 +4,7 @@ import { api } from '../lib/api';
 import { uiConfirm } from '../lib/dialog';
 import { displayName, EMPTY_ARR, toast, useStore } from '../lib/store';
 import { Ic, type IconName } from './Icon';
-import { Empty, fmtDate, fmtTime, Spinner, Toggle } from './ui';
+import { Empty, fmtTime, Spinner, Toggle } from './ui';
 
 const fail = (e: any) => toast(e.message, 'error');
 type Rule = { id?: number; name: string; enabled: boolean; trigger: any; conditions: any[]; actions: any[] };
@@ -59,7 +59,7 @@ export function AutomationsTab({ serverId }: { serverId: number }) {
           <button className="icon-btn" aria-label={`Modifier ${r.name}`} onClick={() => setEdit(r)}><Ic n="edit" /></button>
           <button className="icon-btn danger" aria-label={`Supprimer ${r.name}`} onClick={async () => { if (await uiConfirm(`Supprimer « ${r.name} » ?`, { ok: 'Supprimer', danger: true })) void api(`/servers/${serverId}/automations/${r.id}`, { method: 'DELETE' }).then(load, fail); }}><Ic n="trash" /></button></div>
       ))}
-      {d.runs.length > 0 && <><b>Dernières exécutions</b>{d.runs.map((r: any) => <div key={r.id} className="vx-line"><Ic n={r.error ? 'alert' : 'check'} /><span><b className="no-i18n">{r.name}</b><small>{fmtDate(r.at)} à {fmtTime(r.at)}{r.user && <> · {displayName(r.user)}</>}{r.error && ` : ${r.error}`}</small></span></div>)}</>}
+      {d.runs.length > 0 && <><b>Dernières exécutions</b>{d.runs.map((r: any) => <div key={r.id} className="vx-line"><Ic n={r.error ? 'alert' : 'check'} /><span><b className="no-i18n">{r.name}</b><small>{fmtTime(r.at)}{r.user && <> · {displayName(r.user)}</>}{r.error && ` : ${r.error}`}</small></span></div>)}</>}
     </div>
   );
 }

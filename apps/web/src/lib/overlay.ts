@@ -27,12 +27,35 @@ const invoke = (cmd: string, args?: unknown): Promise<unknown> => (window as any
 let last = '';
 let shown = false;
 let sentAt = 0;
+
+// Un ordre à la fois, et seulement le dernier voulu : un « afficher » encore en route ne peut plus
+// rouvrir la fenêtre après un « cacher ».
+let wanted: unknown = null;
+let applied: unknown = null;
+let busy = false;
+async function apply(args: unknown) {
+  wanted = args;
+  if (busy) return;
+  busy = true;
+  while (applied !== wanted) {
+    const now = wanted;
+    applied = now;
+    try {
+      await invoke(now ? 'overlay_show' : 'overlay_hide', now ?? undefined);
+      if (now && useOverlay.getState().old) useOverlay.setState({ old: false });
+    } catch {
+      if (now) { shown = false; useOverlay.setState({ old: true }); }
+    }
+  }
+  busy = false;
+}
+
 function push() {
   const o = useOverlay.getState();
   const v = useVoice.getState();
   // VELOX au premier plan : l'appel est déjà à l'écran.
   if (!o.on || !v.channelId || document.hasFocus()) {
-    if (shown) { shown = false; last = ''; void invoke('overlay_hide').catch(() => {}); }
+    if (shown) { shown = false; last = ''; void apply(null); }
     return;
   }
   const size = OVERLAY_SIZES[o.size];
@@ -50,7 +73,7 @@ function push() {
   last = key;
   sentAt = Date.now();
   shown = true;
-  invoke('overlay_show', args).then(() => useOverlay.getState().old && useOverlay.setState({ old: false }), () => { shown = false; useOverlay.setState({ old: true }); });
+  void apply(args);
 }
 
 let started = false;
