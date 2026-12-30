@@ -29,7 +29,7 @@ import { DateJumpButton } from './DateJump';
 import { ImageEditor } from './ImageEditor';
 import { EmojiPicker, GifPicker, StickerPicker } from './Pickers';
 import { useDockHeight } from '../lib/keyboard';
-import { isGifSource } from '../lib/gifs';
+import { isGifSource, isKlipy } from '../lib/gifs';
 import { heldBy, sendAnyway } from '../lib/verify';
 import { FollowButton } from './Allies';
 import { HeldBanner, useTrustNotes } from './Verify';
@@ -1035,11 +1035,13 @@ function Composer({ channelId, serverId, replyTo, clearReply, editing, clearEdit
                 // favori issu d'un fichier (conversation chiffrée ou envoi d'un membre) : renvoyé comme fichier
                 const blob = await (await fetch(g.blobUrl ?? mediaUrl(g.url))).blob();
                 await sendMessage(channelId, { text: '', files: [{ blob, name: 'gif.gif', mime: 'image/gif', width: g.width, height: g.height }] });
+              } else if (isKlipy(g.url) && channelInfo(channelId).e2ee) {
+                await sendMessage(channelId, { text: g.url });
               } else if (channelInfo(channelId).e2ee) {
                 const blob = await (await fetch(g.url)).blob();
                 await sendMessage(channelId, { text: '', files: [{ blob, name: 'gif.gif', mime: 'image/gif', width: g.width, height: g.height, source: g.url }] });
               } else {
-                await api(`/channels/${channelId}/messages`, { body: { content: '', attachments: [{ url: g.url, name: 'GIF', mime: 'image/gif', width: g.width, height: g.height }] } });
+                await api(`/channels/${channelId}/messages`, { body: { content: '', attachments: [{ url: g.url, name: 'GIF', mime: /\.webp$/i.test(g.url) ? 'image/webp' : 'image/gif', width: g.width, height: g.height }] } });
               }
             } catch (e: any) { toast(e.message, 'error'); }
           }}

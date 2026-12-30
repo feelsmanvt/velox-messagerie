@@ -195,6 +195,7 @@ export function roleById(id: number): any | null {
 
 /** Mentions codées (<@id>, <@&id>) → texte lisible (@pseudo, @Rôle), pour les aperçus et notifications. */
 export function mentionsToText(src: string): string {
+  if (/^https:\/\/static\.klipy\.com\/\S+$/.test(src)) return 'GIF';
   return src
     .replace(/<@&(\d{1,18})>/g, (_, id) => '@' + (roleById(Number(id))?.name ?? 'rôle'))
     .replace(/<@!?(\d{1,18})>/g, (_, id) => '@' + displayName(getUser(Number(id))));

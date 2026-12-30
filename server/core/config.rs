@@ -37,6 +37,7 @@ pub struct Config {
     pub transcribe_url: Option<String>,
     pub tenor_api_key: Option<String>,
     pub giphy_api_key: Option<String>,
+    pub klipy_api_key: Option<String>,
     pub ice_servers: Value,
     pub cors_origins: Vec<String>,
     /// Contact VAPID (Web Push) : `mailto:` ou URL https.
@@ -130,6 +131,7 @@ impl Config {
             transcribe_url: opt("TRANSCRIBE_URL"),
             tenor_api_key: opt("TENOR_API_KEY"),
             giphy_api_key: opt("GIPHY_API_KEY"),
+            klipy_api_key: opt("KLIPY_API_KEY"),
             ice_servers,
             cors_origins: opt("CORS_ORIGINS")
                 .map(|s| s.split(',').map(|x| x.trim().to_string()).collect())

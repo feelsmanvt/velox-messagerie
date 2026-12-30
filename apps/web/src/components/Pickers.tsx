@@ -4,8 +4,8 @@ import { hue } from './ui';
 import { api, mediaUrl, uploadFile } from '../lib/api';
 import { uiConfirm } from '../lib/dialog';
 import { openModal, toast, useStore } from '../lib/store';
-import { settings, useSettings } from '../lib/settings';
-import { loadPrivateGifs, toggleFavGif, togglePrivateGif, usePrivateGifs, type Gif, type PrivateGif } from '../lib/gifs';
+import { settings, updateSettings, useSettings } from '../lib/settings';
+import { GIF_SOURCES, loadPrivateGifs, toggleFavGif, togglePrivateGif, usePrivateGifs, type Gif, type PrivateGif } from '../lib/gifs';
 import { decryptFileUrl } from '../lib/crypto';
 
 const CATEGORIES: [string, string][] = [
@@ -256,12 +256,21 @@ function PrivateGifCell({ g, onPick }: { g: PrivateGif; onPick: (g: any) => void
   );
 }
 
+/** Résultats déjà vus pendant cette visite : revenir sur un onglet ne redemande rien. */
+const gifSeen = new Map<string, Gif[]>();
+
 export function GifPicker({ onPick, onClose, docked }: { onPick: (g: any) => void; onClose: () => void; docked?: boolean }) {
   const fitRef = useFitAbove();
   const [q, setQ] = useState('');
   const [tab, setTab] = useState<'trending' | 'favorites'>(() => ((settings().favoriteGifs ?? []).length || settings().privateGifFavs ? 'favorites' : 'trending'));
   const [list, setList] = useState<Gif[]>([]);
   const [error, setError] = useState('');
+  // Un onglet par plateforme : leurs résultats ne sont jamais mélangés.
+  const sources: string[] = useStore((s) => (s.config as any)?.features?.gif_sources) ?? [];
+  const chosen = useSettings().gifSource ?? '';
+  const source = sources.includes(chosen) ? chosen : sources[0] ?? '';
+  const brand = GIF_SOURCES[source] ?? 'GIPHY';
+  const pickSource = (s: string) => { setTab('trending'); if (s !== source) void updateSettings({ gifSource: s }); };
   const favs = useSettings().favoriteGifs ?? [];
   const privFavs = usePrivateGifs((p) => p.list);
   useEffect(() => void loadPrivateGifs(), []);
@@ -270,13 +279,28 @@ export function GifPicker({ onPick, onClose, docked }: { onPick: (g: any) => voi
   const showFavs = tab === 'favorites' && !q;
   useEffect(() => {
     if (showFavs) return;
+    const term = q.trim();
+    const id = `${source}:${term.toLowerCase()}`;
+    const seen = gifSeen.get(id);
+    setList(seen ?? []);
+    setError('');
+    if (seen) return;
+    let alive = true;
     const t = setTimeout(() => {
-      api<Gif[]>(q ? `/gifs/search?q=${encodeURIComponent(q)}` : '/gifs/trending')
-        .then((l) => { setList(l); setError(''); })
-        .catch((e) => setError(e.message));
-    }, 300);
-    return () => clearTimeout(t);
-  }, [q, showFavs]);
+      const from = source ? `source=${source}` : '';
+      api<Gif[]>(term ? `/gifs/search?q=${encodeURIComponent(term)}&${from}` : `/gifs/trending?${from}`)
+        .then((l) => {
+          if (gifSeen.size > 60) gifSeen.clear();
+          gifSeen.set(id, l);
+          if (alive) setList(l);
+        })
+        .catch((e) => alive && setError(e.message));
+    }, term ? 400 : 0);
+    return () => {
+      alive = false;
+      clearTimeout(t);
+    };
+  }, [q, showFavs, source]);
   const shown = showFavs ? favs : list;
   const [importing, setImporting] = useState(false);
   // Fichiers .gif de l'appareil : envoyés sur le serveur puis ajoutés aux favoris.
@@ -306,13 +330,15 @@ export function GifPicker({ onPick, onClose, docked }: { onPick: (g: any) => voi
   return (
     <div ref={fitRef} className="picker gif" onMouseDown={(e) => e.stopPropagation()}>
       <div className="picker-head">
-        <input autoComplete="off" autoFocus={!docked} placeholder="Rechercher des GIFs" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input autoComplete="off" autoFocus={!docked} placeholder={`Rechercher sur ${brand}`} value={q} onChange={(e) => setQ(e.target.value)} />
         <button className="icon-btn" onClick={onClose}><Ic n="x" /></button>
       </div>
-      {!q && (
+      {(!q || sources.length > 1) && (
         <div className="gif-tabs">
-          <button className={tab === 'favorites' ? 'active' : ''} onClick={() => setTab('favorites')}><Ic n="star" /> Favoris{favCount ? ` (${favCount})` : ''}</button>
-          <button className={tab === 'trending' ? 'active' : ''} onClick={() => setTab('trending')}><Ic n="flame" /> Tendances</button>
+          {!q && <button className={showFavs ? 'active' : ''} onClick={() => setTab('favorites')}><Ic n="star" /> Favoris{favCount ? ` (${favCount})` : ''}</button>}
+          {sources.length > 1
+            ? sources.map((s) => <button key={s} className={`gif-source ${!showFavs && s === source ? 'active' : ''}`} onClick={() => pickSource(s)} translate="no">{GIF_SOURCES[s] ?? s}</button>)
+            : <button className={showFavs ? '' : 'active'} onClick={() => setTab('trending')}><Ic n="flame" /> Tendances</button>}
         </div>
       )}
       {error && !showFavs ? <p className="hint pad">{error}</p> : (
@@ -342,7 +368,7 @@ export function GifPicker({ onPick, onClose, docked }: { onPick: (g: any) => voi
           ))}
         </div>
       )}
-      <small className="hint pad">Propulsé par GIPHY</small>
+      {!showFavs && <small className="hint pad">Propulsé par {brand}</small>}
     </div>
   );
 }

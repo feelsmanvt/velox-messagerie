@@ -202,7 +202,8 @@ async fn public_config(State(st): State<AppState>) -> ApiResult<Json<Value>> {
         "announcements": announcements,
         "versions": versions,
         "features": {
-            "gifs": st.cfg.tenor_api_key.is_some() || st.cfg.giphy_api_key.is_some(),
+            "gifs": !media::gif_sources(&st.cfg).is_empty(),
+            "gif_sources": media::gif_sources(&st.cfg),
             "translate": st.cfg.translate_url.is_some(),
             "transcribe": st.cfg.transcribe_url.is_some(),
             "email": crate::mail::enabled(&st),

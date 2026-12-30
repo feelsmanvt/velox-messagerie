@@ -21,7 +21,7 @@ import { parseForward } from '../lib/forward';
 import { saveFileAs } from '../lib/download';
 import { CallCard, parseCall } from './CallCard';
 import { settings, useSettings } from '../lib/settings';
-import { gifIdFromUrl, isGifSource, loadPrivateGifs, toggleFavGif, togglePrivateGif, usePrivateGifs } from '../lib/gifs';
+import { gifIdFromUrl, isGifSource, isKlipy, loadPrivateGifs, toggleFavGif, togglePrivateGif, usePrivateGifs } from '../lib/gifs';
 import { nameStyle, roleIconClass, useTopRole } from '../lib/profileStyle';
 import { displayName, findChannel, getUser, hasPerm, Message, openModal, patchMessage, PERMS, S, setS, toast, useStore } from '../lib/store';
 import { Checklist } from './Checklists';
@@ -487,7 +487,7 @@ function MessageItem({ m, grouped, onReply, onEdit, serverId, readBy }: Props) {
           ) : m.encrypted && !payload ? (
             <div className="msg-content muted"><Ic n="lock" /> Déchiffrement…</div>
           ) : (
-            text && <div className={`msg-content ${big ? 'jumbo' : ''} ${ONLY_CODE.test(text) ? 'only-code' : ''}`} onClick={(e) => void giveBack(e, m)} dangerouslySetInnerHTML={{ __html: (m.webhook ? null : renderCommand(text, m.author_id ?? 0, !!m.reply_to_id || !!m.reply_to || answered)) ?? renderMarkdown(text) }} />
+            isKlipy(text) ? <SentGif src={text} url={text} name="GIF" /> : text && <div className={`msg-content ${big ? 'jumbo' : ''} ${ONLY_CODE.test(text) ? 'only-code' : ''}`} onClick={(e) => void giveBack(e, m)} dangerouslySetInnerHTML={{ __html: (m.webhook ? null : renderCommand(text, m.author_id ?? 0, !!m.reply_to_id || !!m.reply_to || answered)) ?? renderMarkdown(text) }} />
           )}
           {m.edited_at && <span className="edited">(modifié)</span>}
           {m.webhook?.source === 'ally_own' && !!m.webhook.also?.length && <small className="hint">Votre annonce, envoyée aussi à {new Intl.ListFormat('fr').format(m.webhook.also)}</small>}

@@ -1,5 +1,5 @@
 // GIF favoris : partagés entre le sélecteur de GIF et les GIF reçus dans les messages.
-//  - GIF publics (GIPHY / Tenor, fichiers non chiffrés) : liste « favoriteGifs » des paramètres.
+//  - GIF publics (GIPHY, KLIPY, Tenor, fichiers non chiffrés) : liste « favoriteGifs » des paramètres.
 //  - GIF reçus dans une conversation chiffrée : liste séparée, elle-même chiffrée de bout en bout
 //    pour soi seul (clé + iv du fichier), stockée dans « privateGifFavs ». Le serveur ne peut pas la lire.
 import { create } from 'zustand';
@@ -15,10 +15,18 @@ export function gifIdFromUrl(url: string): string {
   return m ? m[1] : url;
 }
 
-/** Adresse publique d'un GIF de GIPHY / Tenor. */
+/** Adresse publique d'un GIF de GIPHY, KLIPY ou Tenor. */
 export function isGifSource(url?: string | null): url is string {
-  return !!url && /^https:\/\/([a-z0-9-]+\.)*(giphy\.com|tenor\.com)\//i.test(url);
+  return !!url && (isKlipy(url) || /^https:\/\/([a-z0-9-]+\.)*(giphy\.com|tenor\.com)\//i.test(url));
 }
+
+/** GIF de KLIPY. Ses conditions interdisent d'en garder une copie : dans une conversation chiffrée,
+ *  c'est son adresse, chiffrée comme le texte, qui est envoyée. */
+export function isKlipy(url?: string | null): url is string {
+  return !!url && /^https:\/\/static\.klipy\.com\/[^\s\"'<>()]+\.(gif|webp)$/i.test(url);
+}
+
+export const GIF_SOURCES: Record<string, string> = { giphy: 'GIPHY', klipy: 'KLIPY', tenor: 'Tenor' };
 
 export function toggleFavGif(g: Gif) {
   const id = String(g.id);

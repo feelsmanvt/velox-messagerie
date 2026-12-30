@@ -264,7 +264,7 @@ fn validate_attachments(list: &[Value]) -> ApiResult<()> {
             .ok()
             .filter(|u| u.scheme() == "https")
             .and_then(|u| u.host_str().map(str::to_string))
-            .is_some_and(|h| h == "media.tenor.com" || h.ends_with(".giphy.com"));
+            .is_some_and(|h| h == "media.tenor.com" || h == crate::media::KLIPY_HOST || h.ends_with(".giphy.com"));
         if !crate::media::is_own(url) && !gif_host {
             return Err(AppError::bad_request("Pièce jointe invalide"));
         }

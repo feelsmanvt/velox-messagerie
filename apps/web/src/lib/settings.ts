@@ -124,6 +124,8 @@ export type Settings = {
   maskedDms?: number[];
   /** Contacts vérifiés, chiffrés pour soi seul (lib/verify.ts). */
   verifiedContacts?: string;
+  /** Plateforme de GIF choisie en dernier (GIPHY, KLIPY…). */
+  gifSource?: string;
   favoriteGifs: { id: string; url: string; preview?: string; width?: number; height?: number; title?: string }[];
 };
 

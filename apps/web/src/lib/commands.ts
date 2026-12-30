@@ -182,7 +182,7 @@ export function renderCommand(content: string, authorId: number, noReturn = fals
     const a = ACTIONS.find((x) => x.code === m![1]);
     if (!a) return null;
     const phrase = esc(a.text[lang] ?? a.text.fr).replace('{a}', name(authorId)).replace('{b}', name(Number(m[2])));
-    const okGif = !!m[3] && /^https:\/\/(media\d*\.giphy\.com|media\.tenor\.com|i\.giphy\.com)\//.test(m[3]);
+    const okGif = !!m[3] && /^https:\/\/(media\d*\.giphy\.com|media\.tenor\.com|static\.klipy\.com|i\.giphy\.com)\//.test(m[3]);
     // Étoile pour mettre le GIF de l'action en favori (gérée par le clic du message).
     const fav = okGif && (settings().favoriteGifs ?? []).some((f) => f.id === gifIdFromUrl(m![3]));
     const gif = okGif

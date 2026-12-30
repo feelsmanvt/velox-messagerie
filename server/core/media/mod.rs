@@ -1,5 +1,5 @@
 //! Médias : envoi de fichiers (images, vidéos, audio, documents, blobs chiffrés E2EE),
-//! service statique sécurisé et proxy GIF (Tenor / Giphy) avec cache.
+//! service statique sécurisé et proxy GIF (GIPHY, KLIPY, Tenor).
 
 use std::time::{Duration, Instant};
 
@@ -157,73 +157,88 @@ async fn upload(State(st): State<AppState>, u: AuthUser, mut mp: Multipart) -> A
 
 // ------------------------------------------------------------------ GIFs
 
+/// Seule adresse d'où viennent les GIF de KLIPY.
+pub const KLIPY_HOST: &str = "static.klipy.com";
+
 #[derive(Deserialize)]
 struct GifQ {
     q: Option<String>,
+    source: Option<String>,
+}
+
+/// Plateformes de GIF configurées, dans l'ordre proposé (la première sert par défaut).
+pub fn gif_sources(cfg: &crate::config::Config) -> Vec<&'static str> {
+    [("tenor", &cfg.tenor_api_key), ("giphy", &cfg.giphy_api_key), ("klipy", &cfg.klipy_api_key)]
+        .into_iter()
+        .filter(|(_, k)| k.is_some())
+        .map(|(n, _)| n)
+        .collect()
 }
 
 async fn gif_search(State(st): State<AppState>, u: AuthUser, Query(q): Query<GifQ>) -> ApiResult<Json<Value>> {
     let term = q.q.unwrap_or_default().trim().chars().take(80).collect::<String>();
-    if term.is_empty() {
-        return gif_fetch(&st, None).await;
+    // KLIPY n'a pas de cache : ses tendances comptent aussi comme une recherche.
+    if !term.is_empty() || q.source.as_deref() == Some("klipy") {
+        st.actions.check(&st.db, u.id, "gif_search")?;
     }
-    st.actions.check(&st.db, u.id, "gif_search")?;
-    gif_fetch(&st, Some(term)).await
+    gif_fetch(&st, Some(term).filter(|t| !t.is_empty()), q.source).await
 }
 
-async fn gif_trending(State(st): State<AppState>, _u: AuthUser) -> ApiResult<Json<Value>> {
-    gif_fetch(&st, None).await
+async fn gif_trending(st: State<AppState>, u: AuthUser, Query(q): Query<GifQ>) -> ApiResult<Json<Value>> {
+    gif_search(st, u, Query(GifQ { q: None, source: q.source })).await
 }
 
-async fn gif_fetch(st: &AppState, term: Option<String>) -> ApiResult<Json<Value>> {
-    let key = format!("gif:{}", term.clone().unwrap_or_default().to_lowercase());
+/// Une seule plateforme par réponse : leurs résultats ne sont jamais mélangés.
+async fn gif_fetch(st: &AppState, term: Option<String>, source: Option<String>) -> ApiResult<Json<Value>> {
+    let sources = gif_sources(&st.cfg);
+    let source = match source {
+        Some(s) => *sources.iter().find(|x| **x == s).ok_or_else(|| AppError::bad_request("Plateforme de GIF indisponible"))?,
+        None => *sources.first().ok_or_else(|| AppError::unavailable("GIFs non configurés (GIPHY_API_KEY ou KLIPY_API_KEY)"))?,
+    };
+    let q = term.as_deref().map(urlencode);
+    if source == "klipy" {
+        return klipy(st, q).await;
+    }
+    let key = format!("gif:{source}:{}", term.unwrap_or_default().to_lowercase());
     if let Some(c) = st.gif_cache.get(&key) {
         if c.0.elapsed() < Duration::from_secs(600) {
             return Ok(Json(c.1.clone()));
         }
     }
-    let results = if let Some(k) = &st.cfg.tenor_api_key {
-        let url = match &term {
-            Some(t) => format!("https://tenor.googleapis.com/v2/search?key={k}&client_key=velox&limit=30&media_filter=gif,tinygif&locale=fr_FR&q={}", urlencode(t)),
+    let results: Vec<Value> = if source == "tenor" {
+        let k = st.cfg.tenor_api_key.as_deref().unwrap_or_default();
+        let url = match &q {
+            Some(t) => format!("https://tenor.googleapis.com/v2/search?key={k}&client_key=velox&limit=30&media_filter=gif,tinygif&locale=fr_FR&q={t}"),
             None => format!("https://tenor.googleapis.com/v2/featured?key={k}&client_key=velox&limit=30&media_filter=gif,tinygif&locale=fr_FR"),
         };
         let v: Value = st.http.get(url).send().await?.json().await?;
-        v["results"]
-            .as_array()
-            .map(|a| {
-                a.iter()
-                    .map(|g| {
-                        json!({
-                            "id": g["id"], "title": g["content_description"],
-                            "url": g["media_formats"]["gif"]["url"], "preview": g["media_formats"]["tinygif"]["url"],
-                            "width": g["media_formats"]["gif"]["dims"][0], "height": g["media_formats"]["gif"]["dims"][1],
-                        })
-                    })
-                    .collect::<Vec<_>>()
+        let list = v["results"].as_array().cloned().unwrap_or_default();
+        list.iter()
+            .map(|g| {
+                json!({
+                    "id": g["id"], "title": g["content_description"],
+                    "url": g["media_formats"]["gif"]["url"], "preview": g["media_formats"]["tinygif"]["url"],
+                    "width": g["media_formats"]["gif"]["dims"][0], "height": g["media_formats"]["gif"]["dims"][1],
+                })
             })
-            .unwrap_or_default()
-    } else if let Some(k) = &st.cfg.giphy_api_key {
-        let url = match &term {
-            Some(t) => format!("https://api.giphy.com/v1/gifs/search?api_key={k}&limit=30&rating=pg-13&lang=fr&q={}", urlencode(t)),
+            .collect()
+    } else {
+        let k = st.cfg.giphy_api_key.as_deref().unwrap_or_default();
+        let url = match &q {
+            Some(t) => format!("https://api.giphy.com/v1/gifs/search?api_key={k}&limit=30&rating=pg-13&lang=fr&q={t}"),
             None => format!("https://api.giphy.com/v1/gifs/trending?api_key={k}&limit=30&rating=pg-13"),
         };
         let v: Value = st.http.get(url).send().await?.json().await?;
-        v["data"]
-            .as_array()
-            .map(|a| {
-                a.iter()
-                    .map(|g| {
-                        json!({
-                            "id": g["id"], "title": g["title"],
-                            "url": g["images"]["original"]["url"], "preview": g["images"]["fixed_width_small"]["url"],
-                            "width": g["images"]["original"]["width"], "height": g["images"]["original"]["height"],
-                        })
-                    })
-                    .collect::<Vec<_>>()
+        let list = v["data"].as_array().cloned().unwrap_or_default();
+        list.iter()
+            .map(|g| {
+                json!({
+                    "id": g["id"], "title": g["title"],
+                    "url": g["images"]["original"]["url"], "preview": g["images"]["fixed_width_small"]["url"],
+                    "width": g["images"]["original"]["width"], "height": g["images"]["original"]["height"],
+                })
             })
-            .unwrap_or_default()
-    } else {
-        return Err(AppError::unavailable("GIFs non configurés (TENOR_API_KEY ou GIPHY_API_KEY)"));
+            .collect()
     };
     let out = Value::Array(results);
     st.gif_cache.insert(key, (Instant::now(), out.clone()));
@@ -235,6 +250,68 @@ async fn gif_fetch(st: &AppState, term: Option<String>) -> ApiResult<Json<Value>
         }
     }
     Ok(Json(out))
+}
+
+/// Recherche ou tendances de KLIPY. Ses conditions interdisent de garder ses contenus : aucun cache
+/// ici. Aucun identifiant de membre ne lui est envoyé.
+async fn klipy(st: &AppState, q: Option<String>) -> ApiResult<Json<Value>> {
+    let k = urlencode(st.cfg.klipy_api_key.as_deref().unwrap_or_default());
+    // KLIPY_API_URL : faux service local pendant les essais.
+    let base = std::env::var("KLIPY_API_URL").ok().filter(|v| !v.is_empty()).unwrap_or_else(|| "https://api.klipy.com".into());
+    let (path, q) = match q {
+        Some(t) => ("search", format!("&q={t}")),
+        None => ("trending", String::new()),
+    };
+    let r = st
+        .http
+        .get(format!("{base}/api/v1/{k}/gifs/{path}?page=1&per_page=30&locale=fr_FR&content_filter=medium&format_filter=gif,webp{q}"))
+        .send()
+        .await?;
+    if r.status() == reqwest::StatusCode::TOO_MANY_REQUESTS {
+        return Err(AppError::unavailable("KLIPY reçoit trop de demandes. Réessayez plus tard ou choisissez une autre plateforme."));
+    }
+    let v: Value = r.error_for_status()?.json().await?;
+    Ok(Json(Value::Array(klipy_list(&v))))
+}
+
+/// Réponse de KLIPY au format du sélecteur. Un GIF hébergé ailleurs que chez KLIPY est écarté.
+fn klipy_list(v: &Value) -> Vec<Value> {
+    let pick = |f: &Value, tries: &[(&str, &str)]| -> Option<Value> {
+        tries.iter().map(|(size, kind)| &f[*size][*kind]).find(|m| {
+            m["url"].as_str().and_then(|u| url::Url::parse(u).ok()).is_some_and(|u| u.scheme() == "https" && u.host_str() == Some(KLIPY_HOST))
+        }).cloned()
+    };
+    let list = v["data"]["data"].as_array().cloned().unwrap_or_default();
+    list.iter()
+        .filter(|g| g["type"] == "gif")
+        .filter_map(|g| {
+            let big = pick(&g["file"], &[("hd", "webp"), ("md", "webp"), ("hd", "gif"), ("md", "gif")])?;
+            let small = pick(&g["file"], &[("sm", "webp"), ("sm", "gif")]).unwrap_or_else(|| big.clone());
+            // L'adresse sert d'identifiant : l'étoile se retrouve aussi sur le GIF envoyé.
+            Some(json!({ "id": big["url"], "title": g["title"], "url": big["url"], "preview": small["url"], "width": big["width"], "height": big["height"] }))
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod gif_tests {
+    use super::*;
+
+    #[test]
+    fn klipy_garde_seulement_ses_gifs() {
+        let f = |u: &str| json!({ "hd": { "webp": { "url": u, "width": 10, "height": 20 } } });
+        let v = json!({ "data": { "data": [
+            { "type": "gif", "title": "ok", "file": f("https://static.klipy.com/a.webp") },
+            { "type": "ad", "file": f("https://static.klipy.com/pub.webp") },
+            { "type": "gif", "file": f("https://static.klipy.com.exemple.fr/a.webp") },
+            { "type": "gif", "file": f("http://static.klipy.com/a.webp") },
+            { "type": "gif", "file": {} },
+        ] } });
+        let l = klipy_list(&v);
+        assert_eq!(l.len(), 1);
+        assert_eq!(l[0]["preview"], "https://static.klipy.com/a.webp");
+        assert!(klipy_list(&json!({ "result": false })).is_empty());
+    }
 }
 
 fn urlencode(s: &str) -> String {
