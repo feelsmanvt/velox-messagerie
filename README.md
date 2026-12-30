@@ -2,11 +2,27 @@
 
 # VELOX
 
+<p align="center">
+  <a href="https://chat.velox-panel.org/download"><img src="https://img.shields.io/badge/INSTALLER%20SUR-WINDOWS-0078D4?style=for-the-badge" alt="Installer sur Windows"></a>
+  <a href="https://chat.velox-panel.org/download"><img src="https://img.shields.io/badge/INSTALLER%20SUR-LINUX-B7500A?style=for-the-badge" alt="Installer sur Linux"></a>
+  <a href="https://chat.velox-panel.org/download"><img src="https://img.shields.io/badge/INSTALLER%20SUR-ANDROID-2E7D32?style=for-the-badge" alt="Installer sur Android"></a>
+  <a href="https://discord.gg/VTQ4HBtXJc"><img src="https://img.shields.io/badge/DISCORD-REJOINDRE-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Rejoindre le Discord de VELOX"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/feelsmanvt/velox-messagerie/releases/latest"><img src="https://img.shields.io/github/v/release/feelsmanvt/velox-messagerie?label=release&color=E0693A" alt="Dernière version"></a>
+  <a href="#application-pc-windows-et-linux"><img src="https://img.shields.io/badge/Windows%20%C2%B7%20Linux-Tauri%202-5B2FC7" alt="Windows et Linux, Tauri 2"></a>
+  <a href="#application-android"><img src="https://img.shields.io/badge/Android-8%2B-3DDC84" alt="Android 8 ou plus récent"></a>
+  <a href="#arborescence"><img src="https://img.shields.io/badge/serveur-Rust-B7410E?logo=rust&logoColor=white" alt="Serveur en Rust"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/feelsmanvt/velox-messagerie?label=licence&color=0277BD" alt="Licence AGPL-3.0"></a>
+</p>
+
 Messagerie instantanée **Rust First** : rapide, sécurisée, chiffrée de bout en bout pour les conversations privées.
 Clients **Web**, **Windows** et **Linux** (Tauri 2), et **Android**.
 
 * **Essayer** : <https://chat.velox-panel.org>
 * **Télécharger** (Windows, Linux, Android) : <https://chat.velox-panel.org/download> · [dernière release GitHub](https://github.com/feelsmanvt/velox-messagerie/releases/latest)
+* **Discord** : <https://discord.gg/VTQ4HBtXJc>
 * **Aide et nouveautés** : <https://chat.velox-panel.org/aide/> · [notes de version](https://chat.velox-panel.org/aide/annonces.html) · [état des services](https://chat.velox-panel.org/uptime/)
 
 > Cahier des charges complet : [documentation/VELOX_-_Cahier_des_charges_complet.md](documentation/VELOX_-_Cahier_des_charges_complet.md)
@@ -17,7 +33,7 @@ Clients **Web**, **Windows** et **Linux** (Tauri 2), et **Android**.
 |---|---|
 | `server/` | Serveur Rust (Axum 0.8, Tokio, SQLx, PostgreSQL) — API REST + passerelle WebSocket |
 | `server/migrations/` | Schéma PostgreSQL (appliqué automatiquement au démarrage) |
-| `apps/web/` | Client Web React 19 + TypeScript + Vite (français, anglais, espagnol, japonais) |
+| `apps/web/` | Client Web React 19 + TypeScript + Vite (français, anglais, espagnol, japonais, allemand, portugais) |
 | `apps/web/aide/` | Source du centre d'aide et des notes de version (`npm run aide` génère les pages) |
 | `apps/web/public/docs/` | Documentation publique : bots, webhooks, VELOX Connect, thèmes CSS |
 | `apps/desktop/` | Application Windows et Linux Tauri 2 (présence native, zone de notification, mise à jour signée) |
@@ -72,7 +88,7 @@ Caddy obtient automatiquement le certificat HTTPS. Ports à ouvrir : 80/443 (tcp
 
 * **Comptes** : inscription avec **vérification de l'adresse e-mail par code** + Turnstile (les comptes créés avant restent utilisables et vérifient leur adresse dans Paramètres → Compte & sécurité), Argon2id, 2FA TOTP gratuite avec codes de secours, **code de connexion par e-mail** activable, sessions/appareils révocables, historique de connexion.
 * **E-mails** (envoi par Resend depuis `noreply@velox-panel.org`) : codes de vérification et de connexion (valables 15 min, 5 essais), e-mails d'information de VELOX activés par défaut mais envoyés seulement aux adresses vérifiées, option « Recevoir les e-mails de VELOX » dans les paramètres et lien de désinscription dans chaque e-mail.
-* **Messagerie** : serveurs, catégories, salons texte / vocaux / annonces, DM et groupes **chiffrés de bout en bout** (ECDH P-256 + AES-256-GCM), fils, réponses, réactions, mentions `@pseudo` / `<@ID>` / `@everyone`, Markdown (gras, italique, souligné, barré, spoilers, code, citations, titres, listes), épinglés, signets, recherche, messages programmés, suppression programmée, **sondages** (vote public ou anonyme, date de fermeture, fermeture anticipée, résultats cachés jusqu'au vote, résultat publié automatiquement, contenu chiffré en message privé), messages vocaux (vitesse ×1 / ×1,5 / ×2, transcription), GIFs, emojis et autocollants personnalisés, accusés de lecture.
+* **Messagerie** : serveurs, catégories, salons texte / vocaux / annonces, DM et groupes **chiffrés de bout en bout** (ECDH P-256 + AES-256-GCM), fils, réponses, réactions, mentions `@pseudo` / `<@ID>` / `@everyone`, Markdown (gras, italique, souligné, barré, spoilers, code, citations, titres, listes), épinglés, signets, recherche, messages programmés, suppression programmée, **sondages** (vote public ou anonyme, date de fermeture, fermeture anticipée, résultats cachés jusqu'au vote, résultat publié automatiquement, contenu chiffré en message privé), messages vocaux (vitesse ×1 / ×1,5 / ×2, transcription), GIFs (GIPHY et KLIPY au choix), emojis et autocollants personnalisés, accusés de lecture.
 * **Vocal / vidéo** : WebRTC (micro, caméra, partage d'écran), appels privés avec sonnerie, **bouton pour retourner la caméra** (avant ↔ arrière, sans couper l'appel) sur les appareils qui en ont deux. Salons vocaux de serveurs via le **SFU intégré** (Rust, webrtc-rs, un seul port UDP) : pas de limite pratique de participants. DM et groupes en pair-à-pair, le média ne passe jamais par le serveur. Relais **TURN** (coturn) avec identifiants temporaires pour les réseaux stricts.
 * **Notifications hors application** : **Web Push** chiffré (VAPID, sans service tiers à configurer) quand aucun onglet n'est ouvert ; **Android** : service d'arrière-plan connecté au seul serveur VELOX (messages privés, mentions, appels entrants, sans Firebase) ; **Windows** : l'application reste dans la zone de notification. Le contenu chiffré n'apparaît jamais dans une notification envoyée par le serveur. Les messages chiffrés s'affichent en clair dans la notification Android (0.1.15+) : le téléphone les déchiffre lui-même, avec des clés de lecture par contact rangées dans le coffre Android ; le serveur n'en voit jamais le contenu.
 * **Flammes** 🔥 : défi quotidien photo (caméra intégrée uniquement, horodatage serveur, jeton à usage unique), échéance 23h59 dans le fuseau choisi, perte = conversation gelée 24 h (l'Owner en est immunisé).
@@ -133,7 +149,7 @@ Caddy obtient automatiquement le certificat HTTPS. Ports à ouvrir : 80/443 (tcp
 * **Raccourcis au choix**, démarrage avec Windows et raccourcis pendant un jeu (prochaine version PC) ; bulles, raccourcis d'icône et tablette (prochaine version Android).
 * **Boîte à idées et feuille de route** (`/idees`, lisible sans compte), signalement d'un bug et visite guidée. Module : `server/core/help/`.
 * **Accessibilité** : navigation complète au clavier, lecture à voix haute avec la voix de l'appareil, dictée transcrite par le serveur VELOX (si `TRANSCRIBE_URL` est défini), police OpenDyslexic.
-* **Langues** : français, anglais, espagnol, japonais, allemand et portugais (les deux dernières pas encore relues).
+* **Langues** : français, anglais, espagnol, japonais, allemand et portugais (traductions pas encore relues par des natifs ; les messages du serveur restent en français).
 * **Android** : verrouillage par code, empreinte ou visage, et écran protégé (à partir de la 0.1.17).
 * **Discussions** ouvertes depuis un message : à droite du salon sur PC, fermeture automatique après 1 h, 1 jour, 3 jours ou 1 semaine sans message ; une discussion fermée reste lisible et peut être rouverte.
 * **Traduction et texte des messages vocaux** (facultatif, gratuit, sans service extérieur) : LibreTranslate et whisper.cpp installés à côté de VELOX, via `TRANSLATE_URL` / `TRANSCRIBE_URL`. Installation : `documentation/traduction-et-transcription.md`. Dans une conversation chiffrée, l'accord est demandé avant d'envoyer le contenu au serveur.
