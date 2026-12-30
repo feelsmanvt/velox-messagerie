@@ -1228,6 +1228,214 @@
    "w": 390,
    "x": 940,
    "y": 4020
+  },
+  "PagePublique.dc.html": {
+   "h": 800,
+   "page": "idees5",
+   "title": "1. La page publique, sans compte",
+   "w": 1280,
+   "x": 0,
+   "y": 0
+  },
+  "ServeursVitrine.dc.html": {
+   "h": 800,
+   "page": "idees5",
+   "title": "2. La vitrine des serveurs (/server)",
+   "w": 1280,
+   "x": 1360,
+   "y": 0
+  },
+  "PagePubliqueReglages.dc.html": {
+   "h": 800,
+   "page": "idees5",
+   "title": "3. Régler sa page publique",
+   "w": 1280,
+   "x": 2720,
+   "y": 0
+  },
+  "SalonGalerie.dc.html": {
+   "h": 800,
+   "page": "idees5",
+   "title": "4. Salon galerie",
+   "w": 1280,
+   "x": 4080,
+   "y": 0
+  },
+  "CandidatureReglages.dc.html": {
+   "h": 800,
+   "page": "idees5",
+   "title": "5. Créer un formulaire",
+   "w": 1280,
+   "x": 0,
+   "y": 1340
+  },
+  "CandidatureEquipe.dc.html": {
+   "h": 800,
+   "page": "idees5",
+   "title": "6. Traiter les candidatures",
+   "w": 1280,
+   "x": 1360,
+   "y": 1340
+  },
+  "RoleTemporaire.dc.html": {
+   "h": 800,
+   "page": "idees5",
+   "title": "7. Rôle pour une durée",
+   "w": 1280,
+   "x": 2720,
+   "y": 1340
+  },
+  "RolesAuto.dc.html": {
+   "h": 800,
+   "page": "idees5",
+   "title": "8. Rôles automatiques",
+   "w": 1280,
+   "x": 4080,
+   "y": 1340
+  },
+  "SalonCompteur.dc.html": {
+   "h": 800,
+   "page": "idees5",
+   "title": "9. Salon compteur",
+   "w": 1280,
+   "x": 0,
+   "y": 2680
+  },
+  "SuivreAnnonces.dc.html": {
+   "h": 800,
+   "page": "idees5",
+   "title": "10. Suivre un salon d’annonces",
+   "w": 1280,
+   "x": 1360,
+   "y": 2680
+  },
+  "ServeursAllies.dc.html": {
+   "h": 800,
+   "page": "idees5",
+   "title": "11. Serveurs alliés",
+   "w": 1280,
+   "x": 2720,
+   "y": 2680
+  },
+  "CanalAllies.dc.html": {
+   "h": 800,
+   "page": "idees5",
+   "title": "12. Le canal des alliés",
+   "w": 1280,
+   "x": 4080,
+   "y": 2680
+  },
+  "TelPagePublique.dc.html": {
+   "h": 844,
+   "page": "idees5",
+   "title": "13. La page publique",
+   "w": 390,
+   "x": 0,
+   "y": 4020
+  },
+  "TelCandidature.dc.html": {
+   "h": 844,
+   "page": "idees5",
+   "title": "14. Répondre à une candidature",
+   "w": 390,
+   "x": 470,
+   "y": 4020
+  },
+  "TelGalerie.dc.html": {
+   "h": 844,
+   "page": "idees5",
+   "title": "15. Salon galerie",
+   "w": 390,
+   "x": 940,
+   "y": 4020
+  },
+  "AvisServeur.dc.html": {
+   "h": 800,
+   "page": "idees6",
+   "title": "1. Les avis sur la page publique",
+   "w": 1280,
+   "x": 0,
+   "y": 0
+  },
+  "AvisLaisser.dc.html": {
+   "h": 800,
+   "page": "idees6",
+   "title": "2. Donner son avis",
+   "w": 1280,
+   "x": 1360,
+   "y": 0
+  },
+  "VitrineNotes.dc.html": {
+   "h": 800,
+   "page": "idees6",
+   "title": "3. La vitrine avec les notes (vue Owner)",
+   "w": 1280,
+   "x": 2720,
+   "y": 0
+  },
+  "VitrineRetirer.dc.html": {
+   "h": 800,
+   "page": "idees6",
+   "title": "4. Retirer un serveur de la vitrine",
+   "w": 1280,
+   "x": 4080,
+   "y": 0
+  },
+  "ServeurSauvegarde.dc.html": {
+   "h": 800,
+   "page": "idees6",
+   "title": "5. Sauvegarde du serveur",
+   "w": 1280,
+   "x": 0,
+   "y": 1340
+  },
+  "SauvegardeRestaurer.dc.html": {
+   "h": 800,
+   "page": "idees6",
+   "title": "6. Restaurer une copie",
+   "w": 1280,
+   "x": 1360,
+   "y": 1340
+  },
+  "VoirCommeMembre.dc.html": {
+   "h": 800,
+   "page": "idees6",
+   "title": "7. Voir comme un membre",
+   "w": 1280,
+   "x": 2720,
+   "y": 1340
+  },
+  "SalonSaisonnier.dc.html": {
+   "h": 800,
+   "page": "idees6",
+   "title": "8. Salon saisonnier",
+   "w": 1280,
+   "x": 4080,
+   "y": 1340
+  },
+  "InvitationsStats.dc.html": {
+   "h": 800,
+   "page": "idees6",
+   "title": "9. Statistiques des invitations",
+   "w": 1280,
+   "x": 0,
+   "y": 2680
+  },
+  "TelAvis.dc.html": {
+   "h": 844,
+   "page": "idees6",
+   "title": "10. Avis sur téléphone",
+   "w": 390,
+   "x": 1360,
+   "y": 2680
+  },
+  "TelInvitations.dc.html": {
+   "h": 844,
+   "page": "idees6",
+   "title": "11. Invitations sur téléphone",
+   "w": 390,
+   "x": 1830,
+   "y": 2680
   }
  },
  "createdOnFiles": {
@@ -1514,6 +1722,69 @@
    "w": 240,
    "x": 0,
    "y": 3760
+  },
+  "t38": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "idees5",
+   "text": "38\\. Page publique et vitrine",
+   "w": 240,
+   "x": 0,
+   "y": -260
+  },
+  "t39": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "idees5",
+   "text": "39\\. Candidatures et rôles",
+   "w": 240,
+   "x": 0,
+   "y": 1080
+  },
+  "t40": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "idees5",
+   "text": "40\\. Compteurs, annonces suivies et alliés",
+   "w": 240,
+   "x": 0,
+   "y": 2420
+  },
+  "t41": {
+   "kind": "title1",
+   "maxW": 1360,
+   "page": "idees5",
+   "text": "41\\. Les serveurs sur téléphone",
+   "w": 240,
+   "x": 0,
+   "y": 3760
+  },
+  "t42": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "idees6",
+   "text": "42\\. Avis et vitrine",
+   "w": 240,
+   "x": 0,
+   "y": -260
+  },
+  "t43": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "idees6",
+   "text": "43\\. Sauvegarde, aperçu et saisons",
+   "w": 240,
+   "x": 0,
+   "y": 1080
+  },
+  "t44": {
+   "kind": "title1",
+   "maxW": 2220,
+   "page": "idees6",
+   "text": "44\\. Invitations et téléphone",
+   "w": 240,
+   "x": 0,
+   "y": 2420
   }
  },
  "order": [
@@ -1601,33 +1872,6 @@
   "MajTelEnCours.dc.html",
   "MajTelFaite.dc.html",
   "MajTelApk.dc.html",
-  "CarteDeuxStyles.dc.html",
-  "CarteFormats.dc.html",
-  "CarteStyles.dc.html",
-  "CarteStudio.dc.html",
-  "CarteLien.dc.html",
-  "CartePublique.dc.html",
-  "CarteMessage.dc.html",
-  "TelCarte.dc.html",
-  "TelScanner.dc.html",
-  "TelCarteScannee.dc.html",
-  "TelEnPersonne.dc.html",
-  "TelNouveau.dc.html",
-  "IdBouton.dc.html",
-  "IdAccord.dc.html",
-  "IdDeuxFacteurs.dc.html",
-  "IdQrCode.dc.html",
-  "IdBloque.dc.html",
-  "IdTelAccord.dc.html",
-  "IdTelNombre.dc.html",
-  "IdTelSites.dc.html",
-  "IdSites.dc.html",
-  "IdSiteDetail.dc.html",
-  "IdDev.dc.html",
-  "IdDevApp.dc.html",
-  "IdDevTest.dc.html",
-  "IdSiteDonnees.dc.html",
-  "IdDevNotifs.dc.html",
   "UptimeOk.dc.html",
   "UptimePanne.dc.html",
   "UptimeHistorique.dc.html",
@@ -1692,7 +1936,33 @@
   "SonPersonnel.dc.html",
   "TelRegarder.dc.html",
   "TelTableau.dc.html",
-  "TelMorpion.dc.html"
+  "TelMorpion.dc.html",
+  "PagePublique.dc.html",
+  "ServeursVitrine.dc.html",
+  "PagePubliqueReglages.dc.html",
+  "SalonGalerie.dc.html",
+  "CandidatureReglages.dc.html",
+  "CandidatureEquipe.dc.html",
+  "RoleTemporaire.dc.html",
+  "RolesAuto.dc.html",
+  "SalonCompteur.dc.html",
+  "SuivreAnnonces.dc.html",
+  "ServeursAllies.dc.html",
+  "CanalAllies.dc.html",
+  "TelPagePublique.dc.html",
+  "TelCandidature.dc.html",
+  "TelGalerie.dc.html",
+  "AvisServeur.dc.html",
+  "AvisLaisser.dc.html",
+  "VitrineNotes.dc.html",
+  "VitrineRetirer.dc.html",
+  "ServeurSauvegarde.dc.html",
+  "SauvegardeRestaurer.dc.html",
+  "VoirCommeMembre.dc.html",
+  "SalonSaisonnier.dc.html",
+  "InvitationsStats.dc.html",
+  "TelAvis.dc.html",
+  "TelInvitations.dc.html"
  ],
  "pages": [
   {
@@ -1714,6 +1984,14 @@
   {
    "id": "idees4",
    "name": "Idées 4"
+  },
+  {
+   "id": "idees5",
+   "name": "Idées 5"
+  },
+  {
+   "id": "idees6",
+   "name": "Idées 6"
   },
   {
    "id": "maj",

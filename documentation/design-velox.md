@@ -7,7 +7,7 @@ Elle est publique : toute personne qui a le lien peut la voir. N'y mettre ni sec
 ## Comment l'utiliser
 
 1. Une nouvelle fonctionnalité s'ajoute sur cette planche, dans une nouvelle rangée. On ne crée pas d'autre planche.
-   La planche a treize pages (menu en haut à gauche) : Nouveautés, Idées 1 à 5, Mise à jour, État des services, Compte et messages, Serveurs, Vocal et modération, Paramètres, Téléphone. Rester sous une quinzaine d'écrans par page : au-delà, la vue d'ensemble affiche des hachures.
+   La planche a quatorze pages (menu en haut à gauche) : Nouveautés, Idées 1 à 6, Mise à jour, État des services, Compte et messages, Serveurs, Vocal et modération, Paramètres, Téléphone. Rester sous une quinzaine d'écrans par page : au-delà, la vue d'ensemble affiche des hachures.
 2. On dessine d'abord, on recueille les avis, puis on code.
 3. Un écran qui existe déjà se copie depuis la vraie application (structure et CSS réels, 1280 × 800 sur PC, 390 × 844 sur téléphone), avec un serveur de test et des personnes inventées. On ne le redessine pas à la main.
 4. Quand le code s'écarte du dessin, on met l'écran à jour.
@@ -181,6 +181,17 @@ Elle est publique : toute personne qui a le lien peut la voir. N'y mettre ni sec
 | 41. Les serveurs sur téléphone | 13. La page publique | `design/TelPagePublique.dc.html` | codé (`apps/web/src/components/ServerPages.tsx`) |
 | 41. Les serveurs sur téléphone | 14. Répondre à une candidature | `design/TelCandidature.dc.html` | codé (`apps/web/src/components/Applications.tsx`) |
 | 41. Les serveurs sur téléphone | 15. Salon galerie | `design/TelGalerie.dc.html` | codé (`apps/web/src/components/Gallery.tsx`) |
+| 42. Avis et vitrine | Les avis sur la page publique | `design/AvisServeur.dc.html` | proposition à valider |
+| 42. Avis et vitrine | Donner son avis | `design/AvisLaisser.dc.html` | proposition à valider |
+| 42. Avis et vitrine | La vitrine avec les notes | `design/VitrineNotes.dc.html` | proposition à valider |
+| 42. Avis et vitrine | Retirer un serveur de la vitrine | `design/VitrineRetirer.dc.html` | proposition à valider |
+| 43. Sauvegarde, aperçu et saisons | Sauvegarde du serveur | `design/ServeurSauvegarde.dc.html` | proposition à valider |
+| 43. Sauvegarde, aperçu et saisons | Restaurer une copie | `design/SauvegardeRestaurer.dc.html` | proposition à valider |
+| 43. Sauvegarde, aperçu et saisons | Voir comme un membre | `design/VoirCommeMembre.dc.html` | proposition à valider |
+| 43. Sauvegarde, aperçu et saisons | Salon saisonnier | `design/SalonSaisonnier.dc.html` | proposition à valider |
+| 44. Invitations et téléphone | Statistiques des invitations | `design/InvitationsStats.dc.html` | proposition à valider |
+| 44. Invitations et téléphone | Avis sur téléphone | `design/TelAvis.dc.html` | proposition à valider |
+| 44. Invitations et téléphone | Invitations sur téléphone | `design/TelInvitations.dc.html` | proposition à valider |
 
 Les rangées 4 à 11 montrent l'application telle qu'elle existe, pour recueillir des avis. Les noms et les chiffres sont inventés. Le panneau d'administration n'y figure pas : la planche est publique.
 
