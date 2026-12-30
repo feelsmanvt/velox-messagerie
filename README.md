@@ -124,6 +124,16 @@ Caddy obtient automatiquement le certificat HTTPS. Ports à ouvrir : 80/443 (tcp
 * **Salons saisonniers** : ouverts entre deux dates, cachés le reste du temps avec leurs messages. Module : `server/core/servers/seasons.rs`.
 * **Voir comme un membre** : aperçu du serveur avec un seul rôle, sans perdre ses droits. Code : `apps/web/src/lib/preview.ts`.
 * **Statistiques des invitations** : qui a invité qui, et qui est resté. Module : `server/core/servers/invite_stats.rs`.
+* **Signalements par serveur** : à l'équipe du serveur ou à VELOX, réunis par cas, sans montrer qui signale ; planning de garde et statistiques d'équipe. Modules : `server/core/moderation/reports.rs`, `duty.rs`.
+* **Sanctions progressives**, bots **Quarantaine** et **Contestation** : éteints au départ, jamais de bannissement automatique. Modules : `server/core/moderation/sanctions.rs`, `server/core/bots/quarantine.rs`, `appeals.rs`.
+* **Stories, listes d'amis, surnoms, anniversaires, quêtes, parrainage, recherche de joueurs et de dates**. Module : `server/core/social/`.
+* **Lièvre à habiller**, lièvre des flammes, saisons et autocollants personnels découpés sur l'appareil. Code : `apps/web/src/components/Hare.tsx`.
+* **Salons tableur et cartes de révision**, compte rendu d'appel (sans enregistrer le son), tâche créée depuis un message. Modules : `server/core/features/sheet.rs`, `decks.rs`, `server/core/voice/meetings.rs`.
+* **Automatisations sans code**, bot **Réponses automatiques** et bot **Économie** (monnaie fictive ; jeux de hasard éteints au départ). Une automatisation ne dépasse jamais les droits de la personne qui l'a créée. Modules : `server/core/bots/automations.rs`, `economy.rs`.
+* **Raccourcis au choix**, démarrage avec Windows et raccourcis pendant un jeu (prochaine version PC) ; bulles, raccourcis d'icône et tablette (prochaine version Android).
+* **Boîte à idées et feuille de route** (`/idees`, lisible sans compte), signalement d'un bug et visite guidée. Module : `server/core/help/`.
+* **Accessibilité** : navigation complète au clavier, lecture à voix haute avec la voix de l'appareil, dictée transcrite par le serveur VELOX (si `TRANSCRIBE_URL` est défini), police OpenDyslexic.
+* **Langues** : français, anglais, espagnol, japonais, allemand et portugais (les deux dernières pas encore relues).
 * **Android** : verrouillage par code, empreinte ou visage, et écran protégé (à partir de la 0.1.17).
 * **Discussions** ouvertes depuis un message : à droite du salon sur PC, fermeture automatique après 1 h, 1 jour, 3 jours ou 1 semaine sans message ; une discussion fermée reste lisible et peut être rouverte.
 * **Traduction et texte des messages vocaux** (facultatif, gratuit, sans service extérieur) : LibreTranslate et whisper.cpp installés à côté de VELOX, via `TRANSLATE_URL` / `TRANSCRIBE_URL`. Installation : `documentation/traduction-et-transcription.md`. Dans une conversation chiffrée, l'accord est demandé avant d'envoyer le contenu au serveur.

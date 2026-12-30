@@ -1842,10 +1842,186 @@ ${steps(
   <li>Les mentions sont retirées : une annonce reçue ne notifie personne par <code>@everyone</code>.</li>
 </ul>`,
   },
+  {
+    slug: 'signalements-serveur', cat: 'roles-permissions', title: 'Signalements et planning de l’équipe',
+    summary: 'Recevoir, traiter et partager les signalements de votre serveur.',
+    keywords: ['signalement', 'file', 'cas', 'garde', 'planning', 'équipe', 'statistiques', 'modération'],
+    related: ['dossier-moderation', 'sanctions-progressives'],
+    body: `
+<h2>Envoyer un signalement</h2>
+<p>Ouvrez le menu d’un message ou d’un membre, puis <b>Signaler</b>. Choisissez qui doit regarder : l’équipe du serveur ou l’équipe VELOX. Les cas graves vont toujours aussi à l’équipe VELOX. Le serveur ne voit jamais votre nom.</p>
+<h2>Traiter les cas</h2>
+<p>Dans <b>Paramètres du serveur → Signalements</b>, plusieurs signalements du même message sont réunis dans un seul cas. Prenez-le, passez-le à quelqu’un, ajoutez une note interne ou transmettez-le à VELOX. L’onglet Statistiques compte l’équipe ensemble, sans classement.</p>
+<h2>Planning</h2>
+<p>Dans <b>Paramètres du serveur → Équipe</b>, ajoutez des gardes. Pendant une garde, seules les personnes concernées sont prévenues. Sans personne de garde, ou sans réponse après 15 minutes, toute l’équipe est prévenue.</p>`,
+  },
+  {
+    slug: 'sanctions-progressives', cat: 'roles-permissions', title: 'Sanctions progressives, quarantaine et contestation',
+    summary: 'Définir ce qui arrive après plusieurs avertissements, isoler une personne et recevoir les demandes de retour.',
+    keywords: ['sanction', 'avertissement', 'exclusion', 'quarantaine', 'isoler', 'contester', 'bannissement', 'appel'],
+    related: ['dossier-moderation', 'signalements-serveur', 'bot-anti-raid'],
+    body: `
+<h2>Sanctions progressives</h2>
+<p>Dans <b>Paramètres du serveur → Sanctions</b>, activez <b>Appliquer ces règles</b>. Les paliers proposés sont : 3 avertissements, exclusion d’un jour ; 4, exclusion de 7 jours ; 5, l’équipe est prévenue et décide. Vous pouvez les changer. Un avertissement ne compte plus après 90 jours. Aucun bannissement n’est automatique.</p>
+<h2>Bot Quarantaine</h2>
+<p>Une personne isolée ne voit plus qu’un seul salon. Isolez quelqu’un depuis son profil, ou cochez des règles : comptes récents, arrivées pendant une alerte Anti-raid, nombre d’avertissements. Ses rôles lui sont rendus à la sortie.</p>
+<h2>Bot Contestation</h2>
+<p>Une personne bannie peut écrire depuis la notification de son bannissement. La demande arrive dans le salon choisi, avec Accepter et Refuser. Après un refus, il faut attendre 30 jours, une durée que vous pouvez changer.</p>`,
+  },
+  {
+    slug: 'automatisations', cat: 'bots', title: 'Automatisations sans code',
+    summary: 'Quand quelque chose arrive, VELOX agit à votre place.',
+    keywords: ['automatisation', 'règle', 'déclencheur', 'condition', 'action', 'réponses', 'automatiques'],
+    related: ['bot-niveaux', 'automod', 'sanctions-progressives'],
+    body: `
+${steps(
+  'Ouvrez <b>Paramètres du serveur → Automatisations</b>, puis <b>Créer</b>.',
+  'Choisissez ce qui la déclenche : une arrivée, un départ, un message, une réaction ou une entrée en vocal.',
+  'Ajoutez si besoin des conditions, par exemple un compte récent ou un rôle.',
+  'Choisissez les actions, puis essayez-la. L’essai n’envoie rien et ne change rien.',
+)}
+<p>Un serveur peut en avoir 20. Toutes les actions sont possibles, y compris bannir : relisez bien vos règles. Une automatisation ne peut jamais faire plus que la personne qui l’a enregistrée, et elle s’arrête si cette personne perd ses droits.</p>
+<p>Pour de simples réponses à certains mots, activez plutôt le bot <b>Réponses automatiques</b> dans <b>Paramètres du serveur → Bots</b>.</p>`,
+  },
+  {
+    slug: 'economie-serveur', cat: 'bots', title: 'Le bot Économie',
+    summary: 'Une monnaie fictive, une boutique de rôles et des jeux propres à votre serveur.',
+    keywords: ['économie', 'pièces', 'monnaie', 'boutique', 'rôle', 'pari', 'pile', 'face', 'roue'],
+    related: ['bot-niveaux', 'creer-des-roles'],
+    body: `
+<p>Activez-le dans <b>Paramètres du serveur → Économie</b>. Les membres gagnent des pièces avec une récompense par jour, et avec les quiz et les jeux si vous le voulez. Ils les dépensent dans <b>Boutique et jeux</b>, dans le menu du serveur.</p>
+<h2>Jeux de hasard</h2>
+<p>Pile ou face et la roue sont coupés au départ. Si vous les activez, vous choisissez les limites de mise et de perte.</p>
+<p>Les pièces ne s’achètent pas et ne valent pas d’argent. Un rôle avec des droits d’équipe ne peut pas être vendu.</p>`,
+  },
+  {
+    slug: 'stories', cat: 'mp-flammes', title: 'Les stories',
+    summary: 'Partager une photo ou un texte pendant 24 heures.',
+    keywords: ['story', 'stories', 'photo', '24', 'heures', 'amis', 'liste'],
+    related: ['amis', 'listes-surnoms'],
+    body: `
+<p>En haut de la page <b>Amis</b>, cliquez sur le plus à côté de votre photo. Choisissez une photo ou un texte, puis tous vos amis ou une de vos listes.</p>
+<ul><li>Vous voyez qui l’a regardée. Les réponses arrivent en message privé.</li><li>La story est effacée du serveur après 24 heures. Vous pouvez la supprimer avant.</li><li>Elle n’est pas chiffrée de bout en bout.</li></ul>`,
+  },
+  {
+    slug: 'listes-surnoms', cat: 'premiers-pas', title: 'Surnoms, listes d’amis et anniversaires',
+    summary: 'Ranger vos amis et ne plus oublier une date.',
+    keywords: ['surnom', 'liste', 'proches', 'anniversaire', 'rappel', 'ami', 'trier'],
+    related: ['amis', 'stories'],
+    body: `
+<h2>Surnoms et listes</h2>
+<p>Ouvrez le menu d’un ami, puis <b>Surnom et listes</b>. Vous seul voyez le surnom et les listes. La page Amis peut être filtrée par liste et triée par activité.</p>
+<h2>Anniversaires</h2>
+<p>Ajoutez le vôtre dans <b>Paramètres → Mon profil</b> et choisissez qui est prévenu. L’année n’est pas demandée. Un serveur peut aussi activer le bot <b>Anniversaires</b>.</p>`,
+  },
+  {
+    slug: 'quetes-parrainage', cat: 'premiers-pas', title: 'Quêtes de la semaine et parrainage',
+    summary: 'Trois défis chaque lundi, et un lien pour inviter vos amis.',
+    keywords: ['quête', 'défi', 'xp', 'semaine', 'parrainage', 'lien', 'badge'],
+    related: ['bot-niveaux', 'amis'],
+    body: `
+<p>La page <b>Quêtes</b> propose trois défis, les mêmes pour tout le monde, renouvelés chaque lundi. Ils donnent de l’XP et ne comptent jamais le nombre de messages.</p>
+<p>Dans <b>Paramètres → Parrainage</b>, copiez votre lien. Un badge arrive dès l’inscription d’un ami, puis à 5 et 10 amis.</p>`,
+  },
+  {
+    slug: 'mon-lievre', cat: 'personnalisation', title: 'Mon lièvre et les autocollants',
+    summary: 'Habiller le lièvre VELOX, l’utiliser comme photo et créer vos autocollants.',
+    keywords: ['lièvre', 'avatar', 'accessoire', 'chapeau', 'lunettes', 'flamme', 'autocollant', 'sticker', 'saison', 'noël'],
+    related: ['boutique', 'apparence'],
+    body: `
+<p>Dans <b>Mon lièvre</b>, choisissez sa couleur et ses accessoires, puis <b>Utiliser comme photo de profil</b>. Certains accessoires se gagnent avec les flammes, les quêtes et les saisons. Une petite collection est réservée à VELOX+.</p>
+<h2>Lièvre des flammes</h2>
+<p>Il grandit avec votre série et s’endort quand elle risque de se perdre dans la journée.</p>
+<h2>Vos autocollants</h2>
+<p>Dans le sélecteur d’autocollants, cliquez sur <b>Créer</b>, choisissez une photo et découpez-la. Vous pouvez en garder 30, utilisables partout.</p>
+<h2>Saisons</h2>
+<p>À Noël, à Halloween et en été, un petit décor et des autocollants apparaissent. <b>Couper le décor</b> suffit pour ne plus le voir.</p>`,
+  },
+  {
+    slug: 'trouver-joueurs-date', cat: 'serveurs-salons', title: 'Trouver des joueurs ou une date',
+    summary: 'Organiser une partie ou choisir le jour qui convient à tous.',
+    keywords: ['joueurs', 'partie', 'coop', 'date', 'sondage', 'disponibilité', 'créneau'],
+    related: ['calendrier-evenements', 'creer-des-salons'],
+    body: `
+<p>Dans un salon, ouvrez le menu « … » de la zone de saisie.</p>
+<ul><li><b>Trouver des joueurs</b> : indiquez le jeu, l’heure et le nombre de places. Les personnes inscrites sont prévenues 10 minutes avant.</li><li><b>Trouver une date</b> : proposez plusieurs créneaux. Chacun coche ceux qui lui vont, et VELOX montre le meilleur.</li></ul>`,
+  },
+  {
+    slug: 'tableur-cartes', cat: 'serveurs-salons', title: 'Tableurs et cartes de révision',
+    summary: 'Calculer et réviser à plusieurs dans un salon.',
+    keywords: ['tableur', 'tableau', 'somme', 'moyenne', 'csv', 'cartes', 'révision', 'flashcards', 'apprendre'],
+    related: ['salons-notes', 'salons-projet'],
+    body: `
+<h2>Salon tableur</h2>
+<p>Les personnes qui peuvent écrire dans le salon modifient les cases, les autres lisent. Une case peut contenir <code>=SOMME(B1:B5)</code>, <code>=MOYENNE</code>, <code>=MIN</code> ou <code>=MAX</code>. L’historique permet de revenir en arrière. Le maximum est de 26 colonnes et 500 lignes.</p>
+<h2>Salon de cartes</h2>
+<p>Créez un paquet : une question d’un côté, la réponse de l’autre. Une carte ratée revient plus vite, une carte sue revient plus tard. Votre progression n’est visible que par vous.</p>`,
+  },
+  {
+    slug: 'compte-rendu-tache', cat: 'serveurs-salons', title: 'Compte rendu d’appel et tâche depuis un message',
+    summary: 'Garder une trace d’une réunion et ne plus perdre une demande.',
+    keywords: ['réunion', 'compte', 'rendu', 'note', 'tâche', 'projet', 'message', 'appel'],
+    related: ['salons-projet', 'salons-notes'],
+    body: `
+<h2>Compte rendu</h2>
+<p>Dans les réglages d’un salon vocal, activez <b>Comptes rendus de réunion</b> et choisissez le salon de notes. Un bouton apparaît alors dans l’appel. Un bandeau prévient tout le monde que les présences sont notées. Aucun son n’est enregistré.</p>
+<h2>Créer une tâche</h2>
+<p>Ouvrez le menu d’un message, puis <b>Créer une tâche</b>, et choisissez un salon de projet.</p>`,
+  },
+  {
+    slug: 'raccourcis-clavier', cat: 'personnalisation', title: 'Raccourcis et navigation au clavier',
+    summary: 'Changer les raccourcis et tout faire sans souris.',
+    keywords: ['raccourci', 'clavier', 'touche', 'ctrl', 'f6', 'navigation'],
+    related: ['accessibilite', 'application-pc'],
+    body: `
+<p>Appuyez sur <kbd>?</kbd> hors de la zone de saisie pour voir toutes les touches.</p>
+<ul><li><kbd>Tab</kbd> puis <b>Aller aux messages</b> évite les menus.</li><li><kbd>F6</kbd> passe d’une zone à l’autre.</li><li>Sur un message : <kbd>Haut</kbd> et <kbd>Bas</kbd> pour se déplacer, <kbd>R</kbd> pour répondre, <kbd>E</kbd> pour réagir, <kbd>L</kbd> pour écouter, <kbd>Échap</kbd> pour revenir à la saisie.</li></ul>
+<p>Les raccourcis se changent dans <b>Paramètres → Raccourcis clavier</b>. Sur l’application PC, couper le micro et le son marche aussi pendant un jeu, tant que vous êtes en appel.</p>`,
+  },
+  {
+    slug: 'accessibilite', cat: 'personnalisation', title: 'Lecture à voix haute, dictée et police pour la dyslexie',
+    summary: 'Lire et écrire autrement dans VELOX.',
+    keywords: ['accessibilité', 'lire', 'voix', 'haute', 'dictée', 'dyslexie', 'police', 'opendyslexic'],
+    related: ['raccourcis-clavier', 'apparence'],
+    body: `
+<p>Tout se trouve dans <b>Paramètres → Accessibilité</b>.</p>
+<ul><li><b>Lire les messages à voix haute</b> ajoute un bouton sur chaque message. VELOX utilise seulement une voix installée sur votre appareil : le texte n’est envoyé à personne.</li><li><b>Dicter un message</b> se trouve dans le menu « … » de la zone de saisie, si le serveur VELOX sait transcrire. Le son est transcrit puis effacé. Vous relisez le texte avant de l’envoyer.</li><li><b>Police pour la dyslexie</b> utilise OpenDyslexic dans toute l’interface.</li></ul>`,
+  },
+  {
+    slug: 'idees-bugs', cat: 'premiers-pas', title: 'Proposer une idée ou signaler un bug',
+    summary: 'Participer à VELOX.',
+    keywords: ['idée', 'vote', 'feuille', 'de', 'route', 'bug', 'problème', 'erreur', 'suggestion', 'visite', 'guidée'],
+    related: ['mises-a-jour'],
+    body: `
+<p>La <a href="/idees">boîte à idées</a> se lit sans compte. Avec un compte, vous pouvez proposer, voter et commenter. L’équipe VELOX relit chaque idée avant de l’afficher. La feuille de route montre ce qui est prévu, en cours et fait, sans date promise.</p>
+<p>Pour un problème, choisissez <b>Signaler un bug</b> dans le menu de votre compte ou dans les paramètres. Les informations de l’appareil ne sont jointes que si vous l’acceptez. Regardez votre capture avant de l’envoyer.</p>
+<p><b>Refaire la visite guidée</b> se trouve dans les paramètres.</p>`,
+  },
+  {
+    slug: 'bulles-tablette', cat: 'applications', title: 'Bulles, raccourcis d’icône et tablette (Android)',
+    summary: 'Garder une conversation par-dessus les autres applications.',
+    keywords: ['bulle', 'android', 'tablette', 'raccourci', 'icône', 'appui', 'long'],
+    related: ['application-android', 'notifications-sons'],
+    body: `
+<p>Ces fonctions demandent la prochaine version Android.</p>
+<ul><li><b>Bulles</b> : activez-les dans <b>Paramètres → Notifications</b>. Une conversation masquée n’ouvre jamais de bulle.</li><li><b>Appui long sur l’icône</b> : nouveau message, scanner, ou une conversation récente.</li><li><b>Tablette</b> : la liste et la conversation restent côte à côte.</li></ul>`,
+  },
 ];
 
 // ================================================================== Annonces / notes de version (du plus récent au plus ancien)
 export const ANNONCES = [
+  {
+    id: '2026-12-27-grandes-nouveautes', date: '27 décembre 2026', tag: 'Web, PC et Android', title: 'Stories, lièvre à habiller, automatisations, tableurs, allemand et portugais',
+    summary: 'La fin des idées choisies : modération, amis, travail, bots, téléphone, aide et accessibilité.',
+    body: `<ul>
+  <li><b>Modération</b> : <a href="/aide/a/signalements-serveur.html">file de signalements et planning</a>, <a href="/aide/a/sanctions-progressives.html">sanctions progressives, quarantaine et contestation</a>.</li>
+  <li><b>Amis</b> : <a href="/aide/a/stories.html">stories</a>, <a href="/aide/a/listes-surnoms.html">listes, surnoms et anniversaires</a>, <a href="/aide/a/quetes-parrainage.html">quêtes et parrainage</a>, <a href="/aide/a/trouver-joueurs-date.html">trouver des joueurs ou une date</a>.</li>
+  <li><b>Lièvre</b> : <a href="/aide/a/mon-lievre.html">accessoires, autocollants et saisons</a>.</li>
+  <li><b>Travail</b> : <a href="/aide/a/tableur-cartes.html">tableurs et cartes de révision</a>, <a href="/aide/a/compte-rendu-tache.html">comptes rendus et tâches</a>.</li>
+  <li><b>Bots</b> : <a href="/aide/a/automatisations.html">automatisations</a>, <a href="/aide/a/economie-serveur.html">économie</a>, kits Python et JavaScript, journal des webhooks.</li>
+  <li><b>Pour tous</b> : <a href="/aide/a/raccourcis-clavier.html">raccourcis au choix</a>, <a href="/aide/a/accessibilite.html">lecture à voix haute, dictée et police pour la dyslexie</a>, allemand et portugais, <a href="/aide/a/idees-bugs.html">boîte à idées</a>.</li>
+</ul>`,
+  },
   {
     id: '2026-12-27-serveurs', date: '27 décembre 2026', tag: 'Web, PC et Android', title: 'Avis, sauvegarde du serveur, salons saisonniers et aperçu d’un rôle',
     summary: 'Cinq nouveautés pour choisir un serveur et gérer le vôtre.',

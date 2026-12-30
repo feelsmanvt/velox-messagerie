@@ -232,7 +232,7 @@ function searchIndex() {
 // ------------------------------------------------------------------ Écriture
 // Vérifie que chaque image citée existe et que chaque lien interne mène à une page connue.
 async function check() {
-  const known = new Set(['/aide/', '/aide/annonces.html', '/aide/recherche.html', '/docs/css.html', '/docs/ia.html', '/docs/webhooks.html', '/docs/bots.html', '/download/', '/uptime/', '/server', '/']);
+  const known = new Set(['/aide/', '/aide/annonces.html', '/aide/recherche.html', '/docs/css.html', '/docs/ia.html', '/docs/webhooks.html', '/docs/bots.html', '/download/', '/uptime/', '/server', '/idees', '/']);
   for (const c of CATEGORIES) known.add(catUrl(c));
   for (const a of ARTICLES) known.add(artUrl(a));
   const slugs = new Set();

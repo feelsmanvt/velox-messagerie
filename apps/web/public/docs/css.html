@@ -141,6 +141,24 @@
     <tr><td><code>--vx-star</code>, <code>--vx-bar-bg</code>, <code>--vx-review-bg</code></td><td>Avis : étoiles et barres, fond d'une barre, fond d'un avis</td><td><code>--text</code>, <code>--active</code>, <code>--bg2</code></td></tr>
     <tr><td><code>--vx-preview-bg</code>, <code>--vx-preview-text</code></td><td>Bandeau « Aperçu avec le rôle »</td><td><code>--accent</code>, <code>--accent-fg</code></td></tr>
     <tr><td><code>--vx-gallery-gap</code>, <code>--vx-gallery-radius</code>, <code>--vx-server-icon-bg</code></td><td>Salon galerie : espace entre les images, arrondi ; fond de l'icône d'un serveur</td><td><code>10px</code>, <code>10px</code>, <code>--bg</code></td></tr>
+    <tr><td><code>--vx-chart</code></td><td>Statistiques de modération : barres</td><td><code>--accent</code></td></tr>
+    <tr><td><code>--vx-duty-bg</code></td><td>Planning : fond d'une garde</td><td><code>--active</code></td></tr>
+    <tr><td><code>--vx-story-ring</code>, <code>--vx-story-radius</code></td><td>Story : anneau autour de la photo, arrondi</td><td><code>--accent</code>, <code>14px</code></td></tr>
+    <tr><td><code>--vx-story-0</code>, <code>--vx-story-1</code>, <code>--vx-story-2</code>, <code>--vx-story-3</code>, <code>--vx-story-4</code>, <code>--vx-story-5</code></td><td>Story en texte : les six fonds</td><td>couleurs fixes</td></tr>
+    <tr><td><code>--vx-date-yes</code></td><td>« Trouver une date » : créneau coché</td><td><code>--accent</code></td></tr>
+    <tr><td><code>--vx-hare-bg</code>, <code>--vx-flame-bar-bg</code>, <code>--vx-season-bg</code></td><td>Mon lièvre : fond du dessin ; barre de la flamme ; carte de saison</td><td><code>--bg2</code>, transparent, <code>--bg2</code></td></tr>
+    <tr><td><code>--vx-msg-gap</code></td><td>Espace au-dessus et au-dessous d'un message</td><td><code>3px</code></td></tr>
+    <tr><td><code>--vx-sheet-head</code>, <code>--vx-sheet-cell</code></td><td>Tableur : lettres et numéros, cases</td><td><code>--bg2</code>, transparent</td></tr>
+    <tr><td><code>--vx-study-bg</code></td><td>Carte de révision</td><td><code>--bg2</code></td></tr>
+    <tr><td><code>--vx-cal-day</code></td><td>Calendrier d'un projet : fond d'un jour</td><td>transparent</td></tr>
+    <tr><td><code>--vx-meeting-bg</code></td><td>Bandeau du compte rendu d'appel</td><td><code>--bg2</code></td></tr>
+    <tr><td><code>--vx-step-bg</code></td><td>Automatisation : une étape</td><td><code>--bg2</code></td></tr>
+    <tr><td><code>--vx-key-bg</code></td><td>Touche dans la liste des raccourcis</td><td><code>--bg</code></td></tr>
+    <tr><td><code>--vx-touch</code></td><td>Tablette et téléphone : hauteur minimale des boutons</td><td><code>44px</code></td></tr>
+    <tr><td><code>--vx-focus</code></td><td>Contour de l'élément sélectionné au clavier et de la visite guidée</td><td><code>--accent</code></td></tr>
+    <tr><td><code>--vx-tour-bg</code>, <code>--vx-tour-radius</code></td><td>Visite guidée : fond, arrondi</td><td><code>--bg2</code>, <code>14px</code></td></tr>
+    <tr><td><code>--vx-idea-bg</code>, <code>--vx-idea-radius</code></td><td>Boîte à idées : fond, arrondi d'une carte</td><td><code>--bg2</code>, <code>12px</code></td></tr>
+    <tr><td><code>--vx-radius-lg</code></td><td>Arrondi de quelques grandes cartes</td><td><code>10px</code></td></tr>
     <tr><td><code>--vx-pwned-bg</code></td><td>Encadré « Ce mot de passe a déjà été volé »</td><td><code>--bg2</code></td></tr>
     <tr><td><code>--vx-role-icon-size</code> / <code>--vx-role-icon-radius</code></td><td>Image d'un rôle : taille, arrondi</td><td><code>1.25em</code> / <code>3px</code></td></tr>
     <tr><td><code>--vx-offline-bg</code> / <code>--vx-offline-text</code></td><td>Bandeau « hors ligne » : fond, texte</td><td><code>--bg3</code> / <code>--text</code></td></tr>
@@ -313,6 +331,11 @@
     <tr><td><code>.preview-bar</code>, <code>.preview-panel</code>, <code>.can-line</code>, <code>.season-badge</code></td><td>Aperçu d'un rôle : bandeau, panneau, une permission (<code>.no</code> = refusée) ; date de retour d'un salon saisonnier</td></tr>
     <tr><td><code>.invite-stats</code>, <code>.inv-tiles</code>, <code>.inv-bar</code>, <code>.fact-box</code></td><td>Statistiques des invitations : page, chiffres, barre ; encadré d'explication</td></tr>
     <tr><td><code>.role-icon</code></td><td>Icône d'un rôle (<code>.img</code> = une image)</td></tr>
+    <tr><td><code>.tour</code>, <code>.tour-target</code></td><td>Visite guidée : bulle, zone montrée</td></tr>
+    <tr><td><code>.speak-bar</code>, <code>.dictation</code></td><td>Lecture à voix haute, dictée en cours</td></tr>
+    <tr><td><code>.idea</code>, <code>.idea-vote</code>, <code>.roadmap</code>, <code>.road-item</code></td><td>Boîte à idées et feuille de route</td></tr>
+    <tr><td><code>.hare</code>, <code>.flame-bar</code>, <code>.story-ring</code></td><td>Lièvre, barre de la flamme, anneau d'une story</td></tr>
+    <tr><td><code>.players-card</code>, <code>.dates-card</code></td><td>Cartes « Trouver des joueurs » et « Trouver une date »</td></tr>
     <tr><td><code>.bot-panel</code>, <code>.raid-card</code>, <code>.honor-card</code></td><td>Cartes des bots : toutes, alerte anti-raid, tableau d'honneur. Suivent <code>--vx-card-bg</code> et <code>--vx-card-radius</code></td></tr>
     <tr><td><code>.srv-welcome</code>, <code>.srv-welcome-answer</code>, <code>.srv-welcome-steps</code></td><td>Accueil guidé : la question, une réponse (<code>.on</code> = choisie), la progression</td></tr>
     <tr><td><code>.passkey-row</code>, <code>.info-box</code></td><td>Clés d'accès : une clé, encadré d'explication</td></tr>
