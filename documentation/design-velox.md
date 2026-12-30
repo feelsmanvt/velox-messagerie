@@ -7,7 +7,7 @@ Elle est publique : toute personne qui a le lien peut la voir. N'y mettre ni sec
 ## Comment l'utiliser
 
 1. Une nouvelle fonctionnalité s'ajoute sur cette planche, dans une nouvelle rangée. On ne crée pas d'autre planche.
-   Les 21 pages du menu sont rangées en trois groupes : « À valider » (maquettes à relire, aucune en ce moment), « Fait » (nouveautés déjà codées, par sujet) et « Application » (copies des écrans existants). Une page « À valider » passe dans « Fait » quand elle est codée. Rester sous une quinzaine d’écrans par page : au-delà, la vue d’ensemble affiche des hachures.
+   Les 22 pages du menu sont rangées en trois groupes : « À valider » (maquettes à relire, aucune en ce moment), « Fait » (nouveautés déjà codées, par sujet) et « Application » (copies des écrans existants). Une page « À valider » passe dans « Fait » quand elle est codée. Rester sous une quinzaine d’écrans par page : au-delà, la vue d’ensemble affiche des hachures.
 2. On dessine d'abord, on recueille les avis, puis on code.
 3. Un écran qui existe déjà se copie depuis la vraie application (structure et CSS réels, 1280 × 800 sur PC, 390 × 844 sur téléphone), avec un serveur de test et des personnes inventées. On ne le redessine pas à la main.
 4. Quand le code s'écarte du dessin, on met l'écran à jour.
@@ -17,6 +17,7 @@ Elle est publique : toute personne qui a le lien peut la voir. N'y mettre ni sec
 
 | Page | Rangées | Écrans |
 |---|---|---|
+| Fait · Bot GitHub | 64 | 4 |
 | Fait · Modération | 45 à 47 | 11 |
 | Fait · Amis et stories | 48 à 51 | 11 |
 | Fait · Lièvre, thèmes et saisons | 52 à 54 | 7 |
@@ -42,6 +43,15 @@ Elle est publique : toute personne qui a le lien peut la voir. N'y mettre ni sec
 ## Écrans
 
 ### Fait
+
+#### Bot GitHub
+
+| Rangée | Écran | Fichier | État |
+|---|---|---|---|
+| 64. Annoncer les nouvelles d’un dépôt GitHub | 1. Régler le bot | `design/BotGithub.dc.html` | codé |
+| 64. Annoncer les nouvelles d’un dépôt GitHub | 2. Relier un dépôt | `design/GithubRelier.dc.html` | codé |
+| 64. Annoncer les nouvelles d’un dépôt GitHub | 3. Les messages dans le salon | `design/GithubSalon.dc.html` | codé |
+| 64. Annoncer les nouvelles d’un dépôt GitHub | 4. Sur téléphone | `design/TelGithub.dc.html` | codé |
 
 #### Modération
 

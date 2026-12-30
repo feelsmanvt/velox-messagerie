@@ -11,6 +11,7 @@ import { cardCodes } from '../lib/card';
 import { CardEmbed } from './CardView';
 import { InviteEmbed, inviteCodes, vanityCodes } from './InviteEmbed';
 import { LinkEmbed, previewUrls } from './LinkEmbed';
+import { GithubCard } from './Github';
 import { api, mediaUrl } from '../lib/api';
 import { appCommands, dismissEphemeral, runAppCommand } from '../lib/botapps';
 import { decryptFileUrl, decryptPayload, EncAttachment, PlainPayload, keyChanged } from '../lib/crypto';
@@ -373,6 +374,8 @@ function MessageItem({ m, grouped, onReply, onEdit, serverId, readBy }: Props) {
   // Compte banni par l'équipe : son message n'est plus affiché.
   const banned = !m.webhook && !!(author as any)?.banned;
   const text = banned || (m.poll && payload?.poll) || m.checklist || isCard(m.kind) || m.kind === 'view_once' ? '' : fwd ? fwd.text : rawText;
+  // La carte d'un dépôt GitHub montre déjà ses liens.
+  const embeds = !!text && !m.webhook?.github;
   const secretAtt = payload?.attachments ?? [];
   const big = text && !m.attachments.length && isEmojiOnly(text);
 
@@ -458,7 +461,7 @@ function MessageItem({ m, grouped, onReply, onEdit, serverId, readBy }: Props) {
             <time className="hover-time">{new Date(m.created_at).toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' })}</time>
           ) : (
             <button className="avatar-btn" onClick={() => author && !m.webhook && openModal('profile', { userId: author.id, serverId })} onContextMenu={m.webhook ? undefined : authorMenu}>
-              {m.webhook && !m.webhook.avatar_url ? <span className="webhook-avatar">{SHARED[m.webhook.source ?? ''] ? m.webhook.name.slice(0, 2).toUpperCase() : <Ic n={m.webhook.source === 'rss' ? 'rss' : AUTO.includes(m.webhook.source ?? '') ? 'zap' : 'webhook'} />}</span> : <Avatar user={author} size={40} />}
+              {m.webhook && !m.webhook.avatar_url ? <span className={`webhook-avatar ${m.webhook.github ? 'github-avatar' : ''}`}>{SHARED[m.webhook.source ?? ''] ? m.webhook.name.slice(0, 2).toUpperCase() : <Ic n={m.webhook.github ? 'folderGit' : m.webhook.source === 'rss' ? 'rss' : AUTO.includes(m.webhook.source ?? '') ? 'zap' : 'webhook'} />}</span> : <Avatar user={author} size={40} />}
             </button>
           )}
         </div>
@@ -468,7 +471,7 @@ function MessageItem({ m, grouped, onReply, onEdit, serverId, readBy }: Props) {
               <button className="msg-author" style={m.webhook ? undefined : nameStyle(author, topRole?.color, topRole?.gradient)} onClick={() => author && !m.webhook && openModal('profile', { userId: author.id, serverId })} onContextMenu={m.webhook ? undefined : authorMenu}>
                 {!author && !m.webhook && m.author_id == null ? 'Utilisateur supprimé' : displayName(author)}
               </button>
-              {m.webhook && SHARED[m.webhook.source ?? ''] ? <span className="webhook-tag shared-tag" title={SHARED[m.webhook.source!][1]}>{SHARED[m.webhook.source!][0]}</span> : m.webhook && <span className="webhook-tag" title={m.webhook.source === 'rss' ? 'Flux RSS' : m.webhook.source === 'github' ? 'Webhook GitHub' : AUTO.includes(m.webhook.source ?? '') ? 'Message envoyé tout seul par ce serveur' : 'Webhook'}>{m.webhook.source === 'rss' ? 'RSS' : AUTO.includes(m.webhook.source ?? '') ? 'AUTOMATIQUE' : 'WEBHOOK'}</span>}
+              {m.webhook && SHARED[m.webhook.source ?? ''] ? <span className="webhook-tag shared-tag" title={SHARED[m.webhook.source!][1]}>{SHARED[m.webhook.source!][0]}</span> : m.webhook && <span className="webhook-tag" title={m.webhook.github ? 'Bot GitHub de ce serveur' : m.webhook.source === 'rss' ? 'Flux RSS' : m.webhook.source === 'github' ? 'Webhook GitHub' : AUTO.includes(m.webhook.source ?? '') ? 'Message envoyé tout seul par ce serveur' : 'Webhook'}>{m.webhook.github ? 'BOT' : m.webhook.source === 'rss' ? 'RSS' : AUTO.includes(m.webhook.source ?? '') ? 'AUTOMATIQUE' : 'WEBHOOK'}</span>}
               {!m.webhook && (author as any)?.bot && <span className={`bot-tag ${(author as any).bot_verified ? 'verified' : ''}`} title={(author as any).bot_verified ? 'Bot vérifié par l’équipe VELOX' : 'Bot créé par un développeur'}>{(author as any).bot_verified && <Ic n="check" />}BOT</span>}
               {!m.webhook && <RoleIcon role={topRole} className={roleIconClass(topRole)} />}
               <UserBadges user={author} />
@@ -488,15 +491,15 @@ function MessageItem({ m, grouped, onReply, onEdit, serverId, readBy }: Props) {
           ) : m.encrypted && !payload ? (
             <div className="msg-content muted"><Ic n="lock" /> Déchiffrement…</div>
           ) : (
-            isKlipy(text) ? <SentGif src={text} url={text} name="GIF" /> : text && <div className={`msg-content ${big ? 'jumbo' : ''} ${ONLY_CODE.test(text) ? 'only-code' : ''}`} onClick={(e) => void giveBack(e, m)} dangerouslySetInnerHTML={{ __html: (m.webhook ? null : renderCommand(text, m.author_id ?? 0, !!m.reply_to_id || !!m.reply_to || answered)) ?? renderMarkdown(text) }} />
+            m.webhook?.github ? <GithubCard c={m.webhook.github} /> : isKlipy(text) ? <SentGif src={text} url={text} name="GIF" /> : text && <div className={`msg-content ${big ? 'jumbo' : ''} ${ONLY_CODE.test(text) ? 'only-code' : ''}`} onClick={(e) => void giveBack(e, m)} dangerouslySetInnerHTML={{ __html: (m.webhook ? null : renderCommand(text, m.author_id ?? 0, !!m.reply_to_id || !!m.reply_to || answered)) ?? renderMarkdown(text) }} />
           )}
           {m.edited_at && <span className="edited">(modifié)</span>}
           {m.webhook?.source === 'ally_own' && !!m.webhook.also?.length && <small className="hint">Votre annonce, envoyée aussi à {new Intl.ListFormat(loc()).format(m.webhook.also)}</small>}
           {m.queued && <QueuedNote m={m} />}
-          {text && inviteCodes(text).map((c) => <InviteEmbed key={c} code={c} />)}
-          {!banned && text && cardCodes(text).map((c) => <CardEmbed key={'c' + c} code={c} />)}
-          {text && !m.encrypted && vanityCodes(text).map((c) => <InviteEmbed key={'v' + c} code={c} quiet />)}
-          {text && !error && settings().linkPreviews !== false && previewUrls(text).map((u) => <LinkEmbed key={u} url={u} />)}
+          {embeds && inviteCodes(text).map((c) => <InviteEmbed key={c} code={c} />)}
+          {!banned && embeds && cardCodes(text).map((c) => <CardEmbed key={'c' + c} code={c} />)}
+          {embeds && !m.encrypted && vanityCodes(text).map((c) => <InviteEmbed key={'v' + c} code={c} quiet />)}
+          {embeds && !error && settings().linkPreviews !== false && previewUrls(text).map((u) => <LinkEmbed key={u} url={u} />)}
           {!banned && !error && <TranslationBox t={tr} />}
           {!banned && m.sticker && <img className="sticker" src={mediaUrl(m.sticker.url)} alt={m.sticker.name} title={m.sticker.name} />}
           {!banned && !error && m.poll && (!m.encrypted || payload) && <Poll m={m} secret={payload?.poll} serverId={serverId} />}

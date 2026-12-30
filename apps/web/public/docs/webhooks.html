@@ -66,6 +66,7 @@
   <p>Réponses : <code>200</code> <code>{"ok": true, "message_id": 123}</code> ; <code>400</code> corps invalide ou vide ; <code>404</code> webhook inconnu ou jeton faux ; <code>429</code> plus de 30 messages par minute.</p>
 
   <h2 id="github">3. GitHub</h2>
+  <p>Le plus simple : le <a href="/aide/a/bot-github.html">bot GitHub</a> (Paramètres du serveur → Bots) publie des cartes et permet de choisir les nouvelles. Un webhook entrant reste possible pour un message texte :</p>
   <ol>
     <li>Sur GitHub : <b>Settings → Webhooks → Add webhook</b> du dépôt (ou de l'organisation).</li>
     <li><b>Payload URL</b> : l'URL du webhook VELOX. <b>Content type</b> : <code>application/json</code> (obligatoire). Laissez <b>Secret</b> vide : le jeton de l'URL fait office de secret.</li>

@@ -48,7 +48,7 @@ export type Message = {
   expires_at?: string | null;
   created_at: string;
   reactions: { emoji: string; count: number; me: boolean }[];
-  webhook?: { id: number; name: string; avatar_url?: string | null; source?: string; server_id?: number; also?: string[] } | null;
+  webhook?: { id: number; name: string; avatar_url?: string | null; source?: string; server_id?: number; also?: string[]; github?: any } | null;
   bookmarked?: boolean;
   nonce?: string | null;
   pending?: boolean;

@@ -544,6 +544,7 @@ ${steps(
   <tr><td>{{i:user-plus}} <a href="/aide/a/bot-role-arrivee.html">Rôle d’arrivée</a></td><td>Un rôle donné automatiquement à chaque nouveau membre.</td></tr>
   <tr><td>{{i:triangle-alert}} <a href="/aide/a/bot-anti-raid.html">Anti-raid</a></td><td>Prévient l’équipe quand trop de comptes arrivent d’un coup. L’équipe décide quoi faire.</td></tr>
   <tr><td>{{i:star}} <a href="/aide/a/bot-tableau-honneur.html">Tableau d’honneur</a></td><td>Affiche les messages les plus aimés dans un salon à part.</td></tr>
+  <tr><td>{{i:folder-git-2}} <a href="/aide/a/bot-github.html">GitHub</a></td><td>Annonce les nouvelles de vos dépôts dans un salon : commits, versions, pull requests, tickets.</td></tr>
   <tr><td>{{i:download}} <a href="/aide/a/import-discord.html">Import depuis Discord</a></td><td>Le bot VELOX recopie un serveur Discord (rôles, salons, permissions, emojis et stickers).</td></tr>
 </table>`,
   },
@@ -722,6 +723,30 @@ ${steps(
   <li>Si le message d’origine est supprimé, sa carte disparaît aussi. Cette option peut être coupée.</li>
 </ul>
 ${note('Un salon que tout le monde ne peut pas lire n’est jamais recopié. S’il devient privé plus tard, la carte cache son contenu à ceux qui n’y ont plus accès.')}`,
+  },
+  {
+    slug: 'bot-github', cat: 'bots', title: 'Bot GitHub : les nouvelles de vos dépôts dans un salon',
+    summary: 'Commits, branches, versions, pull requests et tickets sont annoncés tout seuls dans le salon choisi.',
+    keywords: ['github', 'dépôt', 'repository', 'commit', 'branche', 'release', 'version', 'pull request', 'issue', 'webhook', 'bot'],
+    related: ['bots-presentation'],
+    body: `
+<p>Il faut la permission <b>Gérer le serveur</b> sur VELOX, et gérer le dépôt sur GitHub. Les dépôts publics et privés fonctionnent. Aucun compte GitHub n’est relié à VELOX.</p>
+<h2>Relier un dépôt</h2>
+${steps(
+  'Paramètres du serveur → <b>Bots</b> → activez <b>GitHub</b>, puis <b>Gérer les dépôts</b> → <b>Relier un dépôt</b>.',
+  'Écrivez le nom du dépôt (<code>compte/dépôt</code>) et choisissez le salon, puis <b>Continuer</b>.',
+  'Copiez l’adresse affichée, puis cliquez sur <b>Ouvrir sur GitHub</b>.',
+  'Sur GitHub, collez l’adresse dans <b>Payload URL</b>, choisissez <b>Send me everything</b>, puis <b>Add webhook</b>. Ne changez pas le reste.',
+  'La fenêtre de VELOX affiche <b>Relié</b> dès que GitHub répond.',
+)}
+${note('L’adresse est secrète : toute personne qui l’a peut écrire dans ce salon. Si elle a fuité, ouvrez le menu du dépôt → <b>Changer l’adresse</b>. L’ancienne cesse aussitôt de fonctionner.')}
+<h2>Choisir les nouvelles</h2>
+<p>Chaque dépôt a son salon et ses cases à cocher. Au départ : commits, branches et étiquettes, versions publiées, pull requests et tickets. Vous pouvez ajouter les commentaires, les étoiles, les copies (forks) et les résultats de compilation.</p>
+<ul>
+  <li>10 dépôts au plus par serveur.</li>
+  <li>Une adresse sert à un seul dépôt : pour en suivre un autre, reliez-le aussi.</li>
+  <li>Si vous retirez un dépôt dans VELOX, retirez aussi le webhook dans ses réglages sur GitHub.</li>
+</ul>`,
   },
   {
     slug: 'fils-automatiques', cat: 'bots', title: 'Fils automatiques',

@@ -18,6 +18,7 @@
 //!  - `birthdays` : fête l'anniversaire des membres qui l'ont choisi (voir `social/birthdays.rs`).
 //!  - `replies`  : réponses automatiques à des mots choisis (voir `automations.rs`).
 //!  - `economy`  : monnaie fictive, boutique de rôles et petits jeux (voir `economy.rs`).
+//!  - `github`   : nouvelles des dépôts GitHub reliés, dans un salon (voir `github.rs`).
 //! Les messages des bots sont des messages système contenant un jeton (`[[levelup:…]]`,
 //! `[[giveaway:id]]`…) que chaque client affiche dans sa propre langue.
 
@@ -25,6 +26,7 @@ pub mod appeals;
 pub mod automations;
 pub mod counting;
 pub mod economy;
+pub mod github;
 pub mod honor;
 pub mod quarantine;
 pub mod raid;
@@ -47,7 +49,7 @@ use crate::{
     users::MINI_USER_SQL,
 };
 
-const BOTS: [&str; 18] = ["xp", "tickets", "giveaway", "autothread", "roles", "boost", "grades", "autorole", "automod", "raid", "honor", "counters", "counting", "quarantine", "appeals", "birthdays", "replies", "economy"];
+const BOTS: [&str; 19] = ["xp", "tickets", "giveaway", "autothread", "roles", "boost", "grades", "autorole", "automod", "raid", "honor", "counters", "counting", "quarantine", "appeals", "birthdays", "replies", "economy", "github"];
 
 /// Message de remerciement par défaut du bot `boost`.
 pub const BOOST_THANKS_DEFAULT: &str = "🚀 Merci {user} d'avoir boosté **{server}** ! Le serveur compte maintenant **{boosts} boosts** (niveau {level}).";
@@ -77,6 +79,7 @@ pub fn routes() -> Router<AppState> {
         .merge(appeals::routes())
         .merge(automations::routes())
         .merge(economy::routes())
+        .merge(github::routes())
 }
 
 /// Configuration d'un bot s'il est activé sur ce serveur.
@@ -159,7 +162,7 @@ async fn set_bot(State(st): State<AppState>, u: AuthUser, Path((id, bot)): Path<
     if bot == "honor" {
         honor::sanitize(&mut cfg)?;
     }
-    if bot == "counters" {
+    if bot == "counters" || bot == "github" {
         cfg = json!({});
     }
     if bot == "counting" {

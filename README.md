@@ -145,6 +145,7 @@ Caddy obtient automatiquement le certificat HTTPS. Ports à ouvrir : 80/443 (tcp
 * **Stories, listes d'amis, surnoms, anniversaires, quêtes, parrainage, recherche de joueurs et de dates**. Module : `server/core/social/`.
 * **Lièvre à habiller**, lièvre des flammes, saisons et autocollants personnels découpés sur l'appareil. Code : `apps/web/src/components/Hare.tsx`.
 * **Salons tableur et cartes de révision**, compte rendu d'appel (sans enregistrer le son), tâche créée depuis un message. Modules : `server/core/features/sheet.rs`, `decks.rs`, `server/core/voice/meetings.rs`.
+* **Bot GitHub** : chaque serveur relie jusqu'à 10 dépôts en collant une adresse secrète dans GitHub ; commits, branches, versions, pull requests et tickets arrivent en cartes dans le salon choisi. Module : `server/core/bots/github.rs`.
 * **Automatisations sans code**, bot **Réponses automatiques** et bot **Économie** (monnaie fictive ; jeux de hasard éteints au départ). Une automatisation ne dépasse jamais les droits de la personne qui l'a créée. Modules : `server/core/bots/automations.rs`, `economy.rs`.
 * **Raccourcis au choix**, démarrage avec Windows et raccourcis pendant un jeu (prochaine version PC) ; bulles, raccourcis d'icône et tablette (prochaine version Android).
 * **Boîte à idées et feuille de route** (`/idees`, lisible sans compte), signalement d'un bug et visite guidée. Module : `server/core/help/`.

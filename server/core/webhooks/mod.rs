@@ -350,6 +350,16 @@ fn take_incoming_slot(wid: i64) -> bool {
     take_slot(&INCOMING_RATE, wid, INCOMING_PER_MIN)
 }
 
+/// Bot GitHub (`bots/github.rs`) : une limite par dépôt, et la limite commune du serveur.
+pub(crate) fn take_repo_slot(rid: i64, max: u32) -> bool {
+    static REPO_RATE: Lazy<DashMap<i64, (Instant, u32)>> = Lazy::new(DashMap::new);
+    take_slot(&REPO_RATE, rid, max)
+}
+
+pub(crate) fn take_server_slot(sid: i64) -> bool {
+    take_slot(&SERVER_RATE, sid, SERVER_INCOMING_PER_MIN)
+}
+
 fn take_slot(map: &DashMap<i64, (Instant, u32)>, key: i64, max: u32) -> bool {
     let mut e = map.entry(key).or_insert((Instant::now(), 0));
     if e.0.elapsed() > Duration::from_secs(60) {
@@ -529,7 +539,7 @@ async fn incoming(
     if !take_incoming_slot(wid) {
         return Err(AppError::too_many(format!("{INCOMING_PER_MIN} messages par minute maximum pour ce webhook")));
     }
-    if !take_slot(&SERVER_RATE, sid, SERVER_INCOMING_PER_MIN) {
+    if !take_server_slot(sid) {
         return Err(AppError::too_many(format!("{SERVER_INCOMING_PER_MIN} messages par minute maximum pour l'ensemble des webhooks du serveur")));
     }
     let _ = hash;

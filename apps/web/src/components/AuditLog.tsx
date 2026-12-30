@@ -24,7 +24,7 @@ const CATS: { id: Cat; label: string; icon: IconName; color: string }[] = [
 
 const BOT_NAMES: Record<string, string> = {
   xp: 'Niveaux', tickets: 'Tickets', giveaway: 'Giveaway', autothread: 'Fils automatiques', roles: 'Rôles par réaction',
-  boost: 'Remerciements de boost', grades: 'Grades', autorole: "Rôle d'arrivée", quarantine: 'Quarantaine', appeals: 'Contestation', birthdays: 'Anniversaires', replies: 'Réponses automatiques', economy: 'Économie',
+  boost: 'Remerciements de boost', grades: 'Grades', autorole: "Rôle d'arrivée", quarantine: 'Quarantaine', appeals: 'Contestation', birthdays: 'Anniversaires', replies: 'Réponses automatiques', economy: 'Économie', github: 'GitHub',
 };
 
 const fmtDur = (s: number) => {
@@ -42,7 +42,7 @@ function catOf(action: string): Cat {
   if (action.startsWith('auto_role') || action.startsWith('role') || action === 'autorole_apply') return 'roles';
   if (action.startsWith('channel') || action.startsWith('category')) return 'salons';
   if (action.startsWith('message') || action === 'reaction_remove' || action === 'ticket_close') return 'messages';
-  if (/^(bot_|automation_|economy_|giveaway|webhook|hook_|feed_|role_menu)/.test(action)) return 'bots';
+  if (/^(bot_|github_|automation_|economy_|giveaway|webhook|hook_|feed_|role_menu)/.test(action)) return 'bots';
   return 'serveur';
 }
 
@@ -225,6 +225,10 @@ export function AuditLog({ serverId }: { serverId: number }) {
       case 'showcase_restored': return { text: <>a remis le serveur dans la vitrine</>, chips };
       case 'channel_season': return { text: d.removed ? <>a retiré les dates d'ouverture de {ctx.chan(t)}</> : <>a réglé les dates d'ouverture de {ctx.chan(t)}</>, chips };
       case 'role_menu_create': return { text: <>a publié un menu de rôles dans {ctx.chan(d.channel_id)}</>, chips };
+    }
+    if (e.action.startsWith('github_')) {
+      const verb: Record<string, string> = { github_add: 'a relié le dépôt GitHub', github_update: 'a modifié les nouvelles du dépôt GitHub', github_remove: 'a retiré le dépôt GitHub', github_token: "a changé l'adresse du dépôt GitHub" };
+      return { text: <>{verb[e.action]} <b translate="no">{d.repo}</b></>, chips };
     }
     // Webhooks, flux RSS et actions futures : phrase générique.
     const m = /^(webhook|hook|feed)_(create|update|delete|token|secret)$/.exec(e.action);

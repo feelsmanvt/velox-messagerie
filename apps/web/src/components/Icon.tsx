@@ -10,7 +10,7 @@ import {
   ShieldAlert, Smartphone, SwitchCamera, Star, Smile, Snowflake, Sparkles, Square, Sticker, Sun, Timer, Trash2, Trophy, Unlock, Upload, User,
   UserMinus, UserPlus, Users, Accessibility, BadgeCheck, Speaker, Gem, Video, VideoOff, Volume2, VolumeX, Wifi, WifiOff, Loader2, Wrench, X, Zap, Rocket, Webhook, Rss, KeyRound, Plug, ZoomIn, ZoomOut, Fullscreen, Minimize2, Bold, Italic, Underline, Strikethrough, AlignLeft, AlignCenter, AlignRight, List, ListOrdered, ALargeSmall, RemoveFormatting,
   Hand, Radio, ShoppingBag, StickyNote, Gavel, TrendingUp, Music, LayoutTemplate, Puzzle, Terminal, CalendarDays, ShieldCheck, Package, AppWindow, FileText, MessageCircle, Link2, PanelLeft, PanelRight, Columns2, Heading1, Heading2, Quote, ListTodo, Table, CodeXml, SquareKanban, Delete, IdCard, QrCode, ScanLine, Share2, Flashlight, DoorClosed, UserX, FingerprintPattern, Laptop, HardDrive, Tv, Presentation, Shapes, SkipForward, SkipBack, Eraser, Highlighter, MousePointer2, Circle, Minus, Grid3x3, ImageDown, LayoutGrid, BookOpen, Handshake, Hourglass, Heart, Archive, type LucideProps,
-  Layers,
+  Layers, FolderGit2, ExternalLink,
   NotebookPen, Coins, Store, RefreshCw, Bug, Lightbulb, ChevronUp,
 } from 'lucide-react';
 
@@ -23,7 +23,7 @@ const icons = {
   idCard: IdCard, qrCode: QrCode, scan: ScanLine, share: Share2, flashlight: Flashlight,
   bold: Bold, italic: Italic, underline: Underline, strike: Strikethrough, alignLeft: AlignLeft, alignCenter: AlignCenter, alignRight: AlignRight,
   list: List, listOrdered: ListOrdered, textSize: ALargeSmall, clearFormat: RemoveFormatting,
-  bug: Bug, bulb: Lightbulb, up: ChevronUp, coins: Coins, store: Store, sync: RefreshCw, layers: Layers, notebook: NotebookPen, back: ArrowLeft, pause: Pause,
+  folderGit: FolderGit2, external: ExternalLink, bug: Bug, bulb: Lightbulb, up: ChevronUp, coins: Coins, store: Store, sync: RefreshCw, layers: Layers, notebook: NotebookPen, back: ArrowLeft, pause: Pause,
   hand: Hand, stage: Radio, shop: ShoppingBag, note: StickyNote, gavel: Gavel, stats: TrendingUp, music: Music, template: LayoutTemplate,
   puzzle: Puzzle, terminal: Terminal, calendarDays: CalendarDays, shieldCheck: ShieldCheck, package: Package, appWindow: AppWindow, fileText: FileText, comment: MessageCircle, link2: Link2, panelLeft: PanelLeft, panelRight: PanelRight, columns: Columns2, h1: Heading1, h2: Heading2, quote: Quote, todo: ListTodo, table: Table, codeBlock: CodeXml, kanban: SquareKanban, erase: Delete,
   alarm: AlarmClock, flask: FlaskConical, switch: ArrowLeftRight, forward: Forward, at: AtSign, chart: BarChart3, bell: Bell, bellOff: BellOff, bookmark: Bookmark, calendar: Calendar,

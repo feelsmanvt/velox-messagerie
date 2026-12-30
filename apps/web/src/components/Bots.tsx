@@ -11,6 +11,7 @@ import { EmojiPicker } from './Pickers';
 import { renderMarkdown } from '../lib/markdown';
 import { Avatar, Empty, Modal, Toggle, StatusEmoji } from './ui';
 import { ServerApps } from './Features';
+import { GithubSettings } from './Github';
 import { BirthdayCard, BirthdaysSettings } from './Social';
 import { AppealCard, AppealsSettings, QuarantineSettings } from './Moderation';
 import { CountersCard, CountingCard, HonorCard, HonorSettings, RaidCard, RaidSettings, RaidStopCard } from './BotCards';
@@ -281,6 +282,7 @@ export function BotsTab({ serverId }: { serverId: number }) {
       <HonorSettings state={bots.honor ?? { enabled: false, config: {} }} channels={boostChannels} roles={roles} onSave={(next) => save('honor', next)} />
       <CountersCard serverId={serverId} state={bots.counters ?? { enabled: false, config: {} }} onSave={(next) => save('counters', next)} />
       <CountingCard serverId={serverId} state={bots.counting ?? { enabled: false, config: {} }} channels={boostChannels} onSave={(next) => save('counting', next)} />
+      <GithubSettings serverId={serverId} state={bots.github ?? { enabled: false, config: {} }} onSave={(next) => void save('github', next)} />
       <ServerApps serverId={serverId} />
     </div>
   );

@@ -1920,6 +1920,38 @@
    "w": 1280,
    "x": 4080,
    "y": 1340
+  },
+  "BotGithub.dc.html": {
+   "h": 800,
+   "page": "idees14",
+   "title": "1. Régler le bot",
+   "w": 1280,
+   "x": 0,
+   "y": 0
+  },
+  "GithubRelier.dc.html": {
+   "h": 800,
+   "page": "idees14",
+   "title": "2. Relier un dépôt",
+   "w": 1280,
+   "x": 1360,
+   "y": 0
+  },
+  "GithubSalon.dc.html": {
+   "h": 800,
+   "page": "idees14",
+   "title": "3. Les messages dans le salon",
+   "w": 1280,
+   "x": 2720,
+   "y": 0
+  },
+  "TelGithub.dc.html": {
+   "h": 844,
+   "page": "idees14",
+   "title": "4. Sur téléphone",
+   "w": 390,
+   "x": 4080,
+   "y": 0
   }
  },
  "createdOnFiles": {
@@ -2443,6 +2475,15 @@
    "w": 240,
    "x": 0,
    "y": 1080
+  },
+  "t64": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "idees14",
+   "text": "64\\. Annoncer les nouvelles d’un dépôt GitHub",
+   "w": 240,
+   "x": 0,
+   "y": -260
   }
  },
  "order": [
@@ -2679,9 +2720,17 @@
   "Langues.dc.html",
   "AccessReglages.dc.html",
   "AccessDictee.dc.html",
-  "AccessClavier.dc.html"
+  "AccessClavier.dc.html",
+  "BotGithub.dc.html",
+  "GithubRelier.dc.html",
+  "GithubSalon.dc.html",
+  "TelGithub.dc.html"
  ],
  "pages": [
+  {
+   "id": "idees14",
+   "name": "Fait · Bot GitHub"
+  },
   {
    "id": "idees7",
    "name": "Fait · Modération"

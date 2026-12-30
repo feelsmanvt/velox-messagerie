@@ -2,6 +2,7 @@ import { BugModal, KeysModal } from './Help';
 import { HelpTeam } from './Ideas';
 import { AutostartAsk } from './Shortcuts';
 import { HookLog } from './BotKits';
+import { GithubModal } from './Github';
 import { EconomyShop } from './Economy';
 import { DeckEdit } from './Decks';
 import { MeetingSettings } from './Meeting';
@@ -132,6 +133,7 @@ export default function ModalHost() {
     case 'helpTeam': return <Modal title="Idées et bugs" wide><HelpTeam /></Modal>;
     case 'autostart': return <AutostartAsk />;
     case 'economy': return <EconomyShop serverId={p.serverId} />;
+    case 'github': return <GithubModal serverId={p.serverId} state={p.state} />;
     case 'hookLog': return <HookLog {...p} />;
     case 'sheetHistory': return <SheetHistory {...p} />;
     case 'deckEdit': return <DeckEdit channelId={p.channelId} id={p.id} key={p.id ?? 'new'} />;
