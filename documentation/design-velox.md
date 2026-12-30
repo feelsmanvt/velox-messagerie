@@ -7,7 +7,7 @@ Elle est publique : toute personne qui a le lien peut la voir. N'y mettre ni sec
 ## Comment l'utiliser
 
 1. Une nouvelle fonctionnalité s'ajoute sur cette planche, dans une nouvelle rangée. On ne crée pas d'autre planche.
-   Les 21 pages du menu sont rangées en trois groupes : « À valider » (maquettes à relire), « Fait » (nouveautés déjà codées, par sujet) et « Application » (copies des écrans existants). Une page « À valider » passe dans « Fait » quand elle est codée. Rester sous une quinzaine d’écrans par page : au-delà, la vue d’ensemble affiche des hachures.
+   Les 21 pages du menu sont rangées en trois groupes : « À valider » (maquettes à relire, aucune en ce moment), « Fait » (nouveautés déjà codées, par sujet) et « Application » (copies des écrans existants). Une page « À valider » passe dans « Fait » quand elle est codée. Rester sous une quinzaine d’écrans par page : au-delà, la vue d’ensemble affiche des hachures.
 2. On dessine d'abord, on recueille les avis, puis on code.
 3. Un écran qui existe déjà se copie depuis la vraie application (structure et CSS réels, 1280 × 800 sur PC, 390 × 844 sur téléphone), avec un serveur de test et des personnes inventées. On ne le redessine pas à la main.
 4. Quand le code s'écarte du dessin, on met l'écran à jour.
@@ -17,13 +17,13 @@ Elle est publique : toute personne qui a le lien peut la voir. N'y mettre ni sec
 
 | Page | Rangées | Écrans |
 |---|---|---|
-| À valider · Modération | 45 à 47 | 11 |
-| À valider · Amis et stories | 48 à 51 | 11 |
-| À valider · Lièvre, thèmes et saisons | 52 à 54 | 7 |
-| À valider · Travail et révisions | 55 à 57 | 9 |
-| À valider · Bots et automatisations | 58 à 59 | 7 |
-| À valider · PC, tablette et bulles | 60 à 61 | 6 |
-| À valider · Aide, langues, accessibilité | 62 à 63 | 8 |
+| Fait · Modération | 45 à 47 | 11 |
+| Fait · Amis et stories | 48 à 51 | 11 |
+| Fait · Lièvre, thèmes et saisons | 52 à 54 | 7 |
+| Fait · Travail et révisions | 55 à 57 | 9 |
+| Fait · Bots et automatisations | 58 à 59 | 7 |
+| Fait · PC, tablette et bulles | 60 à 61 | 6 |
+| Fait · Aide, langues, accessibilité | 62 à 63 | 8 |
 | Fait · Sondages, projets, traduction | 1 à 3 | 12 |
 | Fait · Spoilers, anti-raid, accueil, clés d’accès | 22 à 25 | 15 |
 | Fait · Vue unique, retouche, listes, dates | 26 à 29 | 15 |
@@ -41,103 +41,101 @@ Elle est publique : toute personne qui a le lien peut la voir. N'y mettre ni sec
 
 ## Écrans
 
-### À valider
+### Fait
 
 #### Modération
 
 | Rangée | Écran | Fichier | État |
 |---|---|---|---|
-| 45. Signalements | 1. Signaler un message | `design/SignalerQui.dc.html` | proposition à valider |
-| 45. Signalements | 2. Signalements du serveur | `design/ModFile.dc.html` | proposition à valider |
-| 45. Signalements | 3. Traiter un signalement | `design/ModCas.dc.html` | proposition à valider |
-| 45. Signalements | 4. Statistiques de modération | `design/ModStats.dc.html` | proposition à valider |
-| 46. Sanctions, planning et quarantaine | 5. Sanctions progressives | `design/ModSanctions.dc.html` | proposition à valider |
-| 46. Sanctions, planning et quarantaine | 6. Planning de l'équipe | `design/ModPlanning.dc.html` | proposition à valider |
-| 46. Sanctions, planning et quarantaine | 7. Bot Quarantaine | `design/BotQuarantaine.dc.html` | proposition à valider |
-| 46. Sanctions, planning et quarantaine | 8. Vu par la personne isolée | `design/QuarantaineVue.dc.html` | proposition à valider |
-| 47. Contester un bannissement | 9. Bot Contestation | `design/BotContestation.dc.html` | proposition à valider |
-| 47. Contester un bannissement | 10. Contester un bannissement | `design/ContesterDemande.dc.html` | proposition à valider |
-| 47. Contester un bannissement | 11. Une demande vue par l’équipe | `design/ContesterEquipe.dc.html` | proposition à valider |
+| 45. Signalements | 1. Signaler un message | `design/SignalerQui.dc.html` | codé |
+| 45. Signalements | 2. Signalements du serveur | `design/ModFile.dc.html` | codé |
+| 45. Signalements | 3. Traiter un signalement | `design/ModCas.dc.html` | codé |
+| 45. Signalements | 4. Statistiques de modération | `design/ModStats.dc.html` | codé |
+| 46. Sanctions, planning et quarantaine | 5. Sanctions progressives | `design/ModSanctions.dc.html` | codé |
+| 46. Sanctions, planning et quarantaine | 6. Planning de l'équipe | `design/ModPlanning.dc.html` | codé |
+| 46. Sanctions, planning et quarantaine | 7. Bot Quarantaine | `design/BotQuarantaine.dc.html` | codé |
+| 46. Sanctions, planning et quarantaine | 8. Vu par la personne isolée | `design/QuarantaineVue.dc.html` | codé |
+| 47. Contester un bannissement | 9. Bot Contestation | `design/BotContestation.dc.html` | codé |
+| 47. Contester un bannissement | 10. Contester un bannissement | `design/ContesterDemande.dc.html` | codé |
+| 47. Contester un bannissement | 11. Une demande vue par l’équipe | `design/ContesterEquipe.dc.html` | codé |
 
 #### Amis et stories
 
 | Rangée | Écran | Fichier | État |
 |---|---|---|---|
-| 48. Stories et listes d’amis | 1. Stories et listes d’amis | `design/StoriesAmis.dc.html` | proposition à valider |
-| 48. Stories et listes d’amis | 2. Créer une story | `design/StoryCreer.dc.html` | proposition à valider |
-| 48. Stories et listes d’amis | 3. Surnom privé | `design/SurnomPrive.dc.html` | proposition à valider |
-| 49. Anniversaires, quêtes et parrainage | 4. Mon anniversaire | `design/AnniversaireReglage.dc.html` | proposition à valider |
-| 49. Anniversaires, quêtes et parrainage | 5. Le bot Anniversaires | `design/AnniversaireSalon.dc.html` | proposition à valider |
-| 49. Anniversaires, quêtes et parrainage | 6. Quêtes de la semaine | `design/Quetes.dc.html` | proposition à valider |
-| 49. Anniversaires, quêtes et parrainage | 7. Parrainage | `design/Parrainage.dc.html` | proposition à valider |
-| 50. S’organiser entre amis | 8. Trouver des joueurs | `design/ChercheJoueurs.dc.html` | proposition à valider |
-| 50. S’organiser entre amis | 9. Trouver une date | `design/TrouverDate.dc.html` | proposition à valider |
-| 51. Les stories sur téléphone | 10. Regarder une story | `design/TelStory.dc.html` | proposition à valider |
-| 51. Les stories sur téléphone | 11. Qui a vu ma story | `design/TelStoryVues.dc.html` | proposition à valider |
+| 48. Stories et listes d’amis | 1. Stories et listes d’amis | `design/StoriesAmis.dc.html` | codé |
+| 48. Stories et listes d’amis | 2. Créer une story | `design/StoryCreer.dc.html` | codé |
+| 48. Stories et listes d’amis | 3. Surnom privé | `design/SurnomPrive.dc.html` | codé |
+| 49. Anniversaires, quêtes et parrainage | 4. Mon anniversaire | `design/AnniversaireReglage.dc.html` | codé |
+| 49. Anniversaires, quêtes et parrainage | 5. Le bot Anniversaires | `design/AnniversaireSalon.dc.html` | codé |
+| 49. Anniversaires, quêtes et parrainage | 6. Quêtes de la semaine | `design/Quetes.dc.html` | codé |
+| 49. Anniversaires, quêtes et parrainage | 7. Parrainage | `design/Parrainage.dc.html` | codé |
+| 50. S’organiser entre amis | 8. Trouver des joueurs | `design/ChercheJoueurs.dc.html` | codé |
+| 50. S’organiser entre amis | 9. Trouver une date | `design/TrouverDate.dc.html` | codé |
+| 51. Les stories sur téléphone | 10. Regarder une story | `design/TelStory.dc.html` | codé |
+| 51. Les stories sur téléphone | 11. Qui a vu ma story | `design/TelStoryVues.dc.html` | codé |
 
 #### Lièvre, thèmes et saisons
 
 | Rangée | Écran | Fichier | État |
 |---|---|---|---|
-| 52. Le lièvre | 1. Lièvre à personnaliser | `design/LievreEditeur.dc.html` | proposition à valider |
-| 52. Le lièvre | 2. Lièvre des flammes | `design/LievreFlamme.dc.html` | proposition à valider |
-| 52. Le lièvre | 3. Le lièvre dans la conversation | `design/LievreConversation.dc.html` | proposition à valider |
-| 53. Autocollants, thèmes et saisons | 4. Créer un autocollant | `design/AutocollantCreer.dc.html` | proposition à valider |
-| 53. Autocollants, thèmes et saisons | 5. Éditeur de thème sans code | `design/ThemeEditeur.dc.html` | proposition à valider |
-| 53. Autocollants, thèmes et saisons | 6. Saison : Noël | `design/SaisonNoel.dc.html` | proposition à valider |
-| 54. Le lièvre sur téléphone | 7. Mon lièvre sur téléphone | `design/TelLievre.dc.html` | proposition à valider |
+| 52. Le lièvre | 1. Lièvre à personnaliser | `design/LievreEditeur.dc.html` | codé |
+| 52. Le lièvre | 2. Lièvre des flammes | `design/LievreFlamme.dc.html` | codé |
+| 52. Le lièvre | 3. Le lièvre dans la conversation | `design/LievreConversation.dc.html` | codé |
+| 53. Autocollants, thèmes et saisons | 4. Créer un autocollant | `design/AutocollantCreer.dc.html` | codé |
+| 53. Autocollants, thèmes et saisons | 5. Éditeur de thème sans code | `design/ThemeEditeur.dc.html` | codé |
+| 53. Autocollants, thèmes et saisons | 6. Saison : Noël | `design/SaisonNoel.dc.html` | codé |
+| 54. Le lièvre sur téléphone | 7. Mon lièvre sur téléphone | `design/TelLievre.dc.html` | codé |
 
 #### Travail et révisions
 
 | Rangée | Écran | Fichier | État |
 |---|---|---|---|
-| 55. Tableur et projets | 1. Salon tableur | `design/SalonTableur.dc.html` | proposition à valider |
-| 55. Tableur et projets | 2. Historique du tableur | `design/TableurHistorique.dc.html` | proposition à valider |
-| 55. Tableur et projets | 3. Vue calendrier des projets | `design/ProjetCalendrier.dc.html` | proposition à valider |
-| 55. Tableur et projets | 4. Transformer un message en tâche | `design/MessageTache.dc.html` | proposition à valider |
-| 56. Révisions et réunions | 5. Cartes de révision : paquets | `design/CartesPaquets.dc.html` | proposition à valider |
-| 56. Révisions et réunions | 6. Cartes de révision : réviser | `design/CartesReviser.dc.html` | proposition à valider |
-| 56. Révisions et réunions | 7. Activer les comptes rendus | `design/ReunionReglage.dc.html` | proposition à valider |
-| 56. Révisions et réunions | 8. Compte rendu pendant un appel | `design/ReunionAppel.dc.html` | proposition à valider |
-| 57. Réviser sur téléphone | 9. Réviser sur téléphone | `design/TelCartes.dc.html` | proposition à valider |
+| 55. Tableur et projets | 1. Salon tableur | `design/SalonTableur.dc.html` | codé |
+| 55. Tableur et projets | 2. Historique du tableur | `design/TableurHistorique.dc.html` | codé |
+| 55. Tableur et projets | 3. Vue calendrier des projets | `design/ProjetCalendrier.dc.html` | codé |
+| 55. Tableur et projets | 4. Transformer un message en tâche | `design/MessageTache.dc.html` | codé |
+| 56. Révisions et réunions | 5. Cartes de révision : paquets | `design/CartesPaquets.dc.html` | codé |
+| 56. Révisions et réunions | 6. Cartes de révision : réviser | `design/CartesReviser.dc.html` | codé |
+| 56. Révisions et réunions | 7. Activer les comptes rendus | `design/ReunionReglage.dc.html` | codé |
+| 56. Révisions et réunions | 8. Compte rendu pendant un appel | `design/ReunionAppel.dc.html` | codé |
+| 57. Réviser sur téléphone | 9. Réviser sur téléphone | `design/TelCartes.dc.html` | codé |
 
 #### Bots et automatisations
 
 | Rangée | Écran | Fichier | État |
 |---|---|---|---|
-| 58. Automatisations et réponses | 1. Automatisations | `design/AutoListe.dc.html` | proposition à valider |
-| 58. Automatisations et réponses | 2. Créer une automatisation | `design/AutoEditeur.dc.html` | proposition à valider |
-| 58. Automatisations et réponses | 3. Bot Réponses automatiques | `design/BotReponses.dc.html` | proposition à valider |
-| 59. Économie et outils pour développeurs | 4. Bot Économie | `design/BotEconomie.dc.html` | proposition à valider |
-| 59. Économie et outils pour développeurs | 5. Boutique et jeux du serveur | `design/EconomieBoutique.dc.html` | proposition à valider |
-| 59. Économie et outils pour développeurs | 6. Kit Python et JavaScript | `design/KitDev.dc.html` | proposition à valider |
-| 59. Économie et outils pour développeurs | 7. Journal des webhooks | `design/WebhookJournal.dc.html` | proposition à valider |
+| 58. Automatisations et réponses | 1. Automatisations | `design/AutoListe.dc.html` | codé |
+| 58. Automatisations et réponses | 2. Créer une automatisation | `design/AutoEditeur.dc.html` | codé |
+| 58. Automatisations et réponses | 3. Bot Réponses automatiques | `design/BotReponses.dc.html` | codé |
+| 59. Économie et outils pour développeurs | 4. Bot Économie | `design/BotEconomie.dc.html` | codé |
+| 59. Économie et outils pour développeurs | 5. Boutique et jeux du serveur | `design/EconomieBoutique.dc.html` | codé |
+| 59. Économie et outils pour développeurs | 6. Kit Python et JavaScript | `design/KitDev.dc.html` | codé |
+| 59. Économie et outils pour développeurs | 7. Journal des webhooks | `design/WebhookJournal.dc.html` | codé |
 
 #### PC, tablette et bulles
 
 | Rangée | Écran | Fichier | État |
 |---|---|---|---|
-| 60. Application PC et tablette | 1. Lancer VELOX avec Windows | `design/PcDemarrage.dc.html` | proposition à valider |
-| 60. Application PC et tablette | 2. Raccourcis clavier | `design/PcRaccourcis.dc.html` | proposition à valider |
-| 60. Application PC et tablette | 3. Affichage tablette | `design/TabletteCote.dc.html` | proposition à valider |
-| 61. Android | 4. Bulle de discussion | `design/TelBulle.dc.html` | proposition à valider |
-| 61. Android | 5. Réglage des bulles | `design/TelBulleReglage.dc.html` | proposition à valider |
-| 61. Android | 6. Raccourcis d'icône | `design/TelRaccourcis.dc.html` | proposition à valider |
+| 60. Application PC et tablette | 1. Lancer VELOX avec Windows | `design/PcDemarrage.dc.html` | codé |
+| 60. Application PC et tablette | 2. Raccourcis clavier | `design/PcRaccourcis.dc.html` | codé |
+| 60. Application PC et tablette | 3. Affichage tablette | `design/TabletteCote.dc.html` | codé |
+| 61. Android | 4. Bulle de discussion | `design/TelBulle.dc.html` | codé |
+| 61. Android | 5. Réglage des bulles | `design/TelBulleReglage.dc.html` | codé |
+| 61. Android | 6. Raccourcis d'icône | `design/TelRaccourcis.dc.html` | codé |
 
 #### Aide, langues, accessibilité
 
 | Rangée | Écran | Fichier | État |
 |---|---|---|---|
-| 62. Aide et idées | 1. Visite guidée | `design/VisiteGuidee.dc.html` | proposition à valider |
-| 62. Aide et idées | 2. Boîte à idées publique | `design/BoiteIdees.dc.html` | proposition à valider |
-| 62. Aide et idées | 3. Feuille de route publique | `design/FeuilleRoute.dc.html` | proposition à valider |
-| 62. Aide et idées | 4. Signaler un bug | `design/SignalerBug.dc.html` | proposition à valider |
-| 63. Langues et accessibilité | 5. Allemand et portugais | `design/Langues.dc.html` | proposition à valider |
-| 63. Langues et accessibilité | 6. Lecture, dictée, police et clavier | `design/AccessReglages.dc.html` | proposition à valider |
-| 63. Langues et accessibilité | 7. Écouter et dicter | `design/AccessDictee.dc.html` | proposition à valider |
-| 63. Langues et accessibilité | 8. Tout faire au clavier | `design/AccessClavier.dc.html` | proposition à valider |
-
-### Fait
+| 62. Aide et idées | 1. Visite guidée | `design/VisiteGuidee.dc.html` | codé |
+| 62. Aide et idées | 2. Boîte à idées publique | `design/BoiteIdees.dc.html` | codé |
+| 62. Aide et idées | 3. Feuille de route publique | `design/FeuilleRoute.dc.html` | codé |
+| 62. Aide et idées | 4. Signaler un bug | `design/SignalerBug.dc.html` | codé |
+| 63. Langues et accessibilité | 5. Allemand et portugais | `design/Langues.dc.html` | codé |
+| 63. Langues et accessibilité | 6. Lecture, dictée, police et clavier | `design/AccessReglages.dc.html` | codé |
+| 63. Langues et accessibilité | 7. Écouter et dicter | `design/AccessDictee.dc.html` | codé |
+| 63. Langues et accessibilité | 8. Tout faire au clavier | `design/AccessClavier.dc.html` | codé |
 
 #### Sondages, projets, traduction
 
