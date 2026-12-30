@@ -1,7 +1,8 @@
 import { AutomationsTab } from './Automations';
 import { EconomyTab } from './Economy';
 import { cropImage, type CropKind } from '../lib/crop';
-import { Ic } from './Icon';
+import { Ic, type IconName } from './Icon';
+import { SettingsShell, type SettingsGroup, type SettingsItem } from './SettingsShell';
 import { uiConfirm, uiPrompt } from '../lib/dialog';
 import { BotsTab } from './Bots';
 import { AlliesTab } from './Allies';
@@ -35,66 +36,74 @@ export default function ServerSettings({ serverId, tab: initialTab, userId }: { 
   if (!sp) return null;
   const isOwner = sp.server.owner_id === me?.id;
   const pending = sp.applications?.pending ?? 0;
-  const tabs: [Tab, string, boolean][] = [
-    ['overview', 'Vue d\'ensemble', hasPerm(serverId, PERMS.MANAGE_SERVER)],
-    ['page', 'Page publique', hasPerm(serverId, PERMS.MANAGE_SERVER)],
-    ['stats', 'Statistiques', hasPerm(serverId, PERMS.MANAGE_SERVER) || hasPerm(serverId, PERMS.VIEW_AUDIT_LOG)],
-    ['boost', 'Boost', hasPerm(serverId, PERMS.MANAGE_SERVER)],
-    ['roles', 'Rôles', hasPerm(serverId, PERMS.MANAGE_ROLES)],
-    ['autoroles', 'Rôles automatiques', hasPerm(serverId, PERMS.MANAGE_ROLES)],
-    ['applications', pending ? `Candidatures (${pending})` : 'Candidatures', !!sp.applications?.review || hasPerm(serverId, PERMS.MANAGE_SERVER)],
-    ['allies', 'Alliés', hasPerm(serverId, PERMS.MANAGE_SERVER)],
-    ['welcome', 'Accueil guidé', hasPerm(serverId, PERMS.MANAGE_SERVER)],
-    ['integrations', 'Intégrations', hasPerm(serverId, PERMS.MANAGE_SERVER)],
-    ['bots', 'Bots', hasPerm(serverId, PERMS.MANAGE_SERVER)],
-    ['automations', 'Automatisations', hasPerm(serverId, PERMS.MANAGE_SERVER)],
-    ['economy', 'Économie', hasPerm(serverId, PERMS.MANAGE_SERVER)],
-    ['members', 'Membres', true],
-    ['reports', 'Signalements', hasPerm(serverId, PERMS.MANAGE_MESSAGES)],
-    ['sanctions', 'Sanctions', hasPerm(serverId, PERMS.MANAGE_SERVER)],
-    ['duty', 'Équipe', hasPerm(serverId, PERMS.MANAGE_MESSAGES)],
-    ['bans', 'Bannissements', hasPerm(serverId, PERMS.BAN_MEMBERS)],
-    ['invites', 'Invitations', hasPerm(serverId, PERMS.MANAGE_SERVER) || hasPerm(serverId, PERMS.CREATE_INVITES)],
-    ['reviews', 'Avis', hasPerm(serverId, PERMS.MANAGE_SERVER)],
-    ['backup', 'Sauvegarde', isOwner],
-    ['emojis', 'Emojis, autocollants & sons', hasPerm(serverId, PERMS.MANAGE_EMOJIS)],
-    ['audit', 'Journal d\'audit', hasPerm(serverId, PERMS.VIEW_AUDIT_LOG)],
-    ['danger', isOwner ? 'Supprimer' : 'Quitter', !sp.server.is_official || !isOwner],
+  const can = (p: (typeof PERMS)[keyof typeof PERMS]) => hasPerm(serverId, p);
+  const manage = can(PERMS.MANAGE_SERVER);
+  const item = (key: Tab, icon: IconName, label: string, ok: boolean, more?: Partial<SettingsItem<Tab>>) => (ok ? [{ key, icon, label, ...more }] : []);
+  const groups: SettingsGroup<Tab>[] = [
+    ['Serveur', [
+      ...item('overview', 'settings', "Vue d'ensemble", manage, { words: 'nom icone banniere description absence' }),
+      ...item('page', 'globe', 'Page publique', manage, { words: 'adresse lien' }),
+      ...item('stats', 'chart', 'Statistiques', manage || can(PERMS.VIEW_AUDIT_LOG)),
+      ...item('boost', 'gem', 'Boost', manage),
+      ...item('emojis', 'smile', 'Emojis, autocollants & sons', can(PERMS.MANAGE_EMOJIS)),
+    ]],
+    ['Membres', [
+      ...item('members', 'users', 'Membres', true),
+      ...item('roles', 'shield', 'Rôles', can(PERMS.MANAGE_ROLES), { words: 'permission' }),
+      ...item('autoroles', 'clock', 'Rôles automatiques', can(PERMS.MANAGE_ROLES)),
+      ...item('invites', 'userPlus', 'Invitations', manage || can(PERMS.CREATE_INVITES), { words: 'lien' }),
+      ...item('applications', 'inbox', 'Candidatures', !!sp.applications?.review || manage, { badge: pending, words: 'formulaire' }),
+      ...item('welcome', 'door', 'Accueil guidé', manage, { words: 'question bienvenue regles' }),
+    ]],
+    ['Modération', [
+      ...item('reports', 'flag', 'Signalements', can(PERMS.MANAGE_MESSAGES)),
+      ...item('sanctions', 'gavel', 'Sanctions', manage, { words: 'avertissement exclusion' }),
+      ...item('duty', 'calendarDays', 'Équipe', can(PERMS.MANAGE_MESSAGES), { words: 'planning garde' }),
+      ...item('bans', 'ban', 'Bannissements', can(PERMS.BAN_MEMBERS)),
+      ...item('audit', 'rules', "Journal d'audit", can(PERMS.VIEW_AUDIT_LOG)),
+    ]],
+    ['Outils', [
+      ...item('bots', 'bot', 'Bots', manage),
+      ...item('automations', 'zap', 'Automatisations', manage),
+      ...item('economy', 'coins', 'Économie', manage, { words: 'monnaie boutique' }),
+      ...item('integrations', 'plug', 'Intégrations', manage, { words: 'webhook' }),
+    ]],
+    ['Communauté', [
+      ...item('allies', 'link2', 'Alliés', manage),
+      ...item('reviews', 'star', 'Avis', manage),
+    ]],
+    ['Avancé', [
+      ...item('backup', 'download', 'Sauvegarde', isOwner),
+      ...item('danger', isOwner ? 'trash' : 'logout', isOwner ? 'Supprimer' : 'Quitter', !sp.server.is_official || !isOwner, { danger: true }),
+    ]],
   ];
   return (
-    <Modal title={`Paramètres — ${sp.server.name}`} wide>
-      <div className="settings">
-        <nav className="settings-nav">
-          {tabs.filter((t) => t[2]).map(([k, l]) => <button key={k} className={tab === k ? 'active' : ''} onClick={() => setTab(k)}>{l}</button>)}
-        </nav>
-        <div className="settings-body">
-          {tab === 'overview' && <Overview serverId={serverId} />}
-          {tab === 'page' && <PageTab serverId={serverId} />}
-          {tab === 'autoroles' && <AutoRolesTab serverId={serverId} />}
-          {tab === 'applications' && <ApplicationsTab serverId={serverId} />}
-          {tab === 'allies' && <AlliesTab serverId={serverId} />}
-          {tab === 'stats' && <StatsTab serverId={serverId} />}
-          {tab === 'boost' && <BoostTab serverId={serverId} />}
-          {tab === 'integrations' && <IntegrationsTab serverId={serverId} />}
-          {tab === 'roles' && <Roles serverId={serverId} />}
-          {tab === 'welcome' && <WelcomeSettings serverId={serverId} />}
-          {tab === 'bots' && <BotsTab serverId={serverId} />}
-          {tab === 'automations' && <AutomationsTab serverId={serverId} />}
-          {tab === 'economy' && <EconomyTab serverId={serverId} />}
-          {tab === 'members' && <Members serverId={serverId} initialUser={userId} />}
-          {tab === 'reports' && <ReportsTab serverId={serverId} />}
-          {tab === 'sanctions' && <SanctionsTab serverId={serverId} />}
-          {tab === 'duty' && <DutyTab serverId={serverId} />}
-          {tab === 'bans' && <Bans serverId={serverId} />}
-          {tab === 'invites' && <Invites serverId={serverId} />}
-          {tab === 'reviews' && <ReviewsTab serverId={serverId} />}
-          {tab === 'backup' && isOwner && <BackupsTab serverId={serverId} />}
-          {tab === 'emojis' && <Emojis serverId={serverId} />}
-          {tab === 'audit' && <AuditLog serverId={serverId} />}
-          {tab === 'danger' && <Danger serverId={serverId} isOwner={isOwner} />}
-        </div>
-      </div>
-    </Modal>
+    <SettingsShell title={`Paramètres — ${sp.server.name}`} tab={tab} setTab={setTab} direct={!!initialTab} groups={groups}>
+      {tab === 'overview' && <Overview serverId={serverId} />}
+      {tab === 'page' && <PageTab serverId={serverId} />}
+      {tab === 'autoroles' && <AutoRolesTab serverId={serverId} />}
+      {tab === 'applications' && <ApplicationsTab serverId={serverId} />}
+      {tab === 'allies' && <AlliesTab serverId={serverId} />}
+      {tab === 'stats' && <StatsTab serverId={serverId} />}
+      {tab === 'boost' && <BoostTab serverId={serverId} />}
+      {tab === 'integrations' && <IntegrationsTab serverId={serverId} />}
+      {tab === 'roles' && <Roles serverId={serverId} />}
+      {tab === 'welcome' && <WelcomeSettings serverId={serverId} />}
+      {tab === 'bots' && <BotsTab serverId={serverId} />}
+      {tab === 'automations' && <AutomationsTab serverId={serverId} />}
+      {tab === 'economy' && <EconomyTab serverId={serverId} />}
+      {tab === 'members' && <Members serverId={serverId} initialUser={userId} />}
+      {tab === 'reports' && <ReportsTab serverId={serverId} />}
+      {tab === 'sanctions' && <SanctionsTab serverId={serverId} />}
+      {tab === 'duty' && <DutyTab serverId={serverId} />}
+      {tab === 'bans' && <Bans serverId={serverId} />}
+      {tab === 'invites' && <Invites serverId={serverId} />}
+      {tab === 'reviews' && <ReviewsTab serverId={serverId} />}
+      {tab === 'backup' && isOwner && <BackupsTab serverId={serverId} />}
+      {tab === 'emojis' && <Emojis serverId={serverId} />}
+      {tab === 'audit' && <AuditLog serverId={serverId} />}
+      {tab === 'danger' && <Danger serverId={serverId} isOwner={isOwner} />}
+    </SettingsShell>
   );
 }
 

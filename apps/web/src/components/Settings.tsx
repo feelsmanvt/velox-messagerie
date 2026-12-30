@@ -35,6 +35,7 @@ import { deviceZoom, discordPresence, isDesktopApp, setDiscordPresence, zoomSupp
 import { playSound, SOUNDS } from '../lib/sounds';
 import { LANGUAGES } from '../lib/i18n';
 import { openModal, getUser, displayName, S, setS, toast, useStore } from '../lib/store';
+import { SettingsShell, type SettingsGroup } from './SettingsShell';
 import { Avatar, Badge, copy, fmtDate, Modal, Toggle, useNarrow } from './ui';
 import { canPickOutput, reapplySinks } from '../lib/audioOut';
 import { AchievementBadge, PlusBadge } from './Badges';
@@ -67,31 +68,48 @@ function DndSchedule() {
 
 type Tab = 'shortcuts' | 'pc' | 'profile' | 'referral' | 'plus' | 'profiles' | 'account' | 'sessions' | 'privacy' | 'appearance' | 'accessibility' | 'voice' | 'sounds' | 'notifications' | 'achievements' | 'developer' | 'data' | 'update' | 'themes' | 'bots' | 'sites' | 'identity' | 'card' | 'lock';
 
-const TABS: [Tab, React.ReactNode, string][] = [
-  ['profile', <Ic n="user" />, 'Mon profil'],
-  ['plus', <Ic n="gem" />, 'VELOX+'],
-  ['profiles', <Ic n="users" />, 'Profils multiples'],
-  ['card', <Ic n="idCard" />, 'VELOX Identity'],
-  ['referral', <Ic n="userPlus" />, 'Parrainage'],
-  ['achievements', <Ic n="trophy" />, 'Niveaux & succès'],
-  ['account', <Ic n="lock" />, 'Compte & sécurité'],
-  ['sessions', <Ic n="screen" />, 'Appareils & connexions'],
-  ['sites', <Ic n="link2" />, 'Sites connectés'],
-  ['privacy', <Ic n="eyeOff" />, 'Confidentialité'],
-  ['lock', <Ic n="fingerprint" />, 'Verrouillage et écran'],
-  ['appearance', <Ic n="palette" />, 'Apparence'],
-  ['themes', <Ic n="sparkles" />, 'Galerie de thèmes'],
-  ['accessibility', <Ic n="accessibility" />, 'Accessibilité'],
-  ['voice', <Ic n="mic" />, 'Voix & vidéo'],
-  ['sounds', <Ic n="volume" />, 'Sons'],
-  ['notifications', <Ic n="bell" />, 'Notifications'],
-  ['shortcuts', <Ic n="keyboard" />, 'Raccourcis clavier'],
-  ['pc', <Ic n="screen" />, 'Application PC'],
-  ['developer', <Ic n="tools" />, 'Mode Développeur'],
-  ['bots', <Ic n="bot" />, 'Mes bots (développeurs)'],
-  ['identity', <Ic n="key" />, 'VELOX Connect'],
-  ['data', <Ic n="download" />, 'Mes données'],
-  ['update', <Ic n="retry" />, 'Mises à jour'],
+const GROUPS: SettingsGroup<Tab>[] = [
+  ['Mon compte', [
+    { key: 'profile', icon: 'user', label: 'Mon profil', words: 'pseudo nom avatar photo banniere biographie anniversaire couleur' },
+    { key: 'account', icon: 'lock', label: 'Compte & sécurité', words: 'mot de passe mail e-mail double authentification cle acces empreinte supprimer' },
+    { key: 'sessions', icon: 'screen', label: 'Appareils & connexions', words: 'session deconnecter' },
+    { key: 'privacy', icon: 'eyeOff', label: 'Confidentialité', words: 'bloquer qui peut message ami' },
+    { key: 'lock', icon: 'fingerprint', label: 'Verrouillage et écran', words: 'code capture empreinte' },
+    { key: 'profiles', icon: 'users', label: 'Profils multiples' },
+    { key: 'card', icon: 'idCard', label: 'VELOX Identity', words: 'carte qr code' },
+  ]],
+  ['Avantages', [
+    { key: 'plus', icon: 'gem', label: 'VELOX+' },
+    { key: 'achievements', icon: 'trophy', label: 'Niveaux & succès', words: 'xp badge' },
+    { key: 'referral', icon: 'userPlus', label: 'Parrainage', words: 'inviter ami lien' },
+  ]],
+  ['Affichage et son', [
+    { key: 'appearance', icon: 'palette', label: 'Apparence', words: 'theme langue couleur sombre clair fond police' },
+    { key: 'themes', icon: 'sparkles', label: 'Galerie de thèmes' },
+    { key: 'accessibility', icon: 'accessibility', label: 'Accessibilité', words: 'taille texte dyslexie voix haute animation contraste' },
+    { key: 'notifications', icon: 'bell', label: 'Notifications', words: 'bulle ne pas deranger silence' },
+    { key: 'sounds', icon: 'volume', label: 'Sons' },
+    { key: 'voice', icon: 'mic', label: 'Voix & vidéo', words: 'micro casque camera appel bruit' },
+  ]],
+  ['Application', [
+    { key: 'shortcuts', icon: 'keyboard', label: 'Raccourcis clavier', words: 'touche' },
+    { key: 'pc', icon: 'screen', label: 'Application PC', words: 'demarrage windows jeu' },
+    { key: 'sites', icon: 'link2', label: 'Sites connectés' },
+    { key: 'data', icon: 'download', label: 'Mes données', words: 'exporter stockage hors ligne' },
+    { key: 'update', icon: 'retry', label: 'Mises à jour', words: 'version' },
+  ]],
+  ['Développeurs', [
+    { key: 'developer', icon: 'tools', label: 'Mode Développeur', words: 'css personnalise' },
+    { key: 'bots', icon: 'bot', label: 'Mes bots', words: 'developpeurs jeton' },
+    { key: 'identity', icon: 'key', label: 'VELOX Connect' },
+  ]],
+  ['Aide', [
+    { icon: 'help', label: "Centre d'aide", run: () => openExternal(HELP_URL) },
+    { icon: 'compass', label: 'Refaire la visite guidée', run: () => startTour() },
+    { icon: 'bulb', label: 'Boîte à idées', run: () => openIdeas() },
+    { icon: 'bug', label: 'Signaler un bug', run: () => openModal('bug') },
+    { icon: 'logout', label: 'Déconnexion', danger: true, run: async () => { if (await uiConfirm('Se déconnecter ?')) void logout(); } },
+  ]],
 ];
 
 export default function SettingsModal({ tab: initial }: { tab?: Tab }) {
@@ -105,45 +123,33 @@ export default function SettingsModal({ tab: initial }: { tab?: Tab }) {
   }, [identityOn]);
   const shown = (k: Tab) => (k === 'pc' ? isDesktopApp() : k === 'shortcuts' ? !narrow : k === 'lock' ? lockSupported() : k === 'identity' ? !!identity?.member : k === 'sites' ? !!identity && (identity.member || identity.sites.length > 0) : true);
   return (
-    <Modal title="Paramètres" wide>
-      <div className="settings">
-        <nav className="settings-nav">
-          {TABS.filter(([k]) => shown(k)).map(([k, i, l]) => <button key={k} className={tab === k ? 'active' : ''} onClick={() => setTab(k)}>{i} {l}</button>)}
-          <div className="ctx-sep" />
-          <button onClick={() => openExternal(HELP_URL)}><Ic n="help" /> Centre d'aide</button>
-          <button onClick={startTour}><Ic n="compass" /> Refaire la visite guidée</button>
-          <button onClick={openIdeas}><Ic n="bulb" /> Boîte à idées</button>
-          <button onClick={() => openModal('bug')}><Ic n="bug" /> Signaler un bug</button>
-          <button className="danger" onClick={async () => (await uiConfirm('Se déconnecter ?')) && void logout()}><Ic n="logout" /> Déconnexion</button>
-        </nav>
-        <div className="settings-body">
-          {tab === 'profile' && <><ProfileTab /><BirthdaySection /></>}
-          {tab === 'referral' && <ReferralTab />}
-          {tab === 'plus' && <PlusTab />}
-          {tab === 'profiles' && <ProfilesTab />}
-          {tab === 'card' && <CardStudio />}
-          {tab === 'achievements' && <AchievementsTab />}
-          {tab === 'account' && <AccountTab />}
-          {tab === 'sessions' && <SessionsTab />}
-          {tab === 'privacy' && <PrivacyTab />}
-          {tab === 'lock' && <LockTab />}
-          {tab === 'appearance' && <AppearanceTab />}
-          {tab === 'accessibility' && <AccessibilityTab />}
-          {tab === 'voice' && <><VoiceTab /><h3>Appuyer pour parler</h3><PttSettings /></>}
-          {tab === 'sounds' && <SoundsTab />}
-          {tab === 'notifications' && <><NotificationsTab /><BubbleSettings /><DndSchedule /></>}
-          {tab === 'shortcuts' && <ShortcutsTab />}
-          {tab === 'pc' && <PcTab />}
-          {tab === 'developer' && <DeveloperTab />}
-          {tab === 'themes' && <><h3>Galerie de thèmes</h3><ThemeGallery /></>}
-          {tab === 'bots' && <><h3>Mes bots</h3><DevPortal /><BotKits /></>}
-          {tab === 'sites' && <ConnectedSites />}
-          {tab === 'identity' && <IdentityDev />}
-          {tab === 'data' && <DataTab />}
-          {tab === 'update' && <><h3>Mises à jour</h3><UpdateCheck /></>}
-        </div>
-      </div>
-    </Modal>
+    <SettingsShell title="Paramètres" tab={tab} setTab={setTab} direct={!!initial}
+      groups={GROUPS.map(([name, items]) => [name, items.filter((i) => !i.key || shown(i.key))])}>
+      {tab === 'profile' && <><ProfileTab /><BirthdaySection /></>}
+      {tab === 'referral' && <ReferralTab />}
+      {tab === 'plus' && <PlusTab />}
+      {tab === 'profiles' && <ProfilesTab />}
+      {tab === 'card' && <CardStudio />}
+      {tab === 'achievements' && <AchievementsTab />}
+      {tab === 'account' && <AccountTab />}
+      {tab === 'sessions' && <SessionsTab />}
+      {tab === 'privacy' && <PrivacyTab />}
+      {tab === 'lock' && <LockTab />}
+      {tab === 'appearance' && <AppearanceTab />}
+      {tab === 'accessibility' && <AccessibilityTab />}
+      {tab === 'voice' && <><VoiceTab /><h3>Appuyer pour parler</h3><PttSettings /></>}
+      {tab === 'sounds' && <SoundsTab />}
+      {tab === 'notifications' && <><NotificationsTab /><BubbleSettings /><DndSchedule /></>}
+      {tab === 'shortcuts' && <ShortcutsTab />}
+      {tab === 'pc' && <PcTab />}
+      {tab === 'developer' && <DeveloperTab />}
+      {tab === 'themes' && <><h3>Galerie de thèmes</h3><ThemeGallery /></>}
+      {tab === 'bots' && <><h3>Mes bots</h3><DevPortal /><BotKits /></>}
+      {tab === 'sites' && <ConnectedSites />}
+      {tab === 'identity' && <IdentityDev />}
+      {tab === 'data' && <DataTab />}
+      {tab === 'update' && <><h3>Mises à jour</h3><UpdateCheck /></>}
+    </SettingsShell>
   );
 }
 
@@ -256,7 +262,7 @@ function ProfileTab() {
         <h3>Mon profil</h3>
         <label>Nom affiché<input value={d.display_name} maxLength={32} onChange={(e) => setD({ ...d, display_name: e.target.value })} placeholder={me.username} /></label>
         <label>Biographie (Markdown)<textarea rows={4} maxLength={500} value={d.bio} onChange={(e) => setD({ ...d, bio: e.target.value })} /></label>
-        <div className="row">
+        <div className="row wrap image-picks">
           <ImagePick label="Avatar" round value={d.avatar_url} onChange={(v) => setD({ ...d, avatar_url: v })} />
           <ImagePick label="Bannière" value={d.banner_url} onChange={(v) => setD({ ...d, banner_url: v })} />
         </div>
@@ -682,7 +688,7 @@ function SessionsTab() {
         }}>Déconnecter tous les autres appareils</button>
       )}
       <h3>Historique des connexions</h3>
-      <table className="table">
+      <table className="table login-table">
         <thead><tr><th>Date</th><th>Résultat</th><th>Client</th><th>Appareil</th><th>Localisation</th><th>IP</th></tr></thead>
         <tbody>
           {history.map((h, i) => (

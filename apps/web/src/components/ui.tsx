@@ -40,7 +40,7 @@ export function Avatar({ user, size = 36, presence, noFrame }: { user?: User | n
   );
 }
 
-export function Modal({ title, children, onClose, wide, footer }: { title?: ReactNode; children: ReactNode; onClose?: () => void; wide?: boolean; footer?: ReactNode }) {
+export function Modal({ title, children, onClose, onBack, wide, footer }: { title?: ReactNode; children: ReactNode; onClose?: () => void; onBack?: () => void; wide?: boolean; footer?: ReactNode }) {
   const close = onClose ?? closeModal;
   const type = useStore((s) => s.modal?.type);
   useEffect(() => {
@@ -53,6 +53,7 @@ export function Modal({ title, children, onClose, wide, footer }: { title?: Reac
       <div className={`modal ${wide ? 'wide' : ''}`} role="dialog" aria-modal="true">
         {title && (
           <div className="modal-head">
+            {onBack && <button className="icon-btn modal-back" onClick={onBack} aria-label="Retour"><Ic n="back" /></button>}
             <h2>{title}</h2>
             <button className="icon-btn" onClick={close} aria-label="Fermer"><Ic n="x" /></button>
           </div>
