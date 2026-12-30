@@ -369,7 +369,7 @@ export function GifPicker({ onPick, onClose, docked }: { onPick: (g: any) => voi
           ))}
         </div>
       )}
-      {!showFavs && <small className="hint pad">Propulsé par {brand}</small>}
+      {!showFavs && <small className="hint pad">{`Propulsé par ${brand}`}</small>}
     </div>
   );
 }
