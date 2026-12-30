@@ -1022,7 +1022,7 @@ ${fig('flamme', 'Le panneau Flamme d’une conversation : compteur de jours, rec
   <li>Quand tout le monde a envoyé sa photo, le compteur augmente d’un jour. Le record est conservé.</li>
 </ul>
 <h2>Oubli et fin</h2>
-<p>Si un membre oublie un jour, la flamme est perdue et la conversation est <b>gelée 24 h</b>. Ensuite, vous pouvez <b>Rallumer la flamme</b>. <b>Terminer la flamme ici</b> l’arrête volontairement. Toutes vos flammes se retrouvent dans <b>Mes flammes</b> à l’accueil, avec leur historique.</p>`,
+<p>Si un membre oublie un jour, la flamme est perdue et la conversation est <b>gelée 24 h</b>, sauf si un membre a un <a href="/aide/a/boutique.html">bouclier de flamme</a> : un seul bouclier est utilisé et sauve la flamme pour tout le monde, peu importe qui a oublié. Ensuite, vous pouvez <b>Rallumer la flamme</b>. <b>Terminer la flamme ici</b> l’arrête volontairement. Toutes vos flammes se retrouvent dans <b>Mes flammes</b> à l’accueil, avec leur historique.</p>`,
   },
 
   {
@@ -1605,7 +1605,7 @@ ${steps(
 <ul>
   <li><b>Cadres et effets</b> : apparaissent dans <b>Paramètres → Mon profil</b>.</li>
   <li><b>Packs d’autocollants</b> : utilisables partout, dans le sélecteur d’autocollants.</li>
-  <li><b>Boucliers de flamme</b> : sauvent automatiquement une flamme le jour où la photo est oubliée. VELOX+ inclut un bouclier par mois.</li>
+  <li><b>Boucliers de flamme</b> : sauvent automatiquement une flamme le jour où des photos sont oubliées. Un seul suffit, même si plusieurs membres ont oublié. VELOX+ inclut un bouclier par mois.</li>
 </ul>
 <p>La sécurité et la confidentialité ne sont jamais payantes : chiffrement, double authentification et protections restent gratuits pour tous.</p>`,
   },

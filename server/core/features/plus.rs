@@ -135,30 +135,33 @@ async fn shield_source(st: &AppState, user_id: i64) -> Option<&'static str> {
     (extra > 0).then_some("item")
 }
 
-/// Si chaque retardataire a un bouclier, les consomme et renvoie true : la flamme est sauvée.
-pub async fn use_shields(st: &AppState, missing: &[i64]) -> bool {
-    let mut plan = Vec::new();
-    for m in missing {
-        match shield_source(st, *m).await {
-            Some(s) => plan.push((*m, s)),
-            None => return false,
-        }
-    }
+/// Un seul bouclier sauve la flamme pour tout le monde, quel que soit le nombre de photos oubliées.
+/// `members` : les membres de la flamme, dans l'ordre où leur bouclier peut servir. Renvoie la personne dont le bouclier a servi.
+pub async fn use_shield(st: &AppState, members: &[i64]) -> Option<i64> {
     let month = Utc::now().format("%Y-%m").to_string();
-    for (m, s) in plan {
-        if s == "plus" {
-            let _ = sqlx::query("UPDATE users SET plus_shield_month = $2 WHERE id = $1").bind(m).bind(&month).execute(&st.db).await;
-        } else {
-            let _ = sqlx::query(
-                "UPDATE user_items SET quantity = quantity - 1 WHERE id = (SELECT id FROM user_items WHERE user_id = $1 AND kind = 'flame_shield' AND quantity > 0 LIMIT 1)",
-            )
-            .bind(m)
-            .execute(&st.db)
-            .await;
+    for m in members {
+        // Les conditions sont revérifiées à l'écriture : un bouclier ne sert jamais deux fois.
+        let used = match shield_source(st, *m).await {
+            Some("plus") => {
+                sqlx::query("UPDATE users SET plus_shield_month = $2 WHERE id = $1 AND plus_shield_month IS DISTINCT FROM $2").bind(m).bind(&month).execute(&st.db).await
+            }
+            Some(_) => {
+                sqlx::query(
+                    "UPDATE user_items SET quantity = quantity - 1
+                     WHERE id = (SELECT id FROM user_items WHERE user_id = $1 AND kind = 'flame_shield' AND quantity > 0 LIMIT 1) AND quantity > 0",
+                )
+                .bind(m)
+                .execute(&st.db)
+                .await
+            }
+            None => continue,
+        };
+        if used.is_ok_and(|r| r.rows_affected() > 0) {
             let _ = sqlx::query("DELETE FROM user_items WHERE user_id = $1 AND kind = 'flame_shield' AND quantity <= 0").bind(m).execute(&st.db).await;
+            return Some(*m);
         }
     }
-    true
+    None
 }
 
 /// Boucliers personnels restants (pour l'affichage).

@@ -29,7 +29,7 @@ pub const ITEMS: &[(&str, &str, &str, &str, f32, &str)] = &[
     ("effect", "bulles", "Bulles", "Des bulles qui montent lentement.", 2.49, ""),
     ("sticker_pack", "classiques", "Pack VELOX Classiques", "6 autocollants VELOX utilisables partout.", 0.99, ""),
     ("sticker_pack", "fetes", "Pack Fêtes", "6 autocollants pour les fêtes, utilisables partout.", 0.99, "Saisonnier"),
-    ("flame_shield", "bouclier", "Bouclier de flamme", "Sauve une flamme (conversation privée ou groupe) le jour où vous oubliez votre photo.", 0.49, ""),
+    ("flame_shield", "bouclier", "Bouclier de flamme", "Sauve une flamme (conversation privée ou groupe) le jour où des photos sont oubliées. Un seul suffit pour tous les membres.", 0.49, ""),
 ];
 
 /// Serveur caché qui contient les autocollants des packs (préfixe `pack__`).

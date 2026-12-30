@@ -519,15 +519,28 @@ pub async fn tick(st: &AppState) {
             broadcast(st, f.channel_id).await;
             continue;
         }
-        // Boucliers personnels (VELOX+ : 1 par mois, plus ceux offerts) : la série continue sans perte.
-        if crate::features::plus::use_shields(st, &missing).await {
+        // Boucliers personnels (VELOX+ : 1 par mois, plus ceux offerts) : un seul suffit pour toute la flamme.
+        // D'abord celui d'une personne qui a oublié sa photo, sinon celui d'un autre membre.
+        let mut order = missing.clone();
+        let others: Vec<i64> = sqlx::query_scalar(
+            "SELECT fm.user_id FROM flame_members fm JOIN channel_members cm ON cm.channel_id = $2 AND cm.user_id = fm.user_id
+             WHERE fm.flame_id = $1 AND fm.user_id <> ALL($3) ORDER BY fm.user_id",
+        )
+        .bind(f.id)
+        .bind(f.channel_id)
+        .bind(&missing)
+        .fetch_all(&st.db)
+        .await
+        .unwrap_or_default();
+        order.extend(others);
+        if let Some(giver) = crate::features::plus::use_shield(st, &order).await {
             let _ = sqlx::query("UPDATE flames SET current_day = $2 WHERE id = $1 AND status = 'active'").bind(f.id).bind(today).execute(&st.db).await;
             history(st, f.id, "shield", f.count, Some(day)).await;
             let who = missing.iter().map(|m| format!("<@{m}>")).collect::<Vec<_>>().join(", ");
             let _ = messaging::post_system_message(
                 st,
                 f.channel_id,
-                &format!("🛡️ **Bouclier de flamme utilisé** par {who} : la flamme de {} jour{} est sauvée.", f.count, if f.count > 1 { "s" } else { "" }),
+                &format!("🛡️ **Un bouclier de flamme utilisé**, celui de <@{giver}> : la flamme de {} jour{} est sauvée. Photo manquante : {who}.", f.count, if f.count > 1 { "s" } else { "" }),
                 vec![],
             )
             .await;
