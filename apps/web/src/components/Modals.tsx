@@ -54,6 +54,8 @@ import { LoginAlertModal, PauseAdmin } from './Security';
 import { MaskedOpenModal, MaskModal } from './Masked';
 import { VerifyButton, VerifyModal } from './Verify';
 import { isConcealed, withoutMasked } from '../lib/masked';
+import { ReviewModal, ReviewsModal } from './Reviews';
+import { SeasonModal } from './SeasonModal';
 import { Avatar, Badge, copy, Empty, fmtDate, fmtTime, Modal, UserBadges, PRESENCE_LABEL, StatusEmoji, Toggle } from './ui';
 import { AchievementBadge, PlusBadge } from './Badges';
 
@@ -69,6 +71,9 @@ export default function ModalHost() {
     case 'botModal': return <BotModal token={p.token} botId={p.botId} modal={p.modal} />;
     case 'invite': return p.code ? <JoinInvite code={p.code} /> : <CreateInvite serverId={p.serverId} />;
     case 'editChannel': return <EditChannel serverId={p.serverId} channel={p.channel} categoryId={p.categoryId} kind={p.kind} />;
+    case 'season': return <SeasonModal serverId={p.serverId} channel={p.channel} key={p.channel.id} />;
+    case 'reviews': return <ReviewsModal serverId={p.serverId} />;
+    case 'review': return <ReviewModal serverId={p.serverId} />;
     case 'counter': return <CounterModal serverId={p.serverId} channel={p.channel} categoryId={p.categoryId} />;
     case 'follow': return <FollowModal serverId={p.serverId} channelId={p.channelId} />;
     case 'allyPropose': return <ProposeModal serverId={p.serverId} />;
@@ -507,6 +512,9 @@ function ForumTagsEditor({ serverId, channel }: { serverId: number; channel: any
   );
 }
 
+/** Salons qui peuvent avoir des dates d'ouverture. */
+export const canSeason = (c: any) => !!c && ['text', 'announcement', 'voice', 'stage', 'project'].includes(c.kind) && !c.is_ticket && !c.temp_owner && !c.temp_creator;
+
 function EditChannel({ serverId, channel, categoryId, kind }: { serverId: number; channel?: any; categoryId?: number; kind?: string }) {
   const sp = useStore((s) => s.servers[serverId]);
   // Sans « Gérer les salons », seule la création d'une note est proposée (permission « Notes : créer »).
@@ -580,6 +588,7 @@ function EditChannel({ serverId, channel, categoryId, kind }: { serverId: number
           <span className="hint">Délai minimal entre deux messages d'un même membre. L'équipe de modération n'est pas concernée.</span>
         </label>
       )}
+      {canSeason(channel) && <div className="vx-line"><Ic n="calendar" /><span><b>Dates d'ouverture</b><small>Salon ouvert seulement une partie de l'année, par exemple à Noël.</small></span><button onClick={() => openModal('season', { serverId, channel })}>Choisir</button></div>}
       {canPerms && <ChannelPermissions serverId={serverId} kind={d.kind} value={overwrites} onChange={(o) => { setOverwrites(o); setOwDirty(true); }} />}
       <label>{d.kind === 'note' ? 'Dossier (catégorie)' : 'Catégorie'}
         <select value={d.category_id ?? ''} onChange={(e) => setD({ ...d, category_id: e.target.value ? Number(e.target.value) : null })}>

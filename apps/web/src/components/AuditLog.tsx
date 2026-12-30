@@ -206,6 +206,13 @@ export function AuditLog({ serverId }: { serverId: number }) {
       case 'alliance_accept': return { text: <>a accepté l'alliance avec <b>{d.name}</b></>, chips };
       case 'alliance_refuse': return { text: <>a refusé l'alliance de <b>{d.name}</b></>, chips };
       case 'alliance_end': return { text: <>a mis fin à l'alliance avec <b>{d.name}</b></>, chips };
+      case 'backup_create': return { text: <>a fait une copie du serveur : <b>{d.name}</b></>, chips };
+      case 'backup_delete': return { text: <>a supprimé une copie du serveur</>, chips };
+      case 'backup_restore': return { text: <>a restauré une copie du serveur</>, chips };
+      case 'review_reply': return { text: d.removed ? <>a retiré la réponse à un avis</> : <>a répondu à un avis</>, chips };
+      case 'showcase_removed': return { text: <>a retiré le serveur de la vitrine : <b>{d.reason}</b></>, chips };
+      case 'showcase_restored': return { text: <>a remis le serveur dans la vitrine</>, chips };
+      case 'channel_season': return { text: d.removed ? <>a retiré les dates d'ouverture de {ctx.chan(t)}</> : <>a réglé les dates d'ouverture de {ctx.chan(t)}</>, chips };
       case 'role_menu_create': return { text: <>a publié un menu de rôles dans {ctx.chan(d.channel_id)}</>, chips };
     }
     // Webhooks, flux RSS et actions futures : phrase générique.

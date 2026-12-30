@@ -3423,7 +3423,7 @@ button.e2ee-line.vf-line { display: block; min-width: 0; max-width: 100%; overfl
 .vx-tabs button.active { color: var(--text); border-bottom-color: var(--vx-tab-line, var(--accent)); }
 .vx-line { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 13px; border: 1px solid var(--border); border-radius: var(--vx-line-radius, 10px); background: var(--vx-line-bg, transparent); text-align: left; justify-content: flex-start; font-weight: inherit; }
 .vx-line.on { border-color: var(--accent); }
-.vx-line > span:not(.vx-tag, .sp-icon, .vx-dot), .vx-line-main > span:not(.vx-dot) { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.vx-line > span:not(.vx-tag, .sp-icon, .vx-dot, .avatar), .vx-line-main > span:not(.vx-dot) { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .vx-line small, .appl-list small, .appl-who small, .ally-card small, .apply-head small { color: var(--muted); font-size: .85em; font-weight: 400; overflow-wrap: anywhere; white-space: normal; }
 .vx-line b { overflow-wrap: anywhere; white-space: normal; }
 .vx-line em { font-style: normal; color: var(--muted); }
@@ -3618,3 +3618,94 @@ body:not(.compact) .msg:not(.system) > .msg-row > .msg-body > .msg-content:not(.
 .conn-badge.stuck { color: var(--vx-call-stuck, var(--warn)); gap: 8px; }
 .passkey-btn { height: auto; min-height: 44px; white-space: normal; line-height: 1.3; }
 @media (max-width: 480px) { .passkey-btn { font-size: .88em; padding-inline: 8px; } }
+
+/* ------------------------------------------------------------------ Avis, sauvegarde, aperçu d'un rôle, saisons, invitations */
+.stars { display: inline-flex; gap: 2px; color: var(--vx-star, var(--text)); }
+.stars svg { width: 15px; height: 15px; }
+.stars .on, .rating-tag .on, .star-pick .on { fill: currentColor; }
+.stars svg:not(.on) { color: var(--muted); }
+.rating-tag { display: inline-flex; align-items: center; gap: 4px; }
+.rating-tag svg { width: 12px; height: 12px; }
+.rating { display: flex; flex-direction: column; gap: 9px; }
+.rating-head { display: flex; align-items: center; gap: 16px; margin-bottom: 4px; }
+.rating-head > b { font-size: 2.7em; line-height: 1; }
+.rating-head > .rating-new { font-size: 1.5em; }
+.rating-head > span { display: flex; flex-direction: column; gap: 5px; }
+.rating-head small { color: var(--muted); }
+.rating-bar { display: flex; align-items: center; gap: 10px; font-size: .85em; }
+.rating-bar > span { width: 8px; }
+.rating-bar > i, .inv-bar { flex: 1; height: 6px; border-radius: 3px; background: var(--vx-bar-bg, var(--active)); overflow: hidden; display: block; }
+.rating-bar i i, .inv-bar i { display: block; height: 100%; border-radius: 3px; background: var(--vx-star, var(--accent)); }
+.review-list { display: flex; flex-direction: column; gap: 14px; min-width: 0; flex: 1; }
+.review-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.review-top h2 { white-space: nowrap; margin: 0; font-size: 1.02em; }
+.review-top select { width: auto; min-width: 0; }
+.review { background: var(--vx-review-bg, var(--bg2)); border: 1px solid var(--border); border-radius: var(--vx-line-radius, 10px); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.review header { display: flex; align-items: center; gap: 10px; }
+.review header > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+.review header > .review-note { flex: none; align-items: flex-end; }
+.review header small { color: var(--muted); }
+.review p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.review-reply { border-left: 2px solid var(--border); padding-left: 12px; display: flex; flex-direction: column; gap: 4px; }
+.review-reply p { color: var(--muted); }
+.review-edit { display: flex; flex-direction: column; gap: 8px; }
+.star-pick { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; color: var(--vx-star, var(--text)); }
+.star-pick button { background: none; border: 0; padding: 4px; color: inherit; }
+.star-pick svg { width: 32px; height: 32px; }
+.star-pick small { flex: 1 0 100%; text-align: center; color: var(--muted); }
+.fact-box { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 9px; }
+.fact-box > div { display: flex; align-items: center; gap: 9px; }
+.fact-box small, .fact-box .muted { color: var(--muted); }
+.removed-list { display: flex; flex-direction: column; gap: 10px; }
+.removed-list h2 { display: flex; align-items: center; gap: 8px; font-size: 1.02em; margin: 10px 0 0; }
+.server-card .sc-more { position: absolute; top: 8px; right: 8px; background: var(--bg2); }
+.server-card { position: relative; }
+.restore-line { cursor: pointer; flex-direction: row; }
+.season-badge { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; background: var(--vx-tag-bg, var(--active)); color: var(--muted); border-radius: 5px; padding: 2px 6px; font-size: .72em; font-weight: 600; white-space: nowrap; flex-shrink: 0; }
+.chan:has(.season-badge) .chan-name { flex: 1 1 0; min-width: 40px; }
+.season-badge svg { width: 11px; height: 11px; }
+.fact-box .season-badge { margin-left: 0; }
+.preview-bar { display: flex; align-items: center; gap: 12px; padding: 9px 16px; background: var(--vx-preview-bg, var(--accent)); color: var(--vx-preview-text, var(--accent-fg)); }
+.preview-bar span { display: flex; flex-direction: column; min-width: 0; }
+.preview-bar b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.preview-bar select { width: auto; max-width: 190px; }
+.preview-bar button { background: var(--vx-preview-text, var(--accent-fg)); color: var(--vx-preview-bg, var(--accent)); border: 0; flex-shrink: 0; }
+.preview-lock { justify-content: center; margin: 0 16px 16px; border: 1px solid var(--border); background: transparent; color: var(--muted); padding: 14px; }
+.preview-panel { display: flex; flex-direction: column; gap: 14px; padding: 4px 14px 14px; }
+.preview-panel section { border: 1px solid var(--border); border-radius: 10px; padding: 13px 15px; display: flex; flex-direction: column; gap: 11px; }
+.preview-panel section > small { color: var(--muted); overflow-wrap: anywhere; }
+.can-line { display: flex; align-items: center; gap: 10px; }
+.can-line.no { color: var(--muted); }
+.inv-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.inv-tiles div { border: 1px solid var(--border); border-radius: 10px; padding: 13px 16px; display: flex; flex-direction: column; gap: 4px; }
+.inv-tiles b { font-size: 1.6em; }
+.inv-tiles small { color: var(--muted); }
+.invite-stats select { width: auto; }
+.invite-stats .vx-line > .inv-bar { flex: 0 1 150px; }
+.invite-stats .vx-line em { color: var(--text); white-space: nowrap; }
+.inv-person ul { list-style: none; margin: 6px 0 0; padding: 0 14px; }
+.inv-person li { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; color: var(--muted); }
+.sp-me { display: inline-flex; align-items: center; gap: 9px; }
+.sp-reviews { flex-direction: row; align-items: flex-start; gap: 34px; }
+.sp-side { width: 300px; flex-shrink: 0; display: flex; flex-direction: column; gap: 18px; }
+.sp-who { display: flex; align-items: center; gap: 14px; }
+.sp-who h1 { font-size: 1.3em; overflow-wrap: anywhere; }
+.sp-rating { justify-content: flex-start; background: none; border: 0; padding: 0; gap: 8px; }
+.sp-rating small { color: var(--muted); }
+.sp-tile-banner { position: relative; }
+.sp-more { position: absolute; top: 9px; right: 9px; background: var(--bg2); }
+@media (max-width: 720px) {
+  .sp-reviews { flex-direction: column; gap: 20px; padding-bottom: 110px; }
+  .sp-side { width: 100%; }
+  .sp-me b, .sp-me .vx-tag { display: none; }
+  .invite-stats .inv-bar { display: none; }
+  .invite-stats .row { flex-wrap: wrap; }
+  .invite-stats .row select { width: 100%; }
+  .invite-stats .vx-line em { white-space: normal; text-align: right; }
+  .inv-tiles { gap: 8px; }
+  .inv-tiles div { padding: 11px; }
+  .modal[role] .reviews-modal { flex: 1; }
+  .preview-bar { padding: 8px 12px 8px 56px; gap: 8px; }
+  .preview-bar > svg { display: none; }
+  .preview-bar select { max-width: 120px; }
+}

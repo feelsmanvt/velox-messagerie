@@ -216,6 +216,8 @@ const ACTION_LIMITS: &[(&str, &[(usize, u64)], &str)] = &[
     ("friend", &[(6, 60), (40, 3600)], "demandes d'amis"),
     ("onboarding", &[(10, 60), (60, 3600)], "réponses d'accueil"),
     ("application", &[(3, 60), (15, 3600)], "candidatures"),
+    ("review", &[(10, 60), (60, 3600)], "avis"),
+    ("backup", &[(5, 60), (20, 3600)], "sauvegardes"),
     ("alliance", &[(6, 60), (30, 3600)], "demandes entre serveurs"),
     ("role_give", &[(30, 60), (300, 3600)], "rôles donnés"),
     ("raid_test", &[(3, 60), (20, 3600)], "alertes d'essai"),
@@ -487,7 +489,7 @@ struct ReportReq {
 
 async fn create_report(State(st): State<AppState>, u: AuthUser, Json(r): Json<ReportReq>) -> ApiResult<Json<Value>> {
     st.actions.check(&st.db, u.id, "report")?;
-    if !matches!(r.target_type.as_str(), "user" | "message" | "server") {
+    if !matches!(r.target_type.as_str(), "user" | "message" | "server" | "review") {
         return Err(AppError::bad_request("Type de cible invalide"));
     }
     if r.reason.trim().is_empty() || r.reason.len() > 200 || r.details.len() > 4000 {
@@ -535,6 +537,7 @@ async fn export_data(State(st): State<AppState>, u: AuthUser) -> ApiResult<Respo
     let cards = agg("SELECT jsonb_agg(to_jsonb(c)) FROM profile_cards c WHERE user_id = $1").await?;
 
     let discord = agg("SELECT jsonb_agg(to_jsonb(d) - 'user_id') FROM discord_links d WHERE user_id = $1").await?;
+    let reviews = agg("SELECT jsonb_agg(to_jsonb(v) - 'user_id') FROM server_reviews v WHERE user_id = $1").await?;
 
     let archive = json!({
         "format": "velox-export-v1",
@@ -555,6 +558,7 @@ async fn export_data(State(st): State<AppState>, u: AuthUser) -> ApiResult<Respo
         "identity": identity,
         "profile_cards": cards,
         "discord": discord,
+        "server_reviews": reviews,
     });
     let body = serde_json::to_vec_pretty(&archive).map_err(|_| AppError::internal())?;
     Ok((

@@ -2,6 +2,7 @@
 //! connexion, double authentification TOTP, sessions et historique de connexion.
 
 mod guard;
+pub(crate) use guard::team;
 pub mod passkeys;
 pub mod pause_chat;
 

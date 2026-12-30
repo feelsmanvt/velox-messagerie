@@ -94,6 +94,8 @@ type Store = {
   offline: { at: number } | null;
   /** Conversations relues depuis l'appareil : date de leur enregistrement. */
   savedAt: Record<number, number>;
+  /** Aperçu d'un serveur avec un seul rôle (« Voir comme un membre »). */
+  preview: { serverId: number; roleId: number } | null;
   modal: { type: string; props?: any } | null;
   toast: { text: string; kind?: 'error' | 'ok'; top?: boolean } | null;
   rightPanel: 'members' | 'pins' | 'threads' | 'search' | 'events' | 'flame' | null;
@@ -143,6 +145,7 @@ export const useStore = create<Store>((set) => ({
   e2eeLocked: false,
   offline: null,
   savedAt: {},
+  preview: null,
   modal: null,
   toast: null,
   rightPanel: 'members',
@@ -353,9 +356,14 @@ export async function loadMembers(serverId: number) {
   setS({ members: { ...S().members, [serverId]: list } });
 }
 
+/** Droits du rôle prévisualisé, à la place des siens (branché par lib/preview). */
+let permView: ((serverId: number, channelId?: number) => number) | null = null;
+export const setPermView = (f: typeof permView) => { permView = f; };
+
 export function hasPerm(serverId: number | null | undefined, flag: number, channelId?: number | null): boolean {
   if (!serverId) return true;
   const sp = S().servers[serverId];
+  if (permView && sp && S().preview?.serverId === serverId) return (permView(serverId, channelId ? S().threadInfo[channelId]?.parent ?? channelId : undefined) & flag) === flag;
   // Permissions propres au salon (dérogations) ; un fil suit son salon parent.
   if (channelId && sp) {
     const parent = S().threadInfo[channelId]?.parent ?? channelId;

@@ -47,7 +47,7 @@ pub fn sanitize(cfg: &mut Value) -> ApiResult<()> {
 /// Tout le monde peut-il lire ce salon ? (rôle par défaut, dérogations comprises ; jamais un ticket)
 async fn readable_by_all(st: &AppState, server_id: i64, root: i64) -> ApiResult<bool> {
     Ok(sqlx::query_scalar(
-        "SELECT NOT c.is_ticket AND ((r.permissions & ~coalesce(o.deny, 0)) | coalesce(o.allow, 0)) & 1 <> 0
+        "SELECT NOT c.is_ticket AND NOT c.season_closed AND ((r.permissions & ~coalesce(o.deny, 0)) | coalesce(o.allow, 0)) & 1 <> 0
            FROM channels c JOIN roles r ON r.server_id = c.server_id AND r.is_default
            LEFT JOIN channel_overwrites o ON o.channel_id = c.id AND o.kind = 'role' AND o.target_id = r.id
           WHERE c.id = $1 AND c.server_id = $2",

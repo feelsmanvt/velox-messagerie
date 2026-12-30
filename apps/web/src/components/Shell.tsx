@@ -1,5 +1,9 @@
 import { closeMasked, isConcealed, isMasked, maskedCode, openMasked, unmaskChannel, withoutMasked } from '../lib/masked';
 import { isTeam, takeOpenPassword } from './Security';
+import { PreviewBar } from './RolePreview';
+import { SeasonBadge } from './SeasonModal';
+import { canSeason } from './Modals';
+import { roleView, startPreview, stopPreview, usePreview } from '../lib/preview';
 import { onTeam, PauseChatView, PauseEntries } from './PauseChats';
 import { activityName, askStop } from './Activities';
 import { useAct } from '../lib/callActivity';
@@ -226,9 +230,12 @@ export default function Shell() {
 
   // Gardé tel quel quand seuls le menu glissant ou un message d'information changent : sur téléphone,
   // ouvrir le menu ne recalcule plus toute la conversation.
+  const previewRole = usePreview(route.view === 'server' ? route.serverId : null);
+  const previewHides = !!previewRole && route.view === 'server' && !!servers[route.serverId] && !(route.channelId && roleView(servers[route.serverId], previewRole).channels.get(route.channelId));
   const main = useMemo(() => {
   let main;
-  if (route.view === 'discover') main = <Discover />;
+  if (previewHides) main = <div className="center-msg">Ce rôle ne voit pas ce salon.</div>;
+  else if (route.view === 'discover') main = <Discover />;
   else if (route.view === 'admin' && me?.is_owner) main = <AdminDashboard />;
   else if (route.view === 'server' && route.channelId) {
     const ch = servers[route.serverId]?.channels.find((c) => c.id === route.channelId);
@@ -247,7 +254,7 @@ export default function Shell() {
   else if (route.view === 'home') main = <FriendsHome />;
   else main = <div className="center-msg">Chargement…</div>;
   return main;
-  }, [route, servers, me, threadId, voiceChannel]);
+  }, [route, servers, me, threadId, voiceChannel, previewRole, previewHides]);
   useWelcome(route.view === 'server' ? route.serverId : null);
   const sidebar = useMemo(() => !s.hideSidebar && <Sidebar />, [me, route]);
   const rail = useMemo(() => <ServerRail />, [me, route]);
@@ -272,6 +279,7 @@ export default function Shell() {
         </nav>
         <main className="main-col">
           <button className="mobile-menu icon-btn" onClick={() => setMobileNav(!mobileNav)} aria-label="Menu"><Ic n="menu" /></button>
+          {route.view === 'server' && <PreviewBar serverId={route.serverId} />}
           <Boundary label="contenu" resetKey={JSON.stringify(route)}>{main}</Boundary>
         </main>
         {chatOpen && (
@@ -653,7 +661,15 @@ function HomeSidebar() {
 
 function ServerSidebar({ serverId }: { serverId: number }) {
   const pings = useStore((s) => s.pings);
-  const sp = useStore((s) => s.servers[serverId]);
+  const real = useStore((s) => s.servers[serverId]);
+  // Aperçu d'un rôle : seuls les salons qu'il voit restent dans la liste.
+  const previewRole = usePreview(serverId);
+  const sp = useMemo(() => {
+    if (!real || !previewRole) return real;
+    const seen = roleView(real, previewRole).channels;
+    const channels = real.channels.filter((c) => seen.get(c.id));
+    return { ...real, channels, applications: null, categories: real.categories.filter((k) => channels.some((c) => c.category_id === k.id)) };
+  }, [real, previewRole]);
   const route = useStore((s) => s.route);
   const voiceStates = useStore((s) => s.voiceStates);
   const [collapsed, setCollapsed] = useState<number[]>([]);
@@ -720,7 +736,7 @@ function ServerSidebar({ serverId }: { serverId: number }) {
           className={`chan ${active ? 'active' : ''} ${unread ? 'unread' : ''}`}
           onClick={() => {
             navigate({ view: 'server', serverId, channelId: c.id });
-            if ((c.kind === 'voice' || c.kind === 'stage') && useVoice.getState().channelId !== c.id) void joinVoice(c.id);
+            if (!previewRole && (c.kind === 'voice' || c.kind === 'stage') && useVoice.getState().channelId !== c.id) void joinVoice(c.id);
           }}
           onContextMenu={(e) => {
             e.preventDefault();
@@ -729,6 +745,7 @@ function ServerSidebar({ serverId }: { serverId: number }) {
                 { label: 'Marquer comme lu', hidden: c.kind === 'note' || c.kind === 'project', onClick: () => c.last_message_id && void api(`/channels/${c.id}/read`, { body: { message_id: c.last_message_id } }) },
                 { label: 'Notifications…', onClick: () => openModal('notifPrefs', { kind: 'channel', id: c.id, serverId, name: '#' + c.name }), hidden: c.kind === 'voice' || c.kind === 'stage' || c.kind === 'note' || c.kind === 'project' },
                 { label: c.kind === 'note' ? 'Modifier la note' : 'Modifier le salon', onClick: () => openModal('editChannel', { serverId, channel: c }), hidden: !canManage },
+                { label: "Dates d'ouverture…", onClick: () => openModal('season', { serverId, channel: c }), hidden: !canManage || !canSeason(c) },
                 {
                   label: 'Renommer mon salon', hidden: !(c.temp_owner && c.temp_owner === S().me?.id),
                   onClick: async () => {
@@ -745,6 +762,7 @@ function ServerSidebar({ serverId }: { serverId: number }) {
           <span className="chan-icon">{c.kind === 'note' ? <Ic n="fileText" /> : c.kind === 'project' ? <Ic n="kanban" /> : c.kind === 'stage' ? <Ic n="stage" /> : c.temp_creator ? <Ic n="plus" /> : c.kind === 'voice' ? <Ic n="volume" /> : c.kind === 'announcement' ? <Ic n="megaphone" /> : c.gallery ? <Ic n="gallery" /> : <Ic n="hash" />}</span>
           {c.emoji && <span className="chan-emoji"><StatusEmoji value={c.emoji} /></span>}
           <span className="chan-name">{c.name}</span>
+          {c.season_closed && <SeasonBadge at={c.season_opens} short />}
           {(c as any).restricted && <span className="chan-lock" title="Permissions personnalisées"><Ic n="lock" /></span>}
           {c.kind !== 'voice' && c.kind !== 'note' && c.kind !== 'project' && effectivePref(c.id, serverId).level === 'none' && <span className="chan-muted" title="Notifications coupées"><Ic n="bellOff" /></span>}
           {pinged > 0 && <span className="ping-badge" title={`${pinged} mention(s)`}>@{pinged > 99 ? '99+' : pinged}</span>}
@@ -779,6 +797,7 @@ function ServerSidebar({ serverId }: { serverId: number }) {
       {sp.server.boost_level > 0 && <ServerFlameBar flame={sp.flame} />}
       {headMenu && (
         <div className="server-menu" onClick={() => setHeadMenu(false)}>
+          {previewRole ? <button onClick={stopPreview}><Ic n="eyeOff" /> Quitter l'aperçu du rôle</button> : <>
           <button onClick={() => openModal('invite', { serverId })}><Ic n="userPlus" /> Inviter des membres</button>
           <button onClick={() => openModal('boost', { serverId })}><Ic n="rocket" /> Booster le serveur</button>
           <button onClick={() => openModal('notifPrefs', { kind: 'server', id: serverId, name: sp.server.name })}><Ic n="bell" /> Notifications</button>
@@ -796,6 +815,8 @@ function ServerSidebar({ serverId }: { serverId: number }) {
           {sp.server.bots?.tickets && <button onClick={() => void openTicket(serverId)}><Ic n="ticket" /> Ouvrir un ticket</button>}
           {sp.server.bots?.xp && <button onClick={() => openModal('levels', { serverId })}><Ic n="trophy" /> Niveaux</button>}
           {sp.server.bots?.giveaway && (hasPerm(serverId, PERMS.MANAGE_EVENTS) || hasPerm(serverId, PERMS.MANAGE_SERVER)) && <button onClick={() => openModal('giveaway', { serverId })}><Ic n="gift" /> Lancer un giveaway</button>}
+          {(canManage || hasPerm(serverId, PERMS.MANAGE_ROLES)) && <button onClick={() => startPreview(serverId)}><Ic n="eye" /> Voir comme un membre</button>}
+          <button onClick={() => openModal('reviews', { serverId })}><Ic n="star" /> Avis sur le serveur</button>
           <button onClick={() => openModal('report', { targetType: 'server', targetId: serverId })}><Ic n="flag" /> Signaler le serveur</button>
           {sp.server.owner_id !== S().me?.id && (
             <button
@@ -807,6 +828,7 @@ function ServerSidebar({ serverId }: { serverId: number }) {
               }}
             ><Ic n="logout" /> Quitter le serveur</button>
           )}
+          </>}
         </div>
       )}
       {orphan.map(chan)}

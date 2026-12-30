@@ -493,6 +493,7 @@ async fn decide(State(st): State<AppState>, u: AuthUser, Path(aid): Path<i64>, J
             if f.purpose == "join" {
                 if super::add_member(&st, f.server_id, uid).await? {
                     super::set_join_source(&st, f.server_id, uid, "candidature").await;
+                    super::invite_stats::record(&st, f.server_id, uid, "public", "").await;
                 }
                 let payload = super::server_payload(&st, f.server_id, uid).await?;
                 st.hub.send_user(uid, &event("SERVER_CREATE", payload));

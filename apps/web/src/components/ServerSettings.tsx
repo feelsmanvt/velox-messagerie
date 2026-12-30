@@ -8,6 +8,9 @@ import { PageTab } from './ServerPageSettings';
 import { AutoRolesTab } from './ServerRoles2';
 import { WelcomeSettings } from './ServerWelcome';
 import { AuditLog } from './AuditLog';
+import { BackupsTab } from './Backups';
+import { InviteStats } from './InviteStats';
+import { ReviewsTab } from './Reviews';
 import { useSounds } from './Voice2';
 import { StatsTab } from './Features';
 import { BoostTab, IntegrationsTab, RoleBoostFields } from './Boost';
@@ -20,7 +23,7 @@ import {
   closeModal, displayName, hasPerm, loadMembers, navigate, openModal, PERM_LABELS, PERMS, refreshServer, refreshServerList, S, toast, useStore, EMPTY_ARR } from '../lib/store';
 import { Avatar, Badge, ContextMenu, copy, Empty, fmtDate, Modal, Toggle, type MenuItem, RoleIcon } from './ui';
 
-type Tab = 'overview' | 'stats' | 'boost' | 'integrations' | 'welcome' | 'bots' | 'roles' | 'members' | 'bans' | 'invites' | 'emojis' | 'audit' | 'danger' | 'page' | 'autoroles' | 'applications' | 'allies';
+type Tab = 'overview' | 'stats' | 'boost' | 'integrations' | 'welcome' | 'bots' | 'roles' | 'members' | 'bans' | 'invites' | 'emojis' | 'audit' | 'danger' | 'page' | 'autoroles' | 'applications' | 'allies' | 'reviews' | 'backup';
 
 export default function ServerSettings({ serverId, tab: initialTab, userId }: { serverId: number; tab?: Tab; userId?: number }) {
   const sp = useStore((s) => s.servers[serverId]);
@@ -44,6 +47,8 @@ export default function ServerSettings({ serverId, tab: initialTab, userId }: { 
     ['members', 'Membres', true],
     ['bans', 'Bannissements', hasPerm(serverId, PERMS.BAN_MEMBERS)],
     ['invites', 'Invitations', hasPerm(serverId, PERMS.MANAGE_SERVER) || hasPerm(serverId, PERMS.CREATE_INVITES)],
+    ['reviews', 'Avis', hasPerm(serverId, PERMS.MANAGE_SERVER)],
+    ['backup', 'Sauvegarde', isOwner],
     ['emojis', 'Emojis, autocollants & sons', hasPerm(serverId, PERMS.MANAGE_EMOJIS)],
     ['audit', 'Journal d\'audit', hasPerm(serverId, PERMS.VIEW_AUDIT_LOG)],
     ['danger', isOwner ? 'Supprimer' : 'Quitter', !sp.server.is_official || !isOwner],
@@ -69,6 +74,8 @@ export default function ServerSettings({ serverId, tab: initialTab, userId }: { 
           {tab === 'members' && <Members serverId={serverId} initialUser={userId} />}
           {tab === 'bans' && <Bans serverId={serverId} />}
           {tab === 'invites' && <Invites serverId={serverId} />}
+          {tab === 'reviews' && <ReviewsTab serverId={serverId} />}
+          {tab === 'backup' && isOwner && <BackupsTab serverId={serverId} />}
           {tab === 'emojis' && <Emojis serverId={serverId} />}
           {tab === 'audit' && <AuditLog serverId={serverId} />}
           {tab === 'danger' && <Danger serverId={serverId} isOwner={isOwner} />}
@@ -394,6 +401,17 @@ export function inviteLink(code: string) {
 }
 
 function Invites({ serverId }: { serverId: number }) {
+  const [tab, setTab] = useState<'links' | 'stats'>('links');
+  if (!hasPerm(serverId, PERMS.MANAGE_SERVER)) return <InviteLinks serverId={serverId} />;
+  return (
+    <div className="col">
+      <div className="vx-tabs" role="tablist">{([['links', 'Liens actifs'], ['stats', 'Statistiques']] as const).map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'active' : ''} onClick={() => setTab(k)}>{l}</button>)}</div>
+      {tab === 'links' ? <InviteLinks serverId={serverId} /> : <InviteStats serverId={serverId} />}
+    </div>
+  );
+}
+
+function InviteLinks({ serverId }: { serverId: number }) {
   const [list, setList] = useState<any[]>([]);
   const load = () => api(`/servers/${serverId}/invites`).then(setList).catch(() => {});
   useEffect(() => void load(), []);

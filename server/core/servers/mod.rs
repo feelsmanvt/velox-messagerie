@@ -4,8 +4,12 @@
 
 pub mod announce;
 pub mod applications;
+pub mod backups;
 pub mod counters;
+pub mod invite_stats;
 pub mod pages;
+pub mod reviews;
+pub mod seasons;
 pub mod timed_roles;
 
 use axum::{
@@ -31,6 +35,10 @@ pub fn routes() -> Router<AppState> {
     Router::new()
         .merge(announce::routes())
         .merge(applications::routes())
+        .merge(backups::routes())
+        .merge(invite_stats::routes())
+        .merge(reviews::routes())
+        .merge(seasons::routes())
         .merge(counters::routes())
         .merge(pages::routes())
         .merge(timed_roles::routes())
@@ -152,9 +160,9 @@ pub async fn member_perms(st: &AppState, server_id: i64, user_id: i64) -> ApiRes
     }))
 }
 
-/// Le salon a-t-il des dérogations de permissions ?
+/// Le salon a-t-il des permissions à lui (dérogations, ou salon saisonnier fermé) ?
 pub async fn has_overwrites(st: &AppState, channel_id: i64) -> ApiResult<bool> {
-    Ok(sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM channel_overwrites WHERE channel_id = $1)").bind(channel_id).fetch_one(&st.db).await?)
+    Ok(sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM channel_overwrites WHERE channel_id = $1) OR EXISTS(SELECT 1 FROM channels WHERE id = $1 AND season_closed)").bind(channel_id).fetch_one(&st.db).await?)
 }
 
 /// Permissions effectives d'un membre dans un salon (fonction SQL `channel_perms`).
@@ -670,7 +678,7 @@ async fn my_servers(State(st): State<AppState>, u: AuthUser) -> ApiResult<Json<V
 pub async fn server_payload(st: &AppState, server_id: i64, user_id: i64) -> ApiResult<Value> {
     let perms = member_perms(st, server_id, user_id).await?.ok_or_else(|| AppError::forbidden("Vous n'êtes pas membre de ce serveur"))?;
     let server: Value = sqlx::query_scalar(
-        "SELECT to_jsonb(s) || jsonb_build_object('member_count', (SELECT count(*) FROM server_members WHERE server_id = s.id),
+        "SELECT to_jsonb(s) - 'backup_auto' - 'backup_auto_at' || jsonb_build_object('member_count', (SELECT count(*) FROM server_members WHERE server_id = s.id),
             'bots', (SELECT coalesce(jsonb_object_agg(bot, enabled), '{}'::jsonb) FROM server_bots WHERE server_id = s.id),
             'onboarding', EXISTS(SELECT 1 FROM server_onboarding o WHERE o.server_id = s.id AND o.enabled))
          FROM servers s WHERE id = $1",
@@ -685,14 +693,15 @@ pub async fn server_payload(st: &AppState, server_id: i64, user_id: i64) -> ApiR
         'name', c.name, 'topic', c.topic, 'position', c.position, 'slowmode', c.slowmode, 'emoji', c.emoji, 'date_jump', c.date_jump, 'gallery', c.gallery, 'followable', c.followable, 'counter', c.counter, 'ticket_owner', CASE WHEN c.is_ticket THEN COALESCE(c.ticket_owner, -1) END,
         'forum_tags', c.forum_tags, 'temp_creator', c.temp_creator, 'temp_owner', c.temp_owner,
         'restricted', EXISTS(SELECT 1 FROM channel_overwrites o WHERE o.channel_id = c.id),
-        'permissions', CASE WHEN EXISTS(SELECT 1 FROM channel_overwrites o WHERE o.channel_id = c.id) THEN channel_perms(c.server_id, c.id, $2) ELSE $5 END,
+        'season_closed', c.season_closed, 'season_opens', CASE WHEN c.season_closed THEN (SELECT x.opens_at FROM channel_seasons x WHERE x.channel_id = c.id AND x.opens_at > now()) END,
+        'permissions', CASE WHEN c.season_closed OR EXISTS(SELECT 1 FROM channel_overwrites o WHERE o.channel_id = c.id) THEN channel_perms(c.server_id, c.id, $2) ELSE $5 END,
         'overwrites', CASE WHEN $4 THEN (SELECT coalesce(jsonb_agg(jsonb_build_object('kind', o.kind, 'target_id', o.target_id, 'allow', o.allow, 'deny', o.deny)), '[]')
                                          FROM channel_overwrites o WHERE o.channel_id = c.id) END,
         'last_message_id', (SELECT max(id) FROM messages WHERE channel_id = c.id)) ORDER BY c.position, c.id)
         FROM channels c WHERE server_id = $1 AND kind <> 'thread'
           AND (kind <> 'counter' OR EXISTS(SELECT 1 FROM server_bots b WHERE b.server_id = $1 AND b.bot = 'counters' AND b.enabled)) AND (NOT c.is_ticket OR c.ticket_owner = $2 OR $3)
           AND ($5 = 1073741823 OR NOT EXISTS(SELECT 1 FROM server_members m WHERE m.server_id = $1 AND m.user_id = $2 AND m.onboarding = 'required'))
-          AND (NOT EXISTS(SELECT 1 FROM channel_overwrites o WHERE o.channel_id = c.id) OR channel_perms(c.server_id, c.id, $2) & 1 <> 0)")
+          AND ((NOT c.season_closed AND NOT EXISTS(SELECT 1 FROM channel_overwrites o WHERE o.channel_id = c.id)) OR channel_perms(c.server_id, c.id, $2) & 1 <> 0)")
         .bind(server_id).bind(user_id).bind(crate::bots::ticket_staff(st, server_id, user_id).await?).bind(perms & (perm::MANAGE_ROLES | perm::MANAGE_CHANNELS) != 0).bind(perms)
         .fetch_one(&st.db).await?.unwrap_or(json!([]));
     let roles = agg("SELECT jsonb_agg(r ORDER BY r.position DESC) FROM roles r WHERE server_id = $1").await?;
@@ -729,23 +738,24 @@ struct DiscoverQ {
 }
 
 async fn discover(State(st): State<AppState>, u: AuthUser, Query(q): Query<DiscoverQ>) -> ApiResult<Json<Value>> {
-    let v: Option<Value> = sqlx::query_scalar(
+    let v: Option<Value> = sqlx::query_scalar(&format!(
         "SELECT jsonb_agg(x ORDER BY CASE WHEN $4 THEN x.flame_count ELSE 0 END DESC, CASE WHEN $4 THEN x.flame_best ELSE 0 END DESC,
                                   x.is_official DESC, x.member_count DESC) FROM (
             SELECT s.id, s.name, s.description, s.icon_url, s.banner_url, s.tags, s.is_official,
-                s.boost_level, s.icon_effect, s.banner_effect, s.vanity,
+                s.boost_level, s.icon_effect, s.banner_effect, s.vanity, {} AS rating,
                 CASE WHEN s.boost_level > 0 THEN coalesce(f.count, 0) ELSE 0 END AS flame_count,
                 CASE WHEN s.boost_level > 0 THEN coalesce(f.best, 0) ELSE 0 END AS flame_best,
                 (SELECT count(*) FROM server_members WHERE server_id = s.id) AS member_count,
                 EXISTS(SELECT 1 FROM server_members WHERE server_id = s.id AND user_id = $3) AS joined
             FROM servers s LEFT JOIN server_flames f ON f.server_id = s.id
-            WHERE s.is_public
+            WHERE s.is_public AND NOT EXISTS(SELECT 1 FROM showcase_removals r WHERE r.server_id = s.id)
               AND ($1::text IS NULL OR s.name ILIKE '%' || $1 || '%' OR s.description ILIKE '%' || $1 || '%')
               AND ($2::text IS NULL OR $2 = ANY(s.tags))
               AND (NOT $4 OR (s.boost_level > 0 AND f.count > 0))
             ORDER BY CASE WHEN $4 THEN f.count ELSE 0 END DESC NULLS LAST, s.is_official DESC
             LIMIT 100) x",
-    )
+        reviews::RATING_SQL
+    ))
     .bind(q.q.filter(|s| !s.trim().is_empty()))
     .bind(q.tag.filter(|s| !s.trim().is_empty()))
     .bind(u.id)
@@ -959,6 +969,7 @@ async fn enter(st: &AppState, id: i64, user_id: i64, source: &str) -> ApiResult<
     }
     if add_member(st, id, user_id).await? {
         set_join_source(st, id, user_id, source).await;
+        invite_stats::record(st, id, user_id, "public", "").await;
     }
     let payload = server_payload(st, id, user_id).await?;
     st.hub.send_user(user_id, &event("SERVER_CREATE", payload.clone()));
@@ -969,6 +980,9 @@ async fn enter(st: &AppState, id: i64, user_id: i64, source: &str) -> ApiResult<
 pub async fn member_flow(st: &AppState, server_id: i64, user_id: i64, kind: &str, source: &str) {
     let _ = sqlx::query("INSERT INTO member_flow (server_id, user_id, kind, source) VALUES ($1,$2,$3,$4)")
         .bind(server_id).bind(user_id).bind(kind).bind(source).execute(&st.db).await;
+    if kind == "leave" {
+        invite_stats::left(st, server_id, user_id).await;
+    }
 }
 
 /// Source de la dernière arrivée d'un membre (code d'invitation, découvrir…).
@@ -1772,12 +1786,14 @@ async fn join_invite(State(st): State<AppState>, u: AuthUser, Path(code): Path<S
         "UPDATE invites SET uses = uses + 1 WHERE code = $1 AND (expires_at IS NULL OR expires_at > now()) AND (max_uses IS NULL OR uses < max_uses) RETURNING server_id",
     )
     .bind(&code).fetch_optional(&st.db).await?;
+    let source = if sid.is_some() { "invite" } else { "short" };
     let sid = match sid {
         Some(s) => s,
         None => crate::community::vanity_server(&st, &code).await?.ok_or_else(|| AppError::not_found("Invitation invalide ou expirée"))?,
     };
     if add_member(&st, sid, u.id).await? {
         set_join_source(&st, sid, u.id, &code).await;
+        invite_stats::record(&st, sid, u.id, source, if source == "invite" { &code } else { "" }).await;
     }
     let payload = server_payload(&st, sid, u.id).await?;
     st.hub.send_user(u.id, &event("SERVER_CREATE", payload.clone()));

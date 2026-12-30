@@ -215,6 +215,7 @@ ${steps(
 )}
 ${fig('menu-serveur', 'Le menu du serveur : invitations, événements, paramètres, salons, tickets, niveaux, giveaway…')}
 <p>Les invitations existantes se gèrent dans <b>Paramètres du serveur → Invitations</b> (nombre d’utilisations, date d’expiration, suppression). Il faut la permission <b>Créer des invitations</b>.</p>
+<p>L’onglet <b>Statistiques</b>, visible par les personnes qui gèrent le serveur, montre qui a invité qui et combien de personnes sont restées.</p>
 <h2>Rejoindre un serveur</h2>
 <ul>
   <li><b>Avec une invitation</b> : cliquez sur le lien, ou collez le code dans {{i:compass}} <b>Découvrir</b> (champ « Code ou lien d’invitation ») ou dans la fenêtre <b>Créer un serveur</b>.</li>
@@ -1686,7 +1687,7 @@ ${note('Au départ, seuls les rôles qui gèrent les salons peuvent créer et mo
     slug: 'page-publique', cat: 'serveurs-salons', title: 'La page publique de votre serveur',
     summary: 'Une page lisible sans compte, à partager, avec un bouton « Rejoindre le serveur ».',
     keywords: ['page publique', 'vitrine', 'présentation', 'lien', 'adresse', 'trouver un serveur', 'boost', 'mise en avant'],
-    related: ['inviter-rejoindre', 'boosts-serveur', 'candidatures'],
+    related: ['inviter-rejoindre', 'boosts-serveur', 'candidatures', 'avis-serveur'],
     body: `
 <p>La page est désactivée au départ. Tous les serveurs peuvent en avoir une, gratuitement.</p>
 ${steps(
@@ -1697,7 +1698,69 @@ ${steps(
 )}
 <p>Seuls les noms des salons visibles par tout le monde apparaissent. Les messages ne sont jamais montrés, sauf la dernière annonce si vous l’avez cochée.</p>
 <h2>La vitrine</h2>
-<p>La page <a href="/server">Trouver un serveur</a> réunit les serveurs qui ont activé <b>Apparaître dans la vitrine</b>. Les serveurs boostés sont placés en haut, dans <b>En avant</b>.</p>`,
+<p>La page <a href="/server">Trouver un serveur</a> réunit les serveurs qui ont activé <b>Apparaître dans la vitrine</b>. Les serveurs boostés sont placés en haut, dans <b>En avant</b>.</p>
+<p>L’équipe VELOX peut retirer un serveur de la vitrine et de Découvrir. La raison est alors affichée dans <b>Paramètres du serveur → Page publique</b>. La page, les liens et les membres ne changent pas.</p>`,
+  },
+  {
+    slug: 'avis-serveur', cat: 'serveurs-salons', title: 'Les avis sur un serveur',
+    summary: 'Donner une note et un commentaire, y répondre, ou signaler un avis.',
+    keywords: ['avis', 'note', 'étoiles', 'commentaire', 'vitrine', 'découvrir', 'signaler'],
+    related: ['page-publique', 'inviter-rejoindre'],
+    body: `
+${steps(
+  'Ouvrez le menu du serveur (son nom, en haut de la liste des salons), puis <b>Avis sur le serveur</b>.',
+  'Cliquez sur <b>Donner mon avis</b> et choisissez de 1 à 5 étoiles.',
+  'Ajoutez un commentaire si vous voulez, puis <b>Publier</b>.',
+)}
+<ul>
+  <li>Il faut être membre depuis au moins 7 jours. Les personnes qui gèrent le serveur ne peuvent pas donner leur avis.</li>
+  <li>Un seul avis par personne. Vous pouvez le modifier ou le retirer à tout moment.</li>
+  <li>Votre pseudo est affiché avec l’avis, y compris sur la page publique du serveur.</li>
+  <li>La note apparaît à partir de 5 avis. Avant, le serveur porte la mention <b>Nouveau</b>.</li>
+</ul>
+<h2>Pour l’équipe du serveur</h2>
+<p>Dans <b>Paramètres du serveur → Avis</b>, vous pouvez <b>répondre</b> à un avis ou le <b>signaler</b>. Seule l’équipe VELOX peut en retirer un.</p>`,
+  },
+  {
+    slug: 'sauvegarde-serveur', cat: 'serveurs-salons', title: 'Sauvegarder et restaurer un serveur',
+    summary: 'Garder une copie des salons, des rôles, des permissions et des réglages.',
+    keywords: ['sauvegarde', 'copie', 'restaurer', 'salon supprimé', 'rôle supprimé', 'récupérer'],
+    related: ['creer-des-roles', 'page-publique'],
+    body: `
+<p>Réservé au propriétaire du serveur, dans <b>Paramètres du serveur → Sauvegarde</b>. Une copie est faite chaque dimanche dans la nuit ; vous pouvez couper cette option ou en faire une vous-même. Les 5 dernières sont gardées.</p>
+${steps(
+  'Cliquez sur <b>Restaurer</b> à côté d’une copie.',
+  'Lisez ce qui va changer et décochez ce que vous ne voulez pas remettre.',
+  'Cliquez sur <b>Restaurer</b>. Une copie de l’état actuel est faite avant.',
+)}
+<p>Rien n’est supprimé : les salons et les rôles créés depuis restent.</p>
+${note('Les messages et les membres ne sont pas dans la copie. Un salon recréé est vide, et un rôle recréé est à redonner aux membres.')}`,
+  },
+  {
+    slug: 'salon-saisonnier', cat: 'serveurs-salons', title: 'Un salon ouvert à certaines dates',
+    summary: 'Par exemple un salon « noël », ouvert du 1er décembre au 2 janvier.',
+    keywords: ['salon saisonnier', 'dates', 'noël', 'ouverture', 'fermeture', 'caché', 'chaque année'],
+    related: ['page-publique', 'avis-serveur'],
+    body: `
+${steps(
+  'Faites un clic droit sur le salon (appui long sur téléphone), puis <b>Dates d’ouverture…</b>.',
+  'Activez <b>Salon saisonnier</b> et choisissez les deux dates.',
+  'Activez <b>Revenir chaque année</b> ou <b>Annoncer l’ouverture</b> si besoin, puis enregistrez.',
+)}
+<p>En dehors de ces dates, les membres ne voient plus le salon. Ses messages sont gardés et reviennent avec lui. Les personnes qui gèrent les salons le voient toujours, avec sa date de retour.</p>`,
+  },
+  {
+    slug: 'voir-comme-un-membre', cat: 'roles-permissions', title: 'Voir le serveur comme un membre',
+    summary: 'Vérifier ce qu’un rôle voit et peut faire, sans changer de compte.',
+    keywords: ['aperçu', 'rôle', 'permissions', 'tester', 'voir comme', 'salon privé'],
+    related: ['creer-des-roles', 'roles-temporaires-automatiques'],
+    body: `
+${steps(
+  'Ouvrez le menu du serveur, puis <b>Voir comme un membre</b>.',
+  'Choisissez un rôle dans le bandeau. La liste montre seulement les salons que ce rôle voit.',
+  'Le panneau de droite indique ce que le rôle peut faire. Cliquez sur <b>Quitter</b> pour revenir.',
+)}
+<p>Il faut pouvoir gérer les rôles ou les salons. Vous gardez vos droits ; pendant l’aperçu, vous ne pouvez ni écrire ni modifier le serveur.</p>`,
   },
   {
     slug: 'candidatures', cat: 'roles-permissions', title: 'Candidatures : entrer ou obtenir un rôle',
@@ -1783,6 +1846,17 @@ ${steps(
 
 // ================================================================== Annonces / notes de version (du plus récent au plus ancien)
 export const ANNONCES = [
+  {
+    id: '2026-12-27-serveurs', date: '27 décembre 2026', tag: 'Web, PC et Android', title: 'Avis, sauvegarde du serveur, salons saisonniers et aperçu d’un rôle',
+    summary: 'Cinq nouveautés pour choisir un serveur et gérer le vôtre.',
+    body: `<ul>
+  <li><b><a href="/aide/a/avis-serveur.html">Avis</a></b> : notez un serveur de 1 à 5 étoiles après 7 jours. La note s’affiche dans Découvrir, la vitrine et la page publique.</li>
+  <li><b><a href="/aide/a/sauvegarde-serveur.html">Sauvegarde</a></b> : une copie chaque semaine, et la restauration de ce qui manque sans rien supprimer.</li>
+  <li><b><a href="/aide/a/salon-saisonnier.html">Salon saisonnier</a></b> : ouvert entre deux dates, puis caché avec ses messages.</li>
+  <li><b><a href="/aide/a/voir-comme-un-membre.html">Voir comme un membre</a></b> : vérifiez ce qu’un rôle voit et peut faire.</li>
+  <li><b><a href="/aide/a/inviter-rejoindre.html">Statistiques des invitations</a></b> : qui a invité qui, et qui est resté.</li>
+</ul>`,
+  },
   {
     id: '2026-12-26-serveurs', date: '26 décembre 2026', tag: 'Web, PC et Android', title: 'Pages publiques, candidatures, galerie et serveurs alliés',
     summary: 'Huit nouveautés pour présenter votre serveur et organiser votre équipe.',

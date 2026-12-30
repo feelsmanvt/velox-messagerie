@@ -318,6 +318,8 @@ async fn list_reports(State(st): State<AppState>, u: AuthUser, Query(q): Query<R
             'target_label', CASE r.target_type
                 WHEN 'user' THEN (SELECT username FROM users WHERE id = r.target_id)
                 WHEN 'server' THEN (SELECT name FROM servers WHERE id = r.target_id)
+                WHEN 'review' THEN (SELECT 'Avis de ' || u.username || ' sur ' || s.name || ' (' || v.stars || '/5) : ' || left(v.content, 300)
+                                      FROM server_reviews v JOIN users u ON u.id = v.user_id JOIN servers s ON s.id = v.server_id WHERE v.id = r.target_id)
                 WHEN 'app' THEN (SELECT 'Site ' || name || ' (' || website || ')' FROM identity_apps WHERE id = r.target_id)
                 ELSE 'Message #' || r.target_id END) ORDER BY r.id DESC), '[]')
          FROM reports r WHERE $1::text IS NULL OR r.status = $1",

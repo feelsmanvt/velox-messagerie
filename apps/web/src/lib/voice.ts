@@ -404,6 +404,7 @@ export function onVoiceStateUpdate(d: { channel_id: number; user_id: number; joi
 
 export async function joinVoice(channelId: number, withVideo = false) {
   if (useVoice.getState().channelId === channelId) return;
+  if (S().preview) return toast("Quittez l'aperçu du rôle pour rejoindre un appel", 'error');
   await leaveVoice();
   // L'écran d'appel s'ouvre tout de suite (icône « connexion… ») ; le micro s'ouvre pendant ce temps.
   joined = false;

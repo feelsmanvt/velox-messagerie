@@ -26,8 +26,10 @@ export function PageTab({ serverId }: { serverId: number }) {
     } finally { setBusy(false); }
   };
   const live = JSON.parse(saved).enabled;
+  const removed = d.removed as string | null;
   return (
     <div className="col page-set">
+      {removed && <div className="vx-note"><Ic n="eyeOff" /><div><b>Retiré de la vitrine et de Découvrir</b><small>Raison donnée par l'équipe VELOX : {removed}</small><small>La page, les liens et les membres ne changent pas. Corrigez le problème, puis prévenez l'équipe VELOX.</small></div></div>}
       <Toggle checked={d.enabled} onChange={(v) => set({ enabled: v })} label="Activer la page publique" hint="Toute personne qui a le lien peut la lire, même sans compte." />
       <label>Adresse
         <span className="page-slug"><span>{base}/server/</span><input value={d.slug} maxLength={32} spellCheck={false} onChange={(e) => set({ slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]+/g, '-') })} />
@@ -40,7 +42,7 @@ export function PageTab({ serverId }: { serverId: number }) {
       <Toggle checked={d.show_channels} onChange={(v) => set({ show_channels: v })} label="Noms des salons publics" />
       <Toggle checked={d.show_announcement} onChange={(v) => set({ show_announcement: v })} label="Dernière annonce" />
       <Toggle checked={d.listed} onChange={(v) => set({ listed: v })} label="Apparaître dans la vitrine" hint="La liste publique des serveurs, sur /server." />
-      {boosted && <div className="vx-note"><Ic n="rocket" /><div><b>Votre serveur est en avant</b><small>Il est boosté : il s'affiche en haut de la vitrine tant que le boost dure.</small></div></div>}
+      {boosted && !removed && <div className="vx-note"><Ic n="rocket" /><div><b>Votre serveur est en avant</b><small>Il est boosté : il s'affiche en haut de la vitrine tant que le boost dure.</small></div></div>}
       <div className="row end">
         {live && <a className="btn-link" href={`${site}/server/${JSON.parse(saved).slug}`} target="_blank" rel="noopener">Voir la page</a>}
         <button className="primary" disabled={busy || !d.slug || JSON.stringify(d) === saved} onClick={() => void save()}>Enregistrer</button>

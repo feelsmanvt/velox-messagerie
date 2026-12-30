@@ -509,6 +509,7 @@ function Reports() {
           <div className="row">
             <small>Statut : {r.status}</small>
             <span className="grow" />
+            {r.target_type === 'review' && r.target_label && r.status !== 'resolved' && <button className="danger" onClick={async () => { if (!(await uiConfirm('Retirer cet avis ? Son auteur est prévenu.'))) return; await api(`/reviews/${r.target_id}`, { method: 'DELETE' }).catch((e) => toast(e.message, 'error')); await set(r.id, 'resolved'); }}>Retirer l'avis</button>}
             {r.status !== 'reviewing' && <button onClick={() => void set(r.id, 'reviewing')}>Prendre en charge</button>}
             {r.status !== 'resolved' && <button className="primary" onClick={() => void set(r.id, 'resolved')}>Résolu</button>}
             {r.status !== 'rejected' && <button onClick={() => void set(r.id, 'rejected')}>Rejeter</button>}

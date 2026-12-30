@@ -119,6 +119,11 @@ Caddy obtient automatiquement le certificat HTTPS. Ports à ouvrir : 80/443 (tcp
 * **Bots Compteurs et Comptage** : nombre de membres, de boosts ou flamme affiché dans la liste des salons ; salon où les membres comptent ensemble, un nombre par message.
 * **Compte Discord lié** : page `/connexion/discord`, à déclarer sur le portail Discord (point d'entrée de connexion et redirection OAuth2). Seuls l'identifiant et le pseudo Discord sont gardés. Utilise `DISCORD_IMPORT_CLIENT_SECRET` ; `DISCORD_LINK_SCOPES` change les autorisations demandées.
 * **Annonces suivies et serveurs alliés** : copies des annonces dans un salon d'un autre serveur, modifiées et supprimées avec l'original, sans mentions. Module : `server/core/servers/announce.rs`.
+* **Avis sur les serveurs** : 1 à 5 étoiles après 7 jours, réponse de l'équipe, note affichée à partir de 5 avis. L'Owner peut retirer un serveur de la vitrine et de Découvrir. Module : `server/core/servers/reviews.rs`.
+* **Sauvegarde d'un serveur** : salons, rôles, permissions et réglages (ni messages ni membres), copie chaque semaine, restauration sans rien supprimer. Module : `server/core/servers/backups.rs`.
+* **Salons saisonniers** : ouverts entre deux dates, cachés le reste du temps avec leurs messages. Module : `server/core/servers/seasons.rs`.
+* **Voir comme un membre** : aperçu du serveur avec un seul rôle, sans perdre ses droits. Code : `apps/web/src/lib/preview.ts`.
+* **Statistiques des invitations** : qui a invité qui, et qui est resté. Module : `server/core/servers/invite_stats.rs`.
 * **Android** : verrouillage par code, empreinte ou visage, et écran protégé (à partir de la 0.1.17).
 * **Discussions** ouvertes depuis un message : à droite du salon sur PC, fermeture automatique après 1 h, 1 jour, 3 jours ou 1 semaine sans message ; une discussion fermée reste lisible et peut être rouverte.
 * **Traduction et texte des messages vocaux** (facultatif, gratuit, sans service extérieur) : LibreTranslate et whisper.cpp installés à côté de VELOX, via `TRANSLATE_URL` / `TRANSCRIBE_URL`. Installation : `documentation/traduction-et-transcription.md`. Dans une conversation chiffrée, l'accord est demandé avant d'envoyer le contenu au serveur.

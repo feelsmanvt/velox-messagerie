@@ -13,7 +13,7 @@ use axum::{
 use serde::Deserialize;
 use serde_json::{json, Value};
 
-use super::{audit, perm, require_perm};
+use super::{audit, perm, require_perm, reviews::{self, RATING_SQL}};
 use crate::{
     auth::AuthUser,
     cards::esc,
@@ -82,10 +82,10 @@ async fn showcase(State(st): State<AppState>, Query(q): Query<ShowcaseQ>) -> Api
     let v: Value = sqlx::query_scalar(&format!(
         "SELECT coalesce(jsonb_agg(to_jsonb(x) - 'n' ORDER BY x.boosted DESC, x.n DESC, x.name), '[]') FROM (
             SELECT p.slug, s.name, CASE WHEN p.intro <> '' THEN p.intro ELSE s.description END AS intro, s.icon_url, s.banner_url, s.tags,
-                   s.boost_level > 0 AS boosted, c.n, CASE WHEN p.show_members THEN c.n END AS members
+                   s.boost_level > 0 AS boosted, {RATING_SQL} AS rating, c.n, CASE WHEN p.show_members THEN c.n END AS members
               FROM server_pages p JOIN servers s ON s.id = p.server_id
               CROSS JOIN LATERAL (SELECT count(*) AS n FROM server_members WHERE server_id = s.id) c
-             WHERE p.enabled AND p.listed
+             WHERE p.enabled AND p.listed AND NOT EXISTS(SELECT 1 FROM showcase_removals r WHERE r.server_id = s.id)
                AND ($1::text IS NULL OR s.name ILIKE '%' || $1 || '%' OR p.intro ILIKE '%' || $1 || '%' OR s.description ILIKE '%' || $1 || '%'
                     OR EXISTS(SELECT 1 FROM unnest(s.tags) x WHERE x ILIKE '%' || $1 || '%'))
                AND ($2::text[] IS NULL OR EXISTS(SELECT 1 FROM unnest(s.tags) x WHERE {UNACCENT} = ANY($2)))
@@ -136,6 +136,7 @@ async fn public_page(State(st): State<AppState>, Path(slug): Path<String>) -> Ap
     let mut out = json!({
         "slug": p.slug, "name": p.name, "intro": if p.intro.is_empty() { &p.description } else { &p.intro },
         "icon_url": p.icon_url, "banner_url": p.banner_url, "tags": p.tags, "year": p.year,
+        "rating": reviews::summary(&st, p.server_id).await?,
     });
     if p.show_rules && !p.rules.trim().is_empty() {
         out["rules"] = json!(p.rules);
@@ -241,10 +242,13 @@ async fn settings(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>) 
     require_perm(&st, id, u.id, perm::MANAGE_SERVER).await?;
     let row: Option<Value> = sqlx::query_scalar("SELECT to_jsonb(p) - 'updated_at' FROM server_pages p WHERE server_id = $1").bind(id).fetch_optional(&st.db).await?;
     let (name, desc): (String, String) = sqlx::query_as("SELECT name, coalesce(description, '') FROM servers WHERE id = $1").bind(id).fetch_one(&st.db).await?;
-    Ok(Json(row.unwrap_or_else(|| {
+    let removed: Option<String> = sqlx::query_scalar("SELECT reason FROM showcase_removals WHERE server_id = $1").bind(id).fetch_optional(&st.db).await?;
+    let mut out = row.unwrap_or_else(|| {
         json!({"server_id": id, "enabled": false, "slug": slugify(&name), "intro": desc, "show_rules": true, "show_members": true,
                "show_channels": true, "show_announcement": false, "listed": true})
-    })))
+    });
+    out["removed"] = json!(removed);
+    Ok(Json(out))
 }
 
 #[derive(Deserialize)]

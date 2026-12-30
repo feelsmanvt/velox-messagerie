@@ -9,11 +9,11 @@ import {
   Paperclip, Pencil, PictureInPicture2, Play, AudioLines, Maximize2, Phone, PhoneOff, Pin, Plus, Reply, RotateCw, ScrollText, Search, Send, Settings, Shield,
   ShieldAlert, Smartphone, SwitchCamera, Star, Smile, Snowflake, Sparkles, Square, Sticker, Sun, Timer, Trash2, Trophy, Unlock, Upload, User,
   UserMinus, UserPlus, Users, Accessibility, BadgeCheck, Speaker, Gem, Video, VideoOff, Volume2, VolumeX, Wifi, WifiOff, Loader2, Wrench, X, Zap, Rocket, Webhook, Rss, KeyRound, Plug, ZoomIn, ZoomOut, Fullscreen, Minimize2, Bold, Italic, Underline, Strikethrough, AlignLeft, AlignCenter, AlignRight, List, ListOrdered, ALargeSmall, RemoveFormatting,
-  Hand, Radio, ShoppingBag, StickyNote, Gavel, TrendingUp, Music, LayoutTemplate, Puzzle, Terminal, CalendarDays, ShieldCheck, Package, AppWindow, FileText, MessageCircle, Link2, PanelLeft, PanelRight, Columns2, Heading1, Heading2, Quote, ListTodo, Table, CodeXml, SquareKanban, Delete, IdCard, QrCode, ScanLine, Share2, Flashlight, DoorClosed, UserX, FingerprintPattern, Laptop, HardDrive, Tv, Presentation, Shapes, SkipForward, SkipBack, Eraser, Highlighter, MousePointer2, Circle, Minus, Grid3x3, ImageDown, LayoutGrid, BookOpen, Handshake, Hourglass, Heart, type LucideProps,
+  Hand, Radio, ShoppingBag, StickyNote, Gavel, TrendingUp, Music, LayoutTemplate, Puzzle, Terminal, CalendarDays, ShieldCheck, Package, AppWindow, FileText, MessageCircle, Link2, PanelLeft, PanelRight, Columns2, Heading1, Heading2, Quote, ListTodo, Table, CodeXml, SquareKanban, Delete, IdCard, QrCode, ScanLine, Share2, Flashlight, DoorClosed, UserX, FingerprintPattern, Laptop, HardDrive, Tv, Presentation, Shapes, SkipForward, SkipBack, Eraser, Highlighter, MousePointer2, Circle, Minus, Grid3x3, ImageDown, LayoutGrid, BookOpen, Handshake, Hourglass, Heart, Archive, type LucideProps,
 } from 'lucide-react';
 
 const icons = {
-  gallery: LayoutGrid, book: BookOpen, handshake: Handshake, hourglass: Hourglass, heart: Heart,
+  gallery: LayoutGrid, book: BookOpen, handshake: Handshake, hourglass: Hourglass, heart: Heart, archive: Archive,
   tv: Tv, board: Presentation, shapes: Shapes, skipForward: SkipForward, skipBack: SkipBack, eraser: Eraser, highlighter: Highlighter, pointer: MousePointer2, circle: Circle, minus: Minus, grid: Grid3x3, imageDown: ImageDown,
   arrowDown: ArrowDown, dateSearch: CalendarSearch, crop: Crop, textTool: Type, undo: Undo2, redo: Redo2, imageOff: ImageOff, blur: Grid2x2, checklist: ListTodo, left: ChevronLeft,
   door: DoorClosed, userX: UserX, fingerprint: FingerprintPattern, laptop: Laptop, hardDrive: HardDrive,

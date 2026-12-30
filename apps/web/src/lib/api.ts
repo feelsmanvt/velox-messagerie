@@ -50,6 +50,10 @@ export class ApiError extends Error {
 
 type Opts = { method?: string; body?: unknown; form?: FormData; raw?: boolean };
 
+/** Refus d'une modification avant l'envoi (aperçu d'un rôle) : renvoie la raison, ou null. */
+let writeGuard: ((path: string) => string | null) | null = null;
+export const setWriteGuard = (f: typeof writeGuard) => { writeGuard = f; };
+
 let onUnauthorized: (() => void) | null = null;
 let onMaintenance: ((msg: string) => void) | null = null;
 let onPaused: ((p: { reason: string; until: string | null; contact?: string | null }) => void) | null = null;
@@ -69,6 +73,8 @@ export function setApiHandlers(h: { unauthorized: () => void; maintenance: (m: s
 
 export async function api<T = any>(path: string, opts: Opts = {}): Promise<T> {
   const method = opts.method ?? (opts.body || opts.form ? 'POST' : 'GET');
+  const blocked = method !== 'GET' && writeGuard?.(path);
+  if (blocked) throw new ApiError(0, 'preview', blocked);
   const headers: Record<string, string> = { 'X-Velox-Client': clientKind() };
   if (token) headers.Authorization = `Bearer ${token}`;
   if (path.startsWith('/auth/')) headers['X-Velox-Device'] = deviceId();

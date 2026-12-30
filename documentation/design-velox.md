@@ -181,17 +181,17 @@ Elle est publique : toute personne qui a le lien peut la voir. N'y mettre ni sec
 | 41. Les serveurs sur téléphone | 13. La page publique | `design/TelPagePublique.dc.html` | codé (`apps/web/src/components/ServerPages.tsx`) |
 | 41. Les serveurs sur téléphone | 14. Répondre à une candidature | `design/TelCandidature.dc.html` | codé (`apps/web/src/components/Applications.tsx`) |
 | 41. Les serveurs sur téléphone | 15. Salon galerie | `design/TelGalerie.dc.html` | codé (`apps/web/src/components/Gallery.tsx`) |
-| 42. Avis et vitrine | Les avis sur la page publique | `design/AvisServeur.dc.html` | proposition à valider |
-| 42. Avis et vitrine | Donner son avis | `design/AvisLaisser.dc.html` | proposition à valider |
-| 42. Avis et vitrine | La vitrine avec les notes | `design/VitrineNotes.dc.html` | proposition à valider |
-| 42. Avis et vitrine | Retirer un serveur de la vitrine | `design/VitrineRetirer.dc.html` | proposition à valider |
-| 43. Sauvegarde, aperçu et saisons | Sauvegarde du serveur | `design/ServeurSauvegarde.dc.html` | proposition à valider |
-| 43. Sauvegarde, aperçu et saisons | Restaurer une copie | `design/SauvegardeRestaurer.dc.html` | proposition à valider |
-| 43. Sauvegarde, aperçu et saisons | Voir comme un membre | `design/VoirCommeMembre.dc.html` | proposition à valider |
-| 43. Sauvegarde, aperçu et saisons | Salon saisonnier | `design/SalonSaisonnier.dc.html` | proposition à valider |
-| 44. Invitations et téléphone | Statistiques des invitations | `design/InvitationsStats.dc.html` | proposition à valider |
-| 44. Invitations et téléphone | Avis sur téléphone | `design/TelAvis.dc.html` | proposition à valider |
-| 44. Invitations et téléphone | Invitations sur téléphone | `design/TelInvitations.dc.html` | proposition à valider |
+| 42. Avis et vitrine | Les avis sur la page publique | `design/AvisServeur.dc.html` | codé (`apps/web/src/components/Reviews.tsx`) |
+| 42. Avis et vitrine | Donner son avis | `design/AvisLaisser.dc.html` | codé (`apps/web/src/components/Reviews.tsx`) |
+| 42. Avis et vitrine | La vitrine avec les notes | `design/VitrineNotes.dc.html` | codé (`apps/web/src/components/ServerPages.tsx`) |
+| 42. Avis et vitrine | Retirer un serveur de la vitrine | `design/VitrineRetirer.dc.html` | codé (`apps/web/src/components/ShowcaseRemoval.tsx`) |
+| 43. Sauvegarde, aperçu et saisons | Sauvegarde du serveur | `design/ServeurSauvegarde.dc.html` | codé (`apps/web/src/components/Backups.tsx`) |
+| 43. Sauvegarde, aperçu et saisons | Restaurer une copie | `design/SauvegardeRestaurer.dc.html` | codé (`apps/web/src/components/Backups.tsx`) |
+| 43. Sauvegarde, aperçu et saisons | Voir comme un membre | `design/VoirCommeMembre.dc.html` | codé (`apps/web/src/components/RolePreview.tsx`) |
+| 43. Sauvegarde, aperçu et saisons | Salon saisonnier | `design/SalonSaisonnier.dc.html` | codé (`apps/web/src/components/SeasonModal.tsx`) |
+| 44. Invitations et téléphone | Statistiques des invitations | `design/InvitationsStats.dc.html` | codé (`apps/web/src/components/InviteStats.tsx`) |
+| 44. Invitations et téléphone | Avis sur téléphone | `design/TelAvis.dc.html` | codé (`apps/web/src/components/Reviews.tsx`) |
+| 44. Invitations et téléphone | Invitations sur téléphone | `design/TelInvitations.dc.html` | codé (`apps/web/src/components/InviteStats.tsx`) |
 
 Les rangées 4 à 11 montrent l'application telle qu'elle existe, pour recueillir des avis. Les noms et les chiffres sont inventés. Le panneau d'administration n'y figure pas : la planche est publique.
 

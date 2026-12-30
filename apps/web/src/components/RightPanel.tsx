@@ -19,8 +19,12 @@ import { downloadIcs, MonthCalendar } from './Features';
 import { MemberMenu } from './MemberRoles';
 import { Avatar, Empty, fmtDate, fmtTime, RoleIcon, UserBadges, PRESENCE_LABEL, StatusEmoji, useNarrow } from './ui';
 import { DateJumpButton } from './DateJump';
+import { PreviewPanel } from './RolePreview';
+import { usePreview } from '../lib/preview';
 
 export default function RightPanel() {
+  const route0 = useStore((s) => s.route);
+  const previewing = usePreview(route0.view === 'server' ? route0.serverId : null);
   const panel = useStore((s) => s.rightPanel);
   const route = useStore((s) => s.route);
   const threadId = useStore((s) => s.threadId);
@@ -33,11 +37,11 @@ export default function RightPanel() {
   return (
     <aside className="right-panel">
       <div className="rp-head">
-        <b>{allies ? 'Nos alliés' : titles[panel]}</b>
+        <b>{previewing && panel === 'members' ? 'Ce que ce rôle peut faire' : allies ? 'Nos alliés' : titles[panel]}</b>
         <button className="icon-btn" onClick={() => setS({ rightPanel: null })}><Ic n="x" /></button>
       </div>
       <div className="rp-body">
-        {panel === 'members' && (allies ? <AlliesPanel serverId={serverId!} /> : serverId ? <ServerMembers serverId={serverId} /> : <PrivateMembers channelId={route.view === 'home' ? route.channelId! : channelId} />)}
+        {panel === 'members' && (previewing ? <PreviewPanel serverId={serverId!} channelId={channelId} /> : allies ? <AlliesPanel serverId={serverId!} /> : serverId ? <ServerMembers serverId={serverId} /> : <PrivateMembers channelId={route.view === 'home' ? route.channelId! : channelId} />)}
         {panel === 'pins' && <Pins channelId={channelId} />}
         {panel === 'threads' && <Threads channelId={channelId} serverId={serverId} />}
         {panel === 'search' && <Search channelId={channelId} />}

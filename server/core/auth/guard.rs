@@ -247,7 +247,7 @@ pub(super) async fn check_paused(st: &AppState, user_id: i64) -> ApiResult<()> {
 }
 
 /// Owner, ou membre de l'équipe VELOX (grade d'équipe).
-pub(super) async fn team(st: &AppState, u: &AuthUser) -> ApiResult<()> {
+pub(crate) async fn team(st: &AppState, u: &AuthUser) -> ApiResult<()> {
     if u.is_owner() {
         return Ok(());
     }

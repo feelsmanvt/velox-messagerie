@@ -3,6 +3,7 @@ import { Ic } from './Icon';
 import { useShallow } from 'zustand/react/shallow';
 import { KeyboardEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { api, mediaUrl } from '../lib/api';
+import { usePreview } from '../lib/preview';
 import { uiConfirm } from '../lib/dialog';
 import { decryptPayload, encryptPayload } from '../lib/crypto';
 import { gatewaySend } from '../lib/gateway';
@@ -83,6 +84,7 @@ export default function ChatView({ channelId, side }: { channelId: number; /** D
   const locked = (pc?.locked_until && new Date(pc.locked_until) > new Date()) || (flame?.locked_until && new Date(flame.locked_until) > new Date());
   const lockedUntil = pc?.locked_until ?? flame?.locked_until;
   const mustAcceptRules = sp && sp.server.rules && !sp.me?.accepted_rules && sp.server.owner_id !== me_id;
+  const previewing = usePreview(serverId);
   const canSend = (!serverId || hasPerm(serverId, PERMS.SEND_MESSAGES, channelId)) && !(serverChannel?.kind === 'announcement' && !hasPerm(serverId, PERMS.MANAGE_MESSAGES, channelId));
   const gallery = !isThread && !!serverChannel?.gallery;
   const [asChat, setAsChat] = useState(false);
@@ -171,6 +173,8 @@ export default function ChatView({ channelId, side }: { channelId: number; /** D
             J'accepte les règles
           </button>
         </div>
+      ) : previewing ? (
+        <div className="locked-bar preview-lock"><Ic n="lock" /> {canSend ? "Ce rôle peut écrire ici. L'écriture est coupée pendant l'aperçu." : 'Ce rôle ne peut pas écrire ici'}</div>
       ) : canSend && (!locked || me?.is_owner) ? (
         <Composer channelId={channelId} serverId={serverId} replyTo={replyTo} clearReply={() => setReplyTo(null)} editing={editing} clearEdit={() => setEditing(null)} title={title} galleryRoom={gallery} />
       ) : !locked ? (

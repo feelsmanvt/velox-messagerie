@@ -7,6 +7,8 @@ import { Avatar } from './ui';
 import { Badge, Empty } from './ui';
 import { BoostBadge, ServerIcon } from './Boost';
 import { ProfileEffect } from './ProfileEffects';
+import { RatingTag } from './Reviews';
+import { RemovedList, TakeDownModal } from './ShowcaseRemoval';
 
 const TAGS = ['jeux', 'musique', 'tech', 'art', 'études', 'communauté', 'anime', 'sport'];
 
@@ -17,6 +19,9 @@ export default function Discover() {
   const [bots, setBots] = useState(false);
   const [list, setList] = useState<any[] | null>(null);
   const [code, setCode] = useState('');
+  const owner = useStore((s) => !!s.me?.is_owner);
+  const [take, setTake] = useState<string | null>(null);
+  const [turn, setTurn] = useState(0);
   useEffect(() => {
     const t = setTimeout(() => {
       const p = new URLSearchParams();
@@ -26,7 +31,7 @@ export default function Discover() {
       api(`/discover?${p}`).then(setList).catch(() => setList([]));
     }, 250);
     return () => clearTimeout(t);
-  }, [q, tag, active]);
+  }, [q, tag, active, turn]);
 
   const join = async (s: any) => {
     if (s.joined) return navigate({ view: 'server', serverId: s.id });
@@ -75,17 +80,21 @@ export default function Discover() {
               {s.banner_effect && s.boost_level >= 2 && <ProfileEffect code={s.banner_effect} />}
             </div>
             <div className="sc-icon">{s.icon_effect && s.boost_level > 0 ? <ServerIcon sv={s} size={56} /> : s.icon_url ? <img src={mediaUrl(s.icon_url)} alt="" /> : s.name.slice(0, 2)}</div>
+            {owner && !s.is_official && <button className="icon-btn sc-more" title="Retirer de la vitrine" aria-label={`Retirer ${s.name} de la vitrine`} onClick={(e) => { e.stopPropagation(); setTake(`id:${s.id}`); }}><Ic n="eyeOff" /></button>}
             <b>{s.name} {s.is_official && <Badge color="var(--accent)"><Ic n="check" /> Officiel</Badge>} <BoostBadge level={s.boost_level} compact /></b>
             {s.flame_count > 0 && <span className="sc-flame" title={`Record : ${s.flame_best} jour(s)`}><Ic n="flame" /> Serveur en feu : {s.flame_count} jour{s.flame_count > 1 ? 's' : ''}</span>}
             <p>{s.description || 'Aucune description.'}</p>
             <div className="sc-foot">
               <small><Ic n="users" /> {s.member_count} membre(s)</small>
+              <small><RatingTag rating={s.rating} /></small>
               {(s.tags ?? []).slice(0, 3).map((t: string) => <small key={t} className="tag">#{t}</small>)}
               <button className={s.joined ? '' : 'primary'}>{s.joined ? 'Ouvrir' : 'Rejoindre'}</button>
             </div>
           </div>
         ))}
       </div>
+      {owner && !bots && <RemovedList reload={turn} onChange={() => setTurn(turn + 1)} />}
+      {take && <TakeDownModal server={take} onClose={() => setTake(null)} onDone={() => { setTake(null); setTurn(turn + 1); toast('Serveur retiré de la vitrine et de Découvrir'); }} />}
     </div>
   );
 }
