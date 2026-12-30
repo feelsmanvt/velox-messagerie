@@ -7,13 +7,139 @@ Elle est publique : toute personne qui a le lien peut la voir. N'y mettre ni sec
 ## Comment l'utiliser
 
 1. Une nouvelle fonctionnalité s'ajoute sur cette planche, dans une nouvelle rangée. On ne crée pas d'autre planche.
-   La planche a quatorze pages (menu en haut à gauche) : Nouveautés, Idées 1 à 6, Mise à jour, État des services, Compte et messages, Serveurs, Vocal et modération, Paramètres, Téléphone. Rester sous une quinzaine d'écrans par page : au-delà, la vue d'ensemble affiche des hachures.
+   Les 21 pages du menu sont rangées en trois groupes : « À valider » (maquettes à relire), « Fait » (nouveautés déjà codées, par sujet) et « Application » (copies des écrans existants). Une page « À valider » passe dans « Fait » quand elle est codée. Rester sous une quinzaine d’écrans par page : au-delà, la vue d’ensemble affiche des hachures.
 2. On dessine d'abord, on recueille les avis, puis on code.
 3. Un écran qui existe déjà se copie depuis la vraie application (structure et CSS réels, 1280 × 800 sur PC, 390 × 844 sur téléphone), avec un serveur de test et des personnes inventées. On ne le redessine pas à la main.
 4. Quand le code s'écarte du dessin, on met l'écran à jour.
 5. Les fichiers sources des écrans sont copiés dans [design/](design/). La planche en ligne fait foi : la relire avant de la modifier.
 
+## Pages
+
+| Page | Rangées | Écrans |
+|---|---|---|
+| À valider · Modération | 45 à 47 | 11 |
+| À valider · Amis et stories | 48 à 51 | 11 |
+| À valider · Lièvre, thèmes et saisons | 52 à 54 | 7 |
+| À valider · Travail et révisions | 55 à 57 | 9 |
+| À valider · Bots et automatisations | 58 à 59 | 7 |
+| À valider · PC, tablette et bulles | 60 à 61 | 6 |
+| À valider · Aide, langues, accessibilité | 62 à 63 | 8 |
+| Fait · Sondages, projets, traduction | 1 à 3 | 12 |
+| Fait · Spoilers, anti-raid, accueil, clés d’accès | 22 à 25 | 15 |
+| Fait · Vue unique, retouche, listes, dates | 26 à 29 | 15 |
+| Fait · Sécurité et connexion | 30 à 33 | 14 |
+| Fait · Activités et jeux en appel | 34 à 37 | 15 |
+| Fait · Page publique, candidatures, alliés | 38 à 41 | 15 |
+| Fait · Avis, sauvegarde, invitations | 42 à 44 | 11 |
+| Fait · Mise à jour | 12 à 13 | 8 |
+| Fait · État des services | 20 à 21 | 6 |
+| Application · Compte et messages | 4 à 5 | 15 |
+| Application · Serveurs | 6 à 7 | 16 |
+| Application · Vocal et modération | 8 à 9 | 11 |
+| Application · Paramètres | 10 | 16 |
+| Application · Téléphone | 11 | 6 |
+
 ## Écrans
+
+### À valider
+
+#### Modération
+
+| Rangée | Écran | Fichier | État |
+|---|---|---|---|
+| 45. Signalements | 1. Signaler un message | `design/SignalerQui.dc.html` | proposition à valider |
+| 45. Signalements | 2. Signalements du serveur | `design/ModFile.dc.html` | proposition à valider |
+| 45. Signalements | 3. Traiter un signalement | `design/ModCas.dc.html` | proposition à valider |
+| 45. Signalements | 4. Statistiques de modération | `design/ModStats.dc.html` | proposition à valider |
+| 46. Sanctions, planning et quarantaine | 5. Sanctions progressives | `design/ModSanctions.dc.html` | proposition à valider |
+| 46. Sanctions, planning et quarantaine | 6. Planning de l'équipe | `design/ModPlanning.dc.html` | proposition à valider |
+| 46. Sanctions, planning et quarantaine | 7. Bot Quarantaine | `design/BotQuarantaine.dc.html` | proposition à valider |
+| 46. Sanctions, planning et quarantaine | 8. Vu par la personne isolée | `design/QuarantaineVue.dc.html` | proposition à valider |
+| 47. Contester un bannissement | 9. Bot Contestation | `design/BotContestation.dc.html` | proposition à valider |
+| 47. Contester un bannissement | 10. Contester un bannissement | `design/ContesterDemande.dc.html` | proposition à valider |
+| 47. Contester un bannissement | 11. Une demande vue par l’équipe | `design/ContesterEquipe.dc.html` | proposition à valider |
+
+#### Amis et stories
+
+| Rangée | Écran | Fichier | État |
+|---|---|---|---|
+| 48. Stories et listes d’amis | 1. Stories et listes d’amis | `design/StoriesAmis.dc.html` | proposition à valider |
+| 48. Stories et listes d’amis | 2. Créer une story | `design/StoryCreer.dc.html` | proposition à valider |
+| 48. Stories et listes d’amis | 3. Surnom privé | `design/SurnomPrive.dc.html` | proposition à valider |
+| 49. Anniversaires, quêtes et parrainage | 4. Mon anniversaire | `design/AnniversaireReglage.dc.html` | proposition à valider |
+| 49. Anniversaires, quêtes et parrainage | 5. Le bot Anniversaires | `design/AnniversaireSalon.dc.html` | proposition à valider |
+| 49. Anniversaires, quêtes et parrainage | 6. Quêtes de la semaine | `design/Quetes.dc.html` | proposition à valider |
+| 49. Anniversaires, quêtes et parrainage | 7. Parrainage | `design/Parrainage.dc.html` | proposition à valider |
+| 50. S’organiser entre amis | 8. Trouver des joueurs | `design/ChercheJoueurs.dc.html` | proposition à valider |
+| 50. S’organiser entre amis | 9. Trouver une date | `design/TrouverDate.dc.html` | proposition à valider |
+| 51. Les stories sur téléphone | 10. Regarder une story | `design/TelStory.dc.html` | proposition à valider |
+| 51. Les stories sur téléphone | 11. Qui a vu ma story | `design/TelStoryVues.dc.html` | proposition à valider |
+
+#### Lièvre, thèmes et saisons
+
+| Rangée | Écran | Fichier | État |
+|---|---|---|---|
+| 52. Le lièvre | 1. Lièvre à personnaliser | `design/LievreEditeur.dc.html` | proposition à valider |
+| 52. Le lièvre | 2. Lièvre des flammes | `design/LievreFlamme.dc.html` | proposition à valider |
+| 52. Le lièvre | 3. Le lièvre dans la conversation | `design/LievreConversation.dc.html` | proposition à valider |
+| 53. Autocollants, thèmes et saisons | 4. Créer un autocollant | `design/AutocollantCreer.dc.html` | proposition à valider |
+| 53. Autocollants, thèmes et saisons | 5. Éditeur de thème sans code | `design/ThemeEditeur.dc.html` | proposition à valider |
+| 53. Autocollants, thèmes et saisons | 6. Saison : Noël | `design/SaisonNoel.dc.html` | proposition à valider |
+| 54. Le lièvre sur téléphone | 7. Mon lièvre sur téléphone | `design/TelLievre.dc.html` | proposition à valider |
+
+#### Travail et révisions
+
+| Rangée | Écran | Fichier | État |
+|---|---|---|---|
+| 55. Tableur et projets | 1. Salon tableur | `design/SalonTableur.dc.html` | proposition à valider |
+| 55. Tableur et projets | 2. Historique du tableur | `design/TableurHistorique.dc.html` | proposition à valider |
+| 55. Tableur et projets | 3. Vue calendrier des projets | `design/ProjetCalendrier.dc.html` | proposition à valider |
+| 55. Tableur et projets | 4. Transformer un message en tâche | `design/MessageTache.dc.html` | proposition à valider |
+| 56. Révisions et réunions | 5. Cartes de révision : paquets | `design/CartesPaquets.dc.html` | proposition à valider |
+| 56. Révisions et réunions | 6. Cartes de révision : réviser | `design/CartesReviser.dc.html` | proposition à valider |
+| 56. Révisions et réunions | 7. Activer les comptes rendus | `design/ReunionReglage.dc.html` | proposition à valider |
+| 56. Révisions et réunions | 8. Compte rendu pendant un appel | `design/ReunionAppel.dc.html` | proposition à valider |
+| 57. Réviser sur téléphone | 9. Réviser sur téléphone | `design/TelCartes.dc.html` | proposition à valider |
+
+#### Bots et automatisations
+
+| Rangée | Écran | Fichier | État |
+|---|---|---|---|
+| 58. Automatisations et réponses | 1. Automatisations | `design/AutoListe.dc.html` | proposition à valider |
+| 58. Automatisations et réponses | 2. Créer une automatisation | `design/AutoEditeur.dc.html` | proposition à valider |
+| 58. Automatisations et réponses | 3. Bot Réponses automatiques | `design/BotReponses.dc.html` | proposition à valider |
+| 59. Économie et outils pour développeurs | 4. Bot Économie | `design/BotEconomie.dc.html` | proposition à valider |
+| 59. Économie et outils pour développeurs | 5. Boutique et jeux du serveur | `design/EconomieBoutique.dc.html` | proposition à valider |
+| 59. Économie et outils pour développeurs | 6. Kit Python et JavaScript | `design/KitDev.dc.html` | proposition à valider |
+| 59. Économie et outils pour développeurs | 7. Journal des webhooks | `design/WebhookJournal.dc.html` | proposition à valider |
+
+#### PC, tablette et bulles
+
+| Rangée | Écran | Fichier | État |
+|---|---|---|---|
+| 60. Application PC et tablette | 1. Lancer VELOX avec Windows | `design/PcDemarrage.dc.html` | proposition à valider |
+| 60. Application PC et tablette | 2. Raccourcis clavier | `design/PcRaccourcis.dc.html` | proposition à valider |
+| 60. Application PC et tablette | 3. Affichage tablette | `design/TabletteCote.dc.html` | proposition à valider |
+| 61. Android | 4. Bulle de discussion | `design/TelBulle.dc.html` | proposition à valider |
+| 61. Android | 5. Réglage des bulles | `design/TelBulleReglage.dc.html` | proposition à valider |
+| 61. Android | 6. Raccourcis d'icône | `design/TelRaccourcis.dc.html` | proposition à valider |
+
+#### Aide, langues, accessibilité
+
+| Rangée | Écran | Fichier | État |
+|---|---|---|---|
+| 62. Aide et idées | 1. Visite guidée | `design/VisiteGuidee.dc.html` | proposition à valider |
+| 62. Aide et idées | 2. Boîte à idées publique | `design/BoiteIdees.dc.html` | proposition à valider |
+| 62. Aide et idées | 3. Feuille de route publique | `design/FeuilleRoute.dc.html` | proposition à valider |
+| 62. Aide et idées | 4. Signaler un bug | `design/SignalerBug.dc.html` | proposition à valider |
+| 63. Langues et accessibilité | 5. Allemand et portugais | `design/Langues.dc.html` | proposition à valider |
+| 63. Langues et accessibilité | 6. Lecture, dictée, police et clavier | `design/AccessReglages.dc.html` | proposition à valider |
+| 63. Langues et accessibilité | 7. Écouter et dicter | `design/AccessDictee.dc.html` | proposition à valider |
+| 63. Langues et accessibilité | 8. Tout faire au clavier | `design/AccessClavier.dc.html` | proposition à valider |
+
+### Fait
+
+#### Sondages, projets, traduction
 
 | Rangée | Écran | Fichier | État |
 |---|---|---|---|
@@ -29,6 +155,152 @@ Elle est publique : toute personne qui a le lien peut la voir. N'y mettre ni sec
 | 3. Communication | Discussion temporaire | `design/DiscussionTemporaire.dc.html` | codé (`Discussion.tsx`) |
 | 3. Communication | Message vocal en texte | `design/TranscriptionVocale.dc.html` | codé (`VoicePlayer.tsx`, `lib/ai.ts`) |
 | 3. Communication | Emojis à la place du clavier (téléphone) | `design/ClavierEmojis.dc.html` | codé (`Chat.tsx`, `lib/keyboard.ts`) |
+
+#### Spoilers, anti-raid, accueil, clés d’accès
+
+| Rangée | Écran | Fichier | État |
+|---|---|---|---|
+| 22. Messagerie et tableau d’honneur | 1. Images en spoiler : à l’envoi | `design/SpoilerEnvoi.dc.html` | codé |
+| 22. Messagerie et tableau d’honneur | 2. Images en spoiler : dans le salon | `design/SpoilerSalon.dc.html` | codé |
+| 22. Messagerie et tableau d’honneur | 3. Tableau d’honneur : le salon | `design/HonneurSalon.dc.html` | codé |
+| 22. Messagerie et tableau d’honneur | 4. Tableau d’honneur : les réglages | `design/HonneurReglages.dc.html` | codé |
+| 23. Anti-raid et accueil guidé | 5. Anti-raid : l’alerte | `design/RaidAlerte.dc.html` | codé |
+| 23. Anti-raid et accueil guidé | 6. Anti-raid : les réglages | `design/RaidReglages.dc.html` | codé |
+| 23. Anti-raid et accueil guidé | 7. Accueil guidé : le nouveau membre | `design/AccueilQuestions.dc.html` | codé |
+| 23. Anti-raid et accueil guidé | 8. Accueil guidé : les réglages | `design/AccueilReglages.dc.html` | codé |
+| 24. Clés d’accès et hors ligne | 9. Clé d’accès : se connecter | `design/CleConnexion.dc.html` | codé |
+| 24. Clés d’accès et hors ligne | 10. Clé d’accès : nouvel appareil | `design/CleNouvelAppareil.dc.html` | codé |
+| 24. Clés d’accès et hors ligne | 11. Clés d’accès : les gérer | `design/CleReglages.dc.html` | codé |
+| 24. Clés d’accès et hors ligne | 12. Lecture hors ligne : les réglages | `design/HorsLigneReglages.dc.html` | codé |
+| 25. Sur téléphone | 13. Répondre depuis la notification | `design/TelReponse.dc.html` | codé |
+| 25. Sur téléphone | 14. Partager vers VELOX | `design/TelPartage.dc.html` | codé |
+| 25. Sur téléphone | 15. Lire et écrire hors ligne | `design/TelHorsLigne.dc.html` | codé |
+
+#### Vue unique, retouche, listes, dates
+
+| Rangée | Écran | Fichier | État |
+|---|---|---|---|
+| 26. Photo à vue unique | 1. Vue unique : à l’envoi | `design/VueEnvoi.dc.html` | codé |
+| 26. Photo à vue unique | 2. Vue unique : dans la conversation | `design/VueConversation.dc.html` | codé |
+| 26. Photo à vue unique | 3. Vue unique : la photo ouverte | `design/VueOuverte.dc.html` | codé |
+| 27. Retouche avant envoi et listes à cocher | 4. Retouche : dessiner et écrire | `design/RetoucheDessin.dc.html` | codé |
+| 27. Retouche avant envoi et listes à cocher | 5. Retouche : flouter une zone | `design/RetoucheFlou.dc.html` | codé |
+| 27. Retouche avant envoi et listes à cocher | 6. Liste à cocher : la créer | `design/ListeCreer.dc.html` | codé |
+| 27. Retouche avant envoi et listes à cocher | 7. Liste à cocher : dans le salon | `design/ListeSalon.dc.html` | codé |
+| 28. Code, formules et dates | 8. Couleurs du code et bouton Copier | `design/CodeCouleurs.dc.html` | codé |
+| 28. Code, formules et dates | 9. Formules mathématiques | `design/Formules.dc.html` | codé |
+| 28. Code, formules et dates | 10. Aller à une date : choisir le jour | `design/DateChoix.dc.html` | codé |
+| 28. Code, formules et dates | 11. Aller à une date : le jour choisi | `design/DateArrivee.dc.html` | codé |
+| 29. Sur téléphone | 12. Vue unique | `design/TelVueUnique.dc.html` | codé |
+| 29. Sur téléphone | 13. Retoucher une image | `design/TelRetouche.dc.html` | codé |
+| 29. Sur téléphone | 14. Liste à cocher | `design/TelListe.dc.html` | codé |
+| 29. Sur téléphone | 15. Aller à une date | `design/TelDate.dc.html` | codé |
+
+#### Sécurité et connexion
+
+| Rangée | Écran | Fichier | État |
+|---|---|---|---|
+| 30. Vérifier un contact et discussions masquées | 1. Vérifier un contact : comparer le code | `design/VerifCode.dc.html` | codé (`apps/web/src/components/Verify.tsx`) |
+| 30. Vérifier un contact et discussions masquées | 2. Vérifier un contact : le code a changé | `design/VerifChange.dc.html` | codé (`apps/web/src/components/Verify.tsx`) |
+| 30. Vérifier un contact et discussions masquées | 3. Discussions masquées : choisir le code | `design/MasquerCode.dc.html` | codé (`apps/web/src/components/Masked.tsx`) |
+| 30. Vérifier un contact et discussions masquées | 4. Discussions masquées : les retrouver | `design/MasquerRetrouver.dc.html` | codé (`apps/web/src/components/Shell.tsx`) |
+| 31. Alerte de nouvelle connexion | 5. Nouvelle connexion : le mail reçu | `design/AlerteMail.dc.html` | codé (`server/core/auth/guard.rs`) |
+| 31. Alerte de nouvelle connexion | 6. « Ce n’est pas moi » : confirmer | `design/AlerteConfirmer.dc.html` | codé (`apps/web/src/components/Security.tsx`) |
+| 31. Alerte de nouvelle connexion | 7. « Ce n’est pas moi » : compte protégé | `design/AlerteFaite.dc.html` | codé (`apps/web/src/components/Security.tsx`) |
+| 32. Mot de passe volé et compte en pause | 8. Mot de passe déjà volé | `design/MotDePasseVole.dc.html` | codé (`apps/web/src/components/Security.tsx`) |
+| 32. Mot de passe volé et compte en pause | 9. Compte en pause : ce que voit la personne | `design/ComptePause.dc.html` | codé (`apps/web/src/components/Security.tsx`) |
+| 33. Sur téléphone | 10. Verrouillage de l’application | `design/TelVerrou.dc.html` | codé (`apps/android/app/src/main/java/org/velox/app/LockView.kt`) |
+| 33. Sur téléphone | 11. Réglages du verrouillage | `design/TelVerrouReglages.dc.html` | codé (`apps/web/src/components/Security.tsx`) |
+| 33. Sur téléphone | 12. Écran protégé | `design/TelRecents.dc.html` | codé (`apps/android/app/src/main/java/org/velox/app/MainActivity.kt`) |
+| 33. Sur téléphone | 13. Vérifier un contact | `design/TelVerifier.dc.html` | codé (`apps/web/src/components/Verify.tsx`) |
+| 33. Sur téléphone | 14. Alerte de nouvelle connexion | `design/TelAlerte.dc.html` | codé (`apps/android/app/src/main/java/org/velox/app/Notifications.kt`) |
+
+#### Activités et jeux en appel
+
+| Rangée | Écran | Fichier | État |
+|---|---|---|---|
+| 34. Regarder, écouter et dessiner ensemble | 1. Lancer une activité | `design/ActivitesMenu.dc.html` | codé (`apps/web/src/components/Activities.tsx`) |
+| 34. Regarder, écouter et dessiner ensemble | 2. Regarder une vidéo ensemble | `design/RegarderEnsemble.dc.html` | codé (`apps/web/src/components/ActivityPlayer.tsx`) |
+| 34. Regarder, écouter et dessiner ensemble | 3. Écouter de la musique ensemble | `design/EcouterEnsemble.dc.html` | codé (`apps/web/src/components/Activities.tsx`) |
+| 34. Regarder, écouter et dessiner ensemble | 4. Tableau blanc | `design/TableauBlanc.dc.html` | codé (`apps/web/src/components/ActivityBoard.tsx`) |
+| 35. Jeux et écran partagé | 5. Puissance 4 | `design/JeuPuissance4.dc.html` | codé (`apps/web/src/components/Activities.tsx`) |
+| 35. Jeux et écran partagé | 6. Dessin à deviner | `design/JeuDessin.dc.html` | codé (`apps/web/src/components/Activities.tsx`) |
+| 35. Jeux et écran partagé | 7. Quiz | `design/JeuQuiz.dc.html` | codé (`apps/web/src/components/Activities.tsx`) |
+| 35. Jeux et écran partagé | 8. Annoter un écran partagé | `design/AnnoterEcran.dc.html` | codé (`apps/web/src/components/Annotate.tsx`) |
+| 36. Absence, affichage en jeu et sons | 9. Salon d’absence | `design/SalonAbsence.dc.html` | codé (`apps/web/src/components/ServerSettings.tsx`) |
+| 36. Absence, affichage en jeu et sons | 10. Affichage en jeu sur PC | `design/EnJeu.dc.html` | codé (`apps/desktop/src-tauri/src/overlay.rs`) |
+| 36. Absence, affichage en jeu et sons | 11. Régler l’affichage en jeu | `design/EnJeuReglages.dc.html` | codé (`apps/web/src/components/OverlaySettings.tsx`) |
+| 36. Absence, affichage en jeu et sons | 12. Un son différent selon la personne | `design/SonPersonnel.dc.html` | codé (`apps/web/src/components/PersonSounds.tsx`) |
+| 37. Sur téléphone | 13. Regarder ensemble | `design/TelRegarder.dc.html` | codé (`apps/web/src/components/ActivityPlayer.tsx`) |
+| 37. Sur téléphone | 14. Tableau blanc | `design/TelTableau.dc.html` | codé (`apps/web/src/components/ActivityBoard.tsx`) |
+| 37. Sur téléphone | 15. Morpion | `design/TelMorpion.dc.html` | codé (`apps/web/src/components/Activities.tsx`) |
+
+#### Page publique, candidatures, alliés
+
+| Rangée | Écran | Fichier | État |
+|---|---|---|---|
+| 38. Page publique et vitrine | 1. La page publique, sans compte | `design/PagePublique.dc.html` | codé (`apps/web/src/components/ServerPages.tsx`) |
+| 38. Page publique et vitrine | 2. La vitrine des serveurs (/server) | `design/ServeursVitrine.dc.html` | codé (`apps/web/src/components/ServerPages.tsx`) |
+| 38. Page publique et vitrine | 3. Régler sa page publique | `design/PagePubliqueReglages.dc.html` | codé (`apps/web/src/components/ServerPageSettings.tsx`) |
+| 38. Page publique et vitrine | 4. Salon galerie | `design/SalonGalerie.dc.html` | codé (`apps/web/src/components/Gallery.tsx`) |
+| 39. Candidatures et rôles | 5. Créer un formulaire | `design/CandidatureReglages.dc.html` | codé (`apps/web/src/components/Applications.tsx`) |
+| 39. Candidatures et rôles | 6. Traiter les candidatures | `design/CandidatureEquipe.dc.html` | codé (`apps/web/src/components/Applications.tsx`) |
+| 39. Candidatures et rôles | 7. Rôle pour une durée | `design/RoleTemporaire.dc.html` | codé (`apps/web/src/components/ServerRoles2.tsx`) |
+| 39. Candidatures et rôles | 8. Rôles automatiques | `design/RolesAuto.dc.html` | codé (`apps/web/src/components/ServerRoles2.tsx`) |
+| 40. Compteurs, annonces suivies et alliés | 9. Salon compteur | `design/SalonCompteur.dc.html` | codé (`apps/web/src/components/Allies.tsx`) |
+| 40. Compteurs, annonces suivies et alliés | 10. Suivre un salon d’annonces | `design/SuivreAnnonces.dc.html` | codé (`apps/web/src/components/Allies.tsx`) |
+| 40. Compteurs, annonces suivies et alliés | 11. Serveurs alliés | `design/ServeursAllies.dc.html` | codé (`apps/web/src/components/Allies.tsx`) |
+| 40. Compteurs, annonces suivies et alliés | 12. Le canal des alliés | `design/CanalAllies.dc.html` | codé (`apps/web/src/components/Allies.tsx`) |
+| 41. Les serveurs sur téléphone | 13. La page publique | `design/TelPagePublique.dc.html` | codé (`apps/web/src/components/ServerPages.tsx`) |
+| 41. Les serveurs sur téléphone | 14. Répondre à une candidature | `design/TelCandidature.dc.html` | codé (`apps/web/src/components/Applications.tsx`) |
+| 41. Les serveurs sur téléphone | 15. Salon galerie | `design/TelGalerie.dc.html` | codé (`apps/web/src/components/Gallery.tsx`) |
+
+#### Avis, sauvegarde, invitations
+
+| Rangée | Écran | Fichier | État |
+|---|---|---|---|
+| 42. Avis et vitrine | Les avis sur la page publique | `design/AvisServeur.dc.html` | codé (`apps/web/src/components/Reviews.tsx`) |
+| 42. Avis et vitrine | Donner son avis | `design/AvisLaisser.dc.html` | codé (`apps/web/src/components/Reviews.tsx`) |
+| 42. Avis et vitrine | La vitrine avec les notes | `design/VitrineNotes.dc.html` | codé (`apps/web/src/components/ServerPages.tsx`) |
+| 42. Avis et vitrine | Retirer un serveur de la vitrine | `design/VitrineRetirer.dc.html` | codé (`apps/web/src/components/ShowcaseRemoval.tsx`) |
+| 43. Sauvegarde, aperçu et saisons | Sauvegarde du serveur | `design/ServeurSauvegarde.dc.html` | codé (`apps/web/src/components/Backups.tsx`) |
+| 43. Sauvegarde, aperçu et saisons | Restaurer une copie | `design/SauvegardeRestaurer.dc.html` | codé (`apps/web/src/components/Backups.tsx`) |
+| 43. Sauvegarde, aperçu et saisons | Voir comme un membre | `design/VoirCommeMembre.dc.html` | codé (`apps/web/src/components/RolePreview.tsx`) |
+| 43. Sauvegarde, aperçu et saisons | Salon saisonnier | `design/SalonSaisonnier.dc.html` | codé (`apps/web/src/components/SeasonModal.tsx`) |
+| 44. Invitations et téléphone | Statistiques des invitations | `design/InvitationsStats.dc.html` | codé (`apps/web/src/components/InviteStats.tsx`) |
+| 44. Invitations et téléphone | Avis sur téléphone | `design/TelAvis.dc.html` | codé (`apps/web/src/components/Reviews.tsx`) |
+| 44. Invitations et téléphone | Invitations sur téléphone | `design/TelInvitations.dc.html` | codé (`apps/web/src/components/InviteStats.tsx`) |
+
+#### Mise à jour
+
+| Rangée | Écran | Fichier | État |
+|---|---|---|---|
+| 12. Mise à jour sur PC | 1. Mise à jour prête | `design/MajPcPrete.dc.html` | codé |
+| 12. Mise à jour sur PC | 2. Mise à jour en cours | `design/MajPcEnCours.dc.html` | codé |
+| 12. Mise à jour sur PC | 3. VELOX est à jour | `design/MajPcFaite.dc.html` | codé |
+| 12. Mise à jour sur PC | Pendant un appel : on attend la fin | `design/MajPcAppel.dc.html` | codé |
+| 13. Mise à jour sur téléphone | 1. Mise à jour prête | `design/MajTelPrete.dc.html` | codé |
+| 13. Mise à jour sur téléphone | 2. Mise à jour en cours | `design/MajTelEnCours.dc.html` | codé |
+| 13. Mise à jour sur téléphone | 3. VELOX est à jour | `design/MajTelFaite.dc.html` | codé |
+| 13. Mise à jour sur téléphone | Cas rare : l'application elle-même change | `design/MajTelApk.dc.html` | codé |
+
+#### État des services
+
+| Rangée | Écran | Fichier | État |
+|---|---|---|---|
+| 20. État des services | 1. Tout fonctionne | `design/UptimeOk.dc.html` | codé (`apps/web/public/uptime/index.html`) |
+| 20. État des services | 2. Un service en panne | `design/UptimePanne.dc.html` | codé (`apps/web/public/uptime/index.html`) |
+| 20. État des services | 3. Les 90 derniers jours | `design/UptimeHistorique.dc.html` | codé (`apps/web/public/uptime/index.html`) |
+| 21. État des services sur téléphone | 1. Tout fonctionne | `design/TelUptimeOk.dc.html` | codé (`apps/web/public/uptime/index.html`) |
+| 21. État des services sur téléphone | 2. Un service en panne | `design/TelUptimePanne.dc.html` | codé (`apps/web/public/uptime/index.html`) |
+| 21. État des services sur téléphone | 3. Pendant une maintenance | `design/TelUptimeMaintenance.dc.html` | codé (`apps/web/public/uptime/index.html`) |
+
+### Application
+
+#### Compte et messages
+
+| Rangée | Écran | Fichier | État |
+|---|---|---|---|
 | 4. Compte et accueil | Connexion | `design/Connexion.dc.html` | copie de l'application |
 | 4. Compte et accueil | Inscription | `design/Inscription.dc.html` | copie de l'application |
 | 4. Compte et accueil | Choisir son apparence à l'inscription | `design/ChoixApparence.dc.html` | codé (`Welcome.tsx`) |
@@ -44,6 +316,11 @@ Elle est publique : toute personne qui a le lien peut la voir. N'y mettre ni sec
 | 5. Messagerie | Transférer un message | `design/Transferer.dc.html` | copie de l'application |
 | 5. Messagerie | Me le rappeler | `design/Rappel.dc.html` | copie de l'application |
 | 5. Messagerie | Alerte sur un lien | `design/LienDangereux.dc.html` | copie de l'application |
+
+#### Serveurs
+
+| Rangée | Écran | Fichier | État |
+|---|---|---|---|
 | 6. Serveurs et salons | Créer ou rejoindre un serveur | `design/CreerServeur.dc.html` | copie de l'application |
 | 6. Serveurs et salons | Découvrir des serveurs | `design/Decouvrir.dc.html` | copie de l'application |
 | 6. Serveurs et salons | Créer un salon | `design/CreerSalon.dc.html` | copie de l'application |
@@ -60,6 +337,11 @@ Elle est publique : toute personne qui a le lien peut la voir. N'y mettre ni sec
 | 7. Paramètres du serveur | Bots intégrés et AutoMod | `design/ServeurAutoMod.dc.html` | copie de l'application |
 | 7. Paramètres du serveur | Journal d'audit | `design/ServeurAudit.dc.html` | copie de l'application |
 | 7. Paramètres du serveur | Importer un serveur Discord | `design/ImportDiscord.dc.html` | copie de l'application |
+
+#### Vocal et modération
+
+| Rangée | Écran | Fichier | État |
+|---|---|---|---|
 | 8. Vocal et vidéo | Salon vocal | `design/SalonVocal.dc.html` | copie de l'application |
 | 8. Vocal et vidéo | Partager son écran | `design/PartageEcran.dc.html` | copie de l'application |
 | 8. Vocal et vidéo | Scène de conférence | `design/Scene.dc.html` | copie de l'application |
@@ -71,6 +353,11 @@ Elle est publique : toute personne qui a le lien peut la voir. N'y mettre ni sec
 | 9. Modération, bots et jeux | Signaler | `design/Signaler.dc.html` | copie de l'application |
 | 9. Modération, bots et jeux | Planifier un événement | `design/Evenement.dc.html` | copie de l'application |
 | 9. Modération, bots et jeux | Créer son bot | `design/MesBots.dc.html` | copie de l'application |
+
+#### Paramètres
+
+| Rangée | Écran | Fichier | État |
+|---|---|---|---|
 | 10. Paramètres et personnalisation | Mon profil | `design/MonProfil.dc.html` | copie de l'application |
 | 10. Paramètres et personnalisation | Profil d'une personne | `design/CarteProfil.dc.html` | copie de l'application |
 | 10. Paramètres et personnalisation | VELOX+ | `design/VeloxPlus.dc.html` | copie de l'application |
@@ -87,111 +374,17 @@ Elle est publique : toute personne qui a le lien peut la voir. N'y mettre ni sec
 | 10. Paramètres et personnalisation | Boutique | `design/Boutique.dc.html` | copie de l'application |
 | 10. Paramètres et personnalisation | Mes données | `design/MesDonnees.dc.html` | copie de l'application |
 | 10. Paramètres et personnalisation | Mises à jour | `design/MisesAJour.dc.html` | copie de l'application |
+
+#### Téléphone
+
+| Rangée | Écran | Fichier | État |
+|---|---|---|---|
 | 11. Téléphone | Menu latéral | `design/TelMenu.dc.html` | copie de l'application |
 | 11. Téléphone | Conversation | `design/TelSalon.dc.html` | copie de l'application |
 | 11. Téléphone | Options à la place du clavier | `design/TelOptions.dc.html` | copie de l'application |
 | 11. Téléphone | Messages privés | `design/TelMessages.dc.html` | copie de l'application |
 | 11. Téléphone | Salon vocal | `design/TelVocal.dc.html` | copie de l'application |
 | 11. Téléphone | Paramètres | `design/TelProfil.dc.html` | copie de l'application |
-| 12. Mise à jour sur PC | 1. Mise à jour prête | `design/MajPcPrete.dc.html` | codé |
-| 12. Mise à jour sur PC | 2. Mise à jour en cours | `design/MajPcEnCours.dc.html` | codé |
-| 12. Mise à jour sur PC | 3. VELOX est à jour | `design/MajPcFaite.dc.html` | codé |
-| 12. Mise à jour sur PC | Pendant un appel : on attend la fin | `design/MajPcAppel.dc.html` | codé |
-| 13. Mise à jour sur téléphone | 1. Mise à jour prête | `design/MajTelPrete.dc.html` | codé |
-| 13. Mise à jour sur téléphone | 2. Mise à jour en cours | `design/MajTelEnCours.dc.html` | codé |
-| 13. Mise à jour sur téléphone | 3. VELOX est à jour | `design/MajTelFaite.dc.html` | codé |
-| 13. Mise à jour sur téléphone | Cas rare : l'application elle-même change | `design/MajTelApk.dc.html` | codé |
-| 20. État des services | 1. Tout fonctionne | `design/UptimeOk.dc.html` | codé (`apps/web/public/uptime/index.html`), à valider |
-| 20. État des services | 2. Un service en panne | `design/UptimePanne.dc.html` | codé (`apps/web/public/uptime/index.html`), à valider |
-| 20. État des services | 3. Les 90 derniers jours | `design/UptimeHistorique.dc.html` | codé (`apps/web/public/uptime/index.html`), à valider |
-| 21. État des services sur téléphone | 1. Tout fonctionne | `design/TelUptimeOk.dc.html` | codé (`apps/web/public/uptime/index.html`), à valider |
-| 21. État des services sur téléphone | 2. Un service en panne | `design/TelUptimePanne.dc.html` | codé (`apps/web/public/uptime/index.html`), à valider |
-| 21. État des services sur téléphone | 3. Pendant une maintenance | `design/TelUptimeMaintenance.dc.html` | codé (`apps/web/public/uptime/index.html`), à valider |
-| 22. Messagerie et tableau d’honneur | 1. Images en spoiler : à l’envoi | `design/SpoilerEnvoi.dc.html` | codé |
-| 22. Messagerie et tableau d’honneur | 2. Images en spoiler : dans le salon | `design/SpoilerSalon.dc.html` | codé |
-| 22. Messagerie et tableau d’honneur | 3. Tableau d’honneur : le salon | `design/HonneurSalon.dc.html` | codé |
-| 22. Messagerie et tableau d’honneur | 4. Tableau d’honneur : les réglages | `design/HonneurReglages.dc.html` | codé |
-| 23. Anti-raid et accueil guidé | 5. Anti-raid : l’alerte | `design/RaidAlerte.dc.html` | codé |
-| 23. Anti-raid et accueil guidé | 6. Anti-raid : les réglages | `design/RaidReglages.dc.html` | codé |
-| 23. Anti-raid et accueil guidé | 7. Accueil guidé : le nouveau membre | `design/AccueilQuestions.dc.html` | codé |
-| 23. Anti-raid et accueil guidé | 8. Accueil guidé : les réglages | `design/AccueilReglages.dc.html` | codé |
-| 24. Clés d’accès et hors ligne | 9. Clé d’accès : se connecter | `design/CleConnexion.dc.html` | codé |
-| 24. Clés d’accès et hors ligne | 10. Clé d’accès : nouvel appareil | `design/CleNouvelAppareil.dc.html` | codé |
-| 24. Clés d’accès et hors ligne | 11. Clés d’accès : les gérer | `design/CleReglages.dc.html` | codé |
-| 24. Clés d’accès et hors ligne | 12. Lecture hors ligne : les réglages | `design/HorsLigneReglages.dc.html` | codé |
-| 25. Sur téléphone (idées 1) | 13. Répondre depuis la notification | `design/TelReponse.dc.html` | codé |
-| 25. Sur téléphone (idées 1) | 14. Partager vers VELOX | `design/TelPartage.dc.html` | codé |
-| 25. Sur téléphone (idées 1) | 15. Lire et écrire hors ligne | `design/TelHorsLigne.dc.html` | codé |
-| 26. Photo à vue unique | 1. Vue unique : à l’envoi | `design/VueEnvoi.dc.html` | codé |
-| 26. Photo à vue unique | 2. Vue unique : dans la conversation | `design/VueConversation.dc.html` | codé |
-| 26. Photo à vue unique | 3. Vue unique : la photo ouverte | `design/VueOuverte.dc.html` | codé |
-| 27. Retouche avant envoi et listes à cocher | 4. Retouche : dessiner et écrire | `design/RetoucheDessin.dc.html` | codé |
-| 27. Retouche avant envoi et listes à cocher | 5. Retouche : flouter une zone | `design/RetoucheFlou.dc.html` | codé |
-| 27. Retouche avant envoi et listes à cocher | 6. Liste à cocher : la créer | `design/ListeCreer.dc.html` | codé |
-| 27. Retouche avant envoi et listes à cocher | 7. Liste à cocher : dans le salon | `design/ListeSalon.dc.html` | codé |
-| 28. Code, formules et dates | 8. Couleurs du code et bouton Copier | `design/CodeCouleurs.dc.html` | codé |
-| 28. Code, formules et dates | 9. Formules mathématiques | `design/Formules.dc.html` | codé |
-| 28. Code, formules et dates | 10. Aller à une date : choisir le jour | `design/DateChoix.dc.html` | codé |
-| 28. Code, formules et dates | 11. Aller à une date : le jour choisi | `design/DateArrivee.dc.html` | codé |
-| 29. Sur téléphone (idées 2) | 12. Vue unique | `design/TelVueUnique.dc.html` | codé |
-| 29. Sur téléphone (idées 2) | 13. Retoucher une image | `design/TelRetouche.dc.html` | codé |
-| 29. Sur téléphone (idées 2) | 14. Liste à cocher | `design/TelListe.dc.html` | codé |
-| 29. Sur téléphone (idées 2) | 15. Aller à une date | `design/TelDate.dc.html` | codé |
-| 30. Vérifier un contact et discussions masquées | 1. Vérifier un contact : comparer le code | `design/VerifCode.dc.html` | codé (`apps/web/src/components/Verify.tsx`) |
-| 30. Vérifier un contact et discussions masquées | 2. Vérifier un contact : le code a changé | `design/VerifChange.dc.html` | codé (`apps/web/src/components/Verify.tsx`) |
-| 30. Vérifier un contact et discussions masquées | 3. Discussions masquées : choisir le code | `design/MasquerCode.dc.html` | codé (`apps/web/src/components/Masked.tsx`) |
-| 30. Vérifier un contact et discussions masquées | 4. Discussions masquées : les retrouver | `design/MasquerRetrouver.dc.html` | codé (`apps/web/src/components/Shell.tsx`) |
-| 31. Alerte de nouvelle connexion | 5. Nouvelle connexion : le mail reçu | `design/AlerteMail.dc.html` | codé (`server/core/auth/guard.rs`) |
-| 31. Alerte de nouvelle connexion | 6. « Ce n’est pas moi » : confirmer | `design/AlerteConfirmer.dc.html` | codé (`apps/web/src/components/Security.tsx`) |
-| 31. Alerte de nouvelle connexion | 7. « Ce n’est pas moi » : compte protégé | `design/AlerteFaite.dc.html` | codé (`apps/web/src/components/Security.tsx`) |
-| 32. Mot de passe volé et compte en pause | 8. Mot de passe déjà volé | `design/MotDePasseVole.dc.html` | codé (`apps/web/src/components/Security.tsx`) |
-| 32. Mot de passe volé et compte en pause | 9. Compte en pause : ce que voit la personne | `design/ComptePause.dc.html` | codé (`apps/web/src/components/Security.tsx`) |
-| 33. Sur téléphone (idées 3) | 10. Verrouillage de l’application | `design/TelVerrou.dc.html` | codé (`apps/android/app/src/main/java/org/velox/app/LockView.kt`) |
-| 33. Sur téléphone (idées 3) | 11. Réglages du verrouillage | `design/TelVerrouReglages.dc.html` | codé (`apps/web/src/components/Security.tsx`) |
-| 33. Sur téléphone (idées 3) | 12. Écran protégé | `design/TelRecents.dc.html` | codé (`apps/android/app/src/main/java/org/velox/app/MainActivity.kt`) |
-| 33. Sur téléphone (idées 3) | 13. Vérifier un contact | `design/TelVerifier.dc.html` | codé (`apps/web/src/components/Verify.tsx`) |
-| 33. Sur téléphone (idées 3) | 14. Alerte de nouvelle connexion | `design/TelAlerte.dc.html` | codé (`apps/android/app/src/main/java/org/velox/app/Notifications.kt`) |
-| 34. Regarder, écouter et dessiner ensemble | 1. Lancer une activité | `design/ActivitesMenu.dc.html` | codé (`apps/web/src/components/Activities.tsx`) |
-| 34. Regarder, écouter et dessiner ensemble | 2. Regarder une vidéo ensemble | `design/RegarderEnsemble.dc.html` | codé (`apps/web/src/components/ActivityPlayer.tsx`) |
-| 34. Regarder, écouter et dessiner ensemble | 3. Écouter de la musique ensemble | `design/EcouterEnsemble.dc.html` | codé (`apps/web/src/components/Activities.tsx`) |
-| 34. Regarder, écouter et dessiner ensemble | 4. Tableau blanc | `design/TableauBlanc.dc.html` | codé (`apps/web/src/components/ActivityBoard.tsx`) |
-| 35. Jeux et écran partagé | 5. Puissance 4 | `design/JeuPuissance4.dc.html` | codé (`apps/web/src/components/Activities.tsx`) |
-| 35. Jeux et écran partagé | 6. Dessin à deviner | `design/JeuDessin.dc.html` | codé (`apps/web/src/components/Activities.tsx`) |
-| 35. Jeux et écran partagé | 7. Quiz | `design/JeuQuiz.dc.html` | codé (`apps/web/src/components/Activities.tsx`) |
-| 35. Jeux et écran partagé | 8. Annoter un écran partagé | `design/AnnoterEcran.dc.html` | codé (`apps/web/src/components/Annotate.tsx`) |
-| 36. Absence, affichage en jeu et sons | 9. Salon d’absence | `design/SalonAbsence.dc.html` | codé (`apps/web/src/components/ServerSettings.tsx`) |
-| 36. Absence, affichage en jeu et sons | 10. Affichage en jeu sur PC | `design/EnJeu.dc.html` | codé (`apps/desktop/src-tauri/src/overlay.rs`) |
-| 36. Absence, affichage en jeu et sons | 11. Régler l’affichage en jeu | `design/EnJeuReglages.dc.html` | codé (`apps/web/src/components/OverlaySettings.tsx`) |
-| 36. Absence, affichage en jeu et sons | 12. Un son différent selon la personne | `design/SonPersonnel.dc.html` | codé (`apps/web/src/components/PersonSounds.tsx`) |
-| 37. Sur téléphone (idées 4) | 13. Regarder ensemble | `design/TelRegarder.dc.html` | codé (`apps/web/src/components/ActivityPlayer.tsx`) |
-| 37. Sur téléphone (idées 4) | 14. Tableau blanc | `design/TelTableau.dc.html` | codé (`apps/web/src/components/ActivityBoard.tsx`) |
-| 37. Sur téléphone (idées 4) | 15. Morpion | `design/TelMorpion.dc.html` | codé (`apps/web/src/components/Activities.tsx`) |
-| 38. Page publique et vitrine | 1. La page publique, sans compte | `design/PagePublique.dc.html` | codé (`apps/web/src/components/ServerPages.tsx`) |
-| 38. Page publique et vitrine | 2. La vitrine des serveurs (/server) | `design/ServeursVitrine.dc.html` | codé (`apps/web/src/components/ServerPages.tsx`) |
-| 38. Page publique et vitrine | 3. Régler sa page publique | `design/PagePubliqueReglages.dc.html` | codé (`apps/web/src/components/ServerPageSettings.tsx`) |
-| 38. Page publique et vitrine | 4. Salon galerie | `design/SalonGalerie.dc.html` | codé (`apps/web/src/components/Gallery.tsx`) |
-| 39. Candidatures et rôles | 5. Créer un formulaire | `design/CandidatureReglages.dc.html` | codé (`apps/web/src/components/Applications.tsx`) |
-| 39. Candidatures et rôles | 6. Traiter les candidatures | `design/CandidatureEquipe.dc.html` | codé (`apps/web/src/components/Applications.tsx`) |
-| 39. Candidatures et rôles | 7. Rôle pour une durée | `design/RoleTemporaire.dc.html` | codé (`apps/web/src/components/ServerRoles2.tsx`) |
-| 39. Candidatures et rôles | 8. Rôles automatiques | `design/RolesAuto.dc.html` | codé (`apps/web/src/components/ServerRoles2.tsx`) |
-| 40. Compteurs, annonces suivies et alliés | 9. Salon compteur | `design/SalonCompteur.dc.html` | codé (`apps/web/src/components/Allies.tsx`) |
-| 40. Compteurs, annonces suivies et alliés | 10. Suivre un salon d’annonces | `design/SuivreAnnonces.dc.html` | codé (`apps/web/src/components/Allies.tsx`) |
-| 40. Compteurs, annonces suivies et alliés | 11. Serveurs alliés | `design/ServeursAllies.dc.html` | codé (`apps/web/src/components/Allies.tsx`) |
-| 40. Compteurs, annonces suivies et alliés | 12. Le canal des alliés | `design/CanalAllies.dc.html` | codé (`apps/web/src/components/Allies.tsx`) |
-| 41. Les serveurs sur téléphone | 13. La page publique | `design/TelPagePublique.dc.html` | codé (`apps/web/src/components/ServerPages.tsx`) |
-| 41. Les serveurs sur téléphone | 14. Répondre à une candidature | `design/TelCandidature.dc.html` | codé (`apps/web/src/components/Applications.tsx`) |
-| 41. Les serveurs sur téléphone | 15. Salon galerie | `design/TelGalerie.dc.html` | codé (`apps/web/src/components/Gallery.tsx`) |
-| 42. Avis et vitrine | Les avis sur la page publique | `design/AvisServeur.dc.html` | codé (`apps/web/src/components/Reviews.tsx`) |
-| 42. Avis et vitrine | Donner son avis | `design/AvisLaisser.dc.html` | codé (`apps/web/src/components/Reviews.tsx`) |
-| 42. Avis et vitrine | La vitrine avec les notes | `design/VitrineNotes.dc.html` | codé (`apps/web/src/components/ServerPages.tsx`) |
-| 42. Avis et vitrine | Retirer un serveur de la vitrine | `design/VitrineRetirer.dc.html` | codé (`apps/web/src/components/ShowcaseRemoval.tsx`) |
-| 43. Sauvegarde, aperçu et saisons | Sauvegarde du serveur | `design/ServeurSauvegarde.dc.html` | codé (`apps/web/src/components/Backups.tsx`) |
-| 43. Sauvegarde, aperçu et saisons | Restaurer une copie | `design/SauvegardeRestaurer.dc.html` | codé (`apps/web/src/components/Backups.tsx`) |
-| 43. Sauvegarde, aperçu et saisons | Voir comme un membre | `design/VoirCommeMembre.dc.html` | codé (`apps/web/src/components/RolePreview.tsx`) |
-| 43. Sauvegarde, aperçu et saisons | Salon saisonnier | `design/SalonSaisonnier.dc.html` | codé (`apps/web/src/components/SeasonModal.tsx`) |
-| 44. Invitations et téléphone | Statistiques des invitations | `design/InvitationsStats.dc.html` | codé (`apps/web/src/components/InviteStats.tsx`) |
-| 44. Invitations et téléphone | Avis sur téléphone | `design/TelAvis.dc.html` | codé (`apps/web/src/components/Reviews.tsx`) |
-| 44. Invitations et téléphone | Invitations sur téléphone | `design/TelInvitations.dc.html` | codé (`apps/web/src/components/InviteStats.tsx`) |
 
 Les rangées 4 à 11 montrent l'application telle qu'elle existe, pour recueillir des avis. Les noms et les chiffres sont inventés. Le panneau d'administration n'y figure pas : la planche est publique.
 

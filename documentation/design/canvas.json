@@ -59,7 +59,8 @@
    "title": "Boîte de réception",
    "w": 1280,
    "x": 0,
-   "y": 2724
+   "y": 2724,
+   "page": "nouveautes"
   },
   "Boutique.dc.html": {
    "h": 800,
@@ -92,7 +93,8 @@
    "title": "Emojis à la place du clavier (téléphone)",
    "w": 390,
    "x": 1360,
-   "y": 3644
+   "y": 3644,
+   "page": "nouveautes"
   },
   "CodeEmail.dc.html": {
    "h": 800,
@@ -170,7 +172,8 @@
    "title": "Discussion temporaire",
    "w": 1280,
    "x": 4080,
-   "y": 2724
+   "y": 2724,
+   "page": "nouveautes"
   },
   "Evenement.dc.html": {
    "h": 800,
@@ -236,7 +239,8 @@
    "title": "Sondage dans un salon",
    "w": 1280,
    "x": 0,
-   "y": 0
+   "y": 0,
+   "page": "nouveautes"
   },
   "MajPcAppel.dc.html": {
    "h": 800,
@@ -342,7 +346,8 @@
    "title": "Messages programmés, modifiables",
    "w": 1280,
    "x": 1360,
-   "y": 2724
+   "y": 2724,
+   "page": "nouveautes"
   },
   "MisesAJour.dc.html": {
    "h": 800,
@@ -429,7 +434,8 @@
    "title": "Salon de projet : Kanban",
    "w": 1280,
    "x": 0,
-   "y": 1340
+   "y": 1340,
+   "page": "nouveautes"
   },
   "ProjetTache.dc.html": {
    "h": 800,
@@ -437,7 +443,8 @@
    "title": "Détail d'une tâche",
    "w": 1280,
    "x": 1360,
-   "y": 1340
+   "y": 1340,
+   "page": "nouveautes"
   },
   "ProjetTelephone.dc.html": {
    "h": 844,
@@ -445,7 +452,8 @@
    "title": "Projet sur téléphone",
    "w": 390,
    "x": 2720,
-   "y": 1340
+   "y": 1340,
+   "page": "nouveautes"
   },
   "Rappel.dc.html": {
    "h": 800,
@@ -585,7 +593,8 @@
    "title": "Créer un sondage",
    "w": 1280,
    "x": 1360,
-   "y": 0
+   "y": 0,
+   "page": "nouveautes"
   },
   "SondageEtats.dc.html": {
    "h": 800,
@@ -593,7 +602,8 @@
    "title": "Résultats cachés et sondage fermé",
    "w": 1280,
    "x": 2720,
-   "y": 0
+   "y": 0,
+   "page": "nouveautes"
   },
   "Soundboard.dc.html": {
    "h": 800,
@@ -674,7 +684,8 @@
    "title": "Traduction à la demande",
    "w": 1280,
    "x": 2720,
-   "y": 2724
+   "y": 2724,
+   "page": "nouveautes"
   },
   "TranscriptionVocale.dc.html": {
    "h": 800,
@@ -682,7 +693,8 @@
    "title": "Message vocal en texte",
    "w": 1280,
    "x": 0,
-   "y": 3644
+   "y": 3644,
+   "page": "nouveautes"
   },
   "Transferer.dc.html": {
    "h": 800,
@@ -1436,6 +1448,478 @@
    "w": 390,
    "x": 1830,
    "y": 2680
+  },
+  "SignalerQui.dc.html": {
+   "h": 800,
+   "page": "idees7",
+   "title": "1. Signaler un message",
+   "w": 1280,
+   "x": 0,
+   "y": 0
+  },
+  "ModFile.dc.html": {
+   "h": 800,
+   "page": "idees7",
+   "title": "2. Signalements du serveur",
+   "w": 1280,
+   "x": 1360,
+   "y": 0
+  },
+  "ModCas.dc.html": {
+   "h": 800,
+   "page": "idees7",
+   "title": "3. Traiter un signalement",
+   "w": 1280,
+   "x": 2720,
+   "y": 0
+  },
+  "ModStats.dc.html": {
+   "h": 800,
+   "page": "idees7",
+   "title": "4. Statistiques de modération",
+   "w": 1280,
+   "x": 4080,
+   "y": 0
+  },
+  "ModSanctions.dc.html": {
+   "h": 800,
+   "page": "idees7",
+   "title": "5. Sanctions progressives",
+   "w": 1280,
+   "x": 0,
+   "y": 1340
+  },
+  "ModPlanning.dc.html": {
+   "h": 800,
+   "page": "idees7",
+   "title": "6. Planning de l'équipe",
+   "w": 1280,
+   "x": 1360,
+   "y": 1340
+  },
+  "BotQuarantaine.dc.html": {
+   "h": 800,
+   "page": "idees7",
+   "title": "7. Bot Quarantaine",
+   "w": 1280,
+   "x": 2720,
+   "y": 1340
+  },
+  "QuarantaineVue.dc.html": {
+   "h": 800,
+   "page": "idees7",
+   "title": "8. Vu par la personne isolée",
+   "w": 1280,
+   "x": 4080,
+   "y": 1340
+  },
+  "BotContestation.dc.html": {
+   "h": 800,
+   "page": "idees7",
+   "title": "9. Bot Contestation",
+   "w": 1280,
+   "x": 0,
+   "y": 2680
+  },
+  "ContesterDemande.dc.html": {
+   "h": 800,
+   "page": "idees7",
+   "title": "10. Contester un bannissement",
+   "w": 1280,
+   "x": 1360,
+   "y": 2680
+  },
+  "ContesterEquipe.dc.html": {
+   "h": 800,
+   "page": "idees7",
+   "title": "11. Une demande vue par l’équipe",
+   "w": 1280,
+   "x": 2720,
+   "y": 2680
+  },
+  "StoriesAmis.dc.html": {
+   "h": 800,
+   "page": "idees8",
+   "title": "1. Stories et listes d’amis",
+   "w": 1280,
+   "x": 0,
+   "y": 0
+  },
+  "StoryCreer.dc.html": {
+   "h": 800,
+   "page": "idees8",
+   "title": "2. Créer une story",
+   "w": 1280,
+   "x": 1360,
+   "y": 0
+  },
+  "SurnomPrive.dc.html": {
+   "h": 800,
+   "page": "idees8",
+   "title": "3. Surnom privé",
+   "w": 1280,
+   "x": 2720,
+   "y": 0
+  },
+  "AnniversaireReglage.dc.html": {
+   "h": 800,
+   "page": "idees8",
+   "title": "4. Mon anniversaire",
+   "w": 1280,
+   "x": 0,
+   "y": 1340
+  },
+  "AnniversaireSalon.dc.html": {
+   "h": 800,
+   "page": "idees8",
+   "title": "5. Le bot Anniversaires",
+   "w": 1280,
+   "x": 1360,
+   "y": 1340
+  },
+  "Quetes.dc.html": {
+   "h": 800,
+   "page": "idees8",
+   "title": "6. Quêtes de la semaine",
+   "w": 1280,
+   "x": 2720,
+   "y": 1340
+  },
+  "Parrainage.dc.html": {
+   "h": 800,
+   "page": "idees8",
+   "title": "7. Parrainage",
+   "w": 1280,
+   "x": 4080,
+   "y": 1340
+  },
+  "ChercheJoueurs.dc.html": {
+   "h": 800,
+   "page": "idees8",
+   "title": "8. Trouver des joueurs",
+   "w": 1280,
+   "x": 0,
+   "y": 2680
+  },
+  "TrouverDate.dc.html": {
+   "h": 800,
+   "page": "idees8",
+   "title": "9. Trouver une date",
+   "w": 1280,
+   "x": 1360,
+   "y": 2680
+  },
+  "TelStory.dc.html": {
+   "h": 844,
+   "page": "idees8",
+   "title": "10. Regarder une story",
+   "w": 390,
+   "x": 0,
+   "y": 4020
+  },
+  "TelStoryVues.dc.html": {
+   "h": 844,
+   "page": "idees8",
+   "title": "11. Qui a vu ma story",
+   "w": 390,
+   "x": 470,
+   "y": 4020
+  },
+  "LievreEditeur.dc.html": {
+   "h": 800,
+   "page": "idees9",
+   "title": "1. Lièvre à personnaliser",
+   "w": 1280,
+   "x": 0,
+   "y": 0
+  },
+  "LievreFlamme.dc.html": {
+   "h": 800,
+   "page": "idees9",
+   "title": "2. Lièvre des flammes",
+   "w": 1280,
+   "x": 1360,
+   "y": 0
+  },
+  "LievreConversation.dc.html": {
+   "h": 800,
+   "page": "idees9",
+   "title": "3. Le lièvre dans la conversation",
+   "w": 1280,
+   "x": 2720,
+   "y": 0
+  },
+  "AutocollantCreer.dc.html": {
+   "h": 800,
+   "page": "idees9",
+   "title": "4. Créer un autocollant",
+   "w": 1280,
+   "x": 0,
+   "y": 1340
+  },
+  "ThemeEditeur.dc.html": {
+   "h": 800,
+   "page": "idees9",
+   "title": "5. Éditeur de thème sans code",
+   "w": 1280,
+   "x": 1360,
+   "y": 1340
+  },
+  "SaisonNoel.dc.html": {
+   "h": 800,
+   "page": "idees9",
+   "title": "6. Saison : Noël",
+   "w": 1280,
+   "x": 2720,
+   "y": 1340
+  },
+  "TelLievre.dc.html": {
+   "h": 844,
+   "page": "idees9",
+   "title": "7. Mon lièvre sur téléphone",
+   "w": 390,
+   "x": 0,
+   "y": 2680
+  },
+  "SalonTableur.dc.html": {
+   "h": 800,
+   "page": "idees10",
+   "title": "1. Salon tableur",
+   "w": 1280,
+   "x": 0,
+   "y": 0
+  },
+  "TableurHistorique.dc.html": {
+   "h": 800,
+   "page": "idees10",
+   "title": "2. Historique du tableur",
+   "w": 1280,
+   "x": 1360,
+   "y": 0
+  },
+  "ProjetCalendrier.dc.html": {
+   "h": 800,
+   "page": "idees10",
+   "title": "3. Vue calendrier des projets",
+   "w": 1280,
+   "x": 2720,
+   "y": 0
+  },
+  "MessageTache.dc.html": {
+   "h": 800,
+   "page": "idees10",
+   "title": "4. Transformer un message en tâche",
+   "w": 1280,
+   "x": 4080,
+   "y": 0
+  },
+  "CartesPaquets.dc.html": {
+   "h": 800,
+   "page": "idees10",
+   "title": "5. Cartes de révision : paquets",
+   "w": 1280,
+   "x": 0,
+   "y": 1340
+  },
+  "CartesReviser.dc.html": {
+   "h": 800,
+   "page": "idees10",
+   "title": "6. Cartes de révision : réviser",
+   "w": 1280,
+   "x": 1360,
+   "y": 1340
+  },
+  "ReunionReglage.dc.html": {
+   "h": 800,
+   "page": "idees10",
+   "title": "7. Activer les comptes rendus",
+   "w": 1280,
+   "x": 2720,
+   "y": 1340
+  },
+  "ReunionAppel.dc.html": {
+   "h": 800,
+   "page": "idees10",
+   "title": "8. Compte rendu pendant un appel",
+   "w": 1280,
+   "x": 4080,
+   "y": 1340
+  },
+  "TelCartes.dc.html": {
+   "h": 844,
+   "page": "idees10",
+   "title": "9. Réviser sur téléphone",
+   "w": 390,
+   "x": 0,
+   "y": 2680
+  },
+  "AutoListe.dc.html": {
+   "h": 800,
+   "page": "idees11",
+   "title": "1. Automatisations",
+   "w": 1280,
+   "x": 0,
+   "y": 0
+  },
+  "AutoEditeur.dc.html": {
+   "h": 800,
+   "page": "idees11",
+   "title": "2. Créer une automatisation",
+   "w": 1280,
+   "x": 1360,
+   "y": 0
+  },
+  "BotReponses.dc.html": {
+   "h": 800,
+   "page": "idees11",
+   "title": "3. Bot Réponses automatiques",
+   "w": 1280,
+   "x": 2720,
+   "y": 0
+  },
+  "BotEconomie.dc.html": {
+   "h": 800,
+   "page": "idees11",
+   "title": "4. Bot Économie",
+   "w": 1280,
+   "x": 0,
+   "y": 1340
+  },
+  "EconomieBoutique.dc.html": {
+   "h": 800,
+   "page": "idees11",
+   "title": "5. Boutique et jeux du serveur",
+   "w": 1280,
+   "x": 1360,
+   "y": 1340
+  },
+  "KitDev.dc.html": {
+   "h": 800,
+   "page": "idees11",
+   "title": "6. Kit Python et JavaScript",
+   "w": 1280,
+   "x": 2720,
+   "y": 1340
+  },
+  "WebhookJournal.dc.html": {
+   "h": 800,
+   "page": "idees11",
+   "title": "7. Journal des webhooks",
+   "w": 1280,
+   "x": 4080,
+   "y": 1340
+  },
+  "PcDemarrage.dc.html": {
+   "h": 800,
+   "page": "idees12",
+   "title": "1. Lancer VELOX avec Windows",
+   "w": 1280,
+   "x": 0,
+   "y": 0
+  },
+  "PcRaccourcis.dc.html": {
+   "h": 800,
+   "page": "idees12",
+   "title": "2. Raccourcis clavier",
+   "w": 1280,
+   "x": 1360,
+   "y": 0
+  },
+  "TabletteCote.dc.html": {
+   "h": 800,
+   "page": "idees12",
+   "title": "3. Affichage tablette",
+   "w": 1280,
+   "x": 2720,
+   "y": 0
+  },
+  "TelBulle.dc.html": {
+   "h": 844,
+   "page": "idees12",
+   "title": "4. Bulle de discussion",
+   "w": 390,
+   "x": 0,
+   "y": 1340
+  },
+  "TelBulleReglage.dc.html": {
+   "h": 844,
+   "page": "idees12",
+   "title": "5. Réglage des bulles",
+   "w": 390,
+   "x": 470,
+   "y": 1340
+  },
+  "TelRaccourcis.dc.html": {
+   "h": 844,
+   "page": "idees12",
+   "title": "6. Raccourcis d'icône",
+   "w": 390,
+   "x": 940,
+   "y": 1340
+  },
+  "VisiteGuidee.dc.html": {
+   "h": 800,
+   "page": "idees13",
+   "title": "1. Visite guidée",
+   "w": 1280,
+   "x": 0,
+   "y": 0
+  },
+  "BoiteIdees.dc.html": {
+   "h": 800,
+   "page": "idees13",
+   "title": "2. Boîte à idées publique",
+   "w": 1280,
+   "x": 1360,
+   "y": 0
+  },
+  "FeuilleRoute.dc.html": {
+   "h": 800,
+   "page": "idees13",
+   "title": "3. Feuille de route publique",
+   "w": 1280,
+   "x": 2720,
+   "y": 0
+  },
+  "SignalerBug.dc.html": {
+   "h": 800,
+   "page": "idees13",
+   "title": "4. Signaler un bug",
+   "w": 1280,
+   "x": 4080,
+   "y": 0
+  },
+  "Langues.dc.html": {
+   "h": 800,
+   "page": "idees13",
+   "title": "5. Allemand et portugais",
+   "w": 1280,
+   "x": 0,
+   "y": 1340
+  },
+  "AccessReglages.dc.html": {
+   "h": 800,
+   "page": "idees13",
+   "title": "6. Lecture, dictée, police et clavier",
+   "w": 1280,
+   "x": 1360,
+   "y": 1340
+  },
+  "AccessDictee.dc.html": {
+   "h": 800,
+   "page": "idees13",
+   "title": "7. Écouter et dicter",
+   "w": 1280,
+   "x": 2720,
+   "y": 1340
+  },
+  "AccessClavier.dc.html": {
+   "h": 800,
+   "page": "idees13",
+   "title": "8. Tout faire au clavier",
+   "w": 1280,
+   "x": 4080,
+   "y": 1340
   }
  },
  "createdOnFiles": {
@@ -1453,7 +1937,8 @@
    "text": "1. Sondages",
    "w": 240,
    "x": 0,
-   "y": -260
+   "y": -260,
+   "page": "nouveautes"
   },
   "t10": {
    "kind": "title1",
@@ -1497,7 +1982,8 @@
    "text": "2. Projets",
    "w": 240,
    "x": 0,
-   "y": 1080
+   "y": 1080,
+   "page": "nouveautes"
   },
   "t3": {
    "kind": "title1",
@@ -1505,7 +1991,8 @@
    "text": "3. Communication",
    "w": 240,
    "x": 0,
-   "y": 2464
+   "y": 2464,
+   "page": "nouveautes"
   },
   "t4": {
    "kind": "title1",
@@ -1785,6 +2272,177 @@
    "w": 240,
    "x": 0,
    "y": 2420
+  },
+  "t45": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "idees7",
+   "text": "45\\. Signalements",
+   "w": 240,
+   "x": 0,
+   "y": -260
+  },
+  "t46": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "idees7",
+   "text": "46\\. Sanctions, planning et quarantaine",
+   "w": 240,
+   "x": 0,
+   "y": 1080
+  },
+  "t47": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "idees7",
+   "text": "47\\. Contester un bannissement",
+   "w": 240,
+   "x": 0,
+   "y": 2420
+  },
+  "t48": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "idees8",
+   "text": "48\\. Stories et listes d’amis",
+   "w": 240,
+   "x": 0,
+   "y": -260
+  },
+  "t49": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "idees8",
+   "text": "49\\. Anniversaires, quêtes et parrainage",
+   "w": 240,
+   "x": 0,
+   "y": 1080
+  },
+  "t50": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "idees8",
+   "text": "50\\. S’organiser entre amis",
+   "w": 240,
+   "x": 0,
+   "y": 2420
+  },
+  "t51": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "idees8",
+   "text": "51\\. Les stories sur téléphone",
+   "w": 240,
+   "x": 0,
+   "y": 3760
+  },
+  "t52": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "idees9",
+   "text": "52\\. Le lièvre",
+   "w": 240,
+   "x": 0,
+   "y": -260
+  },
+  "t53": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "idees9",
+   "text": "53\\. Autocollants, thèmes et saisons",
+   "w": 240,
+   "x": 0,
+   "y": 1080
+  },
+  "t54": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "idees9",
+   "text": "54\\. Le lièvre sur téléphone",
+   "w": 240,
+   "x": 0,
+   "y": 2420
+  },
+  "t55": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "idees10",
+   "text": "55\\. Tableur et projets",
+   "w": 240,
+   "x": 0,
+   "y": -260
+  },
+  "t56": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "idees10",
+   "text": "56\\. Révisions et réunions",
+   "w": 240,
+   "x": 0,
+   "y": 1080
+  },
+  "t57": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "idees10",
+   "text": "57\\. Réviser sur téléphone",
+   "w": 240,
+   "x": 0,
+   "y": 2420
+  },
+  "t58": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "idees11",
+   "text": "58\\. Automatisations et réponses",
+   "w": 240,
+   "x": 0,
+   "y": -260
+  },
+  "t59": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "idees11",
+   "text": "59\\. Économie et outils pour développeurs",
+   "w": 240,
+   "x": 0,
+   "y": 1080
+  },
+  "t60": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "idees12",
+   "text": "60\\. Application PC et tablette",
+   "w": 240,
+   "x": 0,
+   "y": -260
+  },
+  "t61": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "idees12",
+   "text": "61\\. Android",
+   "w": 240,
+   "x": 0,
+   "y": 1080
+  },
+  "t62": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "idees13",
+   "text": "62\\. Aide et idées",
+   "w": 240,
+   "x": 0,
+   "y": -260
+  },
+  "t63": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "idees13",
+   "text": "63\\. Langues et accessibilité",
+   "w": 240,
+   "x": 0,
+   "y": 1080
   }
  },
  "order": [
@@ -1962,64 +2620,151 @@
   "SalonSaisonnier.dc.html",
   "InvitationsStats.dc.html",
   "TelAvis.dc.html",
-  "TelInvitations.dc.html"
+  "TelInvitations.dc.html",
+  "SignalerQui.dc.html",
+  "ModFile.dc.html",
+  "ModCas.dc.html",
+  "ModStats.dc.html",
+  "ModSanctions.dc.html",
+  "ModPlanning.dc.html",
+  "BotQuarantaine.dc.html",
+  "QuarantaineVue.dc.html",
+  "BotContestation.dc.html",
+  "ContesterDemande.dc.html",
+  "ContesterEquipe.dc.html",
+  "StoriesAmis.dc.html",
+  "StoryCreer.dc.html",
+  "SurnomPrive.dc.html",
+  "AnniversaireReglage.dc.html",
+  "AnniversaireSalon.dc.html",
+  "Quetes.dc.html",
+  "Parrainage.dc.html",
+  "ChercheJoueurs.dc.html",
+  "TrouverDate.dc.html",
+  "TelStory.dc.html",
+  "TelStoryVues.dc.html",
+  "LievreEditeur.dc.html",
+  "LievreFlamme.dc.html",
+  "LievreConversation.dc.html",
+  "AutocollantCreer.dc.html",
+  "ThemeEditeur.dc.html",
+  "SaisonNoel.dc.html",
+  "TelLievre.dc.html",
+  "SalonTableur.dc.html",
+  "TableurHistorique.dc.html",
+  "ProjetCalendrier.dc.html",
+  "MessageTache.dc.html",
+  "CartesPaquets.dc.html",
+  "CartesReviser.dc.html",
+  "ReunionReglage.dc.html",
+  "ReunionAppel.dc.html",
+  "TelCartes.dc.html",
+  "AutoListe.dc.html",
+  "AutoEditeur.dc.html",
+  "BotReponses.dc.html",
+  "BotEconomie.dc.html",
+  "EconomieBoutique.dc.html",
+  "KitDev.dc.html",
+  "WebhookJournal.dc.html",
+  "PcDemarrage.dc.html",
+  "PcRaccourcis.dc.html",
+  "TabletteCote.dc.html",
+  "TelBulle.dc.html",
+  "TelBulleReglage.dc.html",
+  "TelRaccourcis.dc.html",
+  "VisiteGuidee.dc.html",
+  "BoiteIdees.dc.html",
+  "FeuilleRoute.dc.html",
+  "SignalerBug.dc.html",
+  "Langues.dc.html",
+  "AccessReglages.dc.html",
+  "AccessDictee.dc.html",
+  "AccessClavier.dc.html"
  ],
  "pages": [
   {
+   "id": "idees7",
+   "name": "À valider · Modération"
+  },
+  {
+   "id": "idees8",
+   "name": "À valider · Amis et stories"
+  },
+  {
+   "id": "idees9",
+   "name": "À valider · Lièvre, thèmes et saisons"
+  },
+  {
+   "id": "idees10",
+   "name": "À valider · Travail et révisions"
+  },
+  {
+   "id": "idees11",
+   "name": "À valider · Bots et automatisations"
+  },
+  {
+   "id": "idees12",
+   "name": "À valider · PC, tablette et bulles"
+  },
+  {
+   "id": "idees13",
+   "name": "À valider · Aide, langues, accessibilité"
+  },
+  {
    "id": "nouveautes",
-   "name": "Nouveautés"
+   "name": "Fait · Sondages, projets, traduction"
   },
   {
    "id": "idees1",
-   "name": "Idées 1"
+   "name": "Fait · Spoilers, anti-raid, accueil, clés d’accès"
   },
   {
    "id": "idees2",
-   "name": "Idées 2"
+   "name": "Fait · Vue unique, retouche, listes, dates"
   },
   {
    "id": "idees3",
-   "name": "Idées 3"
+   "name": "Fait · Sécurité et connexion"
   },
   {
    "id": "idees4",
-   "name": "Idées 4"
+   "name": "Fait · Activités et jeux en appel"
   },
   {
    "id": "idees5",
-   "name": "Idées 5"
+   "name": "Fait · Page publique, candidatures, alliés"
   },
   {
    "id": "idees6",
-   "name": "Idées 6"
+   "name": "Fait · Avis, sauvegarde, invitations"
   },
   {
    "id": "maj",
-   "name": "Mise à jour"
+   "name": "Fait · Mise à jour"
   },
   {
    "id": "uptime",
-   "name": "État des services"
+   "name": "Fait · État des services"
   },
   {
    "id": "messages",
-   "name": "Compte et messages"
+   "name": "Application · Compte et messages"
   },
   {
    "id": "serveurs",
-   "name": "Serveurs"
+   "name": "Application · Serveurs"
   },
   {
    "id": "vocal",
-   "name": "Vocal et modération"
+   "name": "Application · Vocal et modération"
   },
   {
    "id": "parametres",
-   "name": "Paramètres"
+   "name": "Application · Paramètres"
   },
   {
    "id": "telephone",
-   "name": "Téléphone"
+   "name": "Application · Téléphone"
   }
  ],
  "title": "VELOX : sondages et projets"
