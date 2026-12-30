@@ -2,7 +2,8 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { Ic } from './Icon';
 import { hue } from './ui';
 import { api, mediaUrl, uploadFile } from '../lib/api';
-import { toast, useStore } from '../lib/store';
+import { uiConfirm } from '../lib/dialog';
+import { openModal, toast, useStore } from '../lib/store';
 import { settings, useSettings } from '../lib/settings';
 import { loadPrivateGifs, toggleFavGif, togglePrivateGif, usePrivateGifs, type Gif, type PrivateGif } from '../lib/gifs';
 import { decryptFileUrl } from '../lib/crypto';
@@ -346,22 +347,32 @@ export function GifPicker({ onPick, onClose, docked }: { onPick: (g: any) => voi
   );
 }
 
-export function StickerPicker({ onPick, onClose }: { onPick: (s: any) => void; onClose: () => void }) {
+const PACKS: Record<string, string> = { lievre: 'Lièvre animé', noel: 'Noël', halloween: 'Halloween', ete: 'Été' };
+
+export function StickerPicker({ onPick, onClose, serverId }: { onPick: (s: any) => void; onClose: () => void; serverId?: number | null }) {
   const fitRef = useFitAbove();
   const servers = useStore((s) => s.servers);
   // Packs de la boutique possédés : utilisables partout.
   const [packs, setPacks] = useState<any[]>([]);
+  const [own, setOwn] = useState<any>({ mine: [], packs: [], max: 30 });
   useEffect(() => void api('/me/sticker-packs').then(setPacks).catch(() => {}), []);
+  useEffect(() => void api('/me/stickers').then(setOwn).catch(() => {}), []);
+  const drop = async (s: any) => {
+    if (await uiConfirm(`Supprimer l'autocollant « ${s.name} » ? Il disparaît aussi des messages déjà envoyés.`, { ok: 'Supprimer', danger: true })) void api(`/me/stickers/${s.id}`, { method: 'DELETE' }).then(setOwn).catch(() => {});
+  };
   const groups = [
+    { name: `Mes autocollants (${own.mine.length} sur ${own.max})`, mine: true, list: own.mine },
+    ...own.packs.map((p: any) => ({ name: PACKS[p.id] ?? p.id, list: p.stickers })),
     ...packs.map((p) => ({ name: '🎁 ' + p.name, list: p.stickers })),
     ...Object.values(servers)
       .filter((sp) => sp.server.name !== 'VELOX Boutique')
       .map((sp) => ({ name: sp.server.name, list: sp.emojis.filter((e: any) => e.kind === 'sticker') })),
-  ].filter((g) => g.list.length);
+  ].filter((g) => g.list.length) as { name: string; mine?: boolean; list: any[] }[];
   return (
     <div ref={fitRef} className="picker" onMouseDown={(e) => e.stopPropagation()}>
       <div className="picker-head">
         <b>Autocollants</b>
+        <button className="small" onClick={() => { onClose(); openModal('stickerMaker', { serverId }); }}><Ic n="plus" /> Créer</button>
         <button className="icon-btn" onClick={onClose}><Ic n="x" /></button>
       </div>
       <div className="sticker-grid">
@@ -371,7 +382,7 @@ export function StickerPicker({ onPick, onClose }: { onPick: (s: any) => void; o
             <div className="picker-label">{g.name}</div>
             <div className="sticker-row">
               {g.list.map((s: any) => (
-                <button key={s.id} onClick={() => onPick(s)} title={s.name}>
+                <button key={s.id} onClick={() => onPick(s)} title={g.mine ? `${s.name} (clic droit : supprimer)` : s.name} onContextMenu={(e) => { if (g.mine) { e.preventDefault(); void drop(s); } }}>
                   <img src={mediaUrl(s.url)} alt={s.name} />
                 </button>
               ))}

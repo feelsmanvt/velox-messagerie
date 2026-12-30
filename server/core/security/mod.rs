@@ -220,6 +220,11 @@ const ACTION_LIMITS: &[(&str, &[(usize, u64)], &str)] = &[
     ("backup", &[(5, 60), (20, 3600)], "sauvegardes"),
     ("alliance", &[(6, 60), (30, 3600)], "demandes entre serveurs"),
     ("role_give", &[(30, 60), (300, 3600)], "rôles donnés"),
+    ("appeal", &[(3, 60), (10, 86400)], "demandes de retour"),
+    ("story", &[(5, 60), (30, 3600)], "stories"),
+    ("friend_label", &[(40, 60), (400, 3600)], "changements de listes"),
+    ("sticker", &[(10, 60), (60, 3600)], "autocollants"),
+    ("social_card", &[(4, 60), (30, 3600)], "cartes publiées"),
     ("raid_test", &[(3, 60), (20, 3600)], "alertes d'essai"),
     ("card_image", &[(40, 60), (300, 3600)], "images de carte"),
     ("dm_open", &[(8, 60), (50, 3600)], "nouvelles conversations privées"),
@@ -250,6 +255,18 @@ const ACTION_LIMITS: &[(&str, &[(usize, u64)], &str)] = &[
     ("checklist_add", &[(30, 60), (300, 3600)], "lignes ajoutées"),
     ("checklist_tick", &[(90, 60), (1500, 3600)], "cases cochées"),
     ("task_create", &[(40, 60), (400, 3600)], "tâches créées"),
+    ("automation_edit", &[(10, 60), (100, 3600)], "automatisations"),
+    ("economy_play", &[(30, 60), (600, 3600)], "parties"),
+    ("sheet_edit", &[(120, 60), (3000, 3600)], "modifications de tableur"),
+    ("sheet_here", &[(120, 60), (6000, 3600)], "déplacements dans un tableur"),
+    ("deck_edit", &[(10, 60), (100, 3600)], "paquets de cartes"),
+    ("idea_new", &[(3, 3600), (6, 86400)], "idées proposées"),
+    ("idea_vote", &[(30, 60), (400, 3600)], "votes"),
+    ("idea_comment", &[(5, 60), (40, 3600)], "commentaires"),
+    ("bug_report", &[(3, 600), (15, 86400)], "bugs signalés"),
+    ("card_review", &[(120, 60), (3000, 3600)], "cartes révisées"),
+    ("meeting", &[(3, 60), (20, 3600)], "comptes rendus"),
+    ("meeting_line", &[(30, 60), (400, 3600)], "lignes de compte rendu"),
     ("task_edit", &[(120, 60), (3000, 3600)], "modifications de tâches"),
     ("note_restore", &[(10, 60), (60, 3600)], "restaurations de notes"),
     ("group_edit", &[(5, 60), (30, 3600)], "modifications de groupe"),
@@ -483,8 +500,11 @@ struct ReportReq {
     reason: String,
     #[serde(default)]
     details: String,
-    /// Serveur d'où vient le signalement : la modération de ce serveur reçoit un ticket.
+    /// Serveur d'où vient le signalement.
     server_id: Option<i64>,
+    /// Qui doit regarder : `server` (l'équipe de ce serveur) ou `velox` (par défaut).
+    #[serde(default)]
+    to: String,
 }
 
 async fn create_report(State(st): State<AppState>, u: AuthUser, Json(r): Json<ReportReq>) -> ApiResult<Json<Value>> {
@@ -495,19 +515,34 @@ async fn create_report(State(st): State<AppState>, u: AuthUser, Json(r): Json<Re
     if r.reason.trim().is_empty() || r.reason.len() > 200 || r.details.len() > 4000 {
         return Err(AppError::bad_request("Motif invalide"));
     }
+    // Équipe du serveur : pour un message ou un membre, et seulement si la personne fait partie du serveur.
+    let mut sid = r.server_id;
+    if r.target_type == "message" {
+        sid = sqlx::query_scalar("SELECT c.server_id FROM messages m JOIN channels c ON c.id = m.channel_id WHERE m.id = $1").bind(r.target_id).fetch_optional(&st.db).await?.flatten();
+    }
+    let member = match sid {
+        Some(s) => crate::servers::member_perms(&st, s, u.id).await?.is_some(),
+        None => false,
+    };
+    let to_server = r.to == "server" && member && matches!(r.target_type.as_str(), "user" | "message");
+    // Menaces et contenus illégaux : toujours aussi l'équipe VELOX.
+    let velox = !to_server || crate::moderation::reports::serious(&r.reason);
     let (id,): (i64,) = sqlx::query_as(
-        "INSERT INTO reports (reporter_id, target_type, target_id, reason, details) VALUES ($1,$2,$3,$4,$5) RETURNING id",
+        "INSERT INTO reports (reporter_id, target_type, target_id, reason, details, velox) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id",
     )
     .bind(u.id)
     .bind(&r.target_type)
     .bind(r.target_id)
     .bind(r.reason.trim())
     .bind(&r.details)
+    .bind(velox)
     .fetch_one(&st.db)
     .await?;
-    st.hub.send_user(1, &json!({"t": "ADMIN_REPORT", "d": {"id": id}}));
-    // Dossier figé (profil + derniers messages) et ticket pour la modération du serveur.
-    crate::bots::attach_report(&st, id, u.id, &r.target_type, r.target_id, r.server_id).await;
+    if velox {
+        st.hub.send_user(1, &json!({"t": "ADMIN_REPORT", "d": {"id": id}}));
+    }
+    // Dossier figé (profil + derniers messages), et cas dans la file du serveur.
+    crate::bots::attach_report(&st, id, u.id, &r.target_type, r.target_id, sid, r.reason.trim(), to_server, velox).await;
     Ok(Json(json!({ "id": id, "message": "Signalement transmis. Merci !" })))
 }
 
@@ -539,6 +574,17 @@ async fn export_data(State(st): State<AppState>, u: AuthUser) -> ApiResult<Respo
     let discord = agg("SELECT jsonb_agg(to_jsonb(d) - 'user_id') FROM discord_links d WHERE user_id = $1").await?;
     let reviews = agg("SELECT jsonb_agg(to_jsonb(v) - 'user_id') FROM server_reviews v WHERE user_id = $1").await?;
 
+    let social = q("SELECT jsonb_build_object(
+            'friend_lists', (SELECT jsonb_agg(jsonb_build_object('name', l.name, 'members', (SELECT jsonb_agg(m.user_id) FROM friend_list_members m WHERE m.list_id = l.id))) FROM friend_lists l WHERE l.user_id = $1),
+            'private_names', (SELECT jsonb_agg(jsonb_build_object('user_id', target_id, 'name', name)) FROM private_names WHERE user_id = $1),
+            'birthday', (SELECT jsonb_build_object('day', day, 'month', month) FROM birthdays WHERE user_id = $1),
+            'stories', (SELECT jsonb_agg(to_jsonb(s) - 'file') FROM stories s WHERE s.user_id = $1),
+            'quests', (SELECT jsonb_agg(to_jsonb(d) - 'user_id') FROM quest_done d WHERE d.user_id = $1),
+            'hare', (SELECT hare FROM users WHERE id = $1),
+            'hare_items', (SELECT jsonb_agg(h.code) FROM hare_items h WHERE h.user_id = $1),
+            'stickers', (SELECT jsonb_agg(jsonb_build_object('name', e.name, 'url', e.url)) FROM emojis e WHERE e.owner_id = $1),
+            'referrals', (SELECT jsonb_agg(r.created_at) FROM referrals r WHERE r.sponsor_id = $1))").fetch_one(db).await?;
+
     let archive = json!({
         "format": "velox-export-v1",
         "generated_at": chrono::Utc::now(),
@@ -559,6 +605,7 @@ async fn export_data(State(st): State<AppState>, u: AuthUser) -> ApiResult<Respo
         "profile_cards": cards,
         "discord": discord,
         "server_reviews": reviews,
+        "social": social,
     });
     let body = serde_json::to_vec_pretty(&archive).map_err(|_| AppError::internal())?;
     Ok((

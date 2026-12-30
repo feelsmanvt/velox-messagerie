@@ -141,7 +141,7 @@ pub async fn member_perms(st: &AppState, server_id: i64, user_id: i64) -> ApiRes
             COALESCE((SELECT bit_or(r.permissions) FROM roles r WHERE r.server_id = s.id AND r.is_default), 0)
           | COALESCE((SELECT bit_or(r.permissions) FROM member_roles mr JOIN roles r ON r.id = mr.role_id
                       WHERE mr.server_id = s.id AND mr.user_id = $2), 0),
-            m.onboarding
+            CASE WHEN EXISTS(SELECT 1 FROM member_quarantine q WHERE q.server_id = s.id AND q.user_id = $2) THEN 'quarantine' ELSE m.onboarding END
          FROM servers s JOIN server_members m ON m.server_id = s.id AND m.user_id = $2
          WHERE s.id = $1",
     )
@@ -150,7 +150,10 @@ pub async fn member_perms(st: &AppState, server_id: i64, user_id: i64) -> ApiRes
     .fetch_optional(&st.db)
     .await?;
     Ok(row.map(|(owner, p, welcome)| {
-        if owner == user_id || p & perm::ADMINISTRATOR != 0 {
+        if owner != user_id && welcome == "quarantine" {
+            // Quarantaine : aucun droit, sauf dans le salon choisi (fonction SQL `channel_perms`).
+            0
+        } else if owner == user_id || p & perm::ADMINISTRATOR != 0 {
             perm::ALL
         } else if welcome == "required" {
             0
@@ -162,7 +165,7 @@ pub async fn member_perms(st: &AppState, server_id: i64, user_id: i64) -> ApiRes
 
 /// Le salon a-t-il des permissions à lui (dérogations, ou salon saisonnier fermé) ?
 pub async fn has_overwrites(st: &AppState, channel_id: i64) -> ApiResult<bool> {
-    Ok(sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM channel_overwrites WHERE channel_id = $1) OR EXISTS(SELECT 1 FROM channels WHERE id = $1 AND season_closed)").bind(channel_id).fetch_one(&st.db).await?)
+    Ok(sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM channel_overwrites WHERE channel_id = $1) OR EXISTS(SELECT 1 FROM channels WHERE id = $1 AND season_closed) OR EXISTS(SELECT 1 FROM member_quarantine WHERE channel_id = $1)").bind(channel_id).fetch_one(&st.db).await?)
 }
 
 /// Permissions effectives d'un membre dans un salon (fonction SQL `channel_perms`).
@@ -188,7 +191,8 @@ pub async fn channel_audience(st: &AppState, server_id: i64, channel: Option<i64
                     OR (m.onboarding <> 'required' AND EXISTS(SELECT 1 FROM roles r WHERE r.server_id = $1 AND r.is_default AND r.permissions & 129 <> 0))
                     OR EXISTS(SELECT 1 FROM member_roles mr JOIN roles r ON r.id = mr.role_id
                               WHERE mr.server_id = $1 AND mr.user_id = m.user_id
-                                AND r.permissions & (CASE WHEN m.onboarding = 'required' THEN 128 ELSE 129 END) <> 0))",
+                                AND r.permissions & (CASE WHEN m.onboarding = 'required' THEN 128 ELSE 129 END) <> 0))
+               AND (s.owner_id = m.user_id OR NOT EXISTS(SELECT 1 FROM member_quarantine q WHERE q.server_id = $1 AND q.user_id = m.user_id))",
         )
         .bind(server_id)
         .fetch_all(&st.db)
@@ -656,6 +660,7 @@ pub(crate) async fn add_member(st: &AppState, server_id: i64, user_id: i64) -> A
     crate::webhooks::dispatch(st, server_id, "member_join", json!({"user": user}));
     member_flow(st, server_id, user_id, "join", "").await;
     crate::bots::raid::on_join(st, server_id, user_id).await;
+    crate::bots::quarantine::on_join(st, server_id, user_id).await;
     if let Some(ch) = wch {
         let text = welcome.replace("{user}", &format!("<@{user_id}>")).replace("{server}", &name);
         let _ = messaging::post_system_message(st, ch, &crate::webhooks::neutralize_tokens(&text), vec![user_id]).await;
@@ -688,21 +693,30 @@ pub async fn server_payload(st: &AppState, server_id: i64, user_id: i64) -> ApiR
         sqlx::query_scalar::<_, Option<Value>>(sql).bind(server_id).fetch_one(&st.db).await.map(|v| v.unwrap_or(json!([])))
     };
     let categories = agg("SELECT jsonb_agg(c ORDER BY c.position, c.id) FROM categories c WHERE server_id = $1").await?;
+    // Quarantaine : un seul salon, et de quoi l'expliquer à la personne.
+    let quarantine: Option<Value> = sqlx::query_scalar(&format!(
+        "SELECT jsonb_build_object('channel_id', q.channel_id, 'reason', q.reason, 'since', q.created_at, 'actor', (SELECT {} FROM users u WHERE u.id = q.actor_id))
+           FROM member_quarantine q JOIN servers s ON s.id = q.server_id WHERE q.server_id = $1 AND q.user_id = $2 AND s.owner_id <> $2",
+        users::MINI_USER_SQL
+    ))
+    .bind(server_id).bind(user_id).fetch_optional(&st.db).await?;
+    // Les noms des autres catégories restent cachés aussi.
+    let categories = if quarantine.is_some() { json!([]) } else { categories };
     // Les salons de ticket ne sont listés que pour leur auteur, le créateur du serveur et les rôles choisis.
     let channels: Value = sqlx::query_scalar::<_, Option<Value>>("SELECT jsonb_agg(jsonb_build_object('id', c.id, 'server_id', c.server_id, 'category_id', c.category_id, 'kind', c.kind,
         'name', c.name, 'topic', c.topic, 'position', c.position, 'slowmode', c.slowmode, 'emoji', c.emoji, 'date_jump', c.date_jump, 'gallery', c.gallery, 'followable', c.followable, 'counter', c.counter, 'ticket_owner', CASE WHEN c.is_ticket THEN COALESCE(c.ticket_owner, -1) END,
         'forum_tags', c.forum_tags, 'temp_creator', c.temp_creator, 'temp_owner', c.temp_owner,
         'restricted', EXISTS(SELECT 1 FROM channel_overwrites o WHERE o.channel_id = c.id),
         'season_closed', c.season_closed, 'season_opens', CASE WHEN c.season_closed THEN (SELECT x.opens_at FROM channel_seasons x WHERE x.channel_id = c.id AND x.opens_at > now()) END,
-        'permissions', CASE WHEN c.season_closed OR EXISTS(SELECT 1 FROM channel_overwrites o WHERE o.channel_id = c.id) THEN channel_perms(c.server_id, c.id, $2) ELSE $5 END,
+        'permissions', CASE WHEN $6 OR c.season_closed OR EXISTS(SELECT 1 FROM channel_overwrites o WHERE o.channel_id = c.id) THEN channel_perms(c.server_id, c.id, $2) ELSE $5 END,
         'overwrites', CASE WHEN $4 THEN (SELECT coalesce(jsonb_agg(jsonb_build_object('kind', o.kind, 'target_id', o.target_id, 'allow', o.allow, 'deny', o.deny)), '[]')
                                          FROM channel_overwrites o WHERE o.channel_id = c.id) END,
         'last_message_id', (SELECT max(id) FROM messages WHERE channel_id = c.id)) ORDER BY c.position, c.id)
         FROM channels c WHERE server_id = $1 AND kind <> 'thread'
           AND (kind <> 'counter' OR EXISTS(SELECT 1 FROM server_bots b WHERE b.server_id = $1 AND b.bot = 'counters' AND b.enabled)) AND (NOT c.is_ticket OR c.ticket_owner = $2 OR $3)
           AND ($5 = 1073741823 OR NOT EXISTS(SELECT 1 FROM server_members m WHERE m.server_id = $1 AND m.user_id = $2 AND m.onboarding = 'required'))
-          AND ((NOT c.season_closed AND NOT EXISTS(SELECT 1 FROM channel_overwrites o WHERE o.channel_id = c.id)) OR channel_perms(c.server_id, c.id, $2) & 1 <> 0)")
-        .bind(server_id).bind(user_id).bind(crate::bots::ticket_staff(st, server_id, user_id).await?).bind(perms & (perm::MANAGE_ROLES | perm::MANAGE_CHANNELS) != 0).bind(perms)
+          AND ((NOT $6 AND NOT c.season_closed AND NOT EXISTS(SELECT 1 FROM channel_overwrites o WHERE o.channel_id = c.id)) OR channel_perms(c.server_id, c.id, $2) & 1 <> 0)")
+        .bind(server_id).bind(user_id).bind(crate::bots::ticket_staff(st, server_id, user_id).await?).bind(perms & (perm::MANAGE_ROLES | perm::MANAGE_CHANNELS) != 0).bind(perms).bind(quarantine.is_some())
         .fetch_one(&st.db).await?.unwrap_or(json!([]));
     let roles = agg("SELECT jsonb_agg(r ORDER BY r.position DESC) FROM roles r WHERE server_id = $1").await?;
     let emojis = agg("SELECT jsonb_agg(e ORDER BY e.name) FROM emojis e WHERE server_id = $1").await?;
@@ -721,7 +735,7 @@ pub async fn server_payload(st: &AppState, server_id: i64, user_id: i64) -> ApiR
     Ok(json!({
         "server": server, "categories": categories, "channels": channels, "roles": roles,
         "emojis": emojis, "me": me, "permissions": perms, "read_states": read, "flame": flame,
-        "applications": applications::summary(st, server_id, user_id).await?,
+        "applications": applications::summary(st, server_id, user_id).await?, "quarantine": quarantine,
     }))
 }
 
@@ -978,6 +992,10 @@ async fn enter(st: &AppState, id: i64, user_id: i64, source: &str) -> ApiResult<
 
 /// Arrivée ou départ d'un membre, pour les statistiques du serveur.
 pub async fn member_flow(st: &AppState, server_id: i64, user_id: i64, kind: &str, source: &str) {
+    if source != "ban" {
+        let kind = if kind == "leave" { "leave" } else { "join" };
+        crate::bots::automations::fire(st, server_id, crate::bots::automations::Happened { kind, user_id, ..Default::default() });
+    }
     let _ = sqlx::query("INSERT INTO member_flow (server_id, user_id, kind, source) VALUES ($1,$2,$3,$4)")
         .bind(server_id).bind(user_id).bind(kind).bind(source).execute(&st.db).await;
     if kind == "leave" {
@@ -1153,6 +1171,10 @@ pub async fn ban_member(State(st): State<AppState>, u: AuthUser, Path(id): Path<
             .bind(id).bind(r.user_id).execute(&st.db).await?;
     }
     audit(&st, id, u.id, "member_ban", "user", Some(r.user_id), json!({"reason": r.reason, "delete_messages": r.delete_messages})).await;
+    // La personne est prévenue, avec un bouton pour demander à revenir si le serveur l'accepte (bot Contestation).
+    let name: String = sqlx::query_scalar("SELECT name FROM servers WHERE id = $1").bind(id).fetch_one(&st.db).await?;
+    let appeal = crate::bots::config(&st, id, "appeals").await.is_some_and(|c| c["channel_id"].is_i64());
+    crate::notifications::notify(&st, r.user_id, "banned", json!({"server_id": id, "server_name": name, "reason": r.reason, "appeal": appeal})).await;
     st.hub.send_user(r.user_id, &event("SERVER_DELETE", json!({"server_id": id})));
     broadcast_server(&st, id, event("MEMBER_LEAVE", json!({"server_id": id, "user_id": r.user_id}))).await;
     crate::webhooks::dispatch(&st, id, "member_leave", json!({"user_id": r.user_id, "reason": "ban"}));
@@ -1479,7 +1501,7 @@ async fn create_channel(State(st): State<AppState>, u: AuthUser, Path(id): Path<
     require_perm(&st, id, u.id, perm::MANAGE_CHANNELS).await?;
     check_channel_room(&st, id).await?;
     let kind = r.kind.unwrap_or_else(|| "text".into());
-    if !matches!(kind.as_str(), "text" | "voice" | "announcement" | "stage" | "project") {
+    if !matches!(kind.as_str(), "text" | "voice" | "announcement" | "stage" | "project" | "sheet" | "cards") {
         return Err(AppError::bad_request("Type de salon invalide"));
     }
     let name = r.name.unwrap_or_default();
@@ -1870,7 +1892,7 @@ async fn delete_emoji(State(st): State<AppState>, u: AuthUser, Path((id, eid)): 
 }
 
 async fn get_emoji(State(st): State<AppState>, _u: AuthUser, Path(eid): Path<i64>) -> ApiResult<Json<Value>> {
-    let v: Option<Value> = sqlx::query_scalar("SELECT jsonb_build_object('id', id, 'name', name, 'url', url, 'kind', kind) FROM emojis WHERE id = $1").bind(eid).fetch_optional(&st.db).await?;
+    let v: Option<Value> = sqlx::query_scalar("SELECT jsonb_build_object('id', id, 'name', name, 'url', url, 'kind', kind) FROM emojis WHERE id = $1 AND server_id IS NOT NULL").bind(eid).fetch_optional(&st.db).await?;
     Ok(Json(v.ok_or_else(|| AppError::not_found("Emoji introuvable"))?))
 }
 
@@ -1878,7 +1900,7 @@ async fn get_emoji(State(st): State<AppState>, _u: AuthUser, Path(eid): Path<i64
 /// une réaction ou un message peut contenir l'emoji d'un autre serveur.
 async fn emoji_image(State(st): State<AppState>, Path(eid): Path<i64>) -> axum::response::Response {
     use axum::response::IntoResponse;
-    let url: Option<String> = sqlx::query_scalar("SELECT url FROM emojis WHERE id = $1").bind(eid).fetch_optional(&st.db).await.ok().flatten();
+    let url: Option<String> = sqlx::query_scalar("SELECT url FROM emojis WHERE id = $1 AND server_id IS NOT NULL").bind(eid).fetch_optional(&st.db).await.ok().flatten();
     match url {
         Some(u) if u.starts_with("/media/") => axum::response::Redirect::permanent(&u).into_response(),
         _ => axum::http::StatusCode::NOT_FOUND.into_response(),
@@ -1988,7 +2010,11 @@ pub async fn event_reminders(st: &AppState) {
             "SELECT i.user_id FROM event_interests i JOIN server_members m ON m.server_id = $2 AND m.user_id = i.user_id WHERE i.event_id = $1",
         )
         .bind(eid).bind(sid).fetch_all(&st.db).await.unwrap_or_default();
+        let several = users.len() >= 2;
         for uid in users {
+            if several {
+                crate::social::quests::hit(st, uid, "event", &eid.to_string()).await;
+            }
             notify(&st, uid, "event_reminder", json!({"event_id": eid, "server_id": sid, "title": title, "starts_at": starts})).await;
         }
     }

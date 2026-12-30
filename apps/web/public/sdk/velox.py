@@ -90,6 +90,25 @@ class Bot:
         self._by_component: list[tuple[Any, Handler]] = []
         self._by_modal: dict[str, Handler] = {}
 
+    @classmethod
+    def from_env(cls, path: str = ".env", **opts) -> "Bot":
+        """Lit VELOX_BOT_TOKEN (et VELOX_URL, facultatif) dans l'environnement, sinon dans le fichier .env."""
+        import os
+
+        env: dict[str, str] = {}
+        try:
+            with open(path, encoding="utf-8") as f:
+                for line in f:
+                    k, sep, v = line.strip().partition("=")
+                    if sep and not k.startswith("#"):
+                        env[k.strip()] = v.strip().strip("\"'")
+        except OSError:
+            pass
+        get = lambda k: os.environ.get(k) or env.get(k) or ""
+        if get("VELOX_URL"):
+            opts.setdefault("base", get("VELOX_URL"))
+        return cls(get("VELOX_BOT_TOKEN"), **opts)
+
     # ------------------------------------------------------------ REST
 
     def _request(self, method: str, path: str, body: Any = None):

@@ -24,7 +24,16 @@ export const FONTS: Record<string, string> = {
   Monospace: "Consolas, 'Cascadia Code', 'Courier New', monospace",
 };
 
+/** Thème fait avec l'éditeur sans code. */
+export type MyTheme = { id: string; name: string; bg: string; bg2: string; text: string; accent: string; radius: number; gap: number; size: number; font: string };
+
 export type Settings = {
+  myThemes?: MyTheme[];
+  /** Thème différent le jour et la nuit, à l'heure de l'appareil. */
+  themeHours?: { on: boolean; from: string; to: string; day: string; night: string };
+  /** Décor de saison (activé au départ) et dernière carte de saison rangée. */
+  seasonDecor?: boolean;
+  seasonSeen?: string;
   theme: string;
   customTheme?: Theme;
   font: string;
@@ -71,6 +80,14 @@ export type Settings = {
   highContrast: boolean;
   underlineLinks: boolean;
   focusRing: boolean;
+  /** Police OpenDyslexic dans toute l'interface. */
+  dyslexicFont: boolean;
+  /** Bouton « Lire à voix haute » sur les messages. */
+  readAloud: boolean;
+  /** Dictée dans la zone de saisie (si le serveur VELOX sait transcrire). */
+  dictation: boolean;
+  /** Visite guidée terminée ou passée. */
+  tourDone: boolean;
   /** Sortie son (haut-parleurs / casque) des appels et des sons. */
   speakerDeviceId: string;
   speakerLabel: string;
@@ -139,6 +156,10 @@ export const DEFAULTS: Settings = {
   highContrast: false,
   underlineLinks: false,
   focusRing: false,
+  dyslexicFont: false,
+  readAloud: false,
+  dictation: true,
+  tourDone: false,
   speakerDeviceId: '',
   speakerLabel: '',
   shareActivity: false,
@@ -190,9 +211,43 @@ export async function updateSettings(patch: Partial<Settings>) {
   }
 }
 
+const hexOf = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) || 0);
+/** Mélange deux couleurs (`k` = part de la seconde). */
+export const mixHex = (a: string, b: string, k: number) => {
+  const x = hexOf(a), y = hexOf(b);
+  return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * k).toString(16).padStart(2, '0')).join('');
+};
+
+/** Variables d'un thème fait sans code : les couleurs qui manquent sont calculées. */
+function myVars(t: MyTheme): Record<string, string> {
+  const r = t.radius;
+  return {
+    '--bg': t.bg, '--bg2': t.bg2, '--bg3': mixHex(t.bg2, t.text, 0.07), '--text': t.text, '--muted': mixHex(t.text, t.bg, 0.35),
+    '--accent': t.accent, '--accent-fg': contrast(t.accent, '#000000') > contrast(t.accent, '#ffffff') ? '#000000' : '#ffffff',
+    '--radius': r + 'px', '--vx-radius-s': r + 'px', '--vx-radius-m': Math.round(r * 1.3) + 'px', '--vx-radius-l': Math.round(r * 1.8) + 'px',
+    '--vx-line-radius': Math.round(r * 1.5) + 'px', '--vx-card-radius': Math.round(r * 1.5) + 'px',
+    '--vx-msg-gap': t.gap + 'px', '--font': FONTS[t.font] ?? FONTS['Système'],
+  };
+}
+export const themeCss = (t: MyTheme) => `/* ${t.name.replace(/[*/]/g, '')} */\n:root {\n${Object.entries(myVars(t)).map(([k, v]) => `  ${k}: ${v};`).join('\n')}\n}`;
+
+/** Thème à afficher maintenant : celui choisi, ou celui de l'heure. */
+export function currentTheme(s: Settings, d = new Date()): string {
+  const h = s.themeHours;
+  if (!h?.on) return s.theme;
+  const now = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  const day = h.from < h.to ? now >= h.from && now < h.to : now >= h.from || now < h.to;
+  return day ? h.day : h.night;
+}
+
+let shownTheme = '';
+setInterval(() => { if (S().me && currentTheme(settings()) !== shownTheme) applySettings(); }, 30_000);
+
 export function applySettings() {
   const s = settings();
-  const t = s.theme === 'Personnalisé' && s.customTheme ? s.customTheme : THEMES[s.theme] ?? THEMES[DEFAULTS.theme];
+  const name = (shownTheme = currentTheme(s));
+  const own = name.startsWith('mine:') ? s.myThemes?.find((t) => 'mine:' + t.id === name) : undefined;
+  const t = name === 'Personnalisé' && s.customTheme ? s.customTheme : THEMES[name] ?? THEMES[DEFAULTS.theme];
   // Variables du thème dans une feuille :root placée AVANT le CSS personnalisé (et non en style direct
   // sur <html>), pour que les variables d'un thème CSS personnalisé puissent les remplacer.
   const vars: Record<string, string> = {};
@@ -200,7 +255,8 @@ export function applySettings() {
   // Texte lisible sur l'accent : noir sur un accent clair, blanc sur un accent foncé.
   vars['--accent-fg'] = luminance(t.accent) > 0.55 ? '#000000' : '#ffffff';
   vars['--font'] = FONTS[s.font] ?? FONTS['Système'];
-  vars['--scale'] = String(s.fontScale);
+  if (own) Object.assign(vars, myVars(own));
+  vars['--scale'] = String(own ? +(s.fontScale * (own.size / 15)).toFixed(3) : s.fontScale);
   vars['--line'] = String(s.lineHeight || 1.45);
   vars['--sidebar-w'] = s.sidebarWidth + 'px';
   const root = document.documentElement;
@@ -219,8 +275,11 @@ export function applySettings() {
   document.body.classList.toggle('high-contrast', !!s.highContrast);
   document.body.classList.toggle('underline-links', !!s.underlineLinks);
   document.body.classList.toggle('focus-ring', !!s.focusRing);
+  document.body.classList.toggle('dyslexic', !!s.dyslexicFont);
+  // Chargée seulement si elle sert.
+  if (s.dyslexicFont) void import('../styles-dyslexic');
   applyZoom();
-  document.body.classList.toggle('light', s.theme === 'Clair');
+  document.body.classList.toggle('light', own ? luminance(own.bg) > 0.5 : name === 'Clair');
   let style = document.getElementById('velox-custom-css') as HTMLStyleElement | null;
   if (!style) {
     style = document.createElement('style');

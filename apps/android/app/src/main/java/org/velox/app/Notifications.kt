@@ -67,7 +67,7 @@ object Notifications {
             ctx, channelId.toInt(), intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val b = NotificationCompat.Builder(ctx, channel)
-            .setSilent(silent)
+            .setSilent(silent || Bubbles.open == channelId)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)
             .setContentText(body)
@@ -107,6 +107,7 @@ object Notifications {
                     .build(),
             )
         }
+        if (me > 0L && messageId > 0L && Bubbles.allowed(ctx, channelId, serverId)) Bubbles.attach(ctx, b, channelId, title, avatar)
         val n = b.build()
         NotificationManagerCompat.from(ctx).notify(channelId.toInt(), n)
     }

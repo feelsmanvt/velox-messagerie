@@ -8,7 +8,7 @@ import android.webkit.JavascriptInterface
  * Volontairement restreint : pas de contacts ni de données de l'appareil ; les photos et vidéos
  * seulement après l'autorisation Android (galerie du bouton « + »).
  */
-class VeloxBridge(private val context: Context) {
+class VeloxBridge(private val context: Context, private val js: (String) -> Unit = {}) {
 
     companion object {
         @Volatile
@@ -43,6 +43,8 @@ class VeloxBridge(private val context: Context) {
     @JavascriptInterface
     fun clearSession() {
         VeloxWidget.clear(context.applicationContext)
+        IconShortcuts.clear(context.applicationContext)
+        Bubbles.clear(context.applicationContext)
         PushService.saveSession(context, null)
         MessageKeys.clear(context.applicationContext)
         Notifications.clearMessages(context.applicationContext)
@@ -121,6 +123,59 @@ class VeloxBridge(private val context: Context) {
     @JavascriptInterface
     fun setWidgetData(json: String) {
         VeloxWidget.save(context.applicationContext, json)
+    }
+
+    // Lecture à voix haute avec la voix du téléphone, sans connexion.
+    private val main = android.os.Handler(android.os.Looper.getMainLooper())
+    private var tts: android.speech.tts.TextToSpeech? = null
+
+    @JavascriptInterface
+    fun speak(text: String, rate: Float, id: Long) {
+        val say = text.take(3900)
+        fun go(t: android.speech.tts.TextToSpeech) {
+            t.setSpeechRate(rate.coerceIn(0.5f, 2f))
+            // Une voix « en ligne » enverrait le texte à une autre entreprise : on garde une voix installée.
+            runCatching { if (t.voice?.isNetworkConnectionRequired != false) t.voices?.firstOrNull { !it.isNetworkConnectionRequired && it.locale.language == java.util.Locale.getDefault().language }?.let { t.voice = it } }
+            if (runCatching { t.voice?.isNetworkConnectionRequired }.getOrNull() != false) return spoken(id)
+            t.setOnUtteranceProgressListener(object : android.speech.tts.UtteranceProgressListener() {
+                override fun onStart(u: String?) {}
+                override fun onDone(u: String?) = spoken(u?.toLongOrNull() ?: 0L)
+                @Deprecated("Deprecated in Java")
+                override fun onError(u: String?) = spoken(u?.toLongOrNull() ?: 0L)
+            })
+            if (t.speak(say, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, id.toString()) != android.speech.tts.TextToSpeech.SUCCESS) spoken(id)
+        }
+        main.post {
+            tts?.let { return@post go(it) }
+            tts = android.speech.tts.TextToSpeech(context.applicationContext) { s -> main.post { if (s == android.speech.tts.TextToSpeech.SUCCESS) tts?.let { go(it) } else { tts = null; spoken(id) } } }
+        }
+    }
+
+    @JavascriptInterface
+    fun stopSpeaking() { main.post { tts?.stop() } }
+
+    private fun spoken(id: Long) { main.post { js("window.__veloxSpoken && window.__veloxSpoken($id)") } }
+
+    fun release() { tts?.shutdown(); tts = null }
+
+    /** Bulles de discussion (Android 11 et plus) : conversations qui peuvent en ouvrir une. */
+    @JavascriptInterface
+    fun bubblesSupported(): Boolean = Bubbles.supported(context)
+
+    @JavascriptInterface
+    fun setBubbles(json: String) { if (json.length <= 20_000) Bubbles.save(context.applicationContext, json) }
+
+    /** Raccourcis de l'icône : dernière conversation et dernier salon vocal. */
+    @JavascriptInterface
+    fun setShortcuts(json: String) { if (json.length <= 4_000) IconShortcuts.set(context.applicationContext, json) }
+
+    /** Depuis une bulle : ouvre la conversation dans l'application entière. */
+    @JavascriptInterface
+    fun openFull(channelId: Long) {
+        context.startActivity(
+            android.content.Intent(context, MainActivity::class.java).putExtra(Notifications.EXTRA_CHANNEL, channelId)
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP),
+        )
     }
 
     @JavascriptInterface

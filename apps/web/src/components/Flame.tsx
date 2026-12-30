@@ -1,3 +1,4 @@
+import { FlameHare } from './HarePage';
 import { Ic } from './Icon';
 import { TimezoneSelect } from './TimezoneSelect';
 import { useEffect, useRef, useState } from 'react';
@@ -51,7 +52,8 @@ export function FlamePanel({ channelId }: { channelId: number }) {
   return (
     <div className="flame-panel">
       <div className={`flame-hero ${f?.status ?? 'none'}`}>
-        <div className="flame-emoji">{f?.status === 'lost' || f?.status === 'ended' ? <Ic n="frozen" /> : <Ic n="flame" />}</div>
+        {f?.status === 'active' && <FlameHare flame={f} />}
+        <div className="flame-emoji" hidden={f?.status === 'active'}>{f?.status === 'lost' || f?.status === 'ended' ? <Ic n="frozen" /> : <Ic n="flame" />}</div>
         <div className="flame-count">{f?.count ?? 0}</div>
         <small>jour{(f?.count ?? 0) > 1 ? 's' : ''} · record {f?.best ?? 0}</small>
       </div>

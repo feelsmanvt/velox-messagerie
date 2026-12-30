@@ -1,3 +1,5 @@
+import { AutomationsTab } from './Automations';
+import { EconomyTab } from './Economy';
 import { cropImage, type CropKind } from '../lib/crop';
 import { Ic } from './Icon';
 import { uiConfirm, uiPrompt } from '../lib/dialog';
@@ -18,12 +20,13 @@ import { applyMove, useLongPressSort } from '../lib/sortable';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { MediaViewer } from './MediaViewer';
+import { DutyTab, ReportsTab, SanctionsTab } from './Moderation';
 import { api, mediaUrl, publicBase, uploadFile } from '../lib/api';
 import {
   closeModal, displayName, hasPerm, loadMembers, navigate, openModal, PERM_LABELS, PERMS, refreshServer, refreshServerList, S, toast, useStore, EMPTY_ARR } from '../lib/store';
 import { Avatar, Badge, ContextMenu, copy, Empty, fmtDate, Modal, Toggle, type MenuItem, RoleIcon } from './ui';
 
-type Tab = 'overview' | 'stats' | 'boost' | 'integrations' | 'welcome' | 'bots' | 'roles' | 'members' | 'bans' | 'invites' | 'emojis' | 'audit' | 'danger' | 'page' | 'autoroles' | 'applications' | 'allies' | 'reviews' | 'backup';
+type Tab = 'overview' | 'stats' | 'boost' | 'integrations' | 'welcome' | 'bots' | 'roles' | 'members' | 'bans' | 'invites' | 'emojis' | 'audit' | 'danger' | 'page' | 'autoroles' | 'applications' | 'allies' | 'reviews' | 'backup' | 'automations' | 'economy' | 'reports' | 'sanctions' | 'duty';
 
 export default function ServerSettings({ serverId, tab: initialTab, userId }: { serverId: number; tab?: Tab; userId?: number }) {
   const sp = useStore((s) => s.servers[serverId]);
@@ -44,7 +47,12 @@ export default function ServerSettings({ serverId, tab: initialTab, userId }: { 
     ['welcome', 'Accueil guidé', hasPerm(serverId, PERMS.MANAGE_SERVER)],
     ['integrations', 'Intégrations', hasPerm(serverId, PERMS.MANAGE_SERVER)],
     ['bots', 'Bots', hasPerm(serverId, PERMS.MANAGE_SERVER)],
+    ['automations', 'Automatisations', hasPerm(serverId, PERMS.MANAGE_SERVER)],
+    ['economy', 'Économie', hasPerm(serverId, PERMS.MANAGE_SERVER)],
     ['members', 'Membres', true],
+    ['reports', 'Signalements', hasPerm(serverId, PERMS.MANAGE_MESSAGES)],
+    ['sanctions', 'Sanctions', hasPerm(serverId, PERMS.MANAGE_SERVER)],
+    ['duty', 'Équipe', hasPerm(serverId, PERMS.MANAGE_MESSAGES)],
     ['bans', 'Bannissements', hasPerm(serverId, PERMS.BAN_MEMBERS)],
     ['invites', 'Invitations', hasPerm(serverId, PERMS.MANAGE_SERVER) || hasPerm(serverId, PERMS.CREATE_INVITES)],
     ['reviews', 'Avis', hasPerm(serverId, PERMS.MANAGE_SERVER)],
@@ -71,7 +79,12 @@ export default function ServerSettings({ serverId, tab: initialTab, userId }: { 
           {tab === 'roles' && <Roles serverId={serverId} />}
           {tab === 'welcome' && <WelcomeSettings serverId={serverId} />}
           {tab === 'bots' && <BotsTab serverId={serverId} />}
+          {tab === 'automations' && <AutomationsTab serverId={serverId} />}
+          {tab === 'economy' && <EconomyTab serverId={serverId} />}
           {tab === 'members' && <Members serverId={serverId} initialUser={userId} />}
+          {tab === 'reports' && <ReportsTab serverId={serverId} />}
+          {tab === 'sanctions' && <SanctionsTab serverId={serverId} />}
+          {tab === 'duty' && <DutyTab serverId={serverId} />}
           {tab === 'bans' && <Bans serverId={serverId} />}
           {tab === 'invites' && <Invites serverId={serverId} />}
           {tab === 'reviews' && <ReviewsTab serverId={serverId} />}

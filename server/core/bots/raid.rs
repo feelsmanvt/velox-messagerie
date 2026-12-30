@@ -30,6 +30,7 @@ pub fn routes() -> Router<AppState> {
     Router::new()
         .route("/raids/{rid}", get(get_alert).post(answer))
         .route("/raids/{rid}/kick", post(kick))
+        .route("/raids/{rid}/isolate", post(isolate))
         .route("/servers/{id}/raid/test", post(test_alert))
 }
 
@@ -98,6 +99,7 @@ async fn record(st: &AppState, server_id: i64, user_id: i64, channel: i64, cfg: 
         .execute(&mut *tx)
         .await?;
         tx.commit().await?;
+        super::quarantine::on_raid(st, server_id, &[user_id]).await;
         notify(st, rid).await;
         return Ok(());
     }
@@ -118,6 +120,8 @@ async fn record(st: &AppState, server_id: i64, user_id: i64, channel: i64, cfg: 
     }
     let rid = insert_alert(&mut tx, server_id, channel, &ids, cfg, false).await?;
     tx.commit().await?;
+    super::quarantine::on_raid(st, server_id, &ids).await;
+    let _ = crate::moderation::reports::alert_team(st, server_id, "Beaucoup de comptes arrivent d'un coup : regardez l'alerte Anti-raid.", "", &ids).await;
     publish(st, server_id, channel, rid, cfg).await
 }
 
@@ -197,6 +201,7 @@ async fn payload(st: &AppState, user_id: i64, rid: i64) -> ApiResult<Value> {
     let sid = v["server_id"].as_i64().unwrap_or(0);
     let p = servers::member_perms(st, sid, user_id).await?.unwrap_or(0);
     v["can_answer"] = json!(p & perm::ADMINISTRATOR != 0);
+    v["quarantine"] = json!(config(st, sid, "quarantine").await.is_some());
     Ok(v)
 }
 
@@ -294,6 +299,23 @@ async fn kick(State(st): State<AppState>, u: AuthUser, Path(rid): Path<i64>, Jso
     }
     notify(&st, rid).await;
     Ok(Json(json!({ "kicked": done, "refused": refused })))
+}
+
+/// Met en quarantaine tous les comptes de l'alerte encore présents (bot Quarantaine).
+async fn isolate(State(st): State<AppState>, u: AuthUser, Path(rid): Path<i64>) -> ApiResult<Json<Value>> {
+    let a = load(&st, u.id, rid).await?;
+    servers::require_perm(&st, a.server_id, u.id, perm::ADMINISTRATOR).await?;
+    if a.test {
+        return Err(AppError::bad_request("Alerte d'essai : les boutons ne font rien"));
+    }
+    let mut done = 0;
+    for uid in a.user_ids {
+        if super::quarantine::check_rank(&st, a.server_id, u.id, uid).await.is_ok() && super::quarantine::isolate(&st, a.server_id, uid, Some(u.id), "Arrivée pendant une alerte Anti-raid").await? {
+            done += 1;
+        }
+    }
+    notify(&st, rid).await;
+    Ok(Json(json!({ "isolated": done })))
 }
 
 /// Alerte d'essai, publiée dans le salon choisi : même apparence, boutons sans effet.

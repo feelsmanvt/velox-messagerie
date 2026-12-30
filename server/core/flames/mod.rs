@@ -450,6 +450,7 @@ async fn submit(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>, Js
                 users::unlock_achievement(&st, m, "flames_30").await;
             }
             users::add_xp(&st, m, 10).await;
+            crate::social::quests::hit(&st, m, "flame", &chrono::Utc::now().with_timezone(&chrono_tz::Europe::Paris).date_naive().to_string()).await;
         }
     }
     broadcast(&st, f.channel_id).await;

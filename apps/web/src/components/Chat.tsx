@@ -1,3 +1,7 @@
+import { allowPrivate, dictated } from '../lib/ai';
+import { bubbleId, openFull } from '../lib/phone';
+import { FlameBar } from './HarePage';
+import { QuarantineBanner } from './Moderation';
 import { GalleryView } from './Gallery';
 import { Ic } from './Icon';
 import { useShallow } from 'zustand/react/shallow';
@@ -115,6 +119,7 @@ export default function ChatView({ channelId, side }: { channelId: number; /** D
             {side && <button className="icon-btn" title="Masquer la discussion" aria-label="Masquer la discussion" onClick={() => setS({ threadId: null })}><Ic n="x" /></button>}
           </div>
         ) : <div className="chat-tools">
+          {bubbleId > 0 && <button className="icon-btn" title="Ouvrir dans VELOX" aria-label="Ouvrir dans VELOX" onClick={() => openFull(channelId)}><Ic n="expand" /></button>}
           {inThisCall && !!pc && (
             <button className="icon-btn ok" title="Revenir à l'appel" onClick={(e) => (e.currentTarget.closest('.call-wrap') as HTMLElement | null)?.scrollTo({ top: 0, behavior: 'smooth' })}>
               <Ic n="phone" />
@@ -141,6 +146,7 @@ export default function ChatView({ channelId, side }: { channelId: number; /** D
       </header>
       {isThread && <ThreadBar id={channelId} />}
       {pc && <MaskedBar channelId={channelId} />}
+      {pc && <FlameBar channelId={channelId} />}
       {/* On peut figurer dans l'appel côté serveur sans y être connecté (appli quittée puis rouverte) : seul inThisCall compte. */}
       {pc && !inThisCall && callers.some((p: any) => p.user_id !== me?.id) && (
         <div className="ongoing-call">
@@ -352,6 +358,7 @@ function MessageList({ channelId, serverId, isPrivate, contact, onReply, onEdit 
   const notes = useTrustNotes(contact);
   const notesBetween = (from: number, to: number) => notes.filter((n) => n.at >= from && n.at < to).map((n) => <div key={'t' + n.at} className="trust-note"><Ic n="shield" /> {n.text}</div>);
 
+  const quarantined = useStore((s) => (s.route.view === 'server' && s.servers[s.route.serverId]?.quarantine ? s.route.serverId : null));
   // Une seule zone de défilement (même pendant le chargement) pour que les observateurs
   // ci-dessus restent branchés ; le contenu est poussé vers le bas quand il est court.
   return (
@@ -359,6 +366,7 @@ function MessageList({ channelId, serverId, isPrivate, contact, onReply, onEdit 
       <div className="messages-inner" ref={innerRef}>
       {!messages && <div className="center-msg">{offline ? "Cette conversation n'est pas enregistrée sur cet appareil." : 'Chargement des messages…'}</div>}
       {messages && offline && !hasMore && <p className="offline-start">Les messages plus anciens s'afficheront au retour du réseau.</p>}
+      {quarantined && <QuarantineBanner serverId={quarantined} />}
       {messages && !hasMore && !offline && (
         <div className="chat-start">
           <h2>Début de la conversation</h2>
@@ -935,6 +943,40 @@ function Composer({ channelId, serverId, replyTo, clearReply, editing, clearEdit
       toast('Micro inaccessible', 'error');
     }
   };
+  // Dictée : le son part sur le serveur VELOX, qui renvoie le texte et ne garde rien.
+  const canDictate = useStore((s) => !!s.config?.features?.transcribe) && useSettings().dictation !== false;
+  const [dictation, setDictation] = useState<null | { rec?: MediaRecorder; start: number; busy: boolean }>(null);
+  const dictKeep = useRef(false);
+  const dictate = async () => {
+    setShowMore(false);
+    if (!S().servers || (S().privateChannels.some((c) => c.id === channelId && c.e2ee) && !(await allowPrivate()))) return;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+      const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : '';
+      const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+      const chunks: Blob[] = [];
+      rec.ondataavailable = (e) => chunks.push(e.data);
+      rec.onstop = async () => {
+        stream.getTracks().forEach((t) => t.stop());
+        if (!dictKeep.current) return setDictation(null);
+        setDictation((d) => d && { ...d, busy: true });
+        try {
+          const said = await dictated(new Blob(chunks, { type: (rec.mimeType || 'audio/webm').split(';')[0] }));
+          if (said) setText((t) => (t && !/\s$/.test(t) ? t + ' ' : t) + said);
+          else toast("Aucune parole n'a été reconnue");
+        } catch (e: any) { toast(e.message, 'error'); }
+        setDictation(null);
+        ta.current?.focus();
+      };
+      dictKeep.current = false;
+      rec.start();
+      setDictation({ rec, start: Date.now(), busy: false });
+    } catch { toast('Micro inaccessible', 'error'); }
+  };
+  // Conversation quittée : le micro se ferme et rien n'est envoyé.
+  const dictRef = useRef(dictation);
+  dictRef.current = dictation;
+  useEffect(() => () => { dictKeep.current = false; if (dictRef.current?.rec?.state === 'recording') dictRef.current.rec.stop(); }, []);
   const stopRec = () => {
     recording?.rec.stop();
     setRecording(null);
@@ -963,8 +1005,11 @@ function Composer({ channelId, serverId, replyTo, clearReply, editing, clearEdit
           {canAttach && <button onClick={() => { setShowMore(false); pickFiles(); }}><Ic n="file" /> Envoyer un fichier</button>}
           <button className="mobile-only" onClick={() => showPanel('gif')}><Ic n="image" /> GIF</button>
           <button className="mobile-only" onClick={() => showPanel('sticker')}><Ic n="sticker" /> Autocollants</button>
+          {canDictate && !dictation && !recording && <button onClick={() => void dictate()}><Ic n="mic" /> Dicter un message</button>}
           <button onClick={() => { setShowMore(false); openModal('poll', { channelId }); }}><Ic n="chart" /> Créer un sondage</button>
           <button onClick={() => { setShowMore(false); openModal('checklist', { channelId }); }}><Ic n="checklist" /> Créer une liste</button>
+          {serverId && <button onClick={() => { setShowMore(false); openModal('players', { channelId, serverId }); }}><Ic n="game" /> Trouver des joueurs</button>}
+          {serverId && <button onClick={() => { setShowMore(false); openModal('dates', { channelId }); }}><Ic n="dateSearch" /> Trouver une date</button>}
           <button onClick={() => { setShowMore(false); openModal('schedule', { channelId, text }); setText(''); }}><Ic n="alarm" /> Programmer l'envoi</button>
           <div className="ctx-sep" />
           <div className="hint pad">Suppression programmée :</div>
@@ -1002,6 +1047,7 @@ function Composer({ channelId, serverId, replyTo, clearReply, editing, clearEdit
       )}
       {picker === 'sticker' && (
         <StickerPicker
+          serverId={serverId}
           onClose={closePanels}
           onPick={async (s) => {
             setPicker(null);
@@ -1070,6 +1116,7 @@ function Composer({ channelId, serverId, replyTo, clearReply, editing, clearEdit
           <button className="primary" onClick={() => void sendRec()}>Envoyer</button>
         </div>
       )}
+      {dictation && <DictationBar start={dictation.start} busy={dictation.busy} onEnd={(keep) => { dictKeep.current = keep; dictation.rec?.stop(); }} />}
       {suggest && suggestions.length > 0 && (
         <div className="suggestions">
           {suggestions.map((s: any, i: number) => (
@@ -1141,4 +1188,13 @@ function Composer({ channelId, serverId, replyTo, clearReply, editing, clearEdit
     )}
     </>
   );
+}
+
+function DictationBar({ start, busy, onEnd }: { start: number; busy: boolean; onEnd: (keep: boolean) => void }) {
+  const [now, setNow] = useState(Date.now());
+  const s = (now - start) / 1000;
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 250); return () => clearInterval(t); }, []);
+  // Deux minutes au plus : au-delà, la transcription serait trop longue.
+  useEffect(() => { if (s >= 120 && !busy) onEnd(true); }, [s >= 120]);
+  return <div className="vx-line on dictation" role="status"><Ic n="mic" /><span><b>{busy ? 'Transcription…' : 'Dictée en cours'}</b><small>{fmtDuration(Math.min(s, 120))} · transcrite sur le serveur VELOX, puis effacée</small></span>{!busy && <><button onClick={() => onEnd(false)}>Annuler</button><button className="primary" onClick={() => onEnd(true)}>Terminer</button></>}</div>;
 }

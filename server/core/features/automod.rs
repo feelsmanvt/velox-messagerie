@@ -166,8 +166,9 @@ pub async fn check(st: &AppState, user: &AuthUser, ctx: &ChannelCtx, content: &s
         }
         "warn" => {
             super::cases::record(st, sid, user.id, None, "warn", &format!("AutoMod : {reason}"), details.clone()).await;
+            let next = crate::moderation::sanctions::after_warn(st, sid, user.id).await;
             let name: String = sqlx::query_scalar("SELECT name FROM servers WHERE id = $1").bind(sid).fetch_one(&st.db).await?;
-            crate::notifications::notify(st, user.id, "warn", json!({"server_id": sid, "server_name": name, "reason": format!("AutoMod : {reason}")})).await;
+            crate::notifications::notify(st, user.id, "warn", json!({"server_id": sid, "server_name": name, "reason": format!("AutoMod : {reason}"), "next": next})).await;
         }
         _ => {
             super::cases::record(st, sid, user.id, None, "automod", &reason, details.clone()).await;

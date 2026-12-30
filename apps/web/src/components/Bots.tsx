@@ -1,4 +1,5 @@
 // Bots intégrés : configuration (onglet « Bots » des paramètres du serveur), carte de giveaway,
+import { RepliesSettings } from './Automations';
 import { uiConfirm } from '../lib/dialog';
 // carte d'ouverture de ticket, classement des niveaux et création de giveaway.
 import { useEffect, useState } from 'react';
@@ -10,6 +11,8 @@ import { EmojiPicker } from './Pickers';
 import { renderMarkdown } from '../lib/markdown';
 import { Avatar, Empty, Modal, Toggle, StatusEmoji } from './ui';
 import { ServerApps } from './Features';
+import { BirthdayCard, BirthdaysSettings } from './Social';
+import { AppealCard, AppealsSettings, QuarantineSettings } from './Moderation';
 import { CountersCard, CountingCard, HonorCard, HonorSettings, RaidCard, RaidSettings, RaidStopCard } from './BotCards';
 
 type BotState = { enabled: boolean; config: any };
@@ -271,6 +274,10 @@ export function BotsTab({ serverId }: { serverId: number }) {
 
       <AutoModCard state={bots.automod ?? { enabled: false, config: {} }} channels={boostChannels} roles={roles} onSave={(next) => void save('automod', next)} />
       <RaidSettings serverId={serverId} state={bots.raid ?? { enabled: false, config: {} }} channels={boostChannels} roles={roles} onSave={(next) => save('raid', next)} />
+      <QuarantineSettings serverId={serverId} state={bots.quarantine ?? { enabled: false, config: {} }} channels={boostChannels} onSave={(next) => save('quarantine', next)} />
+      <BirthdaysSettings state={bots.birthdays ?? { enabled: false, config: {} }} channels={boostChannels} onSave={(next) => save('birthdays', next)} />
+      <RepliesSettings state={bots.replies ?? { enabled: false, config: {} }} channels={boostChannels} onSave={(next) => save('replies', next)} />
+      <AppealsSettings state={bots.appeals ?? { enabled: false, config: {} }} channels={boostChannels} onSave={(next) => save('appeals', next)} />
       <HonorSettings state={bots.honor ?? { enabled: false, config: {} }} channels={boostChannels} roles={roles} onSave={(next) => save('honor', next)} />
       <CountersCard serverId={serverId} state={bots.counters ?? { enabled: false, config: {} }} onSave={(next) => save('counters', next)} />
       <CountingCard serverId={serverId} state={bots.counting ?? { enabled: false, config: {} }} channels={boostChannels} onSave={(next) => save('counting', next)} />
@@ -547,9 +554,11 @@ export function renderBotText(content: string): string | null {
       unban: { fr: '{u} a été débanni par {a}', en: '{u} was unbanned by {a}', ja: '{u}は{a}によってBAN解除されました', es: '{u} fue desbaneado por {a}' },
       kick: { fr: '{u} a été expulsé par {a}', en: '{u} was kicked by {a}', ja: '{u}は{a}によってキックされました', es: '{u} fue expulsado por {a}' },
       timeout: { fr: '{u} a été exclu temporairement ({d}) par {a}', en: '{u} was timed out ({d}) by {a}', ja: '{u}は{a}によってタイムアウトされました（{d}）', es: '{u} fue aislado ({d}) por {a}' },
+      quarantine: { fr: '{u} a été mis en quarantaine par {a}', en: '{u} was quarantined by {a}', ja: '{u}は{a}によって隔離されました', es: '{u} fue puesto en cuarentena por {a}' },
+      quarantine0: { fr: '{u} a été mis en quarantaine', en: '{u} was quarantined', ja: '{u}は隔離されました', es: '{u} fue puesto en cuarentena' },
       untimeout: { fr: "L'exclusion de {u} a été levée par {a}", en: "{u}'s timeout was removed by {a}", ja: '{u}のタイムアウトは{a}によって解除されました', es: 'El aislamiento de {u} fue retirado por {a}' },
     };
-    const t = T[action]?.[lang] ?? T[action]?.fr;
+    const t = (T[actor === '0' ? action + '0' : action] ?? T[action])?.[lang] ?? T[action]?.fr;
     if (!t) return null;
     const s = Number(secs);
     const dur = s >= 86400 ? `${Math.round(s / 86400)} j` : s >= 3600 ? `${Math.round(s / 3600)} h` : `${Math.max(1, Math.round(s / 60))} min`;
@@ -605,6 +614,10 @@ export function botComponent(content: string, channelId: number, msg?: any) {
   if (m) return <TranscriptCard id={Number(m[1])} />;
   m = /^\[\[(raid|raidstop|honor):(\d+)\]\]$/.exec(content.trim());
   if (m) return m[1] === 'raid' ? <RaidCard id={Number(m[2])} /> : m[1] === 'honor' ? <HonorCard id={Number(m[2])} /> : <RaidStopCard id={Number(m[2])} />;
+  m = /^\[\[appeal:(\d+)\]\]$/.exec(content.trim());
+  if (m) return <AppealCard id={Number(m[1])} />;
+  m = /^\[\[birthday:(\d+)\]\]$/.exec(content.trim());
+  if (m) return <BirthdayCard id={Number(m[1])} />;
   m = /^\[\[report:(\d+)\]\]$/.exec(content.trim());
   if (m) return <ReportCard reportId={Number(m[1])} channelId={channelId} />;
   return null;

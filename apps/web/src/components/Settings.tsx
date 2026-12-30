@@ -1,3 +1,10 @@
+import { LanguagePicker, startTour } from './Help';
+import { openIdeas } from './Ideas';
+import { canSpeak, localVoices, RATES, setVoice, useSpeech } from '../lib/speech';
+import { BubbleSettings, PcTab, ShortcutsTab } from './Shortcuts';
+import { BotKits } from './BotKits';
+import { ThemeEditor } from './ThemeEditor';
+import { BirthdaySection, ReferralTab } from './Social';
 import { canOverlay } from '../lib/overlay';
 import { OverlaySettings } from './OverlaySettings';
 import { OfflineSettings } from './Offline';
@@ -28,7 +35,7 @@ import { deviceZoom, discordPresence, isDesktopApp, setDiscordPresence, zoomSupp
 import { playSound, SOUNDS } from '../lib/sounds';
 import { LANGUAGES } from '../lib/i18n';
 import { openModal, getUser, displayName, S, setS, toast, useStore } from '../lib/store';
-import { Avatar, Badge, copy, fmtDate, Modal, Toggle } from './ui';
+import { Avatar, Badge, copy, fmtDate, Modal, Toggle, useNarrow } from './ui';
 import { canPickOutput, reapplySinks } from '../lib/audioOut';
 import { AchievementBadge, PlusBadge } from './Badges';
 
@@ -58,13 +65,14 @@ function DndSchedule() {
   );
 }
 
-type Tab = 'profile' | 'plus' | 'profiles' | 'account' | 'sessions' | 'privacy' | 'appearance' | 'accessibility' | 'voice' | 'sounds' | 'notifications' | 'achievements' | 'developer' | 'data' | 'update' | 'themes' | 'bots' | 'sites' | 'identity' | 'card' | 'lock';
+type Tab = 'shortcuts' | 'pc' | 'profile' | 'referral' | 'plus' | 'profiles' | 'account' | 'sessions' | 'privacy' | 'appearance' | 'accessibility' | 'voice' | 'sounds' | 'notifications' | 'achievements' | 'developer' | 'data' | 'update' | 'themes' | 'bots' | 'sites' | 'identity' | 'card' | 'lock';
 
 const TABS: [Tab, React.ReactNode, string][] = [
   ['profile', <Ic n="user" />, 'Mon profil'],
   ['plus', <Ic n="gem" />, 'VELOX+'],
   ['profiles', <Ic n="users" />, 'Profils multiples'],
   ['card', <Ic n="idCard" />, 'VELOX Identity'],
+  ['referral', <Ic n="userPlus" />, 'Parrainage'],
   ['achievements', <Ic n="trophy" />, 'Niveaux & succès'],
   ['account', <Ic n="lock" />, 'Compte & sécurité'],
   ['sessions', <Ic n="screen" />, 'Appareils & connexions'],
@@ -77,6 +85,8 @@ const TABS: [Tab, React.ReactNode, string][] = [
   ['voice', <Ic n="mic" />, 'Voix & vidéo'],
   ['sounds', <Ic n="volume" />, 'Sons'],
   ['notifications', <Ic n="bell" />, 'Notifications'],
+  ['shortcuts', <Ic n="keyboard" />, 'Raccourcis clavier'],
+  ['pc', <Ic n="screen" />, 'Application PC'],
   ['developer', <Ic n="tools" />, 'Mode Développeur'],
   ['bots', <Ic n="bot" />, 'Mes bots (développeurs)'],
   ['identity', <Ic n="key" />, 'VELOX Connect'],
@@ -86,13 +96,14 @@ const TABS: [Tab, React.ReactNode, string][] = [
 
 export default function SettingsModal({ tab: initial }: { tab?: Tab }) {
   const [tab, setTab] = useState<Tab>(initial ?? 'profile');
+  const narrow = useNarrow();
   // VELOX Connect en bêta privée : rubriques visibles des comptes invités, ou déjà reliés à un site.
   const identityOn = !!useStore((s) => s.config)?.features?.identity;
   const [identity, setIdentity] = useState<{ member: boolean; sites: unknown[] } | null>(null);
   useEffect(() => {
     if (identityOn) api('/me/identity').then(setIdentity).catch(() => {});
   }, [identityOn]);
-  const shown = (k: Tab) => (k === 'lock' ? lockSupported() : k === 'identity' ? !!identity?.member : k === 'sites' ? !!identity && (identity.member || identity.sites.length > 0) : true);
+  const shown = (k: Tab) => (k === 'pc' ? isDesktopApp() : k === 'shortcuts' ? !narrow : k === 'lock' ? lockSupported() : k === 'identity' ? !!identity?.member : k === 'sites' ? !!identity && (identity.member || identity.sites.length > 0) : true);
   return (
     <Modal title="Paramètres" wide>
       <div className="settings">
@@ -100,10 +111,14 @@ export default function SettingsModal({ tab: initial }: { tab?: Tab }) {
           {TABS.filter(([k]) => shown(k)).map(([k, i, l]) => <button key={k} className={tab === k ? 'active' : ''} onClick={() => setTab(k)}>{i} {l}</button>)}
           <div className="ctx-sep" />
           <button onClick={() => openExternal(HELP_URL)}><Ic n="help" /> Centre d'aide</button>
+          <button onClick={startTour}><Ic n="compass" /> Refaire la visite guidée</button>
+          <button onClick={openIdeas}><Ic n="bulb" /> Boîte à idées</button>
+          <button onClick={() => openModal('bug')}><Ic n="bug" /> Signaler un bug</button>
           <button className="danger" onClick={async () => (await uiConfirm('Se déconnecter ?')) && void logout()}><Ic n="logout" /> Déconnexion</button>
         </nav>
         <div className="settings-body">
-          {tab === 'profile' && <ProfileTab />}
+          {tab === 'profile' && <><ProfileTab /><BirthdaySection /></>}
+          {tab === 'referral' && <ReferralTab />}
           {tab === 'plus' && <PlusTab />}
           {tab === 'profiles' && <ProfilesTab />}
           {tab === 'card' && <CardStudio />}
@@ -116,10 +131,12 @@ export default function SettingsModal({ tab: initial }: { tab?: Tab }) {
           {tab === 'accessibility' && <AccessibilityTab />}
           {tab === 'voice' && <><VoiceTab /><h3>Appuyer pour parler</h3><PttSettings /></>}
           {tab === 'sounds' && <SoundsTab />}
-          {tab === 'notifications' && <><NotificationsTab /><DndSchedule /></>}
+          {tab === 'notifications' && <><NotificationsTab /><BubbleSettings /><DndSchedule /></>}
+          {tab === 'shortcuts' && <ShortcutsTab />}
+          {tab === 'pc' && <PcTab />}
           {tab === 'developer' && <DeveloperTab />}
           {tab === 'themes' && <><h3>Galerie de thèmes</h3><ThemeGallery /></>}
-          {tab === 'bots' && <><h3>Mes bots</h3><DevPortal /></>}
+          {tab === 'bots' && <><h3>Mes bots</h3><DevPortal /><BotKits /></>}
           {tab === 'sites' && <ConnectedSites />}
           {tab === 'identity' && <IdentityDev />}
           {tab === 'data' && <DataTab />}
@@ -713,13 +730,11 @@ function AppearanceTab() {
   return (
     <div className="col">
       <h3>Langue</h3>
-      <select className="lang-select no-i18n" value={s.language} onChange={(e) => void updateSettings({ language: e.target.value })}>
-        {LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
-      </select>
+      <LanguagePicker />
       <h3>Thème</h3>
       <div className="themes">
         {[...Object.entries(THEMES), ['Personnalisé', custom] as const].map(([name, t]) => (
-          <button key={name} className={`theme-card ${s.theme === name ? 'active' : ''}`} style={{ background: t.bg, color: t.text, borderColor: t.accent }} onClick={() => void updateSettings({ theme: name, ...(name === 'Personnalisé' ? { customTheme: custom } : {}) })}>
+          <button key={name} className={`theme-card ${s.theme === name ? 'active' : ''}`} style={{ background: t.bg, color: t.text, borderColor: t.accent }} onClick={() => void updateSettings({ theme: name, themeHours: s.themeHours && { ...s.themeHours, on: false }, ...(name === 'Personnalisé' ? { customTheme: custom } : {}) })}>
             <span style={{ background: t.accent }} className="theme-dot" /> {name}
           </button>
         ))}
@@ -733,6 +748,9 @@ function AppearanceTab() {
           ))}
         </div>
       )}
+      <ThemeEditor />
+      <h3>Saisons</h3>
+      <Toggle checked={s.seasonDecor !== false} onChange={(v) => void updateSettings({ seasonDecor: v, seasonSeen: '' })} label="Décor de saison" hint="Noël, Halloween et l'été : une carte discrète sur la page Amis, avec des autocollants à récupérer." />
       <h3>Texte</h3>
       <label>Police
         <select value={s.font} onChange={(e) => void updateSettings({ font: e.target.value })}>
@@ -749,6 +767,23 @@ function AppearanceTab() {
       </label>
       <button onClick={() => void updateSettings({ theme: DEFAULTS.theme, font: DEFAULTS.font, compact: false, sidebarWidth: DEFAULTS.sidebarWidth, hideSidebar: false, reduceMotion: false })}>Réinitialiser l'apparence</button>
     </div>
+  );
+}
+
+/** Lecture à voix haute et dictée. */
+function VoiceSettings() {
+  const s = useSettings();
+  const { voice, rate } = useSpeech();
+  const transcribe = useStore((x) => !!x.config?.features?.transcribe);
+  const [voices, setVoices] = useState(localVoices);
+  useEffect(() => { const on = () => setVoices(localVoices()); window.speechSynthesis?.addEventListener?.('voiceschanged', on); return () => window.speechSynthesis?.removeEventListener?.('voiceschanged', on); }, []);
+  return (
+    <><h4>Écouter et dicter</h4>
+      {canSpeak() && <Toggle checked={!!s.readAloud} onChange={(v) => void updateSettings({ readAloud: v })} label="Lire les messages à voix haute" hint="Un bouton apparaît sur chaque message. La voix de l'appareil est utilisée : le texte ne sort pas d'ici." />}
+      {s.readAloud && canSpeak() && <div className="row wrap">{voices.length > 0 && <label className="grow">Voix<select className="no-i18n" value={voice} onChange={(e) => setVoice({ voice: e.target.value })}><option value="">Voix de l'appareil</option>{voices.map((v) => <option key={v.voiceURI} value={v.voiceURI}>{v.name}</option>)}</select></label>}
+        <label>Vitesse<select value={String(rate)} onChange={(e) => setVoice({ rate: Number(e.target.value) })}>{RATES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label></div>}
+      {transcribe && <Toggle checked={s.dictation !== false} onChange={(v) => void updateSettings({ dictation: v })} label="Dicter un message" hint="Transcrit sur le serveur VELOX. Le son est effacé juste après." />}
+    </>
   );
 }
 
@@ -790,8 +825,11 @@ function AccessibilityTab() {
       <Toggle checked={s.highContrast} onChange={(v) => void updateSettings({ highContrast: v })} label="Contraste élevé" hint="Textes secondaires et bordures plus marqués." />
       <Toggle checked={s.underlineLinks} onChange={(v) => void updateSettings({ underlineLinks: v })} label="Souligner les liens" />
       <Toggle checked={s.focusRing} onChange={(v) => void updateSettings({ focusRing: v })} label="Contour de sélection bien visible" hint="Pour naviguer au clavier (Tab)." />
+      <Toggle checked={!!s.dyslexicFont} onChange={(v) => void updateSettings({ dyslexicFont: v })} label="Police pour la dyslexie" hint="Lettres plus lourdes en bas, plus faciles à distinguer." />
       <Toggle checked={s.reduceMotion} onChange={(v) => void updateSettings({ reduceMotion: v })} label="Réduire les animations" />
-      <button onClick={() => { setZoom(1); setDeviceZoom(1); void updateSettings({ fontScale: 1, lineHeight: 1.45, letterSpacing: false, highContrast: false, underlineLinks: false, focusRing: false, reduceMotion: false }); }}>Réinitialiser l'accessibilité</button>
+      <VoiceSettings />
+      <button onClick={() => openModal('keys')}><Ic n="keyboard" /> Voir les touches</button>
+      <button onClick={() => { setZoom(1); setDeviceZoom(1); void updateSettings({ fontScale: 1, lineHeight: 1.45, letterSpacing: false, highContrast: false, underlineLinks: false, focusRing: false, reduceMotion: false, dyslexicFont: false }); }}>Réinitialiser l'accessibilité</button>
     </div>
   );
 }

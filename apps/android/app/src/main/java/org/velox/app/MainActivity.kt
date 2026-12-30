@@ -34,7 +34,11 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
  * - Pont `VeloxAndroid` : notifications natives et session du service d'arrière-plan
  *   (aucun accès aux fichiers ni aux données de l'appareil).
  */
-class MainActivity : AppCompatActivity() {
+open class MainActivity : AppCompatActivity() {
+
+    /** Conversation affichée dans une bulle (0 : application entière). */
+    protected open val bubble: Long get() = 0L
+    private lateinit var bridge: VeloxBridge
 
     companion object {
         private var current: java.lang.ref.WeakReference<MainActivity>? = null
@@ -101,6 +105,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         Notifications.createChannel(this)
         PushService.createChannels(this)
+        BetaLink.start(this)
         PushService.start(this)
 
         web = WebView(this)
@@ -167,9 +172,10 @@ class MainActivity : AppCompatActivity() {
         if (savedInstanceState == null) ShareInbox.take(this, intent)
         // Page jamais tuée en priorité quand elle n'est plus visible (appel en arrière-plan).
         web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false)
-        current = java.lang.ref.WeakReference(this)
+        if (bubble == 0L) current = java.lang.ref.WeakReference(this)
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
-        web.addJavascriptInterface(VeloxBridge(this), "VeloxAndroid")
+        bridge = VeloxBridge(this) { web.evaluateJavascript(it, null) }
+        web.addJavascriptInterface(bridge, "VeloxAndroid")
 
         web.setDownloadListener { url, _, _, _, _ ->
             openOutside(Uri.parse(url))
@@ -212,6 +218,7 @@ class MainActivity : AppCompatActivity() {
                         view.post { view.settings.cacheMode = WebSettings.LOAD_CACHE_ELSE_NETWORK; view.loadUrl(BuildConfig.VELOX_URL) }
                         return
                     }
+                    if (BuildConfig.BETA) BetaLink.ask(this@MainActivity) { triedCache = false; view.loadUrl(BuildConfig.VELOX_URL) }
                     view.loadDataWithBaseURL(
                         null,
                         "<html><body style='background:#000;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:90vh;text-align:center;padding:24px'>" +
@@ -294,6 +301,7 @@ class MainActivity : AppCompatActivity() {
     private fun isAppLink(u: Uri): Boolean = u.path?.let { it.startsWith("/invite/") || it.startsWith("/c/") } == true
 
     private fun startUrl(i: Intent?): String {
+        if (bubble != 0L) return origin.buildUpon().path("/").appendQueryParameter("bulle", bubble.toString()).build().toString()
         val data = i?.data
         return if (data != null && data.host == origin.host && isAppLink(data)) {
             origin.buildUpon().path(data.path).build().toString()
@@ -327,6 +335,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun closeLock() {
+        // Code activé : les noms quittent l'icône de l'écran d'accueil.
+        if (AppLock.enabled(this)) IconShortcuts.set(applicationContext, "[]")
         lockView.reset()
         lockView.visibility = View.GONE
         cover(false)
@@ -389,7 +399,15 @@ class MainActivity : AppCompatActivity() {
             Notifications.cancelLogin(this, alert)
             return web.evaluateJavascript("window.__veloxLoginAlert && window.__veloxLoginAlert($alert)", null)
         }
+        if (bubble != 0L) return
         val channel = i?.getLongExtra(Notifications.EXTRA_CHANNEL, 0L) ?: 0L
+        val action = i?.getStringExtra(IconShortcuts.EXTRA_ACTION)?.takeIf { it in setOf("new", "scan", "voice") }
+        if (action != null) {
+            i?.removeExtra(IconShortcuts.EXTRA_ACTION)
+            i?.removeExtra(Notifications.EXTRA_CHANNEL)
+            // La page vient peut-être de s'ouvrir : on attend que VELOX soit prêt (15 s au plus).
+            return web.evaluateJavascript("(function f(n){window.__veloxAction?window.__veloxAction('$action',$channel,${i?.getLongExtra(Notifications.EXTRA_SERVER, 0L) ?: 0L}):n&&setTimeout(f,300,n-1)})(50)", null)
+        }
         if (channel == 0L) return
         val server = i?.getLongExtra(Notifications.EXTRA_SERVER, 0L) ?: 0L
         i?.removeExtra(Notifications.EXTRA_CHANNEL)
@@ -413,12 +431,13 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         web.onResume()
+        if (bubble != 0L) { Bubbles.open = bubble; return }
         VeloxBridge.foreground = true
         Notifications.clearMessages(this)
     }
 
     override fun onPause() {
-        VeloxBridge.foreground = false
+        if (bubble != 0L) Bubbles.open = 0L else VeloxBridge.foreground = false
         // Pendant un appel (fenêtre flottante ou autre application au premier plan), la WebView
         // continue : on s'entend et on entend les autres. Le service CallService garde le micro.
         if (!isInPictureInPictureMode && !VeloxBridge.inCall) web.onPause()
@@ -434,7 +453,7 @@ class MainActivity : AppCompatActivity() {
     /** Bouton Accueil pendant un appel : l'appel continue dans une fenêtre flottante, comme Discord. */
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
-        if (VeloxBridge.inCall && !isInPictureInPictureMode &&
+        if (bubble == 0L && VeloxBridge.inCall && !isInPictureInPictureMode &&
             packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
         ) {
             runCatching { enterPictureInPictureMode(pipParams()) }
@@ -448,7 +467,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
-        if (VeloxBridge.inCall) CallService.stop(this)
+        if (bubble == 0L && VeloxBridge.inCall) CallService.stop(this)
+        bridge.release()
         web.destroy()
         super.onDestroy()
     }

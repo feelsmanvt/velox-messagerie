@@ -3,7 +3,7 @@
 import { cropImage } from '../lib/crop';
 import { useEffect, useState } from 'react';
 import { api, mediaUrl, publicBase, uploadFile } from '../lib/api';
-import { refreshServer, refreshServerList, S, toast, useStore, type ServerFlame } from '../lib/store';
+import { openModal, refreshServer, refreshServerList, S, toast, useStore, type ServerFlame } from '../lib/store';
 import { Ic } from './Icon';
 import { ProfileEffect } from './ProfileEffects';
 import { copy, Modal, Toggle } from './ui';
@@ -388,6 +388,7 @@ export function IntegrationsTab({ serverId }: { serverId: number }) {
             </small>
           </div>
           <Toggle checked={h.enabled} onChange={(v) => void run(() => api(`/servers/${serverId}/hooks/${h.id}`, { method: 'PATCH', body: { enabled: v } }))} label="" />
+          <button className="icon-btn" title="Journal des envois" onClick={() => openModal('hookLog', { serverId, hookId: h.id, name: new URL(h.url).hostname })}><Ic n="history" /></button>
           <button className="icon-btn" title="Envoyer un test" disabled={busy} onClick={() => void run(async () => {
             const r = await api(`/servers/${serverId}/hooks/${h.id}/test`, { method: 'POST' });
             toast(r.ok ? `Test reçu (HTTP ${r.status})` : `Échec du test : ${r.error ?? 'HTTP ' + r.status}`, r.ok ? undefined : 'error');

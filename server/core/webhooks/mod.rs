@@ -45,6 +45,8 @@ pub fn routes() -> Router<AppState> {
         .route("/servers/{id}/hooks", get(list_hooks).post(create_hook))
         .route("/servers/{id}/hooks/{hid}", patch(update_hook).delete(delete_hook))
         .route("/servers/{id}/hooks/{hid}/test", post(test_hook))
+        .route("/servers/{id}/hooks/{hid}/deliveries", get(deliveries))
+        .route("/servers/{id}/hooks/{hid}/deliveries/{did}/retry", post(resend))
         .route("/servers/{id}/hooks/{hid}/secret", post(regenerate_secret))
         .route("/servers/{id}/feeds", get(list_feeds).post(create_feed))
         .route("/servers/{id}/feeds/{fid}", axum::routing::delete(delete_feed))
@@ -661,7 +663,7 @@ async fn test_hook(State(st): State<AppState>, u: AuthUser, Path((id, hid)): Pat
         .fetch_optional(&st.db)
         .await?
         .ok_or_else(|| AppError::not_found("Webhook introuvable"))?;
-    let res = deliver(&st, hid, &url, &secret, id, "ping", json!({"message": "Test du webhook VELOX", "by": u.id})).await;
+    let res = deliver(&st, hid, &url, &secret, id, "ping", json!({"message": "Test du webhook VELOX", "by": u.id}), None).await;
     Ok(Json(match res {
         Ok(status) => json!({ "ok": (200..300).contains(&status), "status": status }),
         Err(e) => json!({ "ok": false, "error": e }),
@@ -673,7 +675,14 @@ pub fn sign(secret: &str, timestamp: i64, body: &str) -> String {
     format!("sha256={}", hmac_hex(secret, &format!("{timestamp}.{body}")))
 }
 
-async fn deliver(st: &AppState, hook_id: i64, url: &str, secret: &str, server_id: i64, ev: &str, data: Value) -> Result<u16, String> {
+async fn deliver(st: &AppState, hook_id: i64, url: &str, secret: &str, server_id: i64, ev: &str, data: Value, again: Option<i64>) -> Result<u16, String> {
+    // Journal : une ligne par envoi, complétée à chaque essai. Jamais le contenu, l'adresse ou la clé.
+    let row: Option<(i64, i32)> = match again {
+        Some(d) => sqlx::query_as("UPDATE hook_deliveries SET tries = tries || now(), next_at = NULL WHERE id = $1 RETURNING id, cardinality(tries)").bind(d).fetch_optional(&st.db).await.ok().flatten(),
+        None => sqlx::query_as("INSERT INTO hook_deliveries (hook_id, event, tries) VALUES ($1, $2, ARRAY[now()]) RETURNING id, cardinality(tries)").bind(hook_id).bind(ev).fetch_optional(&st.db).await.ok().flatten(),
+    };
+    let (did, tries) = row.unwrap_or((0, 1));
+    let started = Instant::now();
     let ts = Utc::now().timestamp();
     let body = json!({ "event": ev, "server_id": server_id, "timestamp": ts, "data": data }).to_string();
     let result = async {
@@ -682,6 +691,7 @@ async fn deliver(st: &AppState, hook_id: i64, url: &str, secret: &str, server_id
             .post(u)
             .header("content-type", "application/json")
             .header("x-velox-event", ev)
+            .header("x-velox-delivery", did.to_string())
             .header("x-velox-timestamp", ts.to_string())
             .header("x-velox-signature", sign(secret, ts, &body))
             .body(body.clone())
@@ -695,15 +705,121 @@ async fn deliver(st: &AppState, hook_id: i64, url: &str, secret: &str, server_id
         Ok(s) => (Some(*s as i32), if (200..300).contains(s) { None } else { Some(format!("Réponse HTTP {s}")) }, (200..300).contains(s)),
         Err(e) => (None, Some(e.clone()), false),
     };
+    // Nouvel essai après 1, 3, 6 puis 15 minutes. Le corps attend en mémoire, une heure au plus.
+    let wait = [1, 3, 6, 15].get(tries as usize - 1).copied().filter(|_| !ok && ev != "ping" && did > 0 && keep(did, ev, server_id, &data));
+    if wait.is_none() && ok {
+        BODIES.remove(&did);
+    }
+    let _ = sqlx::query("UPDATE hook_deliveries SET status = $2, error = $3, ms = $4, next_at = now() + make_interval(mins => $5) WHERE id = $1")
+        .bind(did)
+        .bind(status)
+        .bind(&err)
+        .bind(started.elapsed().as_millis().min(60_000) as i32)
+        .bind(wait)
+        .execute(&st.db)
+        .await;
+    // Les nouveaux essais d'un même envoi ne comptent pas dans les échecs qui coupent le webhook.
+    let first = again.is_none();
     let _ = sqlx::query(
         "UPDATE server_hooks SET last_status = $2, last_error = $3, last_at = now(),
-            failures = CASE WHEN $4 THEN 0 ELSE failures + 1 END,
-            enabled = CASE WHEN NOT $4 AND failures + 1 >= $5 THEN FALSE ELSE enabled END
+            failures = CASE WHEN $4 THEN 0 WHEN $6 THEN failures + 1 ELSE failures END,
+            enabled = CASE WHEN NOT $4 AND $6 AND failures + 1 >= $5 THEN FALSE ELSE enabled END
          WHERE id = $1",
     )
-    .bind(hook_id).bind(status).bind(err).bind(ok).bind(MAX_FAILURES)
+    .bind(hook_id).bind(status).bind(err).bind(ok).bind(MAX_FAILURES).bind(first)
     .execute(&st.db).await;
     result
+}
+
+struct Kept {
+    at: Instant,
+    ev: String,
+    sid: i64,
+    data: Value,
+}
+
+/// Contenus des envois ratés, seulement en mémoire.
+static BODIES: Lazy<DashMap<i64, Kept>> = Lazy::new(DashMap::new);
+
+fn keep(did: i64, ev: &str, sid: i64, data: &Value) -> bool {
+    if BODIES.contains_key(&did) {
+        return true;
+    }
+    if BODIES.len() >= 1000 || data.to_string().len() > 64 * 1024 {
+        return false;
+    }
+    BODIES.insert(did, Kept { at: Instant::now(), ev: ev.into(), sid, data: data.clone() });
+    true
+}
+
+/// Renvoie un envoi raté, si le webhook est toujours actif et que son créateur gère toujours le serveur.
+async fn again(st: &AppState, did: i64) -> Result<u16, String> {
+    let Some((ev, sid, data)) = BODIES.get(&did).map(|k| (k.ev.clone(), k.sid, k.data.clone())) else {
+        let _ = sqlx::query("UPDATE hook_deliveries SET next_at = NULL WHERE id = $1").bind(did).execute(&st.db).await;
+        return Err("Le contenu de cet envoi n'est plus en mémoire (une heure au maximum)".into());
+    };
+    let hook: Option<(i64, String, String, Option<i64>)> =
+        sqlx::query_as("SELECT h.id, h.url, h.secret, h.creator_id FROM server_hooks h JOIN hook_deliveries d ON d.hook_id = h.id WHERE d.id = $1 AND h.enabled AND h.server_id = $2").bind(did).bind(sid).fetch_optional(&st.db).await.ok().flatten();
+    let mut ok = false;
+    if let Some((_, _, _, Some(c))) = &hook {
+        ok = servers::member_perms(st, sid, *c).await.ok().flatten().is_some_and(|p| p & perm::MANAGE_SERVER != 0);
+    }
+    match hook {
+        Some((hid, url, secret, _)) if ok => deliver(st, hid, &url, &secret, sid, &ev, data, Some(did)).await,
+        _ => {
+            let _ = sqlx::query("UPDATE hook_deliveries SET next_at = NULL WHERE id = $1").bind(did).execute(&st.db).await;
+            Err("Ce webhook est désactivé".into())
+        }
+    }
+}
+
+/// Nouveaux essais arrivés à l'heure, et ménage du journal (chaque minute).
+pub async fn retry_due(st: &AppState) {
+    BODIES.retain(|_, k| k.at.elapsed() < Duration::from_secs(3600));
+    let _ = sqlx::query("DELETE FROM hook_deliveries WHERE created_at < now() - interval '7 days'").execute(&st.db).await;
+    let due: Vec<i64> = sqlx::query_scalar("SELECT id FROM hook_deliveries WHERE next_at <= now() ORDER BY next_at LIMIT 50").fetch_all(&st.db).await.unwrap_or_default();
+    if !due.is_empty() {
+        let st = st.clone();
+        // Adresse lente : les autres tâches de la minute n'attendent pas.
+        tokio::spawn(async move {
+            for d in due {
+                let _ = again(&st, d).await;
+            }
+        });
+    }
+}
+
+async fn deliveries(State(st): State<AppState>, u: AuthUser, Path((id, hid)): Path<(i64, i64)>) -> ApiResult<Json<Value>> {
+    servers::require_perm(&st, id, u.id, perm::MANAGE_SERVER).await?;
+    let rows: Vec<(i64, Value)> = sqlx::query_as(
+        "SELECT d.id, jsonb_build_object('id', d.id, 'event', d.event, 'status', d.status, 'error', d.error, 'ms', d.ms, 'tries', to_jsonb(d.tries), 'next_at', d.next_at, 'at', d.created_at)
+           FROM hook_deliveries d JOIN server_hooks h ON h.id = d.hook_id WHERE h.id = $1 AND h.server_id = $2 ORDER BY d.id DESC LIMIT 200",
+    )
+    .bind(hid)
+    .bind(id)
+    .fetch_all(&st.db)
+    .await?;
+    let list: Vec<Value> = rows
+        .into_iter()
+        .map(|(d, mut v)| {
+            v["can_retry"] = json!(BODIES.contains_key(&d));
+            v
+        })
+        .collect();
+    Ok(Json(Value::Array(list)))
+}
+
+async fn resend(State(st): State<AppState>, u: AuthUser, Path((id, hid, did)): Path<(i64, i64, i64)>) -> ApiResult<Json<Value>> {
+    servers::require_perm(&st, id, u.id, perm::MANAGE_SERVER).await?;
+    st.actions.check(&st.db, u.id, "webhook_admin")?;
+    let ok: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM hook_deliveries d JOIN server_hooks h ON h.id = d.hook_id WHERE d.id = $1 AND h.id = $2 AND h.server_id = $3)").bind(did).bind(hid).bind(id).fetch_one(&st.db).await?;
+    if !ok {
+        return Err(AppError::not_found("Envoi introuvable"));
+    }
+    Ok(Json(match again(&st, did).await {
+        Ok(status) => json!({ "ok": (200..300).contains(&status), "status": status }),
+        Err(e) => json!({ "ok": false, "error": e }),
+    }))
 }
 
 /// Envoie un événement du serveur à ses webhooks sortants abonnés (en tâche de fond).
@@ -736,7 +852,7 @@ pub fn dispatch(st: &AppState, server_id: i64, ev: &'static str, data: Value) {
                     .await;
                 continue;
             }
-            let _ = deliver(&st, hid, &url, &secret, server_id, ev, data.clone()).await;
+            let _ = deliver(&st, hid, &url, &secret, server_id, ev, data.clone(), None).await;
         }
     });
 }

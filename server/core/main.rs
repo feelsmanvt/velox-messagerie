@@ -23,6 +23,8 @@ mod push;
 mod security;
 mod servers;
 mod sfu;
+mod help;
+mod social;
 mod state;
 mod uptime;
 mod users;
@@ -96,6 +98,8 @@ async fn main() -> anyhow::Result<()> {
         .merge(discord_import::link::routes())
         .merge(moderation::routes())
         .merge(messaging::routes())
+        .merge(social::routes())
+        .merge(help::routes())
         .merge(flames::routes())
         .merge(community::routes())
         .merge(webhooks::routes())
@@ -255,6 +259,8 @@ fn spawn_background_tasks(st: AppState) {
             servers::expire_plus_roles(&st).await;
             cards::cleanup(&st).await;
             features::slow_tick(&st).await;
+            social::tick(&st).await;
+            help::cleanup(&st).await;
             st.login_guard.cleanup();
             st.rate_limiter.cleanup();
             st.actions.cleanup();
@@ -328,6 +334,10 @@ async fn download_name(req: axum::extract::Request, next: middleware::Next) -> a
     // (un fichier envoyé ne peut pas se faire passer pour un « .exe » officiel).
     // Le chemin est décodé comme le fait ServeDir : « %2Ebin » vaut « .bin ».
     let stored = percent_decode(&req.uri().path().replace('+', "%2B"));
+    // Dossiers cachés (stories, photos à vue unique) : jamais servis par une adresse publique.
+    if stored.contains("/.") {
+        return axum::response::IntoResponse::into_response(axum::http::StatusCode::NOT_FOUND);
+    }
     let mut res = next.run(req).await;
     let name = name.as_deref().map(|n| bound_filename(n, &stored));
     if let Some(name) = name.filter(|n| !n.is_empty() && !n.starts_with('.')) {
@@ -403,7 +413,7 @@ fn percent_encode(s: &str) -> String {
 fn is_app_route(path: &str) -> bool {
     let p = path.trim_end_matches('/');
     // « /securite » : lien « Ce n'est pas moi » du mail de nouvelle connexion.
-    if p == identity::AUTHORIZE_PATH || p == "/securite" || p == discord_import::link::PAGE {
+    if p == identity::AUTHORIZE_PATH || p == "/securite" || p == "/idees" || p == discord_import::link::PAGE {
         return true;
     }
     if let Some(code) = p.strip_prefix("/invite/") {

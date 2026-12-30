@@ -165,6 +165,7 @@ class PushService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        BetaLink.start(this)
         createChannels(this)
         Notifications.createChannel(this)
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)

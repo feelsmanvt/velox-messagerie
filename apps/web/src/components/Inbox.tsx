@@ -1,4 +1,5 @@
 // Boîte de réception : mentions, réponses, invitations, demandes de contact et autres notifications.
+import { openIdeas } from './Ideas';
 import { type ReactNode, useEffect, useState } from 'react';
 import { api } from '../lib/api';
 import { isConcealed } from '../lib/masked';
@@ -47,7 +48,14 @@ function notifText(n: any): [ReactNode, string] {
     case 'pause_chat': return [<Ic n="lock" />, String(d.text ?? '')];
     case 'identity': return [<Ic n="key" />, String(d.text ?? 'VELOX Connect')];
     case 'task_assigned': return [<Ic n="kanban" />, `${who} vous a confié « ${d.title} »`];
+    case 'birthday': return [<Ic n="cake" />, `C'est l'anniversaire de ${n.actor ? displayName(n.actor) : who}`];
+    case 'quest': return [<Ic n="target" />, `Quête terminée : ${d.title} (+${d.xp} XP)`];
+    case 'idea': return [<Ic n="bulb" />, `« ${d.title} » : ${d.state === 'refused' ? `idée refusée${d.reason ? ` (${d.reason})` : ''}` : d.state === 'open' ? 'votre idée est en ligne' : d.state === 'planned' ? 'votre idée est prévue' : d.state === 'doing' ? 'votre idée est en cours' : 'votre idée est faite'}`];
+    case 'bug_closed': return [<Ic n="bug" />, 'Le bug que vous avez signalé est traité. Merci !'];
+    case 'referral': return [<Ic n="userPlus" />, `${who} a rejoint VELOX grâce à vous`];
+    case 'players_soon': return [<Ic n="game" />, `« ${d.title} » commence dans 10 minutes`];
     case 'task_due': return [<Ic n="alarm" />, `« ${d.title} » est à terminer ${d.today ? "aujourd'hui" : 'demain'}`];
+    case 'banned': return [<Ic n="ban" />, `Vous avez été banni de ${d.server_name}${d.reason ? ` : ${d.reason}` : ''}`];
     case 'warn': return [<Ic n="alert" />, `Avertissement sur ${d.server_name} : ${d.reason}`];
     case 'new_login': return [<Ic n="shield" />, 'Nouvelle connexion à votre compte'];
     case 'gift': return [<Ic n="gift" />, `L'équipe VELOX vous offre : ${d.name}${d.quantity > 1 ? ` × ${d.quantity}` : ''}${d.note ? ` — « ${d.note} »` : ''}`];
@@ -79,6 +87,7 @@ function detail(n: any): string {
   if (n.kind === 'friend_request') return n.common ? `${n.common} serveur${n.common > 1 ? 's' : ''} en commun` : '';
   if (n.kind === 'new_login') return `${d.device}, ${d.place}. Si c'était vous, vous n'avez rien à faire.`;
   if (n.kind === 'mention' || n.kind === 'reply') return d.preview ? mentionsToText(d.preview) : '';
+  if (n.kind === 'warn') return d.next ?? '';
   return '';
 }
 
@@ -98,6 +107,9 @@ export function Inbox() {
     markRead([n.id]);
     if (n.kind === 'friend_request' || n.kind === 'friend_accepted') return openModal('profile', { userId: d.from });
     if (n.kind === 'gift') return openModal('shop');
+    if (n.kind === 'birthday' || n.kind === 'referral') return openModal('profile', { userId: d.from });
+    if (n.kind === 'idea') return openIdeas();
+    if (n.kind === 'quest') { closeModal(); return navigate({ view: 'home', page: 'quests' }); }
     if (n.kind === 'pause_chat') { closeModal(); return navigate({ view: 'home', pause: d.chat_id }); }
     if (d.channel_id) {
       void openChannel(d.channel_id, d.server_id, d.message_id).then(() => {
@@ -166,6 +178,8 @@ export function Inbox() {
                   <button onClick={() => { markRead([n.id]); openModal('loginAlert', { data: d }); }}>Ce n'est pas moi</button>
                   <button className="primary" onClick={() => markRead([n.id])}>C'était moi</button>
                 </div>
+              )) : n.kind === 'banned' ? (d.appeal && (
+                <div className="inbox-actions"><button onClick={() => { markRead([n.id]); openModal('appeal', { serverId: d.server_id }); }}>Demander à revenir</button></div>
               )) : ask && state === 'pending' ? (
                 <div className="inbox-actions">
                   <button className="primary" disabled={busy} onClick={() => void answer(n, true)}>Accepter</button>

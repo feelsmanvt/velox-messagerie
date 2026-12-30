@@ -62,6 +62,14 @@ export class Bot {
     this.rate = null;
   }
 
+  /** Node, Deno et Bun : lit VELOX_BOT_TOKEN (et VELOX_URL, facultatif) dans l'environnement, sinon dans le fichier .env. */
+  static fromEnv(opts = {}) {
+    const p = globalThis.process;
+    try { p?.loadEnvFile?.('.env'); } catch { /* pas de fichier .env : variables déjà définies */ }
+    const env = p?.env ?? {};
+    return new Bot(env.VELOX_BOT_TOKEN, { ...(env.VELOX_URL ? { base: env.VELOX_URL } : {}), ...opts });
+  }
+
   // ------------------------------------------------------------------ REST
 
   /** Appel brut à l'API. Attend et réessaie tout seul en cas de 429 (Retry-After). */

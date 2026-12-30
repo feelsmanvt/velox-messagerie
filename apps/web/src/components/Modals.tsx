@@ -1,3 +1,15 @@
+import { BugModal, KeysModal } from './Help';
+import { HelpTeam } from './Ideas';
+import { AutostartAsk } from './Shortcuts';
+import { HookLog } from './BotKits';
+import { EconomyShop } from './Economy';
+import { DeckEdit } from './Decks';
+import { MeetingSettings } from './Meeting';
+import { MessageTask } from './MessageTask';
+import { SheetHistory } from './Sheet';
+import { StickerMaker } from './StickerMaker';
+import { DatesNew, LabelModal, PlayersNew } from './Social';
+import { StoryNew, StoryOpen, StoryViews } from './Stories';
 import { BoardSendModal } from './Activities';
 import { PersonSoundsModal } from './PersonSounds';
 import { QuizModal } from './QuizModal';
@@ -40,7 +52,7 @@ import { Inbox } from './Inbox';
 import { Scheduled, ScheduleModal } from './Scheduled';
 import { TranslateModal } from './Translate';
 import { openTask } from './Project';
-import {
+import { NO_CHAT,
   cacheUsers, closeModal, displayName, findChannel, getUser, Message, navigate, openModal, refreshPrivateChannels, refreshServer,
   refreshServerList, S, setS, toast, useStore, EMPTY_OBJ, PERMS, hasPerm, loadMembers } from '../lib/store';
 import { FlameCamera } from './Flame';
@@ -56,6 +68,7 @@ import { VerifyButton, VerifyModal } from './Verify';
 import { isConcealed, withoutMasked } from '../lib/masked';
 import { ReviewModal, ReviewsModal } from './Reviews';
 import { SeasonModal } from './SeasonModal';
+import { AppealModal, isolateMember, ReportCaseModal, ReportModal } from './Moderation';
 import { Avatar, Badge, copy, Empty, fmtDate, fmtTime, Modal, UserBadges, PRESENCE_LABEL, StatusEmoji, Toggle } from './ui';
 import { AchievementBadge, PlusBadge } from './Badges';
 
@@ -81,7 +94,10 @@ export default function ModalHost() {
     case 'memberRoles': return <MemberRolesModal serverId={p.serverId} userId={p.userId} />;
     case 'createCategory': return <CreateCategory serverId={p.serverId} />;
     case 'rules': return <Rules serverId={p.serverId} />;
-    case 'report': return <Report targetType={p.targetType} targetId={p.targetId} />;
+    case 'report': return <ReportModal targetType={p.targetType} targetId={p.targetId} message={p.message} />;
+    case 'reportCase': return <ReportCaseModal key={p.id} serverId={p.serverId} id={p.id} />;
+    case 'appeal': return <AppealModal key={p.serverId} serverId={p.serverId} />;
+    case 'modFile': return <Modal title={`Dossier de ${displayName(p.user)}`}><ModCases serverId={p.serverId} userId={p.user.id} /></Modal>;
     case 'forward': return <ForwardModal message={p.message} text={p.text} title={p.title} />;
     case 'card': return <CardModal key={p.code} code={p.code} />;
     case 'cardScan': return <CardScan />;
@@ -108,7 +124,23 @@ export default function ModalHost() {
     case 'viewOnce': return <ViewOnceViewer url={p.url} author={p.author} at={p.at} />;
     case 'poll': return <PollModal channelId={p.channelId} />;
     case 'schedule': return <ScheduleModal channelId={p.channelId} text={p.text} />;
-    case 'event': return <EventModal serverId={p.serverId} event={p.event} onDone={p.onDone} />;
+    case 'event': return <EventModal serverId={p.serverId} event={p.event} draft={p.draft} onDone={p.onDone} />;
+    case 'label': return <LabelModal key={p.userId} userId={p.userId} />;
+    case 'bug': return <BugModal {...p} />;
+    case 'keys': return <KeysModal />;
+    case 'helpTeam': return <Modal title="Idées et bugs" wide><HelpTeam /></Modal>;
+    case 'autostart': return <AutostartAsk />;
+    case 'economy': return <EconomyShop serverId={p.serverId} />;
+    case 'hookLog': return <HookLog {...p} />;
+    case 'sheetHistory': return <SheetHistory {...p} />;
+    case 'deckEdit': return <DeckEdit channelId={p.channelId} id={p.id} key={p.id ?? 'new'} />;
+    case 'messageTask': return <MessageTask message={p.message} serverId={p.serverId} text={p.text} />;
+    case 'stickerMaker': return <StickerMaker serverId={p.serverId} />;
+    case 'storyNew': return <StoryNew />;
+    case 'storyOpen': return <StoryOpen key={p.userId} userId={p.userId} />;
+    case 'storyViews': return <StoryViews />;
+    case 'players': return <PlayersNew channelId={p.channelId} serverId={p.serverId} />;
+    case 'dates': return <DatesNew channelId={p.channelId} />;
     case 'linkWarning': return <LinkWarning url={p.url} verdict={p.verdict} />;
     case 'levels': return <LevelsModal serverId={p.serverId} userId={p.userId} />;
     case 'giveaway': return <GiveawayModal serverId={p.serverId} channelId={p.channelId} />;
@@ -204,6 +236,7 @@ function Profile({ userId, serverId: sid }: { userId: number; serverId?: number 
   const presence = useStore((s) => s.presences[userId]) ?? 'offline';
   const me = useStore((s) => s.me);
   const servers = useStore((s) => s.servers);
+  const privateName = useStore((s) => s.privateNames[userId]);
   const [catalog, setCatalog] = useState<any[]>([]);
   useEffect(() => {
     api(`/users/${userId}`).then((x) => { setU(x); cacheUsers([x]); }).catch((e) => toast(e.message, 'error'));
@@ -253,6 +286,7 @@ function Profile({ userId, serverId: sid }: { userId: number; serverId?: number 
           return x ? <span className="feat-badge"><AchievementBadge code={x.code} size={22} title={`${x.name} — ${x.description}`} /></span> : null;
         })()}</h2>
         <small>@{u.username} · {PRESENCE_LABEL[presence]}</small>
+        {privateName && <small className="hint">Votre surnom : {privateName}</small>}
         {(u.custom_status_text || u.custom_status_emoji) && <p><StatusEmoji value={u.custom_status_emoji} /> {u.custom_status_text}</p>}
         {a && (
           <div className="activity-card">
@@ -283,6 +317,7 @@ function Profile({ userId, serverId: sid }: { userId: number; serverId?: number 
           <details className="profile-section">
             <summary><Ic n="gavel" /> Dossier de modération</summary>
             <ModCases serverId={serverId!} userId={userId} />
+            {servers[serverId!]?.server?.bots?.quarantine && hasPerm(serverId!, PERMS.KICK_MEMBERS) && <button onClick={() => void isolateMember(serverId!, userId, displayName(u))}><Ic n="lock" /> Isoler</button>}
           </details>
         )}
         {!isMe && (
@@ -293,6 +328,7 @@ function Profile({ userId, serverId: sid }: { userId: number; serverId?: number 
             ) : (
               <button className="danger" onClick={async () => (await uiConfirm('Bloquer cet utilisateur ?')) && act(() => api(`/me/relationships/${userId}/block`, { body: {} }), 'Utilisateur bloqué')}><Ic n="alert" /> Bloquer</button>
             )}
+            <button onClick={() => openModal('label', { userId })}><Ic n="tag" /> Surnom</button>
             {!u.is_owner && <button onClick={() => openModal('report', { targetType: 'user', targetId: userId })}><Ic n="flag" /> Signaler</button>}
             <span className="grow" />
             {(me?.settings as any)?.devMode && <button className="icon-btn" title="Copier l'identifiant" onClick={() => copy(String(userId))}><Ic n="copy" /></button>}
@@ -513,7 +549,7 @@ function ForumTagsEditor({ serverId, channel }: { serverId: number; channel: any
 }
 
 /** Salons qui peuvent avoir des dates d'ouverture. */
-export const canSeason = (c: any) => !!c && ['text', 'announcement', 'voice', 'stage', 'project'].includes(c.kind) && !c.is_ticket && !c.temp_owner && !c.temp_creator;
+export const canSeason = (c: any) => !!c && ['text', 'announcement', 'voice', 'stage', 'project', 'sheet', 'cards'].includes(c.kind) && !c.is_ticket && !c.temp_owner && !c.temp_creator;
 
 function EditChannel({ serverId, channel, categoryId, kind }: { serverId: number; channel?: any; categoryId?: number; kind?: string }) {
   const sp = useStore((s) => s.servers[serverId]);
@@ -551,7 +587,7 @@ function EditChannel({ serverId, channel, categoryId, kind }: { serverId: number
     <Modal title={channel ? (channel.kind === 'note' ? `Modifier la note « ${channel.name} »` : `Modifier #${channel.name}`) : onlyNotes ? 'Créer une note' : 'Créer un salon'}>
       {!channel && !onlyNotes && (
         <div className="kind-pick">
-          {([['text', <Ic n="hash" />, 'Textuel', 'Messages, images, GIFs, sondages'], ['voice', <Ic n="volume" />, 'Vocal', 'Voix, vidéo et partage d\'écran'], ['announcement', <Ic n="megaphone" />, 'Annonces', 'Seuls les modérateurs publient'], ['stage', <Ic n="stage" />, 'Scène', 'Conférences : orateurs et public'], ['note', <Ic n="fileText" />, 'Note', 'Document Markdown collaboratif'], ['project', <Ic n="kanban" />, 'Projet', 'Tâches et tableau Kanban'], ['gallery', <Ic n="gallery" />, 'Galerie', 'Photos et vidéos en mosaïque']] as [string, React.ReactNode, string, string][]).map(([k, i, l, h]) => (
+          {([['text', <Ic n="hash" />, 'Textuel', 'Messages, images, GIFs, sondages'], ['voice', <Ic n="volume" />, 'Vocal', 'Voix, vidéo et partage d\'écran'], ['announcement', <Ic n="megaphone" />, 'Annonces', 'Seuls les modérateurs publient'], ['stage', <Ic n="stage" />, 'Scène', 'Conférences : orateurs et public'], ['note', <Ic n="fileText" />, 'Note', 'Document Markdown collaboratif'], ['project', <Ic n="kanban" />, 'Projet', 'Tâches et tableau Kanban'], ['sheet', <Ic n="table" />, 'Tableur', 'Cases et calculs à plusieurs'], ['cards', <Ic n="layers" />, 'Révision', 'Cartes question et réponse'], ['gallery', <Ic n="gallery" />, 'Galerie', 'Photos et vidéos en mosaïque']] as [string, React.ReactNode, string, string][]).map(([k, i, l, h]) => (
             <button key={k} className={(d.gallery ? 'gallery' : d.kind) === k ? 'active' : ''} onClick={() => setD({ ...d, kind: k === 'gallery' ? 'text' : k, gallery: k === 'gallery' })}>
               <span className="big-icon">{i}</span><b>{l}</b><small>{h}</small>
             </button>
@@ -565,7 +601,7 @@ function EditChannel({ serverId, channel, categoryId, kind }: { serverId: number
           hint="Rejoindre ce salon crée un salon vocal temporaire pour la personne, supprimé dès qu'il est vide." />
       )}
       {channel && (d.kind === 'text' || d.kind === 'announcement') && <ForumTagsEditor serverId={serverId} channel={channel} />}
-      {d.kind !== 'voice' && d.kind !== 'stage' && d.kind !== 'note' && d.kind !== 'project' && <label>Sujet<input value={d.topic} maxLength={300} onChange={(e) => setD({ ...d, topic: e.target.value })} /></label>}
+      {d.kind !== 'voice' && d.kind !== 'stage' && !NO_CHAT.includes(d.kind) && <label>Sujet<input value={d.topic} maxLength={300} onChange={(e) => setD({ ...d, topic: e.target.value })} /></label>}
       <div className="field"><b>Emoji du salon</b><EmojiField serverId={serverId} value={d.emoji} onChange={(e) => setD((x) => ({ ...x, emoji: e }))} /></div>
       {(d.kind === 'text' || d.kind === 'announcement') && (
         <Toggle checked={d.date_jump} onChange={(v) => setD({ ...d, date_jump: v })} label="Calendrier « Aller à une date »"
@@ -580,7 +616,7 @@ function EditChannel({ serverId, channel, categoryId, kind }: { serverId: number
           hint="Ses prochaines annonces seront publiées chez eux. Vous voyez qui le suit et pouvez y mettre fin." />
       )}
       {channel && (d.kind === 'text' || d.kind === 'announcement') && <ChannelFollows channelId={channel.id} />}
-      {d.kind !== 'voice' && d.kind !== 'note' && d.kind !== 'project' && (
+      {d.kind !== 'voice' && !NO_CHAT.includes(d.kind) && (
         <label>Mode lent
           <select value={d.slowmode} onChange={(e) => setD({ ...d, slowmode: Number(e.target.value) })}>
             {SLOWMODES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
@@ -588,6 +624,7 @@ function EditChannel({ serverId, channel, categoryId, kind }: { serverId: number
           <span className="hint">Délai minimal entre deux messages d'un même membre. L'équipe de modération n'est pas concernée.</span>
         </label>
       )}
+      {channel && (d.kind === 'voice' || d.kind === 'stage') && !channel.temp_owner && <MeetingSettings serverId={serverId} channelId={channel.id} />}
       {canSeason(channel) && <div className="vx-line"><Ic n="calendar" /><span><b>Dates d'ouverture</b><small>Salon ouvert seulement une partie de l'année, par exemple à Noël.</small></span><button onClick={() => openModal('season', { serverId, channel })}>Choisir</button></div>}
       {canPerms && <ChannelPermissions serverId={serverId} kind={d.kind} value={overwrites} onChange={(o) => { setOverwrites(o); setOwDirty(true); }} />}
       <label>{d.kind === 'note' ? 'Dossier (catégorie)' : 'Catégorie'}
@@ -600,7 +637,7 @@ function EditChannel({ serverId, channel, categoryId, kind }: { serverId: number
         <button className="primary" disabled={!d.name.trim()} onClick={() => void save()}>{channel ? 'Enregistrer' : 'Créer'}</button>
         {channel && (
           <button className="danger" onClick={async () => {
-            if (!(await uiConfirm(`Supprimer #${channel.name} et ${channel.kind === 'project' ? 'toutes ses tâches' : channel.kind === 'note' ? 'son contenu' : 'tous ses messages'} ?`))) return;
+            if (!(await uiConfirm(`Supprimer #${channel.name} et ${channel.kind === 'project' ? 'toutes ses tâches' : channel.kind === 'sheet' ? 'tout le tableau' : channel.kind === 'cards' ? 'tous ses paquets' : channel.kind === 'note' ? 'son contenu' : 'tous ses messages'} ?`))) return;
             await api(`/servers/${serverId}/channels/${channel.id}`, { method: 'DELETE' }).catch((e) => toast(e.message, 'error'));
             await refreshServer(serverId);
             closeModal();
@@ -920,35 +957,6 @@ function ReactionsModal({ message, serverId, initial }: { message: Message; serv
   );
 }
 
-function Report({ targetType, targetId }: { targetType: string; targetId: number }) {
-  // Signalé depuis un serveur : la modération de ce serveur reçoit un ticket avec le dossier.
-  const routeServer = useStore((s) => (s.route.view === 'server' ? s.route.serverId : null));
-  const [reason, setReason] = useState('');
-  const [details, setDetails] = useState('');
-  const REASONS = ['Spam ou publicité', 'Harcèlement', 'Contenu haineux', 'Contenu choquant ou illégal', 'Hameçonnage / arnaque', 'Usurpation d\'identité', 'Autre'];
-  const send = async () => {
-    try {
-      await api('/reports', { body: { target_type: targetType, target_id: targetId, reason, details, server_id: targetType === 'server' ? null : routeServer } });
-      toast('Signalement envoyé, merci !');
-      closeModal();
-    } catch (e: any) {
-      toast(e.message, 'error');
-    }
-  };
-  return (
-    <Modal title="Signaler">
-      <p className="hint">Votre signalement est confidentiel. Les messages chiffrés de bout en bout ne peuvent pas être lus par la modération : décrivez précisément le problème.</p>
-      <div className="col">
-        {REASONS.map((r) => (
-          <label key={r} className="radio"><input type="radio" name="reason" checked={reason === r} onChange={() => setReason(r)} /> {r}</label>
-        ))}
-      </div>
-      <textarea rows={3} placeholder="Détails (facultatif)" maxLength={1000} value={details} onChange={(e) => setDetails(e.target.value)} />
-      <button className="danger full" disabled={!reason} onClick={() => void send()}>Envoyer le signalement</button>
-    </Modal>
-  );
-}
-
 function JsonView({ title, data }: { title: string; data: any }) {
   const text = JSON.stringify(data, (k, v) => (/(token|secret|private|password|key_enc)/i.test(k) ? '[masqué]' : v), 2);
   return (
@@ -1219,15 +1227,15 @@ function ActivityModal() {
 
 // ------------------------------------------------------------------ Messages
 
-function EventModal({ serverId, event, onDone }: { serverId: number; event?: any; onDone?: () => void }) {
+function EventModal({ serverId, event, draft, onDone }: { serverId: number; event?: any; /** Titre et date déjà choisis. */ draft?: any; onDone?: () => void }) {
   const sp = useStore((s) => s.servers[serverId]);
   const local = (iso?: string) => {
     const d = iso ? new Date(iso) : new Date(Date.now() + 86400_000);
     return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
   };
   const [d, setD] = useState({
-    title: event?.title ?? '', description: event?.description ?? '', location: event?.location ?? '',
-    channel_id: event?.channel_id ?? null, starts_at: local(event?.starts_at), ends_at: event?.ends_at ? local(event.ends_at) : '',
+    title: event?.title ?? draft?.title?.slice(0, 100) ?? '', description: event?.description ?? '', location: event?.location ?? '',
+    channel_id: event?.channel_id ?? null, starts_at: local(event?.starts_at ?? draft?.starts_at), ends_at: event?.ends_at ? local(event.ends_at) : '',
   });
   const save = async () => {
     try {

@@ -707,7 +707,13 @@ fn step(st: &AppState, uid: i64, ch: i64, a: &str, d: &Value) -> Option<Vec<Stri
                 g.quit(uid);
                 true
             }
-            "move" => g.play(uid, d["c"].as_u64()? as usize),
+            "move" => {
+                let ok = g.play(uid, d["c"].as_u64()? as usize);
+                if ok && g.over.is_some() {
+                    quest(st, "game", ch, g.seats.iter().flatten().copied().collect());
+                }
+                ok
+            }
             "again" if g.over.is_some() => {
                 g.again();
                 true
@@ -758,6 +764,20 @@ fn step(st: &AppState, uid: i64, ch: i64, a: &str, d: &Value) -> Option<Vec<Stri
     changed.then_some(gone)
 }
 
+/// Partie finie à plusieurs : compte pour la quête de la semaine de chaque personne.
+fn quest(st: &AppState, code: &'static str, ch: i64, who: Vec<i64>) {
+    if who.len() < 2 {
+        return;
+    }
+    let (st, key) = (st.clone(), format!("{ch}:{}", now_ms()));
+    tokio::spawn(async move {
+        crate::bots::economy::earn(&st, ch, &who).await;
+        for uid in who {
+            crate::social::quests::hit(&st, uid, code, &key).await;
+        }
+    });
+}
+
 /// Minuteur de l'étape en cours.
 fn arm(st: &AppState, ch: i64, gen: u64, ms: u64) {
     let st = st.clone();
@@ -771,7 +791,12 @@ fn arm(st: &AppState, ch: i64, gen: u64, ms: u64) {
             let mut timer = None;
             match &mut act.data {
                 Data::Draw(g) if g.phase == Phase::Play => draw_reveal(g, &mut timer),
-                Data::Draw(g) if g.phase == Phase::Reveal => draw_next(g, &mut timer),
+                Data::Draw(g) if g.phase == Phase::Reveal => {
+                    draw_next(g, &mut timer);
+                    if g.phase == Phase::End {
+                        quest(&st, "game", ch, g.players.clone());
+                    }
+                }
                 Data::Quiz(q) if q.phase == Phase::Play => quiz_reveal(q, &mut timer),
                 Data::Quiz(q) if q.phase == Phase::Reveal => {
                     q.i += 1;
@@ -779,6 +804,8 @@ fn arm(st: &AppState, ch: i64, gen: u64, ms: u64) {
                         quiz_ask(q, &mut timer);
                     } else {
                         q.phase = Phase::End;
+                        let who: Vec<i64> = q.scores.keys().copied().collect();
+                        quest(&st, "quiz", ch, who);
                     }
                 }
                 _ => return,

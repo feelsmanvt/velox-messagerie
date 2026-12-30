@@ -301,7 +301,7 @@ pub async fn server_write_guard(st: &AppState, sid: i64, user_id: i64) -> ApiRes
 pub async fn announce_channel(st: &AppState, sid: i64, cid: Option<i64>, user_id: i64) -> Option<i64> {
     let cid = cid?;
     let ctx = channel_ctx(st, user_id, cid).await.ok()?;
-    (ctx.server_id == Some(sid) && ctx.can(perm::SEND_MESSAGES) && !matches!(ctx.kind.as_str(), "voice" | "stage" | "note" | "project" | "counter")).then_some(cid)
+    (ctx.server_id == Some(sid) && ctx.can(perm::SEND_MESSAGES) && !matches!(ctx.kind.as_str(), "voice" | "stage" | "note" | "project" | "sheet" | "cards" | "counter")).then_some(cid)
 }
 
 /// Exclusion temporaire en cours sur ce serveur (le créateur du serveur n'est jamais exclu).
@@ -438,6 +438,9 @@ pub async fn create_message(st: &AppState, user: &AuthUser, ctx: &ChannelCtx, mu
     if ctx.kind == "note" {
         return Err(AppError::bad_request("Salon de notes : utilisez l'éditeur de la note"));
     }
+    if ctx.kind == "sheet" || ctx.kind == "cards" {
+        return Err(AppError::bad_request("Ce salon ne reçoit pas de messages"));
+    }
     if ctx.kind == "project" {
         return Err(AppError::bad_request("Salon de projet : pas de messages, seulement des tâches"));
     }
@@ -495,7 +498,8 @@ pub async fn create_message(st: &AppState, user: &AuthUser, ctx: &ChannelCtx, mu
     if m.content.chars().count() > max_len {
         return Err(AppError::bad_request("Message trop long (4 000 caractères max)"));
     }
-    if m.kind != "system" && !m.encrypted {
+    // Cartes « joueurs » et « dates » : le jeton vient du serveur, l'API d'envoi refuse ces types.
+    if !matches!(m.kind.as_str(), "system" | "players" | "dates") && !m.encrypted {
         m.content = checked_tokens(st, user, &m.content, !m.attachments.is_empty()).await?;
     }
     if m.content.trim().is_empty() && m.attachments.is_empty() && m.sticker_id.is_none() && m.poll_id.is_none() && m.checklist_id.is_none() && m.components.is_none() {
@@ -594,6 +598,7 @@ pub async fn create_message(st: &AppState, user: &AuthUser, ctx: &ChannelCtx, mu
     if let (Some(sid), true) = (ctx.server_id, m.kind != "system") {
         crate::bots::counting::before(st, sid, ctx.id, user.id, &m.content).await?;
     }
+    let msg_image = m.attachments.iter().any(is_visual);
     let (id,): (i64,) = sqlx::query_as(
         "INSERT INTO messages (channel_id, author_id, content, encrypted, kind, reply_to_id, attachments, mentions, poll_id, sticker_id, expires_at, components, checklist_id)
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING id",
@@ -707,6 +712,15 @@ pub async fn create_message(st: &AppState, user: &AuthUser, ctx: &ChannelCtx, mu
         let text = if m.encrypted { String::new() } else { m.content.clone() };
         let in_thread = ctx.kind == "thread";
         let announced = servers::announce::concerns(ctx) && ctx.ticket_owner.is_none();
+        let happened = crate::bots::automations::Happened {
+            kind: "message",
+            user_id: uid,
+            channel_id: Some(cid),
+            root_id: Some(ctx.root_id),
+            message_id: Some(id),
+            text: text.clone(),
+            image: msg_image,
+        };
         tokio::spawn(async move {
             users::award_message_xp(&st2, uid).await;
             if let Some(sid) = sid {
@@ -717,6 +731,8 @@ pub async fn create_message(st: &AppState, user: &AuthUser, ctx: &ChannelCtx, mu
                 if announced {
                     servers::announce::forward(&st2, sid, cid, id).await;
                 }
+                crate::bots::automations::reply(&st2, sid, cid, happened.root_id.unwrap_or(cid), &text).await;
+                crate::bots::automations::fire(&st2, sid, happened);
                 if !in_thread {
                     crate::bots::auto_thread(&st2, sid, cid, uid, id, &text).await;
                 }
@@ -1217,7 +1233,7 @@ async fn send_message(State(st): State<AppState>, u: AuthUser, Path(id): Path<i6
         .bind(u.id)
         .fetch_optional(&st.db)
         .await?;
-        if ok.is_none() && !crate::features::shop::can_use_pack_sticker(&st, u.id, sid).await {
+        if ok.is_none() && !crate::features::shop::can_use_pack_sticker(&st, u.id, sid).await && !crate::social::hare::can_use_sticker(&st, u.id, sid).await {
             return Err(AppError::forbidden("Autocollant indisponible"));
         }
     }
@@ -1287,7 +1303,7 @@ pub(crate) async fn edit_own_message(st: &AppState, user: &AuthUser, id: i64, mi
     }
     let (author, encrypted, kind, old): (Option<i64>, bool, String, String) =
         sqlx::query_as("SELECT author_id, encrypted, kind, content FROM messages WHERE id = $1 AND channel_id = $2").bind(mid).bind(id).fetch_one(&st.db).await?;
-    if author != Some(user_id) || matches!(kind.as_str(), "flame_photo" | "poll" | "checklist" | "view_once") {
+    if author != Some(user_id) || matches!(kind.as_str(), "flame_photo" | "poll" | "checklist" | "view_once" | "players" | "dates") {
         return Err(AppError::forbidden("Vous ne pouvez modifier que vos propres messages"));
     }
     let max = if encrypted { 400_000 } else { 4000 };
@@ -1337,7 +1353,7 @@ pub(crate) async fn edit_own_message(st: &AppState, user: &AuthUser, id: i64, mi
     Ok(patch)
 }
 
-async fn delete_message(State(st): State<AppState>, u: AuthUser, Path((id, mid)): Path<(i64, i64)>) -> ApiResult<Json<Value>> {
+pub async fn delete_message(State(st): State<AppState>, u: AuthUser, Path((id, mid)): Path<(i64, i64)>) -> ApiResult<Json<Value>> {
     let ctx = channel_ctx(&st, u.id, id).await?;
     let (author,): (Option<i64>,) = sqlx::query_as("SELECT author_id FROM messages WHERE id = $1 AND channel_id = $2").bind(mid).bind(id).fetch_one(&st.db).await?;
     let own = author == Some(u.id);
@@ -1471,7 +1487,7 @@ pub(crate) fn valid_reaction(e: &str) -> bool {
     (1..=16).contains(&n) && !e.chars().any(|c| letter(c) || c.is_whitespace() || c.is_control()) && (keycap || !e.chars().any(|c| c.is_ascii()))
 }
 
-async fn add_reaction(State(st): State<AppState>, u: AuthUser, Path((id, mid, emoji)): Path<(i64, i64, String)>) -> ApiResult<Json<Value>> {
+pub async fn add_reaction(State(st): State<AppState>, u: AuthUser, Path((id, mid, emoji)): Path<(i64, i64, String)>) -> ApiResult<Json<Value>> {
     st.actions.check(&st.db, u.id, "reaction")?;
     let ctx = channel_ctx(&st, u.id, id).await?;
     if !ctx.can(perm::ADD_REACTIONS) {
@@ -1512,6 +1528,8 @@ async fn add_reaction(State(st): State<AppState>, u: AuthUser, Path((id, mid, em
         crate::users::unlock_achievement(&st, u.id, "first_reaction").await;
         if let Some(sid) = ctx.server_id {
             crate::bots::on_reaction(&st, sid, mid, u.id, &emoji, true).await;
+            let h = crate::bots::automations::Happened { kind: "reaction", user_id: u.id, channel_id: Some(id), root_id: Some(ctx.root_id), message_id: Some(mid), text: emoji.clone(), image: false };
+            crate::bots::automations::fire(&st, sid, h);
         }
     }
     Ok(Json(json!({ "ok": true })))
@@ -1598,7 +1616,7 @@ async fn set_pin(st: &AppState, u: &AuthUser, id: i64, mid: i64, pinned: bool) -
     Ok(Json(json!({ "pinned": pinned })))
 }
 
-async fn pin(State(st): State<AppState>, u: AuthUser, Path((id, mid)): Path<(i64, i64)>) -> ApiResult<Json<Value>> {
+pub async fn pin(State(st): State<AppState>, u: AuthUser, Path((id, mid)): Path<(i64, i64)>) -> ApiResult<Json<Value>> {
     set_pin(&st, &u, id, mid, true).await
 }
 async fn unpin(State(st): State<AppState>, u: AuthUser, Path((id, mid)): Path<(i64, i64)>) -> ApiResult<Json<Value>> {
@@ -2166,6 +2184,9 @@ async fn vote_poll(State(st): State<AppState>, u: AuthUser, Path(pid): Path<i64>
         sqlx::query("INSERT INTO poll_votes (poll_id, user_id, option_index) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING").bind(pid).bind(u.id).bind(i).execute(&mut *tx).await?;
     }
     tx.commit().await?;
+    if !choice.is_empty() {
+        crate::social::quests::hit(&st, u.id, "poll", &pid.to_string()).await;
+    }
     emit_poll(&st, pid, &recipients(&st, &ctx).await?).await?;
     let (counts, total) = poll_counts(&st, pid).await?;
     let counts = if p.hide_results && choice.is_empty() { Value::Null } else { counts };

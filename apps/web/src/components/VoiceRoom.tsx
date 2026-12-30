@@ -1,3 +1,4 @@
+import { MeetingBar } from './Meeting';
 import { Ic } from './Icon';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { displayName, getUser, navigate, S, setS, toast, useStore, EMPTY_ARR } from '../lib/store';
@@ -355,6 +356,7 @@ function CallStage({ channelId, compact }: { channelId: number; compact?: boolea
   const count = (showMe ? 1 : 0) + others.length;
   const playing = useAct((s) => !!s.act && !s.people);
   const absent = useAct((s) => s.absent);
+  const meetingServer = useStore((s) => Object.values(s.servers).find((sp) => sp.channels.some((c) => c.id === channelId))?.server.id ?? 0);
   const isStage = useStore((s) => Object.values(s.servers).some((sp) => sp.channels.some((c) => c.id === channelId && c.kind === 'stage')));
   const stageRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -376,6 +378,7 @@ function CallStage({ channelId, compact }: { channelId: number; compact?: boolea
         {compact && <button className="icon-btn" onClick={toChat} title="Discussion"><Ic n="message" /></button>}
       </div>
       {isStage && <StagePanel channelId={channelId} />}
+      {!compact && meetingServer && <MeetingBar channelId={channelId} serverId={meetingServer} />}
       {absent?.to === channelId && (
         <div className="call-absent" role="status">
           <Ic n="moon" /><span><b>Aucune activité depuis {absent.minutes} min : vous êtes dans {absent.name}.</b><small>Votre micro est coupé.</small></span>

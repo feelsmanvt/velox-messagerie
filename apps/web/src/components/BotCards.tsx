@@ -260,6 +260,10 @@ export function RaidCard({ id }: { id: number }) {
         <div className="bot-actions">
           {a.status === 'open' && <button className="primary" disabled={a.test} onClick={() => void answerRaid(id, 'stop', setA)}><Ic n="door" /> Arrêter les arrivées</button>}
           <button disabled={a.test} onClick={() => openModal('raidKick', { alert: a })}><Ic n="userX" /> Choisir qui expulser</button>
+          {a.quarantine && <button disabled={a.test} onClick={async () => {
+            if (!(await uiConfirm('Mettre en quarantaine tous les comptes de cette alerte encore présents ? Ils ne verront plus qu\'un seul salon.', { ok: 'Isoler' }))) return;
+            await api(`/raids/${id}/isolate`, { body: {} }).then((r: any) => toast(plural(r.isolated, 'compte isolé', 'comptes isolés')), (e: any) => toast(e.message, 'error'));
+          }}><Ic n="lock" /> Isoler les arrivées</button>}
           {a.status === 'open' && <button disabled={a.test} onClick={() => void answerRaid(id, 'ignore', setA)}>Ne rien faire</button>}
         </div>
       )}

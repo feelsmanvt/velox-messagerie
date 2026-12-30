@@ -1,3 +1,7 @@
+import { openIdeas } from './Ideas';
+import { Tour } from './Help';
+import { goToMessages } from '../lib/keynav';
+import { askAutostart } from './Shortcuts';
 import { closeMasked, isConcealed, isMasked, maskedCode, openMasked, unmaskChannel, withoutMasked } from '../lib/masked';
 import { isTeam, takeOpenPassword } from './Security';
 import { PreviewBar } from './RolePreview';
@@ -24,7 +28,7 @@ import { gatewaySend } from '../lib/gateway';
 import { settings, updateSettings, useSettings } from '../lib/settings';
 import { stopRinging } from '../lib/sounds';
 import { channelKey, effectivePref, getPref, setPref } from '../lib/notifPrefs';
-import {
+import { NO_CHAT,
   closeModal, displayName, getUser, hasPerm, navigate, openModal, PERMS, refreshServer, S, setS, toast, useStore,
   SIDE_THREAD,
 } from '../lib/store';
@@ -35,6 +39,11 @@ import ChatView from './Chat';
 import DevTools, { PerfOverlay } from './DevTools';
 import Discover from './Discover';
 import FriendsHome from './Friends';
+import { DecksView } from './Decks';
+import { SheetView } from './Sheet';
+import { HarePage } from './HarePage';
+
+import { QuestsPage } from './Social';
 import ModalHost from './Modals';
 import RightPanel from './RightPanel';
 import { MemberMenu } from './MemberRoles';
@@ -78,19 +87,8 @@ export default function Shell() {
   const chatOpenRef = useRef(false);
   const narrow = useNarrow();
 
-  // Ctrl K (ou Cmd K) : fenêtre « Aller à » pour sauter vers un salon ou une conversation.
-  useEffect(() => {
-    const k = (e: KeyboardEvent) => {
-      if (!(e.ctrlKey || e.metaKey) || e.altKey || e.key.toLowerCase() !== 'k') return;
-      e.preventDefault();
-      // Ctrl Maj K : recherche globale dans les messages.
-      const type = e.shiftKey ? 'search' : 'goto';
-      if (S().modal?.type === type) closeModal();
-      else openModal(type, type === 'search' && S().route.view === 'server' ? { serverId: (S().route as any).serverId } : undefined);
-    };
-    window.addEventListener('keydown', k);
-    return () => window.removeEventListener('keydown', k);
-  }, []);
+  // Une seule question sur le démarrage avec Windows (application PC), une fois VELOX bien ouvert.
+  useEffect(() => { const t = setTimeout(() => void askAutostart(), 20_000); return () => clearTimeout(t); }, []);
 
   // Mobile : gestes de balayage. Vers la droite, les serveurs et messages privés glissent sous le
   // doigt ; vers la gauche, on les referme ou on ouvre les membres de la discussion.
@@ -241,6 +239,8 @@ export default function Shell() {
     const ch = servers[route.serverId]?.channels.find((c) => c.id === route.channelId);
     main = (ch?.kind === 'voice' || ch?.kind === 'stage') && !threadId ? <VoiceRoom channelId={ch.id} />
       : ch?.kind === 'note' ? <NotesView serverId={route.serverId} channelId={ch.id} key={ch.id} />
+      : ch?.kind === 'sheet' ? <SheetView serverId={route.serverId} channelId={ch.id} key={ch.id} />
+      : ch?.kind === 'cards' ? <DecksView serverId={route.serverId} channelId={ch.id} key={ch.id} />
       : ch?.kind === 'project' ? <ProjectView serverId={route.serverId} channelId={ch.id} key={ch.id} />
       : <ChatView channelId={threadId ?? route.channelId} key={threadId ?? route.channelId} />;
   } else if (route.view === 'server' && servers[route.serverId]?.me?.onboarding === 'required' && servers[route.serverId].channels.length === 0) main = <WelcomeGate serverId={route.serverId} />;
@@ -251,6 +251,8 @@ export default function Shell() {
     </div>
   );
   else if (route.view === 'home' && route.pause && onTeam()) main = <PauseChatView id={route.pause} key={route.pause} />;
+  else if (route.view === 'home' && route.page === 'quests') main = <QuestsPage />;
+  else if (route.view === 'home' && route.page === 'hare') main = <HarePage />;
   else if (route.view === 'home') main = <FriendsHome />;
   else main = <div className="center-msg">Chargement…</div>;
   return main;
@@ -259,7 +261,7 @@ export default function Shell() {
   const sidebar = useMemo(() => !s.hideSidebar && <Sidebar />, [me, route]);
   const rail = useMemo(() => <ServerRail />, [me, route]);
 
-  const chatOpen = (route.view === 'server' || route.view === 'home') && (route.channelId || (route.view === 'home' && route.pause));
+  const chatOpen = (route.view === 'server' || route.view === 'home') && (route.channelId || (route.view === 'home' && (route.pause || route.page)));
   chatOpenRef.current = !!chatOpen;
 
   return (
@@ -267,6 +269,8 @@ export default function Shell() {
     <div className={`app ${mobileNav ? 'mobile-nav-open' : ''}`} data-view={route.view} data-screen={narrow ? 'phone' : 'desktop'}
       data-server={route.view === 'server' ? route.serverId : undefined} data-channel={threadId ?? ((route as any).channelId || undefined)}
       data-kind={route.view === 'server' ? servers[route.serverId]?.channels.find((c) => c.id === route.channelId)?.kind : undefined}>
+      <button className="skip-link primary" onClick={goToMessages}>Aller aux messages</button>
+      <Tour />
       <AnnouncementBar />
       {/* Téléphone : les serveurs restent en haut de l'écran, hors du menu glissant. */}
       {narrow && rail}
@@ -601,6 +605,7 @@ function HomeSidebar() {
         if (route.view === 'home' && route.channelId === c.id) navigate({ view: 'home' });
       } },
       'sep',
+      { label: 'Surnom et listes', hidden: !other, onClick: () => openModal('label', { userId: other.id }) },
       { label: "Copier l'identifiant", onClick: () => copy(String(c.id)), hidden: !st.devMode },
       { label: 'Quitter le groupe', danger: true, hidden: c.kind !== 'group', onClick: async () => {
         if (!(await uiConfirm('Quitter ce groupe ?'))) return;
@@ -619,7 +624,9 @@ function HomeSidebar() {
       <div className="side-search">
         <input type="search" name="dm-filter" autoComplete="off" placeholder="Rechercher une conversation" value={filter} onChange={(e) => search(e.target.value)} />
       </div>
-      <button className={`side-link ${route.view === 'home' && !route.channelId && !route.pause ? 'active' : ''}`} onClick={() => navigate({ view: 'home' })}><Ic n="users" /> Amis</button>
+      <button className={`side-link ${route.view === 'home' && !route.channelId && !route.pause && !route.page ? 'active' : ''}`} onClick={() => navigate({ view: 'home' })}><Ic n="users" /> Amis</button>
+      <button className={`side-link ${route.view === 'home' && route.page === 'quests' ? 'active' : ''}`} onClick={() => navigate({ view: 'home', page: 'quests' })}><Ic n="target" /> Quêtes</button>
+      <button className={`side-link ${route.view === 'home' && route.page === 'hare' ? 'active' : ''}`} onClick={() => navigate({ view: 'home', page: 'hare' })}><Ic n="hare" /> Mon lièvre</button>
       <button className="side-link" onClick={() => openModal('bookmarks')}><Ic n="bookmark" /> Messages enregistrés</button>
       <button className="side-link" onClick={() => openModal('flames')}><Ic n="flame" /> Mes flammes</button>
       <button className="side-link" onClick={() => openModal('scheduled')}><Ic n="alarm" /> Messages programmés</button>
@@ -742,8 +749,8 @@ function ServerSidebar({ serverId }: { serverId: number }) {
             e.preventDefault();
             setMenu({
               x: e.clientX, y: e.clientY, items: [
-                { label: 'Marquer comme lu', hidden: c.kind === 'note' || c.kind === 'project', onClick: () => c.last_message_id && void api(`/channels/${c.id}/read`, { body: { message_id: c.last_message_id } }) },
-                { label: 'Notifications…', onClick: () => openModal('notifPrefs', { kind: 'channel', id: c.id, serverId, name: '#' + c.name }), hidden: c.kind === 'voice' || c.kind === 'stage' || c.kind === 'note' || c.kind === 'project' },
+                { label: 'Marquer comme lu', hidden: NO_CHAT.includes(c.kind), onClick: () => c.last_message_id && void api(`/channels/${c.id}/read`, { body: { message_id: c.last_message_id } }) },
+                { label: 'Notifications…', onClick: () => openModal('notifPrefs', { kind: 'channel', id: c.id, serverId, name: '#' + c.name }), hidden: c.kind === 'voice' || c.kind === 'stage' || NO_CHAT.includes(c.kind) },
                 { label: c.kind === 'note' ? 'Modifier la note' : 'Modifier le salon', onClick: () => openModal('editChannel', { serverId, channel: c }), hidden: !canManage },
                 { label: "Dates d'ouverture…", onClick: () => openModal('season', { serverId, channel: c }), hidden: !canManage || !canSeason(c) },
                 {
@@ -759,12 +766,12 @@ function ServerSidebar({ serverId }: { serverId: number }) {
             });
           }}
         >
-          <span className="chan-icon">{c.kind === 'note' ? <Ic n="fileText" /> : c.kind === 'project' ? <Ic n="kanban" /> : c.kind === 'stage' ? <Ic n="stage" /> : c.temp_creator ? <Ic n="plus" /> : c.kind === 'voice' ? <Ic n="volume" /> : c.kind === 'announcement' ? <Ic n="megaphone" /> : c.gallery ? <Ic n="gallery" /> : <Ic n="hash" />}</span>
+          <span className="chan-icon">{c.kind === 'note' ? <Ic n="fileText" /> : c.kind === 'project' ? <Ic n="kanban" /> : c.kind === 'sheet' ? <Ic n="table" /> : c.kind === 'cards' ? <Ic n="layers" /> : c.kind === 'stage' ? <Ic n="stage" /> : c.temp_creator ? <Ic n="plus" /> : c.kind === 'voice' ? <Ic n="volume" /> : c.kind === 'announcement' ? <Ic n="megaphone" /> : c.gallery ? <Ic n="gallery" /> : <Ic n="hash" />}</span>
           {c.emoji && <span className="chan-emoji"><StatusEmoji value={c.emoji} /></span>}
           <span className="chan-name">{c.name}</span>
           {c.season_closed && <SeasonBadge at={c.season_opens} short />}
           {(c as any).restricted && <span className="chan-lock" title="Permissions personnalisées"><Ic n="lock" /></span>}
-          {c.kind !== 'voice' && c.kind !== 'note' && c.kind !== 'project' && effectivePref(c.id, serverId).level === 'none' && <span className="chan-muted" title="Notifications coupées"><Ic n="bellOff" /></span>}
+          {c.kind !== 'voice' && !NO_CHAT.includes(c.kind) && effectivePref(c.id, serverId).level === 'none' && <span className="chan-muted" title="Notifications coupées"><Ic n="bellOff" /></span>}
           {pinged > 0 && <span className="ping-badge" title={`${pinged} mention(s)`}>@{pinged > 99 ? '99+' : pinged}</span>}
         </button>
         {(c.kind === 'voice' || c.kind === 'stage') && participants.length > 0 && (
@@ -813,6 +820,7 @@ function ServerSidebar({ serverId }: { serverId: number }) {
           {sp.server.rules && <button onClick={() => openModal('rules', { serverId })}><Ic n="rules" /> Règles</button>}
           {sp.server.onboarding && <button onClick={() => openModal('welcome', { serverId })}><Ic n="sparkles" /> Mes réponses d'accueil</button>}
           {sp.server.bots?.tickets && <button onClick={() => void openTicket(serverId)}><Ic n="ticket" /> Ouvrir un ticket</button>}
+          {sp.server.bots?.economy && <button onClick={() => openModal('economy', { serverId })}><Ic n="store" /> Boutique et jeux</button>}
           {sp.server.bots?.xp && <button onClick={() => openModal('levels', { serverId })}><Ic n="trophy" /> Niveaux</button>}
           {sp.server.bots?.giveaway && (hasPerm(serverId, PERMS.MANAGE_EVENTS) || hasPerm(serverId, PERMS.MANAGE_SERVER)) && <button onClick={() => openModal('giveaway', { serverId })}><Ic n="gift" /> Lancer un giveaway</button>}
           {(canManage || hasPerm(serverId, PERMS.MANAGE_ROLES)) && <button onClick={() => startPreview(serverId)}><Ic n="eye" /> Voir comme un membre</button>}
@@ -958,8 +966,11 @@ function UserBar() {
           <button onClick={() => { setOpen(false); openModal('activity'); }}><Ic n="game" /> Activité…</button>
           <button onClick={() => { setOpen(false); openModal('profile', { userId: me.id }); }}><Ic n="user" /> Mon profil</button>
           {isTeam() && <button onClick={() => { setOpen(false); openModal('pauseAdmin'); }}><Ic n="shield" /> Comptes en pause (équipe)</button>}
+          {isTeam() && <button onClick={() => { setOpen(false); openModal('helpTeam'); }}><Ic n="bulb" /> Idées et bugs (équipe)</button>}
           {settings().devMode && <button onClick={() => { setOpen(false); copy(String(me.id)); }}><Ic n="copy" /> Copier mon identifiant</button>}
           <button onClick={() => { setOpen(false); openExternal(HELP_URL); }}><Ic n="help" /> Centre d'aide</button>
+          <button onClick={() => { setOpen(false); openIdeas(); }}><Ic n="bulb" /> Boîte à idées</button>
+          <button onClick={() => { setOpen(false); openModal('bug'); }}><Ic n="bug" /> Signaler un bug</button>
           <div className="ctx-sep" />
           <small className="menu-label"><Ic n="switch" /> Changer de compte</small>
           {savedAccounts().filter((a) => a.id !== me.id).map((a) => (

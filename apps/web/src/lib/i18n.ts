@@ -2,17 +2,21 @@
 // (nœuds texte, placeholder, title, aria-label) sont remplacés par leur traduction à la volée.
 // Les contenus des utilisateurs (messages, pseudos, champs de saisie) ne sont jamais traduits.
 
-export const LANGUAGES: { code: string; label: string }[] = [
-  { code: 'fr', label: 'Français' },
-  { code: 'en', label: 'English' },
-  { code: 'ja', label: '日本語' },
-  { code: 'es', label: 'Español' },
+export const LANGUAGES: { code: string; label: string; hint: string }[] = [
+  { code: 'fr', label: 'Français', hint: "Langue d'origine" },
+  { code: 'en', label: 'English', hint: 'Anglais' },
+  { code: 'es', label: 'Español', hint: 'Espagnol' },
+  { code: 'ja', label: '日本語', hint: 'Japonais' },
+  { code: 'de', label: 'Deutsch', hint: 'Allemand · nouveau' },
+  { code: 'pt', label: 'Português', hint: 'Portugais · nouveau' },
 ];
 
 const loaders: Record<string, () => Promise<{ default: Record<string, string> }>> = {
   en: () => import('../i18n/en.json'),
   ja: () => import('../i18n/ja.json'),
   es: () => import('../i18n/es.json'),
+  de: () => import('../i18n/de.json'),
+  pt: () => import('../i18n/pt.json'),
 };
 
 let lang = 'fr';

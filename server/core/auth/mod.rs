@@ -275,6 +275,9 @@ struct RegisterReq {
     password_confirm: String,
     #[serde(default)]
     captcha_token: String,
+    /// Lien de parrainage `/parrain/<code>`.
+    #[serde(default)]
+    referral: String,
 }
 
 async fn register(
@@ -373,6 +376,10 @@ async fn register(
     // Le serveur officiel n'est rejoint qu'une fois l'adresse confirmée (sinon tout de suite).
     if !must_verify {
         servers::join_official_server(&st, user_id).await?;
+    }
+    crate::social::referral::remember(&st, user_id, &r.referral).await;
+    if !must_verify {
+        crate::social::referral::confirm(&st, user_id).await;
     }
 
     tracing::info!(user_id, %username, "nouveau compte");
@@ -660,6 +667,7 @@ async fn login_mfa(
         if let Err(e) = servers::join_official_server(&st, user_id).await {
             tracing::warn!(user_id, "adhésion au serveur officiel après vérification : {e:?}");
         }
+        crate::social::referral::confirm(&st, user_id).await;
     }
     // « Ce n'est pas moi » : le code de l'application ne suffit plus, un code par mail le suit.
     if kind == "totp" && guard::needs_mail_code(&st, user_id).await? {

@@ -54,6 +54,13 @@ export const transcribeAudio = (url: string, mime = '') =>
     return { text: r.text ?? '', segments: r.segments ?? [] };
   }));
 
+/** Dictée : le son est transcrit puis oublié par le serveur. */
+export const dictated = (blob: Blob) => queued(async () => {
+  const form = new FormData();
+  form.append('file', blob, 'dictee.' + (blob.type.includes('mp4') ? 'm4a' : 'webm'));
+  return ((await api<Transcript>('/ai/transcribe', { form })).text ?? '').trim();
+});
+
 /** Conversation chiffrée : le serveur doit voir le contenu un instant. Demandé une seule fois. */
 export async function allowPrivate(): Promise<boolean> {
   if (settings().aiPrivateOk) return true;

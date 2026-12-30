@@ -5,6 +5,7 @@ import { api } from '../lib/api';
 import { appCommands, loadAppCommands, runAppCommand } from '../lib/botapps';
 import { displayName, hasPerm, loadMembers, openModal, PERMS, S, toast, useStore, EMPTY_ARR } from '../lib/store';
 import { Ic } from './Icon';
+import { isolateMember } from './Moderation';
 import { ContextMenu, copy, type MenuItem, RoleIcon } from './ui';
 
 /** Rôles que je peux attribuer : ceux placés sous mon rôle le plus haut (tous si je suis propriétaire du serveur). */
@@ -123,6 +124,7 @@ export function MemberMenu({ serverId, userId, x, y, onClose }: { serverId: numb
   const user = useStore((s) => s.users[userId]) ?? S().members[serverId]?.find((m: any) => m.id === userId);
   const meId = useStore((s) => s.me?.id);
   const ownerId = useStore((s) => s.servers[serverId]?.server?.owner_id);
+  const quarantine = useStore((s) => s.servers[serverId]?.server?.bots?.quarantine);
   const isMe = userId === meId;
   useStore((s) => s.appCmds[serverId]);
   useEffect(() => loadAppCommands(serverId), [serverId]);
@@ -190,6 +192,7 @@ export function MemberMenu({ serverId, userId, x, y, onClose }: { serverId: numb
       {!isMe && (
         <button onClick={async () => (await uiConfirm(`Bloquer ${name} ?`)) && void run(() => api(`/me/relationships/${userId}/block`, { body: {} }), 'Utilisateur bloqué')}><Ic n="alert" /> Bloquer</button>
       )}
+      {canKick && quarantine && <button onClick={() => { onClose(); void isolateMember(serverId, userId, name); }}><Ic n="lock" /> Isoler</button>}
       {canKick && (
         <button className="danger" onClick={async () => (await uiConfirm(`Expulser ${name} du serveur ?`)) && void run(() => api(`/servers/${serverId}/members/${userId}`, { method: 'DELETE' }), 'Membre expulsé')}><Ic n="logout" /> Expulser</button>
       )}

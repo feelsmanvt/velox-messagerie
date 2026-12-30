@@ -5,6 +5,7 @@ import { api, ApiError, setToken } from '../lib/api';
 import { dropStaleKeys, setupKeys } from '../lib/crypto';
 import { loginWithPasskey, passkeysSupported } from '../lib/passkey';
 import { useStore } from '../lib/store';
+import { forgetReferral, pendingReferral } from '../lib/social';
 import { savedAccounts, type SavedAccount } from '../lib/accounts';
 import { switchAccount } from '../lib/session';
 import { PwnedNote } from './Security';
@@ -61,7 +62,11 @@ function wantsSignup(): boolean {
 /** `onPick` : choix d'un compte enregistré sans ouvrir la messagerie (page « Se connecter avec VELOX »). */
 export default function Auth({ onAuthed, onPick }: { onAuthed: () => void; onPick?: (a: SavedAccount) => void }) {
   const config = useStore((s) => s.config);
-  const [mode, setMode] = useState<'login' | 'register' | 'mfa'>(wantsSignup() ? 'register' : 'login');
+  const [mode, setMode] = useState<'login' | 'register' | 'mfa'>(wantsSignup() || pendingReferral() ? 'register' : 'login');
+  // Lien de parrainage : le nom de la personne qui invite s'affiche au-dessus du formulaire.
+  const [referral] = useState(pendingReferral);
+  const [sponsor, setSponsor] = useState<any>(null);
+  useEffect(() => { if (referral) void api(`/referral/${referral}`).then(setSponsor).catch(() => {}); }, [referral]);
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [login, setLogin] = useState('');
@@ -153,7 +158,8 @@ export default function Auth({ onAuthed, onPick }: { onAuthed: () => void; onPic
     try {
       if (mode === 'register') {
         pwRef.current = password;
-        const res = await api('/auth/register', { body: { username, email, password, password_confirm: confirm, captcha_token: captcha } });
+        const res = await api('/auth/register', { body: { username, email, password, password_confirm: confirm, captcha_token: captcha, referral: referral || undefined } });
+        forgetReferral();
         if (res.email_verify_required) toCodeStep(res);
         else await finish(res);
       } else if (mode === 'login') {
@@ -221,6 +227,7 @@ export default function Auth({ onAuthed, onPick }: { onAuthed: () => void; onPic
 
         {mode === 'register' && (
           <>
+            {sponsor && <div className="vx-line"><Avatar user={{ id: 0, username: sponsor.name, avatar_url: sponsor.avatar_url } as any} size={34} /><span><b>{sponsor.name} vous invite sur VELOX</b><small>Créez votre compte pour commencer.</small></span></div>}
             <label>Pseudo<input autoFocus value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" required minLength={3} maxLength={32} pattern="[A-Za-z0-9]{3,32}" title="3 à 32 caractères : lettres et chiffres uniquement, sans caractère spécial" /></label>
             <label>Adresse e-mail<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required /></label>
             <label>Mot de passe<PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" required minLength={8} /></label>

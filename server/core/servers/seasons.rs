@@ -60,7 +60,7 @@ const NEXT_YEAR: &str = "UPDATE channel_seasons SET
 async fn save(State(st): State<AppState>, u: AuthUser, Path((id, cid)): Path<(i64, i64)>, Json(r): Json<SeasonReq>) -> ApiResult<Json<Value>> {
     require_channel_perm(&st, id, cid, u.id, perm::MANAGE_CHANNELS).await?;
     let ok: bool = sqlx::query_scalar(
-        "SELECT c.kind IN ('text', 'announcement', 'voice', 'stage', 'project') AND c.parent_channel_id IS NULL AND NOT c.is_ticket AND c.temp_owner IS NULL AND NOT c.temp_creator
+        "SELECT c.kind IN ('text', 'announcement', 'voice', 'stage', 'project', 'sheet', 'cards') AND c.parent_channel_id IS NULL AND NOT c.is_ticket AND c.temp_owner IS NULL AND NOT c.temp_creator
             AND s.welcome_channel_id IS DISTINCT FROM c.id FROM channels c JOIN servers s ON s.id = c.server_id WHERE c.id = $1",
     )
     .bind(cid)

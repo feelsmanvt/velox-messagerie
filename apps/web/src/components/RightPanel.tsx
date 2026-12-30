@@ -7,6 +7,7 @@ import { api, mediaUrl } from '../lib/api';
 import { decryptFileUrl, decryptPayload, type EncAttachment } from '../lib/crypto';
 import { isGifSource } from '../lib/gifs';
 import { AlliesPanel } from './Allies';
+import { QuarantinePanel } from './Moderation';
 import { useAttachmentUrl, isSpoiler } from './Message';
 import { renderMarkdown } from '../lib/markdown';
 import { channelInfo } from '../lib/send';
@@ -32,16 +33,17 @@ export default function RightPanel() {
   const serverId = route.view === 'server' ? route.serverId : null;
   // Canal des alliés : les alliés prennent la place des membres.
   const allies = useStore((s) => panel === 'members' && !!serverId && !threadId && s.servers[serverId]?.server.allies_channel_id === channelId);
+  const quarantined = useStore((s) => panel === 'members' && !!serverId && !!s.servers[serverId]?.quarantine);
   if (!panel || !channelId) return null;
   const titles: Record<string, string> = { members: 'Membres', pins: 'Messages épinglés', threads: 'Discussions', search: 'Recherche', events: 'Événements', flame: 'Flamme' };
   return (
     <aside className="right-panel">
       <div className="rp-head">
-        <b>{previewing && panel === 'members' ? 'Ce que ce rôle peut faire' : allies ? 'Nos alliés' : titles[panel]}</b>
+        <b>{previewing && panel === 'members' ? 'Ce que ce rôle peut faire' : quarantined ? 'Quarantaine' : allies ? 'Nos alliés' : titles[panel]}</b>
         <button className="icon-btn" onClick={() => setS({ rightPanel: null })}><Ic n="x" /></button>
       </div>
       <div className="rp-body">
-        {panel === 'members' && (previewing ? <PreviewPanel serverId={serverId!} channelId={channelId} /> : allies ? <AlliesPanel serverId={serverId!} /> : serverId ? <ServerMembers serverId={serverId} /> : <PrivateMembers channelId={route.view === 'home' ? route.channelId! : channelId} />)}
+        {panel === 'members' && (previewing ? <PreviewPanel serverId={serverId!} channelId={channelId} /> : quarantined ? <QuarantinePanel serverId={serverId!} /> : allies ? <AlliesPanel serverId={serverId!} /> : serverId ? <ServerMembers serverId={serverId} /> : <PrivateMembers channelId={route.view === 'home' ? route.channelId! : channelId} />)}
         {panel === 'pins' && <Pins channelId={channelId} />}
         {panel === 'threads' && <Threads channelId={channelId} serverId={serverId} />}
         {panel === 'search' && <Search channelId={channelId} />}

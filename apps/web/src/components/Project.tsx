@@ -6,13 +6,14 @@ import { Ic } from './Icon';
 import { Avatar, ContextMenu, Empty, fmtDate, type MenuItem, Modal, Spinner } from './ui';
 import { api } from '../lib/api';
 import { uiConfirm, uiPrompt } from '../lib/dialog';
-import { cacheUsers, displayName, loadMembers, toast, useStore } from '../lib/store';
+import { cacheUsers, displayName, goToMessage, loadMembers, toast, useStore } from '../lib/store';
 
 type Column = { id: number; name: string; position: number; done: boolean };
 type Subtask = { id: number; title: string; done: boolean };
 type Task = {
   id: number; column_id: number; position: number; title: string; description: string; priority: number; due_date: string | null;
   author_id: number | null; author: any; assignees: any[]; subtasks: Subtask[]; created_at: string;
+  source_message_id?: number | null; source_channel_id?: number | null;
 };
 type Board = { columns: Column[]; tasks: Task[]; rights: { create: boolean; edit: boolean; manage: boolean } };
 
@@ -46,6 +47,8 @@ export function ProjectView({ serverId, channelId }: { serverId: number; channel
   const [board, setBoard] = useState<Board | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState(0);
+  const [view, setViewState] = useState(() => localStorage.getItem('velox.project.view') ?? 'board');
+  const setView = (v: string) => { localStorage.setItem('velox.project.view', v); setViewState(v); };
   const [tab, setTab] = useState(0);
   const [openId, setOpenId] = useState<number | 'new' | null>(null);
   const [adding, setAdding] = useState<number | null>(null);
@@ -170,7 +173,15 @@ export function ProjectView({ serverId, channelId }: { serverId: number; channel
         {rights.manage && <button className="project-col-add icon-btn" title="Ajouter une colonne" aria-label="Ajouter une colonne" onClick={() => void addColumn()}><Ic n="columns" /></button>}
         {rights.create && <button className="primary project-new" onClick={() => setOpenId('new')}><Ic n="plus" /> Nouvelle tâche</button>}
       </header>
-      <div className="project-tabs" role="group" aria-label="Colonnes">
+      <div className="vx-tabs project-views" role="tablist" aria-label="Affichage du projet">
+        {[['board', 'Colonnes'], ['list', 'Liste'], ['calendar', 'Calendrier']].map(([k, l]) => <button key={k} role="tab" aria-selected={view === k} className={view === k ? 'active' : ''} onClick={() => setView(k)}>{l}</button>)}
+      </div>
+      {view === 'calendar' && <ProjectCalendar tasks={shown} doneCols={doneCols} canEdit={canEdit} onOpen={setOpenId}
+        onDate={(t, due_date) => { seq.current++; setBoard({ ...board, tasks: tasks.map((x) => (x.id === t.id ? { ...x, due_date } : x)) }); void api(`/project-tasks/${t.id}`, { method: 'PATCH', body: { due_date } }).catch(fail).finally(() => void load()); }} />}
+      {view === 'list' && <div className="project-list">{[...shown].sort((a, b) => (a.due_date ?? '9999').localeCompare(b.due_date ?? '9999')).map((t) => (
+        <button key={t.id} className="project-line" onClick={() => setOpenId(t.id)}><b className="no-i18n">{t.title}</b><small className="no-i18n">{columns.find((c) => c.id === t.column_id)?.name}</small><small>{t.due_date ? dueLabel(t.due_date) : 'Sans date'}</small><span className="project-faces">{t.assignees.slice(0, 3).map((a) => <Avatar key={a.id} user={a} size={22} noFrame />)}</span></button>
+      ))}{!shown.length && <p className="hint">Aucune tâche</p>}</div>}
+      {view === 'board' && <><div className="project-tabs" role="group" aria-label="Colonnes">
         {columns.map((c, i) => (
           <button key={c.id} className={i === current ? 'on' : ''} aria-pressed={i === current} onClick={() => setTab(i)}>
             <span className="no-i18n">{c.name}</span> {shown.filter((t) => t.column_id === c.id).length}
@@ -205,6 +216,7 @@ export function ProjectView({ serverId, channelId }: { serverId: number; channel
           );
         })}
       </div>
+      </>}
       {menu && createPortal(<ContextMenu x={menu.x} y={menu.y} items={colMenu(menu.col)} onClose={() => setMenu(null)} />, document.body)}
       {(openId === 'new' || opened) && createPortal(
         <TaskSheet key={openId} serverId={serverId} channelId={channelId} columns={columns} task={opened}
@@ -212,6 +224,43 @@ export function ProjectView({ serverId, channelId }: { serverId: number; channel
           startColumn={columns[current]?.id} reload={load} onMove={(col) => opened && void move(opened.id, col, null)} onClose={() => setOpenId(null)} />,
         document.body,
       )}
+    </div>
+  );
+}
+
+const isoOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+/** Mois en cours, semaine commençant le lundi. Glisser une tâche change sa date. */
+function ProjectCalendar({ tasks, doneCols, canEdit, onOpen, onDate }: { tasks: Task[]; doneCols: Set<number>; canEdit: (t: Task) => boolean; onOpen: (id: number) => void; onDate: (t: Task, day: string) => void }) {
+  const [month, setMonth] = useState(() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); });
+  const [drag, setDrag] = useState<Task | null>(null);
+  const [over, setOver] = useState('');
+  const first = new Date(month.getFullYear(), month.getMonth(), 1 - ((month.getDay() + 6) % 7));
+  const days = Array.from({ length: 42 }, (_, i) => new Date(first.getFullYear(), first.getMonth(), first.getDate() + i));
+  const weeks = days[35].getMonth() === month.getMonth() ? 42 : 35;
+  const free = tasks.filter((t) => !t.due_date).length;
+  const go = (n: number) => setMonth(new Date(month.getFullYear(), month.getMonth() + n, 1));
+  const today = isoOf(new Date());
+  return (
+    <div className="project-cal">
+      <div className="row"><button className="icon-btn" aria-label="Mois précédent" onClick={() => go(-1)}><Ic n="back" /></button><b className="cal-title">{month.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}</b><button className="icon-btn" aria-label="Mois suivant" onClick={() => go(1)}><Ic n="right" /></button><button className="small" onClick={() => setMonth(new Date(new Date().getFullYear(), new Date().getMonth(), 1))}>Aujourd'hui</button></div>
+      <div className="cal-grid">
+        {['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'].map((d) => <span key={d} className="cal-head">{d}</span>)}
+        {days.slice(0, weeks).map((d) => {
+          const iso = isoOf(d);
+          return (
+            <div key={iso} className={`cal-day${d.getMonth() !== month.getMonth() ? ' out' : ''}${iso === today ? ' today' : ''}${over === iso ? ' over' : ''}`} onDragOver={(e) => { if (drag) { e.preventDefault(); if (over !== iso) setOver(iso); } }}
+              onDrop={(e) => { e.preventDefault(); if (drag && drag.due_date !== iso) onDate(drag, iso); setDrag(null); setOver(''); }}>
+              <span className="cal-num">{d.getDate()}</span>
+              {tasks.filter((t) => t.due_date === iso).map((t) => (
+                <div key={t.id} role="button" tabIndex={0} className={`cal-task${doneCols.has(t.column_id) ? ' done' : ''}`} title={t.title} draggable={canEdit(t)} onClick={() => onOpen(t.id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(t.id); } }}
+                  onDragStart={(e) => { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', t.title); setDrag(t); }} onDragEnd={() => { setDrag(null); setOver(''); }}>{t.assignees[0] && <Avatar user={t.assignees[0]} size={18} noFrame />}<span className="no-i18n">{t.title}</span></div>
+              ))}
+            </div>
+          );
+        })}
+      </div>
+      <small className="hint">Faites glisser une tâche pour changer sa date.{free > 0 && ` ${free > 1 ? `Les ${free} tâches` : 'La tâche'} sans date reste${free > 1 ? 'nt' : ''} dans la vue Liste.`}</small>
     </div>
   );
 }
@@ -353,6 +402,7 @@ function TaskSheet({ serverId, channelId, columns, task, canEdit, canDelete, sta
               )}
             </section>
           )}
+          {task?.source_channel_id && <button className="small task-source" onClick={() => { onClose(); goToMessage(task.source_channel_id!, task.source_message_id!); }}><Ic n="message" /> Voir le message d'origine</button>}
           {task && <p className="hint">Créée {task.author ? <>par <span className="no-i18n">{displayName(task.author)}</span> </> : ''}le {fmtDate(task.created_at)}.{task.due_date && task.assignees.length > 0 && ' Les responsables sont prévenus la veille de la date limite.'}</p>}
         </div>
         <div className="task-side">

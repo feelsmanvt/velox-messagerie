@@ -7,16 +7,27 @@ import { DiscordLinkPage, isDiscordPage } from './components/DiscordLink';
 import { isSecurityPage, SecurityPage } from './components/Security';
 import ServerPages from './components/ServerPages';
 import { cardPageCode } from './lib/card';
+import { getToken } from './lib/api';
 import { serverPage } from './lib/join';
+import { catchReferral } from './lib/social';
 import { installConsoleCapture } from './lib/devtools';
 import { applyDiscordPresence } from './lib/settings';
+import { startBubble } from './lib/phone';
+import { startShortcuts } from './lib/shortcuts';
+import { startKeyNav } from './lib/keynav';
+import IdeasPage, { isIdeasPage } from './components/Ideas';
 import '@fontsource-variable/inter';
 import '@fontsource-variable/space-grotesk';
 import './styles.css';
 
 installConsoleCapture();
+// Lien de parrainage /parrain/<code> : gardé le temps de l'inscription.
+catchReferral(!!getToken());
 // Application Windows : présence Discord coupée tout de suite si l'utilisateur l'a désactivée.
 applyDiscordPresence();
+startShortcuts();
+startKeyNav();
+startBubble();
 // Certains WebView (app PC) se déclarent « sans survol » même avec une souris : on détecte la vraie souris.
 const pointerKind = (e: PointerEvent) => document.documentElement.classList.toggle('mouse', e.pointerType === 'mouse');
 window.addEventListener('pointermove', pointerKind, { passive: true });
@@ -49,7 +60,7 @@ class AppCrash extends Component<{ children: ReactNode }, { error: Error | null 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <AppCrash>
-      {isAuthorizePage() ? <Authorize /> : isSecurityPage() ? <SecurityPage /> : isDiscordPage() ? <DiscordLinkPage /> : cardPageCode() ? <CardPage /> : serverPage() !== null ? <ServerPages /> : <App />}
+      {isAuthorizePage() ? <Authorize /> : isIdeasPage() ? <IdeasPage /> : isSecurityPage() ? <SecurityPage /> : isDiscordPage() ? <DiscordLinkPage /> : cardPageCode() ? <CardPage /> : serverPage() !== null ? <ServerPages /> : <App />}
     </AppCrash>
   </StrictMode>,
 );

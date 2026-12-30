@@ -23,7 +23,7 @@ const CATS: { id: Cat; label: string; icon: IconName; color: string }[] = [
 
 const BOT_NAMES: Record<string, string> = {
   xp: 'Niveaux', tickets: 'Tickets', giveaway: 'Giveaway', autothread: 'Fils automatiques', roles: 'Rôles par réaction',
-  boost: 'Remerciements de boost', grades: 'Grades', autorole: "Rôle d'arrivée",
+  boost: 'Remerciements de boost', grades: 'Grades', autorole: "Rôle d'arrivée", quarantine: 'Quarantaine', appeals: 'Contestation', birthdays: 'Anniversaires', replies: 'Réponses automatiques', economy: 'Économie',
 };
 
 const fmtDur = (s: number) => {
@@ -35,7 +35,7 @@ const fmtDur = (s: number) => {
 
 function catOf(action: string): Cat {
   if (/^member_(rankup|derank|rank_expire)$/.test(action)) return 'grades';
-  if (/^member_(ban|unban|kick|timeout|untimeout)$/.test(action) || action === 'message_purge') return 'moderation';
+  if (/^member_(ban|unban|kick|timeout|untimeout|quarantine|unquarantine)$/.test(action) || /^(message_purge|report_update|sanctions_update|appeal_refuse)$/.test(action)) return 'moderation';
   if (action === 'member_roles_update' || action === 'member_update' || action === 'invite_create' || action === 'invite_delete') return 'membres';
   if (action.startsWith('application')) return 'membres';
   if (action.startsWith('auto_role') || action.startsWith('role') || action === 'autorole_apply') return 'roles';
@@ -120,7 +120,7 @@ export function AuditLog({ serverId }: { serverId: number }) {
       }
       case 'autorole_apply': return { text: <>a donné le rôle d'arrivée {ctx.role(t)} à <b>{d.count}</b> membre{d.count > 1 ? 's' : ''} actuel{d.count > 1 ? 's' : ''}</>, chips };
       case 'channel_create':
-        chips.push(<span key="k" className="au-chip">{d.kind === 'voice' ? 'Vocal' : d.kind === 'announcement' ? 'Annonces' : d.kind === 'project' ? 'Projet' : d.kind === 'counter' ? 'Compteur' : 'Texte'}</span>);
+        chips.push(<span key="k" className="au-chip">{d.kind === 'voice' ? 'Vocal' : d.kind === 'announcement' ? 'Annonces' : d.kind === 'project' ? 'Projet' : d.kind === 'sheet' ? 'Tableur' : d.kind === 'cards' ? 'Révision' : d.kind === 'counter' ? 'Compteur' : 'Texte'}</span>);
         return { text: <>a créé le salon {ctx.chan(t, d.name)}</>, chips };
       case 'channel_update':
         if (d.topic) chips.push(<span key="t" className="au-chip">Sujet : {d.topic}</span>);
@@ -141,6 +141,11 @@ export function AuditLog({ serverId }: { serverId: number }) {
         chips.push(<span key="d" className="au-chip"><Ic n="clock" /> {fmtDur(d.seconds)}</span>);
         reason();
         return { text: <>a exclu temporairement {ctx.user(t)}</>, chips };
+      case 'member_quarantine': reason(); return { text: <>a mis {ctx.user(t)} en quarantaine</>, chips };
+      case 'member_unquarantine': return { text: <>a fait sortir {ctx.user(t)} de quarantaine</>, chips };
+      case 'appeal_refuse': return { text: <>a refusé la demande de retour de {ctx.user(t)}</>, chips };
+      case 'sanctions_update': return { text: d.enabled ? <>a réglé les sanctions progressives</> : <>a coupé les sanctions progressives</>, chips };
+      case 'report_update': return { text: <>{({ take: 'a pris en charge', pass: "a passé à quelqu'un", delete: 'a supprimé le message signalé dans', velox: "a transmis à l'équipe VELOX", done: 'a donné une sanction depuis', close: d.handled ? 'a fermé' : 'a fermé sans suite' } as Record<string, string>)[d.action] ?? 'a modifié'} le cas <b>{t}</b></>, chips };
       case 'member_untimeout': return { text: <>a levé l'exclusion de {ctx.user(t)}</>, chips };
       case 'member_roles_update': {
         const added: number[] = d.added ?? [];

@@ -340,7 +340,7 @@ const valide = timingSafeEqual(Buffer.from(attendu), Buffer.from(signature)) &am
   <p><a href="/sdk/velox.js" download>velox.js</a> (Node 22+, Deno, Bun, aucune dépendance) · <a href="/sdk/velox.py" download>velox.py</a> (Python 3.9+, <code>pip install websockets</code>)</p>
   <pre><code>// JavaScript
 import { Bot } from './velox.js';
-const bot = new Bot(process.env.VELOX_BOT_TOKEN);
+const bot = Bot.fromEnv(); // lit VELOX_BOT_TOKEN dans le fichier .env
 bot.command({ name: 'ping', description: 'Répond pong' }, (i) =&gt; i.reply('pong 🏓'));
 bot.command({ name: 'ticket', description: 'Ouvrir un ticket' }, (i) =&gt;
   i.modal({ id: 'ticket', title: 'Nouveau ticket', fields: [{ id: 'sujet', label: 'Sujet' }] }));
@@ -349,10 +349,9 @@ bot.command({ type: 'message', name: 'Signaler au staff', permission: 'manage_me
 bot.on('reaction', (i) =&gt; console.log(i.user.username, i.added ? 'ajoute' : 'retire', i.emoji));
 bot.start();</code></pre>
   <pre><code># Python
-import os
 from velox import Bot
 
-bot = Bot(os.environ["VELOX_BOT_TOKEN"])
+bot = Bot.from_env()  # lit VELOX_BOT_TOKEN dans le fichier .env
 
 @bot.command("ping", "Répond pong")
 async def ping(i):

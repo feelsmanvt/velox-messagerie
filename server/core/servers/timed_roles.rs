@@ -115,7 +115,19 @@ async fn give(State(st): State<AppState>, u: AuthUser, Path((id, uid)): Path<(i6
     Ok(Json(json!({"ok": true})))
 }
 
-async fn take(State(st): State<AppState>, u: AuthUser, Path((id, uid, rid)): Path<(i64, i64, i64)>) -> ApiResult<Json<Value>> {
+/// Rôle sans fin donné par une automatisation, avec les droits de `u`.
+pub async fn give_now(st: &AppState, u: &AuthUser, sid: i64, uid: i64, role_id: i64) -> ApiResult<()> {
+    let top = check_target(st, sid, u.id, uid).await?;
+    let name = check_role(st, sid, role_id, top).await?;
+    let n = sqlx::query("INSERT INTO member_roles (server_id, user_id, role_id) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING").bind(sid).bind(uid).bind(role_id).execute(&st.db).await?.rows_affected();
+    if n > 0 {
+        audit(st, sid, u.id, "role_give", "user", Some(uid), json!({"role_id": role_id, "name": name, "automation": true})).await;
+        broadcast_server(st, sid, event("MEMBER_UPDATE", json!({"server_id": sid, "user_id": uid}))).await;
+    }
+    Ok(())
+}
+
+pub async fn take(State(st): State<AppState>, u: AuthUser, Path((id, uid, rid)): Path<(i64, i64, i64)>) -> ApiResult<Json<Value>> {
     let top = check_target(&st, id, u.id, uid).await?;
     let name = check_role(&st, id, rid, top).await?;
     let n = sqlx::query("DELETE FROM member_roles WHERE server_id = $1 AND user_id = $2 AND role_id = $3").bind(id).bind(uid).bind(rid).execute(&st.db).await?.rows_affected();

@@ -3,6 +3,7 @@
 //!   pour les lecteurs de musique, le titre de la fenêtre sont transmis — jamais d'autres données.
 //! - Présence Discord (« Joue à VELOX », module `discord`) : désactivable dans Paramètres.
 //! - Fermer la fenêtre la masque dans la zone de notification ; « Quitter » ferme l'application.
+//! - Démarrage avec Windows et raccourcis clavier globaux (module `startup`).
 //! - Mises à jour sans réinstallation (module `update`) : interface rechargée, application signée.
 //! - Protection : la fenêtre ne peut afficher que VELOX. Toute autre adresse web s'ouvre dans le
 //!   navigateur du système, et les autres protocoles (fichiers, programmes, `ms-…`) sont bloqués :
@@ -15,6 +16,7 @@ mod discord;
 mod overlay;
 #[cfg(windows)]
 mod shortcut_icon;
+mod startup;
 mod update;
 
 use tauri::menu::{Menu, MenuItem};
@@ -125,11 +127,22 @@ pub fn run() {
     let mut context = tauri::generate_context!();
     #[cfg(not(feature = "beta"))]
     update::install(&mut context);
+    // Ouvert par Windows au démarrage : VELOX reste près de l'horloge.
+    if startup::started_small() {
+        for w in &mut context.config_mut().app.windows {
+            w.visible = false;
+        }
+    }
     tauri::Builder::default()
-        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| show_main(app)))
+        .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
+            if !args.iter().any(|a| a == startup::SMALL) {
+                show_main(app);
+            }
+        }))
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(navigation_guard())
         .invoke_handler(tauri::generate_handler![
             detect_activity,
@@ -137,6 +150,9 @@ pub fn run() {
             set_discord_presence,
             overlay::overlay_show,
             overlay::overlay_hide,
+            startup::autostart_get,
+            startup::autostart_set,
+            startup::set_hotkeys,
             update::ui_update_check,
             update::ui_update_apply,
             update::ui_update_ok,

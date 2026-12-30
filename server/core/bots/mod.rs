@@ -13,11 +13,20 @@
 //!  - `honor`    : tableau d'honneur, les messages les plus aimés dans un salon à part (voir `honor.rs`).
 //!  - `counters` : compteurs affichés dans la liste des salons (voir `servers/counters.rs`).
 //!  - `counting` : les membres comptent ensemble dans un salon, un nombre par message (voir `counting.rs`).
+//!  - `quarantine` : isole un membre dans un seul salon le temps d'une vérification (voir `quarantine.rs`).
+//!  - `appeals`  : demandes de retour des personnes bannies (voir `appeals.rs`).
+//!  - `birthdays` : fête l'anniversaire des membres qui l'ont choisi (voir `social/birthdays.rs`).
+//!  - `replies`  : réponses automatiques à des mots choisis (voir `automations.rs`).
+//!  - `economy`  : monnaie fictive, boutique de rôles et petits jeux (voir `economy.rs`).
 //! Les messages des bots sont des messages système contenant un jeton (`[[levelup:…]]`,
 //! `[[giveaway:id]]`…) que chaque client affiche dans sa propre langue.
 
+pub mod appeals;
+pub mod automations;
 pub mod counting;
+pub mod economy;
 pub mod honor;
+pub mod quarantine;
 pub mod raid;
 
 use axum::{
@@ -38,7 +47,7 @@ use crate::{
     users::MINI_USER_SQL,
 };
 
-const BOTS: [&str; 13] = ["xp", "tickets", "giveaway", "autothread", "roles", "boost", "grades", "autorole", "automod", "raid", "honor", "counters", "counting"];
+const BOTS: [&str; 18] = ["xp", "tickets", "giveaway", "autothread", "roles", "boost", "grades", "autorole", "automod", "raid", "honor", "counters", "counting", "quarantine", "appeals", "birthdays", "replies", "economy"];
 
 /// Message de remerciement par défaut du bot `boost`.
 pub const BOOST_THANKS_DEFAULT: &str = "🚀 Merci {user} d'avoir boosté **{server}** ! Le serveur compte maintenant **{boosts} boosts** (niveau {level}).";
@@ -64,6 +73,10 @@ pub fn routes() -> Router<AppState> {
         .merge(raid::routes())
         .merge(honor::routes())
         .merge(counting::routes())
+        .merge(quarantine::routes())
+        .merge(appeals::routes())
+        .merge(automations::routes())
+        .merge(economy::routes())
 }
 
 /// Configuration d'un bot s'il est activé sur ce serveur.
@@ -107,7 +120,7 @@ async fn set_bot(State(st): State<AppState>, u: AuthUser, Path((id, bot)): Path<
     }
     let perms = servers::require_perm(&st, id, u.id, perm::MANAGE_SERVER).await?;
     let mut cfg = if r.config.is_object() { r.config } else { json!({}) };
-    if cfg.to_string().len() > 8000 {
+    if cfg.to_string().len() > if bot == "replies" { 60_000 } else { 8000 } {
         return Err(AppError::bad_request("Configuration trop longue"));
     }
     let stored = config_any(&st, id, &bot).await.unwrap_or(json!({}));
@@ -123,6 +136,25 @@ async fn set_bot(State(st): State<AppState>, u: AuthUser, Path((id, bot)): Path<
                 return Err(AppError::bad_request("Rôle à prévenir introuvable"));
             }
         }
+    }
+    if bot == "quarantine" {
+        quarantine::prepare(&st, id, &u, perms, r.enabled, &mut cfg).await?;
+    }
+    if bot == "appeals" {
+        // Répondre lève un bannissement : même droit que de bannir.
+        if perms & perm::BAN_MEMBERS == 0 {
+            return Err(AppError::forbidden("Il faut la permission « Bannir des membres » pour régler les contestations"));
+        }
+        appeals::sanitize(&mut cfg);
+    }
+    if bot == "birthdays" {
+        crate::social::birthdays::sanitize(&mut cfg);
+    }
+    if bot == "replies" {
+        automations::sanitize_replies(&mut cfg)?;
+    }
+    if bot == "economy" {
+        economy::sanitize(&mut cfg);
     }
     if bot == "honor" {
         honor::sanitize(&mut cfg)?;
@@ -303,6 +335,9 @@ async fn set_bot(State(st): State<AppState>, u: AuthUser, Path((id, bot)): Path<
     .bind(&cfg)
     .execute(&st.db)
     .await?;
+    if bot == "quarantine" {
+        quarantine::saved(&st, id, r.enabled, &cfg).await?;
+    }
     servers::audit(&st, id, u.id, "bot_update", "bot", None, json!({ "bot": bot, "enabled": r.enabled })).await;
     servers::broadcast_server(&st, id, event("SERVER_UPDATE", json!({ "server_id": id }))).await;
     Ok(Json(json!({ "enabled": r.enabled, "config": cfg })))
@@ -735,7 +770,8 @@ pub async fn ticket_staff(st: &AppState, server_id: i64, user_id: i64) -> ApiRes
     let roles = ticket_roles(st, server_id).await;
     let ok: bool = sqlx::query_scalar(
         "SELECT EXISTS(SELECT 1 FROM servers WHERE id = $1 AND owner_id = $2)
-             OR EXISTS(SELECT 1 FROM member_roles WHERE server_id = $1 AND user_id = $2 AND role_id = ANY($3))",
+             OR (EXISTS(SELECT 1 FROM member_roles WHERE server_id = $1 AND user_id = $2 AND role_id = ANY($3))
+                 AND NOT EXISTS(SELECT 1 FROM member_quarantine WHERE server_id = $1 AND user_id = $2))",
     )
     .bind(server_id)
     .bind(user_id)
@@ -751,7 +787,8 @@ pub async fn ticket_audience(st: &AppState, server_id: i64, owner: i64) -> ApiRe
     let ids: Vec<i64> = sqlx::query_scalar(
         "SELECT m.user_id FROM server_members m WHERE m.server_id = $1
            AND (m.user_id = $2 OR m.user_id = (SELECT owner_id FROM servers WHERE id = $1)
-                OR EXISTS(SELECT 1 FROM member_roles r WHERE r.server_id = $1 AND r.user_id = m.user_id AND r.role_id = ANY($3)))",
+                OR EXISTS(SELECT 1 FROM member_roles r WHERE r.server_id = $1 AND r.user_id = m.user_id AND r.role_id = ANY($3)))
+           AND NOT EXISTS(SELECT 1 FROM member_quarantine q WHERE q.server_id = $1 AND q.user_id = m.user_id)",
     )
     .bind(server_id)
     .bind(owner)
@@ -1029,9 +1066,10 @@ pub async fn tick(st: &AppState) {
 // ------------------------------------------------------------------ Signalements : dossier et ticket
 
 /// Après un signalement : fige le profil de la personne visée et ses 100 derniers messages
-/// (sur le serveur d'origine, ou dans la conversation du message signalé), puis ouvre un ticket
-/// « signalement » si le serveur a activé les tickets.
-pub async fn attach_report(st: &AppState, report_id: i64, reporter: i64, target_type: &str, target_id: i64, server_id: Option<i64>) {
+/// (sur le serveur d'origine, ou dans la conversation du message signalé), puis le range
+/// dans la file du serveur si la personne l'a choisi.
+#[allow(clippy::too_many_arguments)]
+pub async fn attach_report(st: &AppState, report_id: i64, reporter: i64, target_type: &str, target_id: i64, server_id: Option<i64>, reason: &str, to_server: bool, velox: bool) {
     let res: ApiResult<()> = async {
         // Personne visée et salon d'origine (pour un message).
         let (target_user, msg_channel): (Option<i64>, Option<i64>) = match target_type {
@@ -1101,24 +1139,11 @@ pub async fn attach_report(st: &AppState, report_id: i64, reporter: i64, target_
             .bind(&snapshot)
             .execute(&st.db)
             .await?;
-        // Ticket pour la modération du serveur (si le bot de tickets est activé).
-        let Some(sid) = sid else { return Ok(()) };
-        let Some(cfg) = config(st, sid, "tickets").await else { return Ok(()) };
-        let uname: String = sqlx::query_scalar("SELECT username FROM users WHERE id = $1").bind(tu).fetch_one(&st.db).await?;
-        let name: String = format!("signalement-{}", uname.to_lowercase()).chars().take(64).collect();
-        let (cid,): (i64,) = sqlx::query_as(
-            "INSERT INTO channels (server_id, category_id, kind, name, topic, position, ticket_owner, ticket_report, is_ticket)
-             VALUES ($1, (SELECT id FROM categories WHERE id = $2 AND server_id = $1), 'text', $3, '', 999, $4, $5, TRUE) RETURNING id",
-        )
-        .bind(sid)
-        .bind(cfg["category_id"].as_i64())
-        .bind(&name)
-        .bind(reporter)
-        .bind(report_id)
-        .fetch_one(&st.db)
-        .await?;
-        servers::broadcast_server(st, sid, event("SERVER_UPDATE", json!({ "server_id": sid }))).await;
-        messaging::post_system_message(st, cid, &format!("[[report:{report_id}]]"), vec![]).await?;
+        // La personne a choisi l'équipe du serveur (ou cas grave venu d'un serveur) : rangé dans la file du serveur.
+        if let (Some(sid), true) = (sid, to_server) {
+            let kind = if target_type == "message" { "message" } else { "user" };
+            crate::moderation::reports::attach(st, report_id, sid, kind, target_id, tu, msg_channel, reason, velox).await?;
+        }
         Ok(())
     }
     .await;
@@ -1146,6 +1171,10 @@ async fn report_evidence(State(st): State<AppState>, u: AuthUser, Path(rid): Pat
         };
     if !allowed {
         return Err(AppError::forbidden("Réservé à la modération"));
+    }
+    // Le serveur ne sait jamais qui a signalé.
+    if !u.is_owner() {
+        v["reporter_id"] = Value::Null;
     }
     // Un modérateur ne voit que les messages des salons auxquels il a lui-même accès.
     if !u.is_owner() {

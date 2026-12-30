@@ -19,6 +19,9 @@ android {
         buildConfigField("String", "VELOX_URL", "\"https://chat.velox-panel.org\"")
         // true : l'interface Web vient des fichiers de l'APK (build « preview » de test), l'API reste celle du serveur.
         buildConfigField("boolean", "BUNDLED_WEB", "false")
+        // VELOX Beta : reliée au serveur d'essai d'un PC (voir BetaLink.kt).
+        buildConfigField("boolean", "BETA", "false")
+        buildConfigField("String", "BETA_HOST", "\"\"")
     }
 
     // Signature de publication : clÃ© locale hors du dÃ©pÃ´t (keystore.properties + release/*.jks).
@@ -53,6 +56,16 @@ android {
             versionNameSuffix = "-test"
             matchingFallbacks += listOf("release")
             buildConfigField("boolean", "BUNDLED_WEB", "true")
+        }
+        // VELOX Beta : à côté de la vraie application. gradlew assembleBeta -PbetaHost=<adresse du PC>
+        create("beta") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".beta"
+            versionNameSuffix = "-beta"
+            matchingFallbacks += listOf("release")
+            buildConfigField("boolean", "BETA", "true")
+            buildConfigField("String", "VELOX_URL", "\"http://localhost:8093\"")
+            buildConfigField("String", "BETA_HOST", "\"${project.findProperty("betaHost") ?: ""}\"")
         }
     }
     buildFeatures { buildConfig = true }

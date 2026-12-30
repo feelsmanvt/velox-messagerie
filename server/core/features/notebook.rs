@@ -325,6 +325,36 @@ async fn write_content(st: &AppState, sid: i64, cid: i64, user: i64, content: &s
     Ok(Some(next))
 }
 
+/// Ajoute un texte en haut d'une note au nom de `by` (compte rendu de réunion). Si la note est pleine,
+/// une suite est créée à côté, avec les mêmes droits, et le salon vocal l'utilise ensuite.
+pub async fn prepend(st: &AppState, cid: i64, by: Option<i64>, text: &str) -> ApiResult<()> {
+    let sid: i64 = sqlx::query_scalar("SELECT server_id FROM channels WHERE id = $1 AND kind = 'note'").bind(cid).fetch_optional(&st.db).await?.ok_or_else(|| AppError::not_found("Note introuvable"))?;
+    let by = match by {
+        Some(b) => b,
+        None => sqlx::query_scalar("SELECT owner_id FROM servers WHERE id = $1").bind(sid).fetch_one(&st.db).await?,
+    };
+    sqlx::query("INSERT INTO notes (channel_id) VALUES ($1) ON CONFLICT DO NOTHING").bind(cid).execute(&st.db).await?;
+    for _ in 0..5 {
+        let (version, old): (i32, String) = sqlx::query_as("SELECT version, content FROM notes WHERE channel_id = $1").bind(cid).fetch_one(&st.db).await?;
+        let new = if old.trim().is_empty() { text.to_string() } else { format!("{text}\n---\n\n{old}") };
+        if new.len() > MAX_CONTENT {
+            servers::check_channel_room(st, sid).await?;
+            let mut tx = st.db.begin().await?;
+            let next: i64 = sqlx::query_scalar("INSERT INTO channels (server_id, category_id, kind, name, position) SELECT server_id, category_id, 'note', left(name, 90) || ' (suite)', position FROM channels WHERE id = $1 RETURNING id").bind(cid).fetch_one(&mut *tx).await?;
+            sqlx::query("INSERT INTO channel_overwrites (channel_id, kind, target_id, allow, deny) SELECT $2, kind, target_id, allow, deny FROM channel_overwrites WHERE channel_id = $1").bind(cid).bind(next).execute(&mut *tx).await?;
+            sqlx::query("INSERT INTO notes (channel_id, content, author_id, updated_by) VALUES ($1, $2, $3, $3)").bind(next).bind(text).bind(by).execute(&mut *tx).await?;
+            sqlx::query("UPDATE channels SET meeting_note_id = $2 WHERE meeting_note_id = $1").bind(cid).bind(next).execute(&mut *tx).await?;
+            tx.commit().await?;
+            servers::broadcast_server(st, sid, event("SERVER_UPDATE", json!({"server_id": sid}))).await;
+            return Ok(());
+        }
+        if write_content(st, sid, cid, by, &new, version).await?.is_some() {
+            return Ok(());
+        }
+    }
+    Err(AppError::conflict("La note change trop vite : réessayez"))
+}
+
 async fn save(State(st): State<AppState>, u: AuthUser, Path(cid): Path<i64>, Json(r): Json<SaveReq>) -> ApiResult<Json<Value>> {
     let (ctx, sid) = note_ctx(&st, u.id, cid).await?;
     let author: Option<i64> = sqlx::query_scalar("SELECT author_id FROM notes WHERE channel_id = $1").bind(cid).fetch_one(&st.db).await?;

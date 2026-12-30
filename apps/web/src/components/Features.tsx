@@ -190,7 +190,7 @@ export function StatsTab({ serverId }: { serverId: number }) {
 
 const CASE_LABEL: Record<string, [string, string]> = {
   warn: ['Avertissement', 'alert'], note: ['Note interne', 'note'], timeout: ['Exclusion temporaire', 'timer'], kick: ['Expulsion', 'userMinus'],
-  ban: ['Bannissement', 'ban'], automod: ['AutoMod', 'shield'], unban: ['Débannissement', 'unlock'],
+  ban: ['Bannissement', 'ban'], automod: ['AutoMod', 'shield'], unban: ['Débannissement', 'unlock'], quarantine: ['Quarantaine', 'lock'],
 };
 
 export function ModCases({ serverId, userId }: { serverId: number; userId: number }) {

@@ -3,6 +3,10 @@
 //! puis l'annonce dans le salon où la commande a été tapée, par un message système
 //! `[[mod:action:cible:auteur:secondes]]` suivi de la raison, que chaque client traduit.
 
+pub mod duty;
+pub mod reports;
+pub mod sanctions;
+
 use axum::{
     extract::{Path, State},
     routing::post,
@@ -25,6 +29,9 @@ pub fn routes() -> Router<AppState> {
     Router::new()
         .route("/servers/{id}/moderate", post(moderate))
         .route("/channels/{cid}/purge", post(purge))
+        .merge(reports::routes())
+        .merge(duty::routes())
+        .merge(sanctions::routes())
 }
 
 #[derive(Deserialize)]
@@ -122,6 +129,12 @@ async fn moderate(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>, 
         }
     }
     Ok(Json(json!({ "ok": true })))
+}
+
+/// Sanction faite par une automatisation, au nom de `u` : mêmes contrôles qu'à la main.
+pub async fn sanction(st: &AppState, u: &AuthUser, sid: i64, uid: i64, action: &str, seconds: i64, reason: &str, delete_messages: bool) -> ApiResult<()> {
+    let r = ModReq { action: action.into(), user_id: uid, reason: reason.into(), seconds, channel_id: None, delete_messages };
+    moderate(State(st.clone()), u.clone(), Path(sid), Json(r)).await.map(|_| ())
 }
 
 #[derive(Deserialize)]

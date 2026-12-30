@@ -17,6 +17,8 @@ pub mod notes;
 pub mod onboarding;
 pub mod plus;
 pub mod projects;
+pub mod decks;
+pub mod sheet;
 pub mod reminders;
 pub mod search;
 pub mod shop;
@@ -36,6 +38,8 @@ pub fn routes() -> Router<AppState> {
         .merge(notes::routes())
         .merge(notebook::routes())
         .merge(projects::routes())
+        .merge(decks::routes())
+        .merge(sheet::routes())
         .merge(search::routes())
         .merge(stats::routes())
         .merge(forum::routes())
@@ -77,10 +81,14 @@ pub async fn tick(st: &AppState) {
 pub async fn slow_tick(st: &AppState) {
     uploads::cleanup(st).await;
     projects::due_reminders(st).await;
+    crate::voice::meetings::tick(st).await;
+    crate::bots::automations::sweep();
+    crate::webhooks::retry_due(st).await;
     crate::voice::absence::sweep(st).await;
     crate::servers::timed_roles::tick(st).await;
     crate::servers::counters::tick(st).await;
     crate::servers::seasons::tick(st).await;
+    crate::moderation::reports::tick(st).await;
     crate::servers::backups::tick(st).await;
     crate::auth::pause_chat::tick(st).await;
     let _ = crate::auth::purge_unverified(st, None, 24 * 60).await;

@@ -115,8 +115,9 @@ async fn create(State(st): State<AppState>, u: AuthUser, Path((id, uid)): Path<(
     record(&st, id, uid, Some(u.id), &r.kind, &reason, json!({})).await;
     if r.kind == "warn" {
         servers::audit(&st, id, u.id, "member_warn", "user", Some(uid), json!({"reason": reason})).await;
+        let next = crate::moderation::sanctions::after_warn(&st, id, uid).await;
         let name: String = sqlx::query_scalar("SELECT name FROM servers WHERE id = $1").bind(id).fetch_one(&st.db).await?;
-        crate::notifications::notify(&st, uid, "warn", json!({"server_id": id, "server_name": name, "reason": reason, "from": u.id})).await;
+        crate::notifications::notify(&st, uid, "warn", json!({"server_id": id, "server_name": name, "reason": reason, "next": next, "from": u.id})).await;
         if let Some(cid) = crate::messaging::announce_channel(&st, id, r.channel_id, u.id).await {
             {
                 let _ = crate::messaging::post_system_message(&st, cid, &format!("[[mod:warn:{uid}:{}:0]]\n{reason}", u.id), vec![uid]).await;

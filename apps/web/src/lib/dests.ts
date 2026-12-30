@@ -28,7 +28,7 @@ export function useDests(): Dest[] {
     const can = (f: number) => (sp.permissions & f) === f || (sp.permissions & PERMS.ADMINISTRATOR) === PERMS.ADMINISTRATOR;
     if (!can(PERMS.SEND_MESSAGES)) continue;
     for (const c of [...sp.channels].sort((a: any, b: any) => (a.position ?? 0) - (b.position ?? 0)) as any[]) {
-      if (c.gallery || c.kind === 'counter' || c.kind === 'voice' || c.kind === 'stage' || c.kind === 'note' || c.kind === 'project' || c.kind === 'category' || c.kind === 'forum' || c.ticket_owner) continue;
+      if (c.gallery || c.kind === 'counter' || c.kind === 'voice' || c.kind === 'stage' || c.kind === 'note' || c.kind === 'project' || c.kind === 'sheet' || c.kind === 'cards' || c.kind === 'category' || c.kind === 'forum' || c.ticket_owner) continue;
       if (c.kind === 'announcement' && !can(PERMS.MANAGE_MESSAGES)) continue;
       dests.push({ id: c.id, label: c.name, sub: sp.server.name, icon: c.kind === 'announcement' ? 'megaphone' : 'hash', last: c.last_message_id ?? 0, e2ee: false });
     }

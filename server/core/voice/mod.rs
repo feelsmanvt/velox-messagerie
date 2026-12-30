@@ -11,6 +11,7 @@
 pub mod absence;
 pub mod activity;
 mod annotate;
+pub mod meetings;
 
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -41,6 +42,7 @@ pub fn routes() -> Router<AppState> {
         .route("/ai/status", get(ai_status))
         .merge(activity::routes())
         .merge(absence::routes())
+        .merge(meetings::routes())
 }
 
 #[derive(Clone, Serialize, Default)]
@@ -414,6 +416,10 @@ pub async fn handle_op(st: &AppState, user: &AuthUser, conn_id: u64, op: &str, d
             emit_state(st, ch, user.id, Some(state)).await;
             crate::features::botaudio::on_join(st, ch, user.id);
             activity::on_join(st, ch, user.id);
+            meetings::on_join(st, ch, user.id);
+            if let Some(sid) = ctx.server_id {
+                crate::bots::automations::fire(st, sid, crate::bots::automations::Happened { kind: "voice", user_id: user.id, channel_id: Some(ch), ..Default::default() });
+            }
             annotate::on_join(st, ch, user.id);
             crate::users::unlock_achievement(st, user.id, "first_voice").await;
             // Trop d'appels lancés en peu de temps : on rejoint, mais sans faire sonner ni publier de message.

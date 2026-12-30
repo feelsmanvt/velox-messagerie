@@ -1,5 +1,7 @@
 // Passerelle temps réel : connexion WebSocket, reconnexion, latence et répartition des événements.
 
+import { startPhone } from './phone';
+import { loadSocial, loadStories, setLabels } from './social';
 import { isConcealed, isMasked } from './masked';
 import { openChannel } from './open';
 import { botAudioState, playBotAudio, showEphemeral, showModal, stopBotAudio } from './botapps';
@@ -337,7 +339,9 @@ function handle(t: string, d: any) {
   switch (t) {
     case 'READY': {
       startWidgetSync();
+      startPhone();
       void loadPauseChats();
+      loadSocial();
       startNotifKeySync();
       retry = 0;
       setWsState('connecté');
@@ -502,6 +506,21 @@ function handle(t: string, d: any) {
     case 'RAID_UPDATE':
       window.dispatchEvent(new CustomEvent('velox:raid', { detail: d.id }));
       break;
+    case 'REPORTS_UPDATE':
+      window.dispatchEvent(new CustomEvent('velox:reports', { detail: d.server_id }));
+      break;
+    case 'FRIEND_LABELS':
+      setLabels(d);
+      break;
+    case 'STORY_UPDATE':
+      loadStories();
+      break;
+    case 'CARD_UPDATE':
+      window.dispatchEvent(new CustomEvent('velox:card', { detail: d }));
+      break;
+    case 'APPEAL_UPDATE':
+      window.dispatchEvent(new CustomEvent('velox:appeal', { detail: d.id }));
+      break;
     case 'HONOR_UPDATE':
       window.dispatchEvent(new CustomEvent('velox:honor', { detail: d }));
       break;
@@ -543,6 +562,16 @@ function handle(t: string, d: any) {
       if (d.server_id) void refreshServer(d.server_id);
       else void refreshPrivateChannels();
       break;
+    case 'SHEET_UPDATE':
+    case 'SHEET_HERE':
+      window.dispatchEvent(new CustomEvent('velox:sheet', { detail: { type: t, d } }));
+      break;
+    case 'DECKS_UPDATE':
+      window.dispatchEvent(new CustomEvent('velox:decks', { detail: d }));
+      break;
+    case 'MEETING_UPDATE':
+      window.dispatchEvent(new CustomEvent('velox:meeting', { detail: d }));
+      break;
     case 'PROJECT_UPDATE':
       window.dispatchEvent(new CustomEvent('velox:project', { detail: d }));
       break;
@@ -579,9 +608,15 @@ function handle(t: string, d: any) {
       else if (d.kind === 'flame_proposal') { toast(`🔥 ${d.data.username} vous propose une flamme`); playNotify(); }
       else if (d.kind === 'flame_lost') toast('💀 Une flamme a été perdue…', 'error');
       else if (d.kind === 'server_notice' || d.kind === 'pause_chat') { toast(String(d.data.text ?? '')); playNotify(); }
+      else if (d.kind === 'banned') { toast(`Vous avez été banni de ${d.data.server_name}`, 'error'); playNotify(); }
+      else if (d.kind === 'warn') { toast(`Avertissement sur ${d.data.server_name} : ${d.data.reason}`, 'error'); playNotify(); }
       else if (d.kind === 'identity') { toast(String(d.data.text ?? '')); playNotify(); }
       else if (d.kind === 'task_assigned') { toast(`Nouvelle tâche : ${d.data.title}`); playNotify(); }
       else if (d.kind === 'task_due') { toast(`À terminer ${d.data.today ? "aujourd'hui" : 'demain'} : ${d.data.title}`); playNotify(); }
+      else if (d.kind === 'birthday') { toast(`C'est l'anniversaire de ${displayName(d.actor ?? { id: d.data.from, username: d.data.username } as any)}`); playNotify(); void api<number[]>('/me/birthdays/today').then((birthdays) => setS({ birthdays })).catch(() => {}); }
+      else if (d.kind === 'quest') { toast(`Quête terminée : ${d.data.title} (+${d.data.xp} XP)`); window.dispatchEvent(new Event('velox:quest')); }
+      else if (d.kind === 'referral') { toast(`${d.data.username} a rejoint VELOX grâce à vous`); playNotify(); }
+      else if (d.kind === 'players_soon') { toast(`Dans 10 minutes : ${d.data.title}`); playNotify(); }
       else if (d.kind === 'event_reminder') { toast(`📅 Bientôt : ${d.data.title}`); playNotify(); }
       break;
     case 'VOICE_JOINED':

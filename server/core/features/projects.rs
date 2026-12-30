@@ -166,10 +166,11 @@ async fn read(State(st): State<AppState>, u: AuthUser, Path(cid): Path<i64>) -> 
                     'author', (SELECT {MINI_USER_SQL} FROM users u WHERE u.id = t.author_id),
                     'assignees', (SELECT coalesce(jsonb_agg({MINI_USER_SQL} ORDER BY a.assigned_at, u.id), '[]') FROM project_assignees a JOIN users u ON u.id = a.user_id
                                   JOIN server_members sm ON sm.user_id = a.user_id AND sm.server_id = $2 WHERE a.task_id = t.id),
+                    'source_channel_id', (SELECT m.channel_id FROM messages m JOIN channels mc ON mc.id = m.channel_id WHERE m.id = t.source_message_id AND channel_perms($2, coalesce(mc.parent_channel_id, mc.id), $3) & 1 <> 0),
                     'subtasks', (SELECT coalesce(jsonb_agg(to_jsonb(s) - 'task_id' ORDER BY s.id), '[]') FROM project_subtasks s WHERE s.task_id = t.id)
                 ) ORDER BY t.position, t.id), '[]') FROM project_tasks t WHERE t.channel_id = $1))"
     );
-    let mut v: Value = sqlx::query_scalar(&sql).bind(cid).bind(sid).fetch_one(&st.db).await?;
+    let mut v: Value = sqlx::query_scalar(&sql).bind(cid).bind(sid).bind(u.id).fetch_one(&st.db).await?;
     let manage = ctx.can(perm::MANAGE_PROJECTS);
     v["rights"] = json!({
         "create": manage || ctx.can(perm::CREATE_TASKS),
@@ -276,6 +277,8 @@ struct TaskReq {
     due_date: Option<Option<NaiveDate>>,
     assignees: Option<Vec<i64>>,
     column_id: Option<i64>,
+    /// Message d'où vient la tâche (« Créer une tâche »).
+    source_message_id: Option<i64>,
 }
 
 impl TaskReq {
@@ -331,6 +334,17 @@ async fn create_task(State(st): State<AppState>, u: AuthUser, Path(cid): Path<i6
     st.actions.check(&st.db, u.id, "task_create")?;
     r.check()?;
     let title = clean(r.title.as_deref().unwrap_or(""), 200, "Titre de la tâche")?;
+    // Un message du même serveur, que la personne voit : le lien ne révèle rien à qui ne le voit pas.
+    if let Some(m) = r.source_message_id {
+        let from: Option<i64> = sqlx::query_scalar("SELECT channel_id FROM messages WHERE id = $1").bind(m).fetch_optional(&st.db).await?;
+        let ok = match from {
+            Some(c) => messaging::channel_ctx(&st, u.id, c).await.is_ok_and(|x| x.server_id == Some(sid)),
+            None => false,
+        };
+        if !ok {
+            return Err(AppError::bad_request("Message introuvable"));
+        }
+    }
     ensure_columns(&st, cid).await?;
     let mut tx = st.db.begin().await?;
     lock(&mut tx, cid).await?;
@@ -345,8 +359,8 @@ async fn create_task(State(st): State<AppState>, u: AuthUser, Path(cid): Path<i6
         .await?
         .ok_or_else(|| AppError::bad_request("Colonne introuvable"))?;
     let id: i64 = sqlx::query_scalar(
-        "INSERT INTO project_tasks (channel_id, column_id, title, description, priority, due_date, author_id, position)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,(SELECT coalesce(max(position) + 1, 0) FROM project_tasks WHERE column_id = $2)) RETURNING id",
+        "INSERT INTO project_tasks (channel_id, column_id, title, description, priority, due_date, author_id, source_message_id, position)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,(SELECT coalesce(max(position) + 1, 0) FROM project_tasks WHERE column_id = $2)) RETURNING id",
     )
     .bind(cid)
     .bind(column)
@@ -355,6 +369,7 @@ async fn create_task(State(st): State<AppState>, u: AuthUser, Path(cid): Path<i6
     .bind(r.priority.unwrap_or(1))
     .bind(r.due_date.flatten())
     .bind(u.id)
+    .bind(r.source_message_id)
     .fetch_one(&mut *tx)
     .await?;
     let new = set_assignees(&mut tx, sid, cid, id, r.assignees.as_deref().unwrap_or(&[])).await?;
@@ -429,7 +444,11 @@ async fn move_task(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>,
     ids.insert(at, id);
     sqlx::query("UPDATE project_tasks SET column_id = $2, updated_at = now() WHERE id = $1").bind(id).bind(r.column_id).execute(&mut *tx).await?;
     sqlx::query("UPDATE project_tasks t SET position = x.n FROM unnest($1::bigint[]) WITH ORDINALITY AS x(id, n) WHERE t.id = x.id").bind(&ids).execute(&mut *tx).await?;
+    let finished: bool = sqlx::query_scalar("SELECT done FROM project_columns WHERE id = $1").bind(r.column_id).fetch_one(&mut *tx).await?;
     tx.commit().await?;
+    if finished {
+        crate::social::quests::hit(&st, u.id, "task", &id.to_string()).await;
+    }
     changed(&st, t.sid, t.cid).await;
     Ok(Json(json!({ "ok": true })))
 }

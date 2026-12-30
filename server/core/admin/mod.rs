@@ -322,7 +322,7 @@ async fn list_reports(State(st): State<AppState>, u: AuthUser, Query(q): Query<R
                                       FROM server_reviews v JOIN users u ON u.id = v.user_id JOIN servers s ON s.id = v.server_id WHERE v.id = r.target_id)
                 WHEN 'app' THEN (SELECT 'Site ' || name || ' (' || website || ')' FROM identity_apps WHERE id = r.target_id)
                 ELSE 'Message #' || r.target_id END) ORDER BY r.id DESC), '[]')
-         FROM reports r WHERE $1::text IS NULL OR r.status = $1",
+         FROM reports r WHERE r.velox AND ($1::text IS NULL OR r.status = $1)",
     )
     .bind(q.status)
     .fetch_one(&st.db)

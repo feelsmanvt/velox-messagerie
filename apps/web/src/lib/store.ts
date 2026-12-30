@@ -1,4 +1,5 @@
-﻿import { create } from 'zustand';
+﻿import type { FriendList, StoryGroup } from './social';
+import { create } from 'zustand';
 import { api } from './api';
 import { readSaved, withQueue } from './offline';
 
@@ -57,9 +58,12 @@ export type Message = {
 };
 export type Channel = { id: number; kind: string; name: string; topic?: string; server_id?: number | null; category_id?: number | null; position?: number; [k: string]: any };
 export type ServerFlame = { count: number; best: number; today: string; lit_today: boolean; posters_today: number; threshold: number; shields_left: number; shields_per_month: number };
-export type ServerPayload = { server: any; categories: any[]; channels: Channel[]; roles: any[]; emojis: any[]; me: any; permissions: number; read_states: Record<string, number>; flame?: ServerFlame | null; applications?: { forms: { id: number; title: string }[]; review: boolean; pending: number } | null };
+export type ServerPayload = { server: any; categories: any[]; channels: Channel[]; roles: any[]; emojis: any[]; me: any; permissions: number; read_states: Record<string, number>; flame?: ServerFlame | null; applications?: { forms: { id: number; title: string }[]; review: boolean; pending: number } | null; quarantine?: { channel_id: number | null; reason: string; since: string; actor: any } | null };
+/** Salons sans messages : une note, un projet, un tableur ou des cartes. */
+export const NO_CHAT = ['note', 'project', 'sheet', 'cards'];
+
 export type Route =
-  | { view: 'home'; channelId?: number; /** Équipe : discussion avec un compte en pause. */ pause?: number }
+  | { view: 'home'; channelId?: number; /** Équipe : discussion avec un compte en pause. */ pause?: number; /** Page de l'accueil autre que « Amis ». */ page?: 'quests' | 'hare' }
   | { view: 'server'; serverId: number; channelId?: number }
   | { view: 'discover' }
   | { view: 'admin' };
@@ -107,6 +111,12 @@ type Store = {
   paused: { reason: string; until: string | null; contact?: string | null } | null;
   /** Équipe VELOX : discussions ouvertes avec des comptes en pause. */
   pauseChats: any[];
+  /** Listes d'amis et surnoms privés : connus de moi seul. */
+  friendLists: FriendList[];
+  privateNames: Record<string, string>;
+  /** Stories encore visibles, la mienne d'abord, et amis dont c'est l'anniversaire. */
+  stories: StoryGroup[];
+  birthdays: number[];
   threadInfo: Record<number, any>;
   /** Commandes des bots par serveur (slash, message, user), pour l'autocomplétion et les menus « Applications ». */
   appCmds: Record<number, any[]>;
@@ -125,6 +135,10 @@ export const useStore = create<Store>((set) => ({
   maskedOpen: false,
   paused: null,
   pauseChats: [],
+  friendLists: [],
+  privateNames: {},
+  stories: [],
+  birthdays: [],
   threadId: null,
   servers: {},
   serverList: [],
@@ -200,7 +214,8 @@ export function getUser(id: number): User | undefined {
   }
   return u;
 }
-export const displayName = (u?: User | null) => (u ? u.display_name || u.username || 'Utilisateur' : 'Utilisateur inconnu');
+/** Nom affiché : le surnom privé donné par la personne connectée passe avant tout. */
+export const displayName = (u?: User | null) => (u ? S().privateNames[u.id] || u.display_name || u.username || 'Utilisateur' : 'Utilisateur inconnu');
 
 // ------------------------------------------------------------------ Salons
 
@@ -282,6 +297,15 @@ export async function loadMessages(channelId: number, before?: number) {
     hasMore: { ...S().hasMore, [channelId]: list.length === 50 },
     ...(before ? {} : { past: { ...S().past, [channelId]: false } }),
   });
+}
+
+/** Ouvre le salon puis va au message, même ancien. */
+export async function goToMessage(channelId: number, messageId: number) {
+  const server = Object.values(S().servers).find((x: any) => x.channels.some((c: any) => c.id === channelId)) as any;
+  if (!server) return toast('Ce message n’est plus accessible', 'error');
+  navigate({ view: 'server', serverId: server.server.id, channelId });
+  await new Promise((r) => setTimeout(r, 400));
+  window.dispatchEvent(new CustomEvent('velox:jump', { detail: { channelId, messageId } }));
 }
 
 /** « Aller à une date » : affiche les messages à partir de cet instant (secondes). Renvoie la date du

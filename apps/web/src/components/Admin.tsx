@@ -1,3 +1,4 @@
+import { HelpTeam } from './Ideas';
 import { Ic } from './Icon';
 import { uiConfirm, uiPrompt } from '../lib/dialog';
 // Tableau de bord Owner. Aucune vue ne donne accès au contenu des conversations privées.
@@ -12,7 +13,7 @@ import { AdminGifts } from './Features';
 import AdminIdentity from './AdminIdentity';
 import { PauseAdmin } from './Security';
 
-type Tab = 'overview' | 'users' | 'pause' | 'staff' | 'plus' | 'servers' | 'performance' | 'reports' | 'maintenance' | 'announcements' | 'versions' | 'mail' | 'security' | 'shop' | 'identity';
+type Tab = 'help' | 'overview' | 'users' | 'pause' | 'staff' | 'plus' | 'servers' | 'performance' | 'reports' | 'maintenance' | 'announcements' | 'versions' | 'mail' | 'security' | 'shop' | 'identity';
 
 const TABS: [Tab, string][] = [
   ['overview', 'Vue d\'ensemble'],
@@ -24,6 +25,7 @@ const TABS: [Tab, string][] = [
   ['servers', 'Serveurs'],
   ['performance', 'Performances'],
   ['reports', 'Signalements'],
+  ['help', 'Idées et bugs'],
   ['identity', 'VELOX Connect'],
   ['maintenance', 'Maintenance'],
   ['announcements', 'Annonces'],
@@ -52,6 +54,7 @@ export default function AdminDashboard() {
         {tab === 'servers' && <Servers />}
         {tab === 'performance' && <Performance />}
         {tab === 'reports' && <Reports />}
+        {tab === 'help' && <HelpTeam />}
         {tab === 'identity' && <AdminIdentity />}
         {tab === 'maintenance' && <Maintenance />}
         {tab === 'announcements' && <Announcements />}

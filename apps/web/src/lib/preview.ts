@@ -41,7 +41,7 @@ function land(serverId: number, roleId: number) {
   const r = S().route;
   const here = r.view === 'server' ? r.channelId : undefined;
   if (here && seen.get(here)) return;
-  const next = (sp.channels as any[]).find((c) => seen.get(c.id) && ['text', 'announcement', 'note', 'project'].includes(c.kind));
+  const next = (sp.channels as any[]).find((c) => seen.get(c.id) && ['text', 'announcement', 'note', 'project', 'sheet', 'cards'].includes(c.kind));
   setS({ route: { view: 'server', serverId, channelId: next?.id }, threadId: null });
 }
 

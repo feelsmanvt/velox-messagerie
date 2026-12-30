@@ -28,18 +28,6 @@ export default function App() {
     if (phase !== 'loading') confirmInterface();
   }, [phase]);
 
-  // Mode confidentialité : Ctrl+Maj+P masque instantanément les contenus sensibles.
-  useEffect(() => {
-    const k = (e: KeyboardEvent) => {
-      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'p') {
-        e.preventDefault();
-        void updateSettings({ privacyMode: !settings().privacyMode });
-      }
-    };
-    window.addEventListener('keydown', k);
-    return () => window.removeEventListener('keydown', k);
-  }, []);
-
   if (paused) return <PausedPage />;
   if (phase === 'loading')
     return (
