@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { api, getToken, mediaUrl } from '../lib/api';
 import { rememberServer, serverPage } from '../lib/join';
 import { renderMarkdown } from '../lib/markdown';
+import { placeName } from './Boost';
 import { Ic, type IconName } from './Icon';
 import { VeloxMark } from './ProfileIdCard';
 import { RatingSummary, RatingTag, ReviewList } from './Reviews';
@@ -137,31 +138,26 @@ function Showcase() {
     }, q ? 250 : 0);
     return () => { on = false; clearTimeout(t); };
   }, [q, tag, turn]);
-  const front = (list ?? []).filter((s) => s.boosted);
-  const rest = (list ?? []).filter((s) => !s.boosted);
   const card = (s: any) => (
-    <a key={s.slug} className={`sp-tile ${s.boosted ? 'boosted' : ''}`} href={`/server/${s.slug}`}>
-      <div className="sp-tile-banner" style={banner(s)}>{me?.is_owner && <button className="icon-btn sp-more" aria-label={`Actions pour ${s.name}`} onClick={(e) => { e.preventDefault(); setMenu({ x: e.clientX, y: e.clientY, slug: s.slug }); }}><Ic n="more" /></button>}</div>
+    <a key={s.slug} className="sp-tile sp-rank" href={`/server/${s.slug}`}>
       <div className="sp-tile-head">
-        <Icon sv={s} size={38} />
-        <div><b translate="no">{s.name}</b><small>{s.members != null && <>{people(s.members)} · </>}<RatingTag rating={s.rating} /></small></div>
-        {s.boosted && <span className="sp-boost"><Ic n="rocket" /> Boosté</span>}
+        <Icon sv={s} size={46} />
+        <div><b translate="no">{s.name}</b><small>{placeName(s.place)}</small></div>
+        {me?.is_owner && <button className="icon-btn sp-more" aria-label={`Actions pour ${s.name}`} onClick={(e) => { e.preventDefault(); setMenu({ x: e.clientX, y: e.clientY, slug: s.slug }); }}><Ic n="more" /></button>}
       </div>
-      {s.intro && <p>{s.intro}</p>}
-      {s.boosted && s.tags.length > 0 && <div className="sp-tags">{s.tags.slice(0, 3).map((t: string) => <span key={t}>{t}</span>)}</div>}
+      <p>{s.intro}</p>
+      <small className="sp-tile-info">{s.members != null && <>{people(s.members)} · </>}<RatingTag rating={s.rating} /></small>
+      <div className="row sp-tile-foot"><span className="grow"><Ic n="rocket" /> {s.boosts ? `${s.boosts} boost${s.boosts > 1 ? 's' : ''}` : 'Aucun boost'}</span><span className="button">Voir</span></div>
     </a>
   );
   return (
     <>
       <Top me={me} />
       <main className="sp-main">
-        <div className="sp-search"><h1>Trouver un serveur</h1><label><Ic n="search" /><input type="search" aria-label="Chercher un serveur" placeholder="Nom, sujet ou étiquette" value={q} maxLength={60} onChange={(e) => setQ(e.target.value)} /></label></div>
+        <div className="sp-search"><div><h1>Serveurs à découvrir</h1><p className="hint">Les serveurs les plus boostés par leurs membres sont en premier. Un boost est gratuit.</p></div><label><Ic n="search" /><input type="search" aria-label="Chercher un serveur" placeholder="Nom, sujet ou étiquette" value={q} maxLength={60} onChange={(e) => setQ(e.target.value)} /></label></div>
         <div className="vx-tabs" role="tablist">{TABS.map(([k, l]) => <button key={k} role="tab" aria-selected={tag === k} className={tag === k ? 'active' : ''} onClick={() => setTag(k)}>{l}</button>)}</div>
         {!list ? <Spinner /> : !list.length ? <Empty icon={<Ic n="compass" />} title={error || 'Aucun serveur trouvé'} /> : (
-          <>
-            {front.length > 0 && <><h2>En avant</h2><div className="sp-grid front">{front.map(card)}</div></>}
-            {rest.length > 0 && <><h2>{front.length ? 'Tous les serveurs' : 'Serveurs'}</h2><div className="sp-grid">{rest.map(card)}</div></>}
-          </>
+          <div className="sp-grid front">{list.map(card)}</div>
         )}
         {me?.is_owner && <RemovedList reload={turn} onChange={() => setTurn(turn + 1)} />}
       </main>

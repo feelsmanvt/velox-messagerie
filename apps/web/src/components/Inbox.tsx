@@ -7,7 +7,7 @@ import { mentionsToText } from '../lib/markdown';
 import { t } from '../lib/i18n';
 import { openChannel } from '../lib/open';
 import { closeModal, displayName, findChannel, navigate, type Notif, openModal, refreshServerList, S, setS, toast, useStore } from '../lib/store';
-import { AchievementBadge, PlusBadge } from './Badges';
+import { AchievementBadge, Medal } from './Badges';
 import { Ic } from './Icon';
 import { openTask } from './Project';
 import { Avatar, Empty, fmtDate, fmtTime, Modal } from './ui';
@@ -37,7 +37,8 @@ function notifText(n: any): [ReactNode, string] {
     case 'flame_lost': return [<Ic n="frozen" />, `Flamme perdue après ${d.count} jour(s) — conversation gelée 24 h`];
     case 'event_reminder': return [<Ic n="calendar" />, `« ${d.title} » commence bientôt`];
     case 'achievement': return [<AchievementBadge code={d.code} size={22} />, `Succès débloqué : ${t(d.name ?? d.code)}`];
-    case 'plus_granted': return [<PlusBadge size={22} />, `Zouplin+ vous a été offert jusqu'au ${fmtDate(d.until)}`];
+    case 'plus_granted': return [<Ic n="gift" />, `Zouplin+ vous a été offert jusqu'au ${fmtDate(d.until)}`];
+    case 'supporter': return [<Medal art="soutien" size={22} />, 'Merci pour votre soutien : vous avez reçu le badge Soutien'];
     case 'boosts_granted': return [<Ic n="rocket" />, `${d.count} boost${d.count > 1 ? 's' : ''} d'un mois vous ${d.count > 1 ? 'ont' : 'a'} été offert${d.count > 1 ? 's' : ''} : placez-les sur le serveur de votre choix`];
     case 'level_up': return [<Ic n="sparkles" />, `Niveau ${d.level} atteint !`];
     case 'server_invite': return [<Ic n="userPlus" />, `${who} vous invite sur « ${d.server_name} »`];
@@ -53,7 +54,7 @@ function notifText(n: any): [ReactNode, string] {
     case 'reviewed': return [<Ic n={d.accepted ? 'check' : 'x'} />, `${d.what === 'translation' ? (d.accepted ? 'Traduction acceptée' : 'Traduction refusée') : d.accepted ? 'Modèle accepté' : 'Modèle refusé'} : « ${d.title} »${d.reason ? ` · ${d.reason}` : ''}`];
     case 'loan': return [<Ic n="handshake" />, d.what === 'new' ? `${who} vous a prêté « ${d.item} »` : d.what === 'ping' ? `${who} vous rappelle de rendre « ${d.item} »` : d.what === 'due_mine' ? `« ${d.item} » doit vous être rendu bientôt` : `« ${d.item} » est à rendre bientôt à ${who}`];
     case 'birthday': return [<Ic n="cake" />, `C'est l'anniversaire de ${n.actor ? displayName(n.actor) : who}`];
-    case 'quest': return [<Ic n="target" />, `Quête terminée : ${d.title} (+${d.xp} XP)`];
+    case 'quest': return [<Ic n="target" />, d.effect ? `Quête terminée : ${d.title} (+${d.xp} XP et un effet de profil à choisir)` : `Quête terminée : ${d.title} (+${d.xp} XP)`];
     case 'idea': return [<Ic n="bulb" />, `« ${d.title} » : ${d.state === 'refused' ? `idée refusée${d.reason ? ` (${d.reason})` : ''}` : d.state === 'open' ? 'votre idée est en ligne' : d.state === 'planned' ? 'votre idée est prévue' : d.state === 'doing' ? 'votre idée est en cours' : 'votre idée est faite'}`];
     case 'bug_closed': return [<Ic n="bug" />, 'Le bug que vous avez signalé est traité. Merci !'];
     case 'referral': return [<Ic n="userPlus" />, `${who} a rejoint Zouplin grâce à vous`];

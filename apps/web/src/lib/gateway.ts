@@ -631,8 +631,7 @@ function handle(t: string, d: any) {
       if (isConcealed(d.data?.channel_id)) break;
       if (d.kind === 'new_login') { toast('Nouvelle connexion à votre compte : ouvrez la boîte de réception', 'error'); playNotify(); }
       if (d.kind === 'achievement') toast(`Succès débloqué : ${tr(d.data.name)}`);
-      if (d.kind === 'plus_granted') toast(`Zouplin+ activé jusqu'au ${new Date(d.data.until).toLocaleDateString(loc())}`);
-      else if (d.kind === 'boosts_granted') toast(`${d.data.count} boost(s) offert(s) : placez-les via « Booster le serveur »`);
+      if (d.kind === 'supporter') toast('Merci pour votre soutien : vous avez reçu le badge Soutien');
       else if (d.kind === 'friend_request') { toast(`👋 ${d.data.username} vous a envoyé une demande d'ami`); playNotify(); }
       else if (d.kind === 'server_invite') { toast(`${d.data.username} vous invite sur « ${d.data.server_name} »`); playNotify(); }
       else if (d.kind === 'flame_proposal') { toast(`🔥 ${d.data.username} vous propose une flamme`); playNotify(); }
@@ -644,7 +643,7 @@ function handle(t: string, d: any) {
       else if (d.kind === 'task_assigned') { toast(`Nouvelle tâche : ${d.data.title}`); playNotify(); }
       else if (d.kind === 'task_due') { toast(`À terminer ${d.data.today ? "aujourd'hui" : 'demain'} : ${d.data.title}`); playNotify(); }
       else if (d.kind === 'birthday') { toast(`C'est l'anniversaire de ${displayName(d.actor ?? { id: d.data.from, username: d.data.username } as any)}`); playNotify(); void api<number[]>('/me/birthdays/today').then((birthdays) => setS({ birthdays })).catch(() => {}); }
-      else if (d.kind === 'quest') { toast(`Quête terminée : ${tr(d.data.title)} (+${d.data.xp} XP)`); window.dispatchEvent(new Event('velox:quest')); }
+      else if (d.kind === 'quest') { toast(`Quête terminée : ${tr(d.data.title)} (+${d.data.xp} XP et un effet de profil à choisir)`); window.dispatchEvent(new Event('velox:quest')); }
       else if (d.kind === 'referral') { toast(`${d.data.username} a rejoint Zouplin grâce à vous`); playNotify(); }
       else if (d.kind === 'players_soon') { toast(`Dans 10 minutes : ${d.data.title}`); playNotify(); }
       else if (d.kind === 'event_reminder') { toast(`📅 Bientôt : ${d.data.title}`); playNotify(); }

@@ -21,7 +21,7 @@ import { LANGS } from '../lib/ai';
 import { syncPush } from '../lib/push';
 import { uiConfirm, uiPrompt } from '../lib/dialog';
 import { UpdateCheck } from './UpdatePrompt';
-import { Ic } from './Icon';
+import { Ic, type IconName } from './Icon';
 import { ProfileEffect, RewardPicker } from './ProfileEffects';
 import { HELP_URL, openExternal } from '../lib/external';
 import { TimezoneSelect } from './TimezoneSelect';
@@ -44,7 +44,7 @@ import { openModal, getUser, displayName, S, setS, toast, useStore } from '../li
 import { SettingsShell, type SettingsGroup } from './SettingsShell';
 import { Avatar, Badge, copy, fmtDate, Modal, Toggle, useNarrow } from './ui';
 import { canPickOutput, reapplySinks } from '../lib/audioOut';
-import { AchievementBadge, PlusBadge } from './Badges';
+import { AchievementBadge, Medal } from './Badges';
 
 import { DevPortal, ThemeGallery } from './Features';
 import CardStudio from './CardStudio';
@@ -72,7 +72,7 @@ function DndSchedule() {
   );
 }
 
-type Tab = 'clock' | 'loans' | 'playtime' | 'files' | 'shortcuts' | 'pc' | 'profile' | 'referral' | 'plus' | 'profiles' | 'account' | 'sessions' | 'privacy' | 'appearance' | 'accessibility' | 'voice' | 'sounds' | 'notifications' | 'achievements' | 'developer' | 'data' | 'update' | 'themes' | 'bots' | 'sites' | 'identity' | 'card' | 'lock';
+type Tab = 'clock' | 'loans' | 'playtime' | 'files' | 'shortcuts' | 'pc' | 'profile' | 'referral' | 'support' | 'profiles' | 'account' | 'sessions' | 'privacy' | 'appearance' | 'accessibility' | 'voice' | 'sounds' | 'notifications' | 'achievements' | 'developer' | 'data' | 'update' | 'themes' | 'bots' | 'sites' | 'identity' | 'card' | 'lock';
 
 const GROUPS: SettingsGroup<Tab>[] = [
   ['Mon compte', [
@@ -88,7 +88,7 @@ const GROUPS: SettingsGroup<Tab>[] = [
     { key: 'card', icon: 'idCard', label: 'Zouplin Identity', words: 'carte qr code' },
   ]],
   ['Avantages', [
-    { key: 'plus', icon: 'gem', label: 'Zouplin+' },
+    { key: 'support', icon: 'heart', label: 'Soutenir Zouplin', words: 'don donner soutien plus avantages gratuit' },
     { key: 'achievements', icon: 'trophy', label: 'Niveaux & succès', words: 'xp badge' },
     { key: 'referral', icon: 'userPlus', label: 'Parrainage', words: 'inviter ami lien' },
   ]],
@@ -140,7 +140,7 @@ export default function SettingsModal({ tab: initial }: { tab?: Tab }) {
       {tab === 'loans' && <LoansTab />}
       {tab === 'playtime' && <PlaytimeTab />}
       {tab === 'referral' && <ReferralTab />}
-      {tab === 'plus' && <PlusTab />}
+      {tab === 'support' && <SupportTab />}
       {tab === 'profiles' && <ProfilesTab />}
       {tab === 'card' && <CardStudio />}
       {tab === 'achievements' && <AchievementsTab />}
@@ -321,72 +321,29 @@ function ProfileTab() {
   );
 }
 
-function PlusTab() {
-  const me = useStore((s) => s.me)!;
-  const [rewards, setRewards] = useState<any>(null);
+/** Ce que l'abonnement réservait, ouvert à tout le monde. */
+const OPENED: [IconName, string, string][] = [
+  ['upload', 'Fichiers jusqu’à 500 Mo', 'Au lieu de 50 Mo'],
+  ['screen', 'Partage d’écran en 1080p à 60 images par seconde', 'Jusqu’à la 4K selon votre écran'],
+  ['user', 'Un profil par serveur, et 10 profils multiples', 'Photo, bannière et bio différentes'],
+  ['alarm', 'Rappels et messages programmés sans limite', 'Au lieu de 10 en attente'],
+  ['shieldCheck', '1 bouclier de flamme par mois', 'Utilisé tout seul le jour d’un oubli'],
+  ['stats', 'Statistiques avancées sur vos serveurs', 'Heures d’activité, arrivées et départs'],
+];
+
+function SupportTab() {
   const [shields, setShields] = useState<any>(null);
-  useEffect(() => void api('/rewards').then(setRewards).catch(() => {}), []);
   useEffect(() => void api('/me/flame-shields').then(setShields).catch(() => {}), []);
-  const active = !!me.plus;
   return (
     <div className="col">
-      <div className="plus-hero">
-        <PlusBadge size={40} />
-        <div>
-          <h3>Zouplin+</h3>
-          <p className="hint">{active ? `Actif jusqu'au ${fmtDate(me.plus_until)}.` : "5 € par mois. Le paiement en ligne arrive bientôt : pour l'instant, Zouplin+ est offert par l'équipe."}</p>
-        </div>
+      <h3>Soutenir Zouplin</h3>
+      <div className="support-card">
+        <Medal art="soutien" size={76} />
+        <div><b>Tout est gratuit, pour tout le monde</b><small>Zouplin+ n’existe plus. Les personnes qui donnent au projet reçoivent le rôle Soutien, pour dire merci. Il ne donne aucun avantage.</small></div>
       </div>
-      <h4>Inclus</h4>
-      <ul className="plus-perks">
-        <li><Ic n="upload" /> <span>Fichiers jusqu'à <b>500 Mo</b> au lieu de 50 Mo</span></li>
-        <li><Ic n="screen" /> <span>Partage d'écran en <b>1080p 60 i/s</b>, jusqu'à la 4K selon votre écran (720p 30 i/s en gratuit)</span></li>
-        <li><Ic n="user" /> <span><b>Profil par serveur</b> : un avatar, une bannière et une bio différents sur chaque serveur</span></li>
-        <li><Ic n="shieldCheck" /> <span><b>1 bouclier de flamme par mois</b>, utilisé tout seul pour ne pas perdre une série</span></li>
-        <li><Ic n="alarm" /> <span>Rappels et messages programmés <b>illimités</b> (10 en attente en gratuit)</span></li>
-        <li><Ic n="stats" /> <span><b>Statistiques avancées</b> sur vos serveurs : heures d'activité, rétention, sources d'invitation</span></li>
-        <li><Ic n="rocket" /> <span><b>2 boosts de serveur</b>, à placer sur les serveurs de votre choix</span></li>
-        <li><Ic n="sparkles" /> <span>5 cadres d'avatar et 5 effets de profil exclusifs</span></li>
-        <li><PlusBadge size={16} /> <span>Le badge Zouplin+, affiché en plus de votre badge de succès</span></li>
-        <li><Ic n="users" /> <span>10 profils multiples au lieu de 3</span></li>
-      </ul>
-      {shields && (
-        <p className="hint"><Ic n="shieldCheck" /> {active ? <>Bouclier de flamme du mois : <b>{shields.monthly ? 'disponible' : 'déjà utilisé'}</b>. </> : null}Boucliers en réserve : <b>{shields.extra}</b>.</p>
-      )}
-      <table className="plus-compare">
-        <thead><tr><th /><th>Gratuit</th><th>Zouplin+</th></tr></thead>
-        <tbody>
-          <tr><td>Taille des fichiers</td><td>50 Mo</td><td>500 Mo</td></tr>
-          <tr><td>Partage d'écran</td><td>720p 30 i/s</td><td>1080p 60 i/s · 4K</td></tr>
-          <tr><td>Rappels et messages programmés</td><td>10 en attente</td><td>Illimités</td></tr>
-          <tr><td>Profils multiples</td><td>3</td><td>10</td></tr>
-          <tr><td>Profil par serveur</td><td>—</td><td>✓</td></tr>
-          <tr><td>Bouclier de flamme</td><td>—</td><td>1 par mois</td></tr>
-          <tr><td>Boosts de serveur inclus</td><td>—</td><td>2</td></tr>
-          <tr><td>Chiffrement, double authentification, modération</td><td>✓</td><td>✓</td></tr>
-        </tbody>
-      </table>
-      <p className="hint">La sécurité et la vie privée ne sont jamais payantes : chiffrement de bout en bout, double authentification et outils de modération restent gratuits pour tous.</p>
-      {rewards && (
-        <>
-          <h4>Cadres exclusifs</h4>
-          <div className="plus-frames">
-            {rewards.frames.filter((f: any) => f.plus).map((f: any) => (
-              <div key={f.code} className="plus-frame">
-                <Avatar user={{ ...me, frame: f.code }} size={56} />
-                <small>{f.name}</small>
-              </div>
-            ))}
-          </div>
-          <h4>Effets exclusifs</h4>
-          <div className="plus-frames">
-            {rewards.effects.filter((f: any) => f.plus).map((f: any) => (
-              <div key={f.code} className="plus-effect"><ProfileEffect code={f.code} color={me.accent_color} /><small>{f.name}</small></div>
-            ))}
-          </div>
-          {active && <p className="hint">Choisissez-les dans Mon profil (cadre d'avatar et effet de profil). Le profil par serveur se règle depuis votre profil sur chaque serveur : « Profil sur ce serveur ».</p>}
-        </>
-      )}
+      <h4>Maintenant ouvert à tous</h4>
+      {OPENED.map(([icon, title, sub]) => <div key={title} className="support-card"><Ic n={icon} /><div><b>{title}</b><small>{sub}</small></div></div>)}
+      {shields && <p className="hint">Bouclier de flamme du mois : <b>{shields.monthly ? 'disponible' : 'déjà utilisé'}</b>. Boucliers en réserve : <b>{shields.extra}</b>.</p>}
     </div>
   );
 }
@@ -401,7 +358,7 @@ function ProfilesTab() {
     <div className="col">
       <h3>Profils multiples</h3>
       <p className="hint">Préparez plusieurs identités visuelles (travail, jeux, amis…) et basculez de l'une à l'autre en un clic. Votre pseudo et vos conversations restent les mêmes.</p>
-      <small className="hint">{list.length} / {me.plus || me.is_owner ? 10 : 3} profils{!(me.plus || me.is_owner) && ' · 10 avec Zouplin+'}</small>
+      <small className="hint">{list.length} / 10 profils</small>
       {list.map((p) => (
         <div key={p.id} className="friend-row">
           <Avatar user={{ ...me, avatar_url: p.avatar_url, frame: p.frame }} size={36} />

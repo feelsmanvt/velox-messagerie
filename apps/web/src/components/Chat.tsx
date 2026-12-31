@@ -13,7 +13,7 @@ import { GalleryView } from './Gallery';
 import { Ic } from './Icon';
 import { useShallow } from 'zustand/react/shallow';
 import { KeyboardEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { api, mediaUrl } from '../lib/api';
+import { MAX_FILE_MB, api, mediaUrl } from '../lib/api';
 import { usePreview } from '../lib/preview';
 import { uiConfirm } from '../lib/dialog';
 import { decryptPayload, encryptPayload } from '../lib/crypto';
@@ -529,8 +529,6 @@ function Composer({ channelId, serverId, replyTo, clearReply, editing, clearEdit
     }).catch(() => {});
   }, [serverId]);
   const emojis = useStore(useShallow((s) => Object.values(s.servers).flatMap((sp) => sp.emojis.filter((e: any) => e.kind === 'emoji'))));
-  // 50 Mo par fichier pour tous, 500 Mo avec Zouplin+ (envoi en morceaux au-delà de 45 Mo).
-  const maxMb = useStore((s) => (s.me?.plus || s.me?.is_owner ? 500 : (s.config?.max_upload_mb ?? 50)));
   const canAttach = hasPerm(serverId, PERMS.ATTACH_FILES, channelId);
 
   useEffect(() => {
@@ -712,8 +710,8 @@ function Composer({ channelId, serverId, replyTo, clearReply, editing, clearEdit
   const addFiles = async (list: FileList | File[]) => {
     const out: OutFile[] = [];
     for (const f of Array.from(list)) {
-      if (f.size > maxMb * 1024 * 1024) {
-        toast(`« ${f.name} » dépasse ${maxMb} Mo${maxMb < 500 ? ' (500 Mo avec Zouplin+)' : ''}`, 'error');
+      if (f.size > MAX_FILE_MB * 1024 * 1024) {
+        toast(`« ${f.name} » dépasse ${MAX_FILE_MB} Mo`, 'error');
         continue;
       }
       let width: number | undefined, height: number | undefined;

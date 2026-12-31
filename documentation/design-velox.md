@@ -7,7 +7,7 @@ Elle est publique : toute personne qui a le lien peut la voir. N'y mettre ni sec
 ## Comment l'utiliser
 
 1. Une nouvelle fonctionnalité s'ajoute sur cette planche, dans une nouvelle rangée. On ne crée pas d'autre planche.
-   Les 28 pages du menu sont rangées en trois groupes : « À valider » (maquettes à relire, aucune en ce moment), « Fait » (nouveautés déjà codées, par sujet) et « Application » (copies des écrans existants). Une page « À valider » passe dans « Fait » quand elle est codée. Rester sous une quinzaine d’écrans par page : au-delà, la vue d’ensemble affiche des hachures.
+   Les 29 pages du menu sont rangées en trois groupes : « À valider » (maquettes à relire, aucune en ce moment), « Fait » (nouveautés déjà codées, par sujet) et « Application » (copies des écrans existants). Une page « À valider » passe dans « Fait » quand elle est codée. Rester sous une quinzaine d’écrans par page : au-delà, la vue d’ensemble affiche des hachures.
 2. On dessine d'abord, on recueille les avis, puis on code.
 3. Un écran qui existe déjà se copie depuis la vraie application (structure et CSS réels, 1280 × 800 sur PC, 390 × 844 sur téléphone), avec un serveur de test et des personnes inventées. On ne le redessine pas à la main.
 4. Quand le code s'écarte du dessin, on met l'écran à jour.
@@ -17,6 +17,7 @@ Elle est publique : toute personne qui a le lien peut la voir. N'y mettre ni sec
 
 | Page | Rangées | Écrans |
 |---|---|---|
+| Fait · Fin de Zouplin+, quêtes et boosts | 83 à 85 | 6 |
 | Fait · QR code, appareils, code d’urgence | 65 à 67 | 6 |
 | Fait · Messages, capsules et dépenses | 68 à 70 | 11 |
 | Fait · Vocal organisé et nouveaux jeux | 71 à 74 | 11 |
@@ -48,7 +49,22 @@ Elle est publique : toute personne qui a le lien peut la voir. N'y mettre ni sec
 
 ## Écrans
 
+### À valider
+
+Rien pour le moment.
+
 ### Fait
+
+#### Fin de Zouplin+, quêtes et boosts
+
+| Rangée | Écran | Fichier | État |
+|---|---|---|---|
+| 83. Effets de profil par les quêtes | 1. Quêtes de la semaine | `design/QuetesEffets.dc.html` | codé le 31/12/2026 |
+| 83. Effets de profil par les quêtes | 2. Effet de profil | `design/EffetsProfil.dc.html` | codé le 31/12/2026 |
+| 84. Boosts gratuits et page d’accueil | 3. Booster un serveur | `design/ServeurBooster.dc.html` | codé le 31/12/2026 |
+| 84. Boosts gratuits et page d’accueil | 4. Serveurs mis en avant | `design/AccueilServeursBoosts.dc.html` | codé le 31/12/2026 |
+| 85. Soutien et grade testeur | 5. Soutenir Zouplin | `design/SoutenirZouplin.dc.html` | codé le 31/12/2026 |
+| 85. Soutien et grade testeur | 6. Grades Testeur et Soutien | `design/GradeTesteur.dc.html` | codé le 31/12/2026 |
 
 #### QR code, appareils, code d’urgence
 
@@ -138,104 +154,104 @@ Elle est publique : toute personne qui a le lien peut la voir. N'y mettre ni sec
 
 | Rangée | Écran | Fichier | État |
 |---|---|---|---|
-| 64. Annoncer les nouvelles d’un dépôt GitHub | 1. Régler le bot | `design/BotGithub.dc.html` | codé |
-| 64. Annoncer les nouvelles d’un dépôt GitHub | 2. Relier un dépôt | `design/GithubRelier.dc.html` | codé |
-| 64. Annoncer les nouvelles d’un dépôt GitHub | 3. Les messages dans le salon | `design/GithubSalon.dc.html` | codé |
-| 64. Annoncer les nouvelles d’un dépôt GitHub | 4. Sur téléphone | `design/TelGithub.dc.html` | codé |
+| 64. Annoncer les nouvelles d’un dépôt GitHub | 1. Régler le bot | `design/BotGithub.dc.html` | codé le 31/12/2026 |
+| 64. Annoncer les nouvelles d’un dépôt GitHub | 2. Relier un dépôt | `design/GithubRelier.dc.html` | codé le 31/12/2026 |
+| 64. Annoncer les nouvelles d’un dépôt GitHub | 3. Les messages dans le salon | `design/GithubSalon.dc.html` | codé le 31/12/2026 |
+| 64. Annoncer les nouvelles d’un dépôt GitHub | 4. Sur téléphone | `design/TelGithub.dc.html` | codé le 31/12/2026 |
 
 #### Modération
 
 | Rangée | Écran | Fichier | État |
 |---|---|---|---|
-| 45. Signalements | 1. Signaler un message | `design/SignalerQui.dc.html` | codé |
-| 45. Signalements | 2. Signalements du serveur | `design/ModFile.dc.html` | codé |
-| 45. Signalements | 3. Traiter un signalement | `design/ModCas.dc.html` | codé |
-| 45. Signalements | 4. Statistiques de modération | `design/ModStats.dc.html` | codé |
-| 46. Sanctions, planning et quarantaine | 5. Sanctions progressives | `design/ModSanctions.dc.html` | codé |
-| 46. Sanctions, planning et quarantaine | 6. Planning de l'équipe | `design/ModPlanning.dc.html` | codé |
-| 46. Sanctions, planning et quarantaine | 7. Bot Quarantaine | `design/BotQuarantaine.dc.html` | codé |
-| 46. Sanctions, planning et quarantaine | 8. Vu par la personne isolée | `design/QuarantaineVue.dc.html` | codé |
-| 47. Contester un bannissement | 9. Bot Contestation | `design/BotContestation.dc.html` | codé |
-| 47. Contester un bannissement | 10. Contester un bannissement | `design/ContesterDemande.dc.html` | codé |
-| 47. Contester un bannissement | 11. Une demande vue par l’équipe | `design/ContesterEquipe.dc.html` | codé |
+| 45. Signalements | 1. Signaler un message | `design/SignalerQui.dc.html` | codé le 31/12/2026 |
+| 45. Signalements | 2. Signalements du serveur | `design/ModFile.dc.html` | codé le 31/12/2026 |
+| 45. Signalements | 3. Traiter un signalement | `design/ModCas.dc.html` | codé le 31/12/2026 |
+| 45. Signalements | 4. Statistiques de modération | `design/ModStats.dc.html` | codé le 31/12/2026 |
+| 46. Sanctions, planning et quarantaine | 5. Sanctions progressives | `design/ModSanctions.dc.html` | codé le 31/12/2026 |
+| 46. Sanctions, planning et quarantaine | 6. Planning de l'équipe | `design/ModPlanning.dc.html` | codé le 31/12/2026 |
+| 46. Sanctions, planning et quarantaine | 7. Bot Quarantaine | `design/BotQuarantaine.dc.html` | codé le 31/12/2026 |
+| 46. Sanctions, planning et quarantaine | 8. Vu par la personne isolée | `design/QuarantaineVue.dc.html` | codé le 31/12/2026 |
+| 47. Contester un bannissement | 9. Bot Contestation | `design/BotContestation.dc.html` | codé le 31/12/2026 |
+| 47. Contester un bannissement | 10. Contester un bannissement | `design/ContesterDemande.dc.html` | codé le 31/12/2026 |
+| 47. Contester un bannissement | 11. Une demande vue par l’équipe | `design/ContesterEquipe.dc.html` | codé le 31/12/2026 |
 
 #### Amis et stories
 
 | Rangée | Écran | Fichier | État |
 |---|---|---|---|
-| 48. Stories et listes d’amis | 1. Stories et listes d’amis | `design/StoriesAmis.dc.html` | codé |
-| 48. Stories et listes d’amis | 2. Créer une story | `design/StoryCreer.dc.html` | codé |
-| 48. Stories et listes d’amis | 3. Surnom privé | `design/SurnomPrive.dc.html` | codé |
-| 49. Anniversaires, quêtes et parrainage | 4. Mon anniversaire | `design/AnniversaireReglage.dc.html` | codé |
-| 49. Anniversaires, quêtes et parrainage | 5. Le bot Anniversaires | `design/AnniversaireSalon.dc.html` | codé |
-| 49. Anniversaires, quêtes et parrainage | 6. Quêtes de la semaine | `design/Quetes.dc.html` | codé |
-| 49. Anniversaires, quêtes et parrainage | 7. Parrainage | `design/Parrainage.dc.html` | codé |
-| 50. S’organiser entre amis | 8. Trouver des joueurs | `design/ChercheJoueurs.dc.html` | codé |
-| 50. S’organiser entre amis | 9. Trouver une date | `design/TrouverDate.dc.html` | codé |
-| 51. Les stories sur téléphone | 10. Regarder une story | `design/TelStory.dc.html` | codé |
-| 51. Les stories sur téléphone | 11. Qui a vu ma story | `design/TelStoryVues.dc.html` | codé |
+| 48. Stories et listes d’amis | 1. Stories et listes d’amis | `design/StoriesAmis.dc.html` | codé le 31/12/2026 |
+| 48. Stories et listes d’amis | 2. Créer une story | `design/StoryCreer.dc.html` | codé le 31/12/2026 |
+| 48. Stories et listes d’amis | 3. Surnom privé | `design/SurnomPrive.dc.html` | codé le 31/12/2026 |
+| 49. Anniversaires, quêtes et parrainage | 4. Mon anniversaire | `design/AnniversaireReglage.dc.html` | codé le 31/12/2026 |
+| 49. Anniversaires, quêtes et parrainage | 5. Le bot Anniversaires | `design/AnniversaireSalon.dc.html` | codé le 31/12/2026 |
+| 49. Anniversaires, quêtes et parrainage | 6. Quêtes de la semaine | `design/Quetes.dc.html` | codé le 31/12/2026 |
+| 49. Anniversaires, quêtes et parrainage | 7. Parrainage | `design/Parrainage.dc.html` | codé le 31/12/2026 |
+| 50. S’organiser entre amis | 8. Trouver des joueurs | `design/ChercheJoueurs.dc.html` | codé le 31/12/2026 |
+| 50. S’organiser entre amis | 9. Trouver une date | `design/TrouverDate.dc.html` | codé le 31/12/2026 |
+| 51. Les stories sur téléphone | 10. Regarder une story | `design/TelStory.dc.html` | codé le 31/12/2026 |
+| 51. Les stories sur téléphone | 11. Qui a vu ma story | `design/TelStoryVues.dc.html` | codé le 31/12/2026 |
 
 #### Lapin, thèmes et saisons
 
 | Rangée | Écran | Fichier | État |
 |---|---|---|---|
-| 52. Le lapin | 1. Lapin à personnaliser | `design/LievreEditeur.dc.html` | codé |
-| 52. Le lapin | 2. Lapin des flammes | `design/LievreFlamme.dc.html` | codé |
-| 52. Le lapin | 3. Le lapin dans la conversation | `design/LievreConversation.dc.html` | codé |
-| 53. Autocollants, thèmes et saisons | 4. Créer un autocollant | `design/AutocollantCreer.dc.html` | codé |
-| 53. Autocollants, thèmes et saisons | 5. Éditeur de thème sans code | `design/ThemeEditeur.dc.html` | codé |
-| 53. Autocollants, thèmes et saisons | 6. Saison : Noël | `design/SaisonNoel.dc.html` | codé |
-| 54. Le lapin sur téléphone | 7. Mon lapin sur téléphone | `design/TelLievre.dc.html` | codé |
+| 52. Le lapin | 1. Lapin à personnaliser | `design/LievreEditeur.dc.html` | codé le 31/12/2026 |
+| 52. Le lapin | 2. Lapin des flammes | `design/LievreFlamme.dc.html` | codé le 31/12/2026 |
+| 52. Le lapin | 3. Le lapin dans la conversation | `design/LievreConversation.dc.html` | codé le 31/12/2026 |
+| 53. Autocollants, thèmes et saisons | 4. Créer un autocollant | `design/AutocollantCreer.dc.html` | codé le 31/12/2026 |
+| 53. Autocollants, thèmes et saisons | 5. Éditeur de thème sans code | `design/ThemeEditeur.dc.html` | codé le 31/12/2026 |
+| 53. Autocollants, thèmes et saisons | 6. Saison : Noël | `design/SaisonNoel.dc.html` | codé le 31/12/2026 |
+| 54. Le lapin sur téléphone | 7. Mon lapin sur téléphone | `design/TelLievre.dc.html` | codé le 31/12/2026 |
 
 #### Travail et révisions
 
 | Rangée | Écran | Fichier | État |
 |---|---|---|---|
-| 55. Tableur et projets | 1. Salon tableur | `design/SalonTableur.dc.html` | codé |
-| 55. Tableur et projets | 2. Historique du tableur | `design/TableurHistorique.dc.html` | codé |
-| 55. Tableur et projets | 3. Vue calendrier des projets | `design/ProjetCalendrier.dc.html` | codé |
-| 55. Tableur et projets | 4. Transformer un message en tâche | `design/MessageTache.dc.html` | codé |
-| 56. Révisions et réunions | 5. Cartes de révision : paquets | `design/CartesPaquets.dc.html` | codé |
-| 56. Révisions et réunions | 6. Cartes de révision : réviser | `design/CartesReviser.dc.html` | codé |
-| 56. Révisions et réunions | 7. Activer les comptes rendus | `design/ReunionReglage.dc.html` | codé |
-| 56. Révisions et réunions | 8. Compte rendu pendant un appel | `design/ReunionAppel.dc.html` | codé |
-| 57. Réviser sur téléphone | 9. Réviser sur téléphone | `design/TelCartes.dc.html` | codé |
+| 55. Tableur et projets | 1. Salon tableur | `design/SalonTableur.dc.html` | codé le 31/12/2026 |
+| 55. Tableur et projets | 2. Historique du tableur | `design/TableurHistorique.dc.html` | codé le 31/12/2026 |
+| 55. Tableur et projets | 3. Vue calendrier des projets | `design/ProjetCalendrier.dc.html` | codé le 31/12/2026 |
+| 55. Tableur et projets | 4. Transformer un message en tâche | `design/MessageTache.dc.html` | codé le 31/12/2026 |
+| 56. Révisions et réunions | 5. Cartes de révision : paquets | `design/CartesPaquets.dc.html` | codé le 31/12/2026 |
+| 56. Révisions et réunions | 6. Cartes de révision : réviser | `design/CartesReviser.dc.html` | codé le 31/12/2026 |
+| 56. Révisions et réunions | 7. Activer les comptes rendus | `design/ReunionReglage.dc.html` | codé le 31/12/2026 |
+| 56. Révisions et réunions | 8. Compte rendu pendant un appel | `design/ReunionAppel.dc.html` | codé le 31/12/2026 |
+| 57. Réviser sur téléphone | 9. Réviser sur téléphone | `design/TelCartes.dc.html` | codé le 31/12/2026 |
 
 #### Bots et automatisations
 
 | Rangée | Écran | Fichier | État |
 |---|---|---|---|
-| 58. Automatisations et réponses | 1. Automatisations | `design/AutoListe.dc.html` | codé |
-| 58. Automatisations et réponses | 2. Créer une automatisation | `design/AutoEditeur.dc.html` | codé |
-| 58. Automatisations et réponses | 3. Bot Réponses automatiques | `design/BotReponses.dc.html` | codé |
-| 59. Économie et outils pour développeurs | 4. Bot Économie | `design/BotEconomie.dc.html` | codé |
-| 59. Économie et outils pour développeurs | 5. Boutique et jeux du serveur | `design/EconomieBoutique.dc.html` | codé |
-| 59. Économie et outils pour développeurs | 6. Kit Python et JavaScript | `design/KitDev.dc.html` | codé |
-| 59. Économie et outils pour développeurs | 7. Journal des webhooks | `design/WebhookJournal.dc.html` | codé |
+| 58. Automatisations et réponses | 1. Automatisations | `design/AutoListe.dc.html` | codé le 31/12/2026 |
+| 58. Automatisations et réponses | 2. Créer une automatisation | `design/AutoEditeur.dc.html` | codé le 31/12/2026 |
+| 58. Automatisations et réponses | 3. Bot Réponses automatiques | `design/BotReponses.dc.html` | codé le 31/12/2026 |
+| 59. Économie et outils pour développeurs | 4. Bot Économie | `design/BotEconomie.dc.html` | codé le 31/12/2026 |
+| 59. Économie et outils pour développeurs | 5. Boutique et jeux du serveur | `design/EconomieBoutique.dc.html` | codé le 31/12/2026 |
+| 59. Économie et outils pour développeurs | 6. Kit Python et JavaScript | `design/KitDev.dc.html` | codé le 31/12/2026 |
+| 59. Économie et outils pour développeurs | 7. Journal des webhooks | `design/WebhookJournal.dc.html` | codé le 31/12/2026 |
 
 #### PC, tablette et bulles
 
 | Rangée | Écran | Fichier | État |
 |---|---|---|---|
-| 60. Application PC et tablette | 1. Lancer Zouplin avec Windows | `design/PcDemarrage.dc.html` | codé |
-| 60. Application PC et tablette | 2. Raccourcis clavier | `design/PcRaccourcis.dc.html` | codé |
-| 60. Application PC et tablette | 3. Affichage tablette | `design/TabletteCote.dc.html` | codé |
-| 61. Android | 4. Bulle de discussion | `design/TelBulle.dc.html` | codé |
-| 61. Android | 5. Réglage des bulles | `design/TelBulleReglage.dc.html` | codé |
-| 61. Android | 6. Raccourcis d'icône | `design/TelRaccourcis.dc.html` | codé |
+| 60. Application PC et tablette | 1. Lancer Zouplin avec Windows | `design/PcDemarrage.dc.html` | codé le 31/12/2026 |
+| 60. Application PC et tablette | 2. Raccourcis clavier | `design/PcRaccourcis.dc.html` | codé le 31/12/2026 |
+| 60. Application PC et tablette | 3. Affichage tablette | `design/TabletteCote.dc.html` | codé le 31/12/2026 |
+| 61. Android | 4. Bulle de discussion | `design/TelBulle.dc.html` | codé le 31/12/2026 |
+| 61. Android | 5. Réglage des bulles | `design/TelBulleReglage.dc.html` | codé le 31/12/2026 |
+| 61. Android | 6. Raccourcis d'icône | `design/TelRaccourcis.dc.html` | codé le 31/12/2026 |
 
 #### Aide, langues, accessibilité
 
 | Rangée | Écran | Fichier | État |
 |---|---|---|---|
-| 62. Aide et idées | 1. Visite guidée | `design/VisiteGuidee.dc.html` | codé |
-| 62. Aide et idées | 2. Boîte à idées publique | `design/BoiteIdees.dc.html` | codé |
-| 62. Aide et idées | 3. Feuille de route publique | `design/FeuilleRoute.dc.html` | codé |
-| 62. Aide et idées | 4. Signaler un bug | `design/SignalerBug.dc.html` | codé |
-| 63. Langues et accessibilité | 5. Allemand et portugais | `design/Langues.dc.html` | codé |
-| 63. Langues et accessibilité | 6. Lecture, dictée, police et clavier | `design/AccessReglages.dc.html` | codé |
-| 63. Langues et accessibilité | 7. Écouter et dicter | `design/AccessDictee.dc.html` | codé |
-| 63. Langues et accessibilité | 8. Tout faire au clavier | `design/AccessClavier.dc.html` | codé |
+| 62. Aide et idées | 1. Visite guidée | `design/VisiteGuidee.dc.html` | codé le 31/12/2026 |
+| 62. Aide et idées | 2. Boîte à idées publique | `design/BoiteIdees.dc.html` | codé le 31/12/2026 |
+| 62. Aide et idées | 3. Feuille de route publique | `design/FeuilleRoute.dc.html` | codé le 31/12/2026 |
+| 62. Aide et idées | 4. Signaler un bug | `design/SignalerBug.dc.html` | codé le 31/12/2026 |
+| 63. Langues et accessibilité | 5. Allemand et portugais | `design/Langues.dc.html` | codé le 31/12/2026 |
+| 63. Langues et accessibilité | 6. Lecture, dictée, police et clavier | `design/AccessReglages.dc.html` | codé le 31/12/2026 |
+| 63. Langues et accessibilité | 7. Écouter et dicter | `design/AccessDictee.dc.html` | codé le 31/12/2026 |
+| 63. Langues et accessibilité | 8. Tout faire au clavier | `design/AccessClavier.dc.html` | codé le 31/12/2026 |
 
 #### Sondages, projets, traduction
 
@@ -258,41 +274,41 @@ Elle est publique : toute personne qui a le lien peut la voir. N'y mettre ni sec
 
 | Rangée | Écran | Fichier | État |
 |---|---|---|---|
-| 22. Messagerie et tableau d’honneur | 1. Images en spoiler : à l’envoi | `design/SpoilerEnvoi.dc.html` | codé |
-| 22. Messagerie et tableau d’honneur | 2. Images en spoiler : dans le salon | `design/SpoilerSalon.dc.html` | codé |
-| 22. Messagerie et tableau d’honneur | 3. Tableau d’honneur : le salon | `design/HonneurSalon.dc.html` | codé |
-| 22. Messagerie et tableau d’honneur | 4. Tableau d’honneur : les réglages | `design/HonneurReglages.dc.html` | codé |
-| 23. Anti-raid et accueil guidé | 5. Anti-raid : l’alerte | `design/RaidAlerte.dc.html` | codé |
-| 23. Anti-raid et accueil guidé | 6. Anti-raid : les réglages | `design/RaidReglages.dc.html` | codé |
-| 23. Anti-raid et accueil guidé | 7. Accueil guidé : le nouveau membre | `design/AccueilQuestions.dc.html` | codé |
-| 23. Anti-raid et accueil guidé | 8. Accueil guidé : les réglages | `design/AccueilReglages.dc.html` | codé |
-| 24. Clés d’accès et hors ligne | 9. Clé d’accès : se connecter | `design/CleConnexion.dc.html` | codé |
-| 24. Clés d’accès et hors ligne | 10. Clé d’accès : nouvel appareil | `design/CleNouvelAppareil.dc.html` | codé |
-| 24. Clés d’accès et hors ligne | 11. Clés d’accès : les gérer | `design/CleReglages.dc.html` | codé |
-| 24. Clés d’accès et hors ligne | 12. Lecture hors ligne : les réglages | `design/HorsLigneReglages.dc.html` | codé |
-| 25. Sur téléphone | 13. Répondre depuis la notification | `design/TelReponse.dc.html` | codé |
-| 25. Sur téléphone | 14. Partager vers Zouplin | `design/TelPartage.dc.html` | codé |
-| 25. Sur téléphone | 15. Lire et écrire hors ligne | `design/TelHorsLigne.dc.html` | codé |
+| 22. Messagerie et tableau d’honneur | 1. Images en spoiler : à l’envoi | `design/SpoilerEnvoi.dc.html` | codé le 31/12/2026 |
+| 22. Messagerie et tableau d’honneur | 2. Images en spoiler : dans le salon | `design/SpoilerSalon.dc.html` | codé le 31/12/2026 |
+| 22. Messagerie et tableau d’honneur | 3. Tableau d’honneur : le salon | `design/HonneurSalon.dc.html` | codé le 31/12/2026 |
+| 22. Messagerie et tableau d’honneur | 4. Tableau d’honneur : les réglages | `design/HonneurReglages.dc.html` | codé le 31/12/2026 |
+| 23. Anti-raid et accueil guidé | 5. Anti-raid : l’alerte | `design/RaidAlerte.dc.html` | codé le 31/12/2026 |
+| 23. Anti-raid et accueil guidé | 6. Anti-raid : les réglages | `design/RaidReglages.dc.html` | codé le 31/12/2026 |
+| 23. Anti-raid et accueil guidé | 7. Accueil guidé : le nouveau membre | `design/AccueilQuestions.dc.html` | codé le 31/12/2026 |
+| 23. Anti-raid et accueil guidé | 8. Accueil guidé : les réglages | `design/AccueilReglages.dc.html` | codé le 31/12/2026 |
+| 24. Clés d’accès et hors ligne | 9. Clé d’accès : se connecter | `design/CleConnexion.dc.html` | codé le 31/12/2026 |
+| 24. Clés d’accès et hors ligne | 10. Clé d’accès : nouvel appareil | `design/CleNouvelAppareil.dc.html` | codé le 31/12/2026 |
+| 24. Clés d’accès et hors ligne | 11. Clés d’accès : les gérer | `design/CleReglages.dc.html` | codé le 31/12/2026 |
+| 24. Clés d’accès et hors ligne | 12. Lecture hors ligne : les réglages | `design/HorsLigneReglages.dc.html` | codé le 31/12/2026 |
+| 25. Sur téléphone | 13. Répondre depuis la notification | `design/TelReponse.dc.html` | codé le 31/12/2026 |
+| 25. Sur téléphone | 14. Partager vers Zouplin | `design/TelPartage.dc.html` | codé le 31/12/2026 |
+| 25. Sur téléphone | 15. Lire et écrire hors ligne | `design/TelHorsLigne.dc.html` | codé le 31/12/2026 |
 
 #### Vue unique, retouche, listes, dates
 
 | Rangée | Écran | Fichier | État |
 |---|---|---|---|
-| 26. Photo à vue unique | 1. Vue unique : à l’envoi | `design/VueEnvoi.dc.html` | codé |
-| 26. Photo à vue unique | 2. Vue unique : dans la conversation | `design/VueConversation.dc.html` | codé |
-| 26. Photo à vue unique | 3. Vue unique : la photo ouverte | `design/VueOuverte.dc.html` | codé |
-| 27. Retouche avant envoi et listes à cocher | 4. Retouche : dessiner et écrire | `design/RetoucheDessin.dc.html` | codé |
-| 27. Retouche avant envoi et listes à cocher | 5. Retouche : flouter une zone | `design/RetoucheFlou.dc.html` | codé |
-| 27. Retouche avant envoi et listes à cocher | 6. Liste à cocher : la créer | `design/ListeCreer.dc.html` | codé |
-| 27. Retouche avant envoi et listes à cocher | 7. Liste à cocher : dans le salon | `design/ListeSalon.dc.html` | codé |
-| 28. Code, formules et dates | 8. Couleurs du code et bouton Copier | `design/CodeCouleurs.dc.html` | codé |
-| 28. Code, formules et dates | 9. Formules mathématiques | `design/Formules.dc.html` | codé |
-| 28. Code, formules et dates | 10. Aller à une date : choisir le jour | `design/DateChoix.dc.html` | codé |
-| 28. Code, formules et dates | 11. Aller à une date : le jour choisi | `design/DateArrivee.dc.html` | codé |
-| 29. Sur téléphone | 12. Vue unique | `design/TelVueUnique.dc.html` | codé |
-| 29. Sur téléphone | 13. Retoucher une image | `design/TelRetouche.dc.html` | codé |
-| 29. Sur téléphone | 14. Liste à cocher | `design/TelListe.dc.html` | codé |
-| 29. Sur téléphone | 15. Aller à une date | `design/TelDate.dc.html` | codé |
+| 26. Photo à vue unique | 1. Vue unique : à l’envoi | `design/VueEnvoi.dc.html` | codé le 31/12/2026 |
+| 26. Photo à vue unique | 2. Vue unique : dans la conversation | `design/VueConversation.dc.html` | codé le 31/12/2026 |
+| 26. Photo à vue unique | 3. Vue unique : la photo ouverte | `design/VueOuverte.dc.html` | codé le 31/12/2026 |
+| 27. Retouche avant envoi et listes à cocher | 4. Retouche : dessiner et écrire | `design/RetoucheDessin.dc.html` | codé le 31/12/2026 |
+| 27. Retouche avant envoi et listes à cocher | 5. Retouche : flouter une zone | `design/RetoucheFlou.dc.html` | codé le 31/12/2026 |
+| 27. Retouche avant envoi et listes à cocher | 6. Liste à cocher : la créer | `design/ListeCreer.dc.html` | codé le 31/12/2026 |
+| 27. Retouche avant envoi et listes à cocher | 7. Liste à cocher : dans le salon | `design/ListeSalon.dc.html` | codé le 31/12/2026 |
+| 28. Code, formules et dates | 8. Couleurs du code et bouton Copier | `design/CodeCouleurs.dc.html` | codé le 31/12/2026 |
+| 28. Code, formules et dates | 9. Formules mathématiques | `design/Formules.dc.html` | codé le 31/12/2026 |
+| 28. Code, formules et dates | 10. Aller à une date : choisir le jour | `design/DateChoix.dc.html` | codé le 31/12/2026 |
+| 28. Code, formules et dates | 11. Aller à une date : le jour choisi | `design/DateArrivee.dc.html` | codé le 31/12/2026 |
+| 29. Sur téléphone | 12. Vue unique | `design/TelVueUnique.dc.html` | codé le 31/12/2026 |
+| 29. Sur téléphone | 13. Retoucher une image | `design/TelRetouche.dc.html` | codé le 31/12/2026 |
+| 29. Sur téléphone | 14. Liste à cocher | `design/TelListe.dc.html` | codé le 31/12/2026 |
+| 29. Sur téléphone | 15. Aller à une date | `design/TelDate.dc.html` | codé le 31/12/2026 |
 
 #### Sécurité et connexion
 
@@ -373,14 +389,14 @@ Elle est publique : toute personne qui a le lien peut la voir. N'y mettre ni sec
 
 | Rangée | Écran | Fichier | État |
 |---|---|---|---|
-| 12. Mise à jour sur PC | 1. Mise à jour prête | `design/MajPcPrete.dc.html` | codé |
-| 12. Mise à jour sur PC | 2. Mise à jour en cours | `design/MajPcEnCours.dc.html` | codé |
-| 12. Mise à jour sur PC | 3. Zouplin est à jour | `design/MajPcFaite.dc.html` | codé |
-| 12. Mise à jour sur PC | Pendant un appel : on attend la fin | `design/MajPcAppel.dc.html` | codé |
-| 13. Mise à jour sur téléphone | 1. Mise à jour prête | `design/MajTelPrete.dc.html` | codé |
-| 13. Mise à jour sur téléphone | 2. Mise à jour en cours | `design/MajTelEnCours.dc.html` | codé |
-| 13. Mise à jour sur téléphone | 3. Zouplin est à jour | `design/MajTelFaite.dc.html` | codé |
-| 13. Mise à jour sur téléphone | Cas rare : l'application elle-même change | `design/MajTelApk.dc.html` | codé |
+| 12. Mise à jour sur PC | 1. Mise à jour prête | `design/MajPcPrete.dc.html` | codé le 31/12/2026 |
+| 12. Mise à jour sur PC | 2. Mise à jour en cours | `design/MajPcEnCours.dc.html` | codé le 31/12/2026 |
+| 12. Mise à jour sur PC | 3. Zouplin est à jour | `design/MajPcFaite.dc.html` | codé le 31/12/2026 |
+| 12. Mise à jour sur PC | Pendant un appel : on attend la fin | `design/MajPcAppel.dc.html` | codé le 31/12/2026 |
+| 13. Mise à jour sur téléphone | 1. Mise à jour prête | `design/MajTelPrete.dc.html` | codé le 31/12/2026 |
+| 13. Mise à jour sur téléphone | 2. Mise à jour en cours | `design/MajTelEnCours.dc.html` | codé le 31/12/2026 |
+| 13. Mise à jour sur téléphone | 3. Zouplin est à jour | `design/MajTelFaite.dc.html` | codé le 31/12/2026 |
+| 13. Mise à jour sur téléphone | Cas rare : l'application elle-même change | `design/MajTelApk.dc.html` | codé le 31/12/2026 |
 
 #### État des services
 

@@ -160,11 +160,11 @@ async fn face(st: &AppState, c: &Card) -> ApiResult<Value> {
             'banner_url', CASE WHEN p.id IS NULL THEN u.banner_url ELSE p.banner_url END,
             'accent_color', CASE WHEN p.id IS NULL THEN u.accent_color ELSE p.accent_color END,
             'style', (CASE WHEN p.id IS NULL THEN u.profile_style ELSE p.profile_style END) - 'badge',
-            'frame', CASE WHEN f.frame IN ('prisme','obsidienne','eclipse','cristal','nebuleuse') AND u.id <> 1 AND NOT coalesce(u.plus_until > now(), false) THEN 'none' ELSE f.frame END,
+            'frame', f.frame,
             'bio', left(CASE WHEN p.id IS NULL THEN u.bio ELSE p.bio END, 400),
             'level', u.level,
             'since', to_char(u.created_at, 'YYYY-MM'),
-            'badges', jsonb_build_object('plus', coalesce(u.plus_until > now(), false), 'staff', u.staff_role, 'is_owner', u.id = 1),
+            'badges', jsonb_build_object('supporter', u.supporter_since IS NOT NULL, 'tester', u.tester, 'staff', u.staff_role, 'is_owner', u.id = 1),
             'status', CASE WHEN u.custom_status_expires_at IS NULL OR u.custom_status_expires_at > now() THEN u.custom_status_text END)
          FROM users u LEFT JOIN user_profiles p ON p.id = $2 AND p.user_id = u.id
          CROSS JOIN LATERAL (SELECT CASE WHEN p.id IS NULL THEN u.frame ELSE p.frame END AS frame) f
@@ -197,7 +197,7 @@ async fn face(st: &AppState, c: &Card) -> ApiResult<Value> {
     if let (true, Some(sid)) = (shown("server"), o["server_id"].as_i64()) {
         // Seulement un serveur dont la personne est encore membre ; le lien n'existe que s'il est public (lien court).
         v["server"] = sqlx::query_scalar::<_, Value>(
-            "SELECT jsonb_build_object('name', s.name, 'icon_url', s.icon_url, 'vanity', CASE WHEN s.boost_level >= 1 THEN s.vanity END)
+            "SELECT jsonb_build_object('name', s.name, 'icon_url', s.icon_url, 'vanity', s.vanity)
              FROM servers s JOIN server_members m ON m.server_id = s.id AND m.user_id = $2 WHERE s.id = $1",
         )
         .bind(sid)

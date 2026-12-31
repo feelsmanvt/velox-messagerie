@@ -1850,15 +1850,7 @@ async fn schedule_message(State(st): State<AppState>, u: AuthUser, Path(id): Pat
     check_send_at(r.send_at)?;
     validate_attachments(&r.attachments)?;
     let (count,): (i64,) = sqlx::query_as("SELECT count(*) FROM scheduled_messages WHERE author_id = $1").bind(u.id).fetch_one(&st.db).await?;
-    // Gratuit : 10 messages programmés en attente ; Zouplin+ : illimité (garde-fou à 1 000).
-    let plus = crate::features::is_plus(&st, u.id).await;
-    if !plus && count >= crate::features::reminders::FREE_PENDING {
-        return Err(AppError::forbidden(format!(
-            "{} messages programmés en attente au maximum (illimité avec Zouplin+)",
-            crate::features::reminders::FREE_PENDING
-        )));
-    }
-    if count >= 1000 {
+    if count >= crate::features::reminders::MAX_PENDING {
         return Err(AppError::bad_request("1 000 messages programmés maximum"));
     }
     let v: Value = sqlx::query_scalar(

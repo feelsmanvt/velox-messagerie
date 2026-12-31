@@ -1,6 +1,6 @@
 //! Soundboard : sons courts ajoutés par le serveur, joués en vocal. Le serveur relaie l'ordre
 //! « jouer » aux personnes du même salon vocal, chacune joue le son chez elle.
-//! Emplacements (emojis, autocollants, sons) : selon le niveau de boost, plus les emplacements
+//! Emplacements (emojis, autocollants, sons) : les mêmes pour tous les serveurs, plus les
 //! supplémentaires offerts par l'administration (« stockage en plus »).
 
 use axum::{
@@ -29,11 +29,10 @@ pub fn routes() -> Router<AppState> {
 
 /// Nombre d'emplacements pour un type d'élément ("emoji", "sticker", "sound").
 pub async fn slots(st: &AppState, server_id: i64, kind: &str) -> ApiResult<i64> {
-    let level = crate::community::server_level(st, server_id).await? as i64;
     let (official, extra): (bool, i32) = sqlx::query_as("SELECT is_official, extra_slots FROM servers WHERE id = $1").bind(server_id).fetch_one(&st.db).await?;
     let base = match kind {
-        "sound" => [8, 16, 24, 48][level.clamp(0, 3) as usize],
-        _ => [50, 100, 150, 250][level.clamp(0, 3) as usize],
+        "sound" => 48,
+        _ => 250,
     };
     let extra = if kind == "sound" { extra as i64 / 4 } else { extra as i64 };
     Ok(if official { base.max(500) } else { base + extra })
@@ -81,7 +80,7 @@ async fn create(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>, Js
     let (n,): (i64,) = sqlx::query_as("SELECT count(*) FROM server_sounds WHERE server_id = $1").bind(id).fetch_one(&st.db).await?;
     let max = slots(&st, id, "sound").await?;
     if n >= max {
-        return Err(AppError::bad_request(format!("Limite de {max} sons atteinte : boostez le serveur pour en ajouter plus")));
+        return Err(AppError::bad_request(format!("Limite de {max} sons atteinte")));
     }
     let emoji: Option<String> = r.emoji.map(|e| e.chars().take(8).collect()).filter(|e: &String| !e.trim().is_empty());
     let v: Value = sqlx::query_scalar(

@@ -16,7 +16,7 @@ import { InviteStats } from './InviteStats';
 import { ReviewsTab } from './Reviews';
 import { useSounds } from './Voice2';
 import { StatsTab } from './Features';
-import { BoostTab, IntegrationsTab, RoleBoostFields } from './Boost';
+import { BoostTab, IntegrationsTab, RoleStyleFields } from './Boost';
 import { applyMove, useLongPressSort } from '../lib/sortable';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -47,7 +47,7 @@ export default function ServerSettings({ serverId, tab: initialTab, userId }: { 
       ...item('overview', 'settings', "Vue d'ensemble", manage, { words: 'nom icone banniere description absence' }),
       ...item('page', 'globe', 'Page publique', manage, { words: 'adresse lien' }),
       ...item('stats', 'chart', 'Statistiques', manage || can(PERMS.VIEW_AUDIT_LOG)),
-      ...item('boost', 'gem', 'Boost', manage),
+      ...item('boost', 'sparkles', 'Flamme, effets et lien', manage, { words: 'boost court vanity icone banniere anime' }),
       ...item('emojis', 'smile', 'Emojis, autocollants & sons', can(PERMS.MANAGE_EMOJIS)),
     ]],
     ['Membres', [
@@ -229,7 +229,6 @@ function Overview({ serverId }: { serverId: number }) {
 
 function Roles({ serverId }: { serverId: number }) {
   const roles = useStore((s) => s.servers[serverId]?.roles ?? EMPTY_ARR);
-  const boostLevel: number = useStore((s) => s.servers[serverId]?.server.boost_level ?? 0);
   const sorted = [...roles].sort((a: any, b: any) => b.position - a.position);
   const [selId, setSelId] = useState<number | null>(sorted[0]?.id ?? null);
   const sel = roles.find((r: any) => r.id === selId);
@@ -242,7 +241,7 @@ function Roles({ serverId }: { serverId: number }) {
   };
   const save = async () => {
     try {
-      await api(`/servers/${serverId}/roles/${draft.id}`, { method: 'PATCH', body: { name: draft.name, color: draft.color, icon: draft.icon, icon_url: draft.icon_url ?? '', permissions: draft.permissions, hoist: draft.hoist, ...(boostLevel >= 2 ? { gradient: draft.gradient ?? [], icon_anim: draft.icon_anim ?? '' } : {}) } });
+      await api(`/servers/${serverId}/roles/${draft.id}`, { method: 'PATCH', body: { name: draft.name, color: draft.color, icon: draft.icon, icon_url: draft.icon_url ?? '', permissions: draft.permissions, hoist: draft.hoist, gradient: draft.gradient ?? [], icon_anim: draft.icon_anim ?? '' } });
       await refreshServer(serverId);
       toast('Rôle enregistré');
     } catch (e: any) {
@@ -313,7 +312,7 @@ function Roles({ serverId }: { serverId: number }) {
             <small className="hint">Affichée à côté du pseudo des membres. Une image carrée à fond transparent rend le mieux ; les GIF restent animés avec « Garder tel quel ».</small>
           </div>
           <Toggle checked={!!draft.hoist} onChange={(v) => setDraft({ ...draft, hoist: v })} label="Afficher séparément dans la liste des membres" />
-          {!draft.is_default && <RoleBoostFields level={boostLevel} draft={draft} setDraft={setDraft} />}
+          {!draft.is_default && <RoleStyleFields draft={draft} setDraft={setDraft} />}
           <h4>Permissions</h4>
           <div className="perm-grid">
             {PERM_LABELS.map(([k, label]) => (

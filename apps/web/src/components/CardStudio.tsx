@@ -15,7 +15,7 @@ type Mine = {
   options: CardDesign & { show: Record<string, boolean>; achievements: string[]; server_id: number | null; css: boolean; css_colors: CardDesign['colors']; image: 'png' | 'gif' };
 };
 
-const SHOW: [string, string][] = [['bio', 'Bio'], ['badges', 'Badges et Zouplin+'], ['level', 'Niveau'], ['since', "Date d'inscription"], ['achievements', '3 succès au choix'], ['server', 'Serveur préféré'], ['status', 'Statut personnalisé']];
+const SHOW: [string, string][] = [['bio', 'Bio'], ['badges', 'Badges'], ['level', 'Niveau'], ['since', "Date d'inscription"], ['achievements', '3 succès au choix'], ['server', 'Serveur préféré'], ['status', 'Statut personnalisé']];
 
 function Seg<T extends string>({ value, options, onChange, label }: { value: T; options: [T, string][]; onChange: (v: T) => void; label: string }) {
   return <div className="idc-seg" role="group" aria-label={label}>{options.map(([k, l]) => <button key={k} type="button" className={k === value ? 'on' : ''} aria-pressed={k === value} onClick={() => onChange(k)}>{l}</button>)}</div>;

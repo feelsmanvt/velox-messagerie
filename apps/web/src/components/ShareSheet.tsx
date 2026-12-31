@@ -1,4 +1,5 @@
 // Partage depuis une autre application Android : « Envoyer vers… ».
+import { MAX_FILE_MB } from '../lib/api';
 import { useEffect, useMemo, useState } from 'react';
 import { useDests } from '../lib/dests';
 import { sendMessage, type OutFile } from '../lib/send';
@@ -41,7 +42,6 @@ export default function ShareSheet() {
 
 function Sheet({ shared, onClose }: { shared: Shared; onClose: () => void }) {
   const dests = useDests();
-  const maxMb = useStore((s) => (s.me?.plus || s.me?.is_owner ? 500 : (s.config?.max_upload_mb ?? 50)));
   const [sel, setSel] = useState<number[]>([]);
   const [q, setQ] = useState('');
   const [text, setText] = useState(shared.text);
@@ -65,7 +65,7 @@ function Sheet({ shared, onClose }: { shared: Shared; onClose: () => void }) {
         const res = await fetch(url(i));
         if (!res.ok) throw new Error(`Impossible de lire « ${f.name} ». Partagez-le à nouveau.`);
         const blob = new Blob([await res.arrayBuffer()], { type: f.mime });
-        if (blob.size > maxMb * 1024 * 1024) throw new Error(`« ${f.name} » dépasse ${maxMb} Mo`);
+        if (blob.size > MAX_FILE_MB * 1024 * 1024) throw new Error(`« ${f.name} » dépasse ${MAX_FILE_MB} Mo`);
         const bmp = f.mime.startsWith('image/') ? await createImageBitmap(blob).catch(() => null) : null;
         files.push({ blob, name: f.name, mime: f.mime, width: bmp?.width, height: bmp?.height, ...(spoiler && f.mime.startsWith('image/') ? { spoiler: true } : {}) });
         bmp?.close();

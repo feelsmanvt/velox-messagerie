@@ -2384,6 +2384,54 @@
    "w": 1280,
    "x": 1360,
    "y": 2680
+  },
+  "QuetesEffets.dc.html": {
+   "h": 800,
+   "page": "n7",
+   "title": "1. Quêtes de la semaine",
+   "w": 1280,
+   "x": 0,
+   "y": 0
+  },
+  "EffetsProfil.dc.html": {
+   "h": 800,
+   "page": "n7",
+   "title": "2. Effet de profil",
+   "w": 1280,
+   "x": 1360,
+   "y": 0
+  },
+  "ServeurBooster.dc.html": {
+   "h": 800,
+   "page": "n7",
+   "title": "3. Booster un serveur",
+   "w": 1280,
+   "x": 0,
+   "y": 1340
+  },
+  "AccueilServeursBoosts.dc.html": {
+   "h": 800,
+   "page": "n7",
+   "title": "4. Serveurs mis en avant",
+   "w": 1280,
+   "x": 1360,
+   "y": 1340
+  },
+  "SoutenirZouplin.dc.html": {
+   "h": 800,
+   "page": "n7",
+   "title": "5. Soutenir Zouplin",
+   "w": 1280,
+   "x": 0,
+   "y": 2680
+  },
+  "GradeTesteur.dc.html": {
+   "h": 800,
+   "page": "n7",
+   "title": "6. Grades Testeur et Soutien",
+   "w": 1280,
+   "x": 1360,
+   "y": 2680
   }
  },
  "createdOnFiles": {
@@ -3078,6 +3126,33 @@
    "w": 240,
    "x": 0,
    "y": 2420
+  },
+  "t83": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "n7",
+   "text": "83\\. Effets de profil par les quêtes",
+   "w": 240,
+   "x": 0,
+   "y": -260
+  },
+  "t84": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "n7",
+   "text": "84\\. Boosts gratuits et page d’accueil",
+   "w": 240,
+   "x": 0,
+   "y": 1080
+  },
+  "t85": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "n7",
+   "text": "85\\. Soutien et grade testeur",
+   "w": 240,
+   "x": 0,
+   "y": 2420
   }
  },
  "order": [
@@ -3372,9 +3447,19 @@
   "Daltonien.dc.html",
   "SignalVisuel.dc.html",
   "TraductionProposer.dc.html",
-  "TraductionsEquipe.dc.html"
+  "TraductionsEquipe.dc.html",
+  "QuetesEffets.dc.html",
+  "EffetsProfil.dc.html",
+  "ServeurBooster.dc.html",
+  "AccueilServeursBoosts.dc.html",
+  "SoutenirZouplin.dc.html",
+  "GradeTesteur.dc.html"
  ],
  "pages": [
+  {
+   "id": "n7",
+   "name": "Fait · Fin de Zouplin+, quêtes et boosts"
+  },
   {
    "id": "n1",
    "name": "Fait · QR code, appareils, code d’urgence"

@@ -5,7 +5,7 @@
 import { useState } from 'react';
 import { Ic, type IconName } from './Icon';
 import { Modal, Toggle } from './ui';
-import { screenLimits, startScreen, stopScreen, updateScreen, useVoice, type ScreenOptions } from '../lib/voice';
+import { startScreen, stopScreen, updateScreen, useVoice, type ScreenOptions } from '../lib/voice';
 
 type Mode = 'fluid' | 'sharp' | 'custom';
 const KEY = 'velox.screenShare';
@@ -38,14 +38,11 @@ function load(): Saved {
   }
 }
 
-/** Réglages effectifs d'un mode, dans les limites du compte. */
+/** Réglages effectifs d'un mode. */
 function resolve(s: Saved): ScreenOptions {
-  const lim = screenLimits();
-  const cap = (h: number) => (lim.maxHeight && (!h || h > lim.maxHeight) ? lim.maxHeight : h);
-  const capF = (f: ScreenOptions['fps']) => (f > lim.maxFps ? (lim.maxFps as ScreenOptions['fps']) : f);
-  if (s.mode === 'fluid') return { surface: s.surface, height: cap(1080), fps: capF(60), hint: 'motion', audio: s.audio };
-  if (s.mode === 'sharp') return { surface: s.surface, height: cap(0), fps: 15, hint: 'detail', audio: s.audio };
-  return { surface: s.surface, height: cap(s.height), fps: capF(s.fps), hint: s.fps >= 30 ? 'motion' : 'detail', audio: s.audio };
+  if (s.mode === 'fluid') return { surface: s.surface, height: 1080, fps: 60, hint: 'motion', audio: s.audio };
+  if (s.mode === 'sharp') return { surface: s.surface, height: 0, fps: 15, hint: 'detail', audio: s.audio };
+  return { surface: s.surface, height: s.height, fps: s.fps, hint: s.fps >= 30 ? 'motion' : 'detail', audio: s.audio };
 }
 
 const heightLabel = (h: number) => (h ? `${h}p` : 'Source');
@@ -60,7 +57,6 @@ export function ScreenSharePicker() {
 function Picker({ live }: { live: boolean }) {
   const [s, setS] = useState<Saved>(load);
   const [busy, setBusy] = useState(false);
-  const lim = screenLimits();
   const close = () => useVoice.setState({ screenPicker: false });
   const set = (p: Partial<Saved>) => {
     const next = { ...s, ...p };
@@ -130,27 +126,13 @@ function Picker({ live }: { live: boolean }) {
             <div className="share-row">
               <span>Résolution</span>
               <div className="share-chips">
-                {HEIGHTS.map((h) => {
-                  const locked = !!lim.maxHeight && (!h || h > lim.maxHeight);
-                  return (
-                    <button key={h} disabled={locked} className={s.height === h ? 'active' : ''} onClick={() => set({ height: h })} title={locked ? 'Réservé à Zouplin+' : undefined}>
-                      {locked && <Ic n="lock" />} {heightLabel(h)}
-                    </button>
-                  );
-                })}
+                {HEIGHTS.map((h) => <button key={h} className={s.height === h ? 'active' : ''} onClick={() => set({ height: h })}>{heightLabel(h)}</button>)}
               </div>
             </div>
             <div className="share-row">
               <span>Images par seconde</span>
               <div className="share-chips">
-                {FPS.map((f) => {
-                  const locked = f > lim.maxFps;
-                  return (
-                    <button key={f} disabled={locked} className={s.fps === f ? 'active' : ''} onClick={() => set({ fps: f })} title={locked ? 'Réservé à Zouplin+' : undefined}>
-                      {locked && <Ic n="lock" />} {f}
-                    </button>
-                  );
-                })}
+                {FPS.map((f) => <button key={f} className={s.fps === f ? 'active' : ''} onClick={() => set({ fps: f })}>{f}</button>)}
               </div>
             </div>
           </div>
@@ -159,7 +141,7 @@ function Picker({ live }: { live: boolean }) {
         <div className="share-summary">
           <Ic n="info" />
           <span>
-            {heightLabel(eff.height)} · {eff.fps} images/s{!lim.plus && ' · 1080p, 1440p et 60 images/s avec Zouplin+'}
+            {heightLabel(eff.height)} · {eff.fps} images/s
           </span>
         </div>
 

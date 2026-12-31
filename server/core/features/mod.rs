@@ -59,20 +59,6 @@ pub fn routes() -> Router<AppState> {
         .merge(onboarding::routes())
 }
 
-/// Zouplin+ actif (l'Owner en profite toujours).
-pub async fn is_plus(st: &AppState, user_id: i64) -> bool {
-    if user_id == crate::auth::OWNER_ID {
-        return true;
-    }
-    sqlx::query_scalar("SELECT coalesce(plus_until > now(), false) FROM users WHERE id = $1")
-        .bind(user_id)
-        .fetch_optional(&st.db)
-        .await
-        .ok()
-        .flatten()
-        .unwrap_or(false)
-}
-
 /// Tâches régulières (toutes les 5 s) : rappels arrivés à échéance, salons temporaires vides.
 pub async fn tick(st: &AppState) {
     reminders::dispatch(st).await;

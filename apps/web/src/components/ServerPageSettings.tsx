@@ -6,7 +6,7 @@ import { Ic } from './Icon';
 import { copy, Spinner, Toggle } from './ui';
 
 export function PageTab({ serverId }: { serverId: number }) {
-  const boosted = useStore((s) => (s.servers[serverId]?.server.boost_level ?? 0) > 0);
+  const boosts = useStore((s) => s.servers[serverId]?.server.boosts ?? 0);
   const [d, setD] = useState<any>(null);
   const [saved, setSaved] = useState('');
   const [busy, setBusy] = useState(false);
@@ -42,7 +42,7 @@ export function PageTab({ serverId }: { serverId: number }) {
       <Toggle checked={d.show_channels} onChange={(v) => set({ show_channels: v })} label="Noms des salons publics" />
       <Toggle checked={d.show_announcement} onChange={(v) => set({ show_announcement: v })} label="Dernière annonce" />
       <Toggle checked={d.listed} onChange={(v) => set({ listed: v })} label="Apparaître dans la vitrine" hint="La liste publique des serveurs, sur /server." />
-      {boosted && !removed && <div className="vx-note"><Ic n="rocket" /><div><b>Votre serveur est en avant</b><small>Il est boosté : il s'affiche en haut de la vitrine tant que le boost dure.</small></div></div>}
+      {d.listed && !removed && <div className="vx-note"><Ic n="rocket" /><div><b>{boosts} boost{boosts > 1 ? 's' : ''}</b><small>Plus vos membres boostent votre serveur, plus il monte sur la page d’accueil. Un boost est gratuit.</small></div></div>}
       <div className="row end">
         {live && <a className="btn-link" href={`${site}/server/${JSON.parse(saved).slug}`} target="_blank" rel="noopener">Voir la page</a>}
         <button className="primary" disabled={busy || !d.slug || JSON.stringify(d) === saved} onClick={() => void save()}>Enregistrer</button>

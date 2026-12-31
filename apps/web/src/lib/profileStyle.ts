@@ -93,7 +93,7 @@ export function bannerStyle(u: User | null | undefined, url: (p: string) => stri
   return { background: fillCss(styleOf(u).bg) ?? u?.accent_color ?? 'var(--bg3)' };
 }
 
-export type TopRole = { id: number; name: string; color?: string | null; icon?: string | null; icon_url?: string | null; gradient?: string[] | null; icon_anim?: string | null };
+export type TopRole = { id: number; name: string; color?: string | null; icon?: string | null; icon_url?: string | null; gradient?: string[] | null; icon_anim?: string | null; badge?: string | null };
 
 /** Rôle le plus haut (avec couleur ou icône) d'un membre dans un serveur, si la liste des membres est chargée. */
 export function useTopRole(serverId: number | null | undefined, userId: number | null | undefined): TopRole | undefined {

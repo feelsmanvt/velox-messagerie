@@ -58,7 +58,7 @@ export function ReminderModal({ message }: { message: any }) {
       </div>
       <label>Autre moment<input type="datetime-local" value={custom} min={localInput(new Date())} onChange={(e) => setCustom(e.target.value)} /></label>
       <button className="primary full" onClick={() => void save(new Date(custom))}>Programmer le rappel</button>
-      <small className="hint">Vous recevrez une notification. 10 rappels en attente au maximum, illimité avec Zouplin+.</small>
+      <small className="hint">Vous recevrez une notification.</small>
     </Modal>
   );
 }
@@ -197,7 +197,6 @@ export function StatsTab({ serverId }: { serverId: number }) {
       {d.top_channels.map((c: any) => <div key={c.id} className="row-between"><span translate="no">#{c.name}</span><b>{c.messages}</b></div>)}
       {!d.top_channels.length && <small className="hint">Aucun message ces 30 derniers jours.</small>}
       <h4><Ic n="stats" /> Statistiques avancées</h4>
-      {!d.advanced && <p className="hint">Heures d'activité, provenance des membres et rétention : disponibles si le propriétaire a Zouplin+ ou si le serveur est au niveau 3 de boost.</p>}
       {d.advanced && (
         <>
           <h5>Heures les plus actives (heure de Paris)</h5>
@@ -311,10 +310,10 @@ export function UserNote({ userId }: { userId: number }) {
 
 // ------------------------------------------------------------------ Boutique
 
-const KIND_LABEL: Record<string, string> = { frame: 'Cadres de profil', effect: 'Effets de profil', sticker_pack: "Packs d'autocollants", flame_shield: 'Boucliers de flamme' };
+const KIND_LABEL: Record<string, string> = { frame: 'Cadres de profil', sticker_pack: "Packs d'autocollants", flame_shield: 'Boucliers de flamme' };
 
-/** Aperçu d'un cadre ou d'un effet : carte de profil miniature, animée seulement quand elle est visible à l'écran. */
-function ShopPreview({ kind, code }: { kind: 'frame' | 'effect'; code: string }) {
+/** Aperçu d'un cadre : carte de profil miniature, animée seulement quand elle est visible à l'écran. */
+function ShopPreview({ code }: { code: string }) {
   const me = useStore((s) => s.me)!;
   const [el, setEl] = useState<HTMLDivElement | null>(null);
   const [live, setLive] = useState(false);
@@ -326,16 +325,15 @@ function ShopPreview({ kind, code }: { kind: 'frame' | 'effect'; code: string })
   }, [el]);
   return (
     <div ref={setEl} className={`shop-card-preview ${live ? 'live' : ''}`} style={{ ['--acc' as any]: me.accent_color || 'var(--accent)' }}>
-      {kind === 'effect' && <ProfileEffect code={code} color={me.accent_color} />}
-      <span className="scp-avatar"><Avatar user={kind === 'frame' ? { ...me, frame: code } : me} size={kind === 'frame' ? 60 : 46} /></span>
+      <span className="scp-avatar"><Avatar user={{ ...me, frame: code }} size={60} /></span>
     </div>
   );
 }
 
-function Card({ kind, code, name, desc, children, owned }: { kind: 'frame' | 'effect'; code: string; name: string; desc?: string; children: any; owned: boolean }) {
+function Card({ code, name, desc, children, owned }: { code: string; name: string; desc?: string; children: any; owned: boolean }) {
   return (
     <div className={`shop-item ${owned ? 'owned' : ''}`}>
-      <ShopPreview kind={kind} code={code} />
+      <ShopPreview code={code} />
       <b translate="no">{name}</b>
       {desc && <small>{desc}</small>}
       {children}
@@ -356,11 +354,9 @@ export function ShopModal() {
   if (!d) return <Modal title="Boutique"><Spinner /></Modal>;
   const groups: Record<string, any[]> = {};
   for (const it of d.items) (groups[it.kind] ??= []).push(it);
-  const plus = !!(me.plus || me.is_owner);
   const level = me.level ?? 1;
-  // Catalogue complet : cadres et effets Zouplin+ et ceux gagnés par niveau (hors objets de boutique).
-  const catalog = (list: any[] | undefined, isPlus: boolean) =>
-    (list ?? []).filter((r) => r.code !== 'none' && !r.shop && !!r.plus === isPlus).sort((a, b) => a.level - b.level);
+  // Cadres gagnés en montant de niveau, en plus de ceux de la boutique.
+  const byLevel = (rewards?.frames ?? []).filter((r: any) => r.code !== 'none' && !r.shop).sort((a: any, b: any) => a.level - b.level);
   return (
     <Modal title="Boutique Zouplin" wide>
       <p className="hint">
@@ -370,7 +366,7 @@ export function ShopModal() {
       {shields && (
         <div className="shop-shields">
           <Ic n="shieldCheck" /> Boucliers de flamme : <b>{shields.extra}</b> en réserve
-          {shields.plus && <> · bouclier Zouplin+ du mois : <b>{shields.monthly ? 'disponible' : 'déjà utilisé'}</b></>}
+          {' '}· bouclier du mois : <b>{shields.monthly ? 'disponible' : 'déjà utilisé'}</b>
         </div>
       )}
       {Object.entries(groups).map(([kind, items]) => (
@@ -387,8 +383,8 @@ export function ShopModal() {
                   </div>
                 </>
               );
-              if (kind === 'frame' || kind === 'effect')
-                return <Card key={it.id} kind={kind} code={it.id} name={it.name} desc={it.description} owned={!!it.owned}>{foot}</Card>;
+              if (kind === 'frame')
+                return <Card key={it.id} code={it.id} name={it.name} desc={it.description} owned={!!it.owned}>{foot}</Card>;
               return (
                 <div key={it.id} className={`shop-item ${it.owned ? 'owned' : ''}`}>
                   <div className={`shop-preview shop-${kind}`}>
@@ -404,46 +400,22 @@ export function ShopModal() {
           </div>
         </section>
       ))}
-      {rewards && (
-        <>
-          {(['frame', 'effect'] as const).map((kind) => {
-            const list = kind === 'frame' ? rewards.frames : rewards.effects;
-            return (
-              <section key={'plus-' + kind}>
-                <h4>{kind === 'frame' ? 'Cadres Zouplin+' : 'Effets Zouplin+'}</h4>
-                <div className="shop-grid">
-                  {catalog(list, true).map((r) => (
-                    <Card key={r.code} kind={kind} code={r.code} name={r.name} owned={plus}>
-                      <div className="row-between">
-                        <span className="chip" title="Inclus avec Zouplin+"><Ic n="gem" /> Zouplin+</span>
-                        {plus && <span className="ok-text"><Ic n="check" /> Obtenu</span>}
-                      </div>
-                    </Card>
-                  ))}
+      {byLevel.length > 0 && (
+        <section>
+          <h4>Cadres à débloquer en montant de niveau</h4>
+          <div className="shop-grid">
+            {byLevel.map((r: any) => (
+              <Card key={r.code} code={r.code} name={r.name} owned={level >= r.level}>
+                <div className="row-between">
+                  <span className="chip"><Ic n="trophy" /> Niveau {r.level}</span>
+                  {level >= r.level ? <span className="ok-text"><Ic n="check" /> Obtenu</span> : <small className="hint">Gratuit</small>}
                 </div>
-              </section>
-            );
-          })}
-          {(['frame', 'effect'] as const).map((kind) => {
-            const list = kind === 'frame' ? rewards.frames : rewards.effects;
-            return (
-              <section key={'lvl-' + kind}>
-                <h4>{kind === 'frame' ? 'Cadres à débloquer en montant de niveau' : 'Effets à débloquer en montant de niveau'}</h4>
-                <div className="shop-grid">
-                  {catalog(list, false).map((r) => (
-                    <Card key={r.code} kind={kind} code={r.code} name={r.name} owned={level >= r.level}>
-                      <div className="row-between">
-                        <span className="chip"><Ic n="trophy" /> Niveau {r.level}</span>
-                        {level >= r.level ? <span className="ok-text"><Ic n="check" /> Obtenu</span> : <small className="hint">Gratuit</small>}
-                      </div>
-                    </Card>
-                  ))}
-                </div>
-              </section>
-            );
-          })}
-        </>
+              </Card>
+            ))}
+          </div>
+        </section>
       )}
+      <p className="hint">Les effets de profil ne se vendent pas : chaque quête de la semaine terminée vous en offre un.</p>
     </Modal>
   );
 }
@@ -881,13 +853,12 @@ export function MonthCalendar({ events, onPick }: { events: any[]; onPick?: (e: 
   );
 }
 
-// ------------------------------------------------------------------ Profil par serveur (Zouplin+)
+// ------------------------------------------------------------------ Profil par serveur
 
 export function ServerProfileModal({ serverId }: { serverId: number }) {
   const sp = useStore((s) => s.servers[serverId]);
   const me = useStore((s) => s.me);
   const [d, setD] = useState({ avatar_url: sp?.me?.avatar_url ?? '', banner_url: sp?.me?.banner_url ?? '', bio: sp?.me?.bio ?? '' });
-  const plus = !!(me as any)?.plus || !!me?.is_owner;
   const pick = async (k: 'avatar_url' | 'banner_url', picked?: File) => {
     const f = picked && (await cropImage(picked, k === 'avatar_url' ? 'avatar' : 'banner'));
     if (!f) return;
@@ -910,20 +881,19 @@ export function ServerProfileModal({ serverId }: { serverId: number }) {
   if (!sp) return null;
   return (
     <Modal title={`Mon profil sur ${sp.server.name}`}>
-      {!plus && <p className="notice"><Ic n="gem" /> Un avatar, une bannière et une bio différents par serveur : avantage Zouplin+.</p>}
       <div className="row">
         {d.avatar_url ? <img className="avatar-preview" src={mediaUrl(d.avatar_url)} alt="" /> : <Avatar user={me} size={64} />}
-        <label className="button">Avatar du serveur<input type="file" accept="image/*" hidden disabled={!plus} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; void pick('avatar_url', f); }} /></label>
+        <label className="button">Avatar du serveur<input type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; void pick('avatar_url', f); }} /></label>
         {d.avatar_url && <button onClick={() => setD({ ...d, avatar_url: '' })}>Retirer</button>}
       </div>
       <div className="row">
         {d.banner_url && <img className="banner-preview" src={mediaUrl(d.banner_url)} alt="" />}
-        <label className="button">Bannière du serveur<input type="file" accept="image/*" hidden disabled={!plus} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; void pick('banner_url', f); }} /></label>
+        <label className="button">Bannière du serveur<input type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; void pick('banner_url', f); }} /></label>
         {d.banner_url && <button onClick={() => setD({ ...d, banner_url: '' })}>Retirer</button>}
       </div>
-      <label>Bio sur ce serveur<textarea rows={3} maxLength={190} disabled={!plus} value={d.bio} onChange={(e) => setD({ ...d, bio: e.target.value })} /></label>
+      <label>Bio sur ce serveur<textarea rows={3} maxLength={190} value={d.bio} onChange={(e) => setD({ ...d, bio: e.target.value })} /></label>
       <div className="row">
-        <button className="primary" disabled={!plus} onClick={() => void save()}>Enregistrer</button>
+        <button className="primary" onClick={() => void save()}>Enregistrer</button>
         <button onClick={() => void save({ avatar_url: '', banner_url: '', bio: '' })}>Revenir au profil principal</button>
       </div>
     </Modal>

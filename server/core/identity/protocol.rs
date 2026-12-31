@@ -775,7 +775,7 @@ async fn claims(st: &AppState, l: &Live) -> ApiResult<Value> {
                 'banner', CASE WHEN p.id IS NULL THEN u.banner_url ELSE p.banner_url END,
                 'bio', CASE WHEN p.id IS NULL THEN u.bio ELSE p.bio END,
                 'username', u.username, 'email', u.email, 'email_verified', u.email_verified, 'member_since', to_char(u.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD'),
-                'badges', to_jsonb(array_remove(ARRAY[CASE WHEN u.id = 1 THEN 'owner' END, CASE WHEN u.plus_until > now() THEN 'plus' END, u.staff_role], NULL)),
+                'badges', to_jsonb(array_remove(ARRAY[CASE WHEN u.id = 1 THEN 'owner' END, CASE WHEN u.supporter_since IS NOT NULL THEN 'supporter' END, CASE WHEN u.tester THEN 'tester' END, u.staff_role], NULL)),
                 'achievements', (SELECT coalesce(jsonb_agg(a.code ORDER BY a.unlocked_at), '[]') FROM achievements a WHERE a.user_id = u.id))
              FROM users u LEFT JOIN user_profiles p ON p.id = $2 AND p.user_id = u.id WHERE u.id = $1",
         )

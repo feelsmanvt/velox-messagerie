@@ -858,12 +858,6 @@ export type ScreenOptions = {
   audio: boolean;
 };
 
-/** Qualités autorisées : Zouplin+ jusqu'à 1440p (ou la source) en 60 i/s ; gratuit : 720p 30 i/s. */
-export function screenLimits() {
-  const plus = !!(S().me as any)?.plus || !!S().me?.is_owner;
-  return { plus, maxHeight: plus ? 0 : 720, maxFps: plus ? 60 : 30 };
-}
-
 /** Bouton « Partage d'écran » : fenêtre de choix, ou réglages et arrêt pendant un partage. */
 export async function toggleScreen() {
   if (useVoice.getState().channelId) useVoice.setState({ screenPicker: true });
@@ -878,10 +872,8 @@ export function stopScreen() {
 }
 
 function screenVideo(o: ScreenOptions): MediaTrackConstraints {
-  const lim = screenLimits();
-  const fps = Math.min(o.fps, lim.maxFps);
-  let h = o.height;
-  if (lim.maxHeight && (!h || h > lim.maxHeight)) h = lim.maxHeight;
+  const fps = o.fps;
+  const h = o.height;
   const size = h ? { height: { ideal: h, max: h }, width: { ideal: Math.round((h * 16) / 9), max: Math.round((h * 16) / 9) } } : { width: { max: 3840 }, height: { max: 2160 } };
   return { frameRate: { ideal: fps, max: fps }, ...size, displaySurface: o.surface } as MediaTrackConstraints;
 }

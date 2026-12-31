@@ -1,5 +1,5 @@
 //! Envois de fichiers lourds, en morceaux (Cloudflare limite chaque requête à 100 Mo) :
-//! 50 Mo par fichier pour tous, 500 Mo avec Zouplin+.
+//! 500 Mo par fichier, pour tout le monde.
 //! 1. POST /media/uploads {name, size, mime} → {id, chunk_size}
 //! 2. PUT /media/uploads/{id}/{index} (octets bruts du morceau)
 //! 3. POST /media/uploads/{id}/complete → {url, name, size, mime}
@@ -28,8 +28,8 @@ use crate::{
     state::AppState,
 };
 
-pub const FREE_MB: u64 = 50;
-pub const PLUS_MB: u64 = 500;
+pub const MAX_MB: u64 = 500;
+const MAX_BYTES: u64 = MAX_MB * 1024 * 1024;
 const CHUNK: u64 = 16 * 1024 * 1024;
 
 struct Pending {
@@ -55,13 +55,8 @@ pub fn routes() -> Router<AppState> {
         .route("/media/limits", axum::routing::get(limits))
 }
 
-/// Taille maximale d'un fichier pour ce compte, en octets.
-pub async fn max_bytes(st: &AppState, user_id: i64) -> u64 {
-    (if super::is_plus(st, user_id).await { PLUS_MB } else { FREE_MB }) * 1024 * 1024
-}
-
-async fn limits(State(st): State<AppState>, u: AuthUser) -> Json<Value> {
-    Json(json!({ "max_bytes": max_bytes(&st, u.id).await, "free_mb": FREE_MB, "plus_mb": PLUS_MB, "chunk_size": CHUNK }))
+async fn limits(_u: AuthUser) -> Json<Value> {
+    Json(json!({ "max_bytes": MAX_BYTES, "free_mb": MAX_MB, "plus_mb": MAX_MB, "chunk_size": CHUNK }))
 }
 
 #[derive(Deserialize)]
@@ -72,13 +67,8 @@ struct StartReq {
 }
 
 async fn start(State(st): State<AppState>, u: AuthUser, Json(r): Json<StartReq>) -> ApiResult<Json<Value>> {
-    let max = max_bytes(&st, u.id).await;
-    if r.size == 0 || r.size > max {
-        return Err(AppError::bad_request(if max < PLUS_MB * 1024 * 1024 {
-            format!("Taille maximale : {FREE_MB} Mo ({PLUS_MB} Mo avec Zouplin+)")
-        } else {
-            format!("Taille maximale : {PLUS_MB} Mo")
-        }));
+    if r.size == 0 || r.size > MAX_BYTES {
+        return Err(AppError::bad_request(format!("Taille maximale : {MAX_MB} Mo")));
     }
     if PENDING.iter().filter(|p| p.user == u.id).count() >= 3 {
         return Err(AppError::too_many("Trois envois en cours au maximum"));

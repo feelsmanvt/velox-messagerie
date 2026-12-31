@@ -59,7 +59,7 @@ export default function Discover() {
           <button role="tab" aria-selected={bots} className={bots ? 'active' : ''} onClick={() => { setBots(true); setActive(false); }}><Ic n="bot" /> Bots</button>
         </div>
         {bots && <BotDirectory />}
-        {!bots && active && <p className="hint">Serveurs boostés classés par série de flamme : chaque jour, assez de membres différents y ont posté.</p>}
+        {!bots && active && <p className="hint">Serveurs classés par série de flamme : chaque jour, assez de membres différents y ont posté.</p>}
         {!bots && <>
         <input autoComplete="off" className="big-search" placeholder="Rechercher un serveur…" value={q} onChange={(e) => setQ(e.target.value)} />
         <div className="tags">
@@ -77,11 +77,11 @@ export default function Discover() {
         {!bots && list?.map((s) => (
           <div key={s.id} className="server-card" onClick={() => void join(s)}>
             <div className="sc-banner" style={s.banner_url ? { backgroundImage: `url(${mediaUrl(s.banner_url)})` } : undefined}>
-              {s.banner_effect && s.boost_level >= 2 && <ProfileEffect code={s.banner_effect} />}
+              {s.banner_effect && <ProfileEffect code={s.banner_effect} />}
             </div>
-            <div className="sc-icon">{s.icon_effect && s.boost_level > 0 ? <ServerIcon sv={s} size={56} /> : s.icon_url ? <img src={mediaUrl(s.icon_url)} alt="" /> : s.name.slice(0, 2)}</div>
+            <div className="sc-icon">{s.icon_effect ? <ServerIcon sv={s} size={56} /> : s.icon_url ? <img src={mediaUrl(s.icon_url)} alt="" /> : s.name.slice(0, 2)}</div>
             {owner && !s.is_official && <button className="icon-btn sc-more" title="Retirer de la vitrine" aria-label={`Retirer ${s.name} de la vitrine`} onClick={(e) => { e.stopPropagation(); setTake(`id:${s.id}`); }}><Ic n="eyeOff" /></button>}
-            <b>{s.name} {s.is_official && <Badge color="var(--accent)"><Ic n="check" /> Officiel</Badge>} <BoostBadge level={s.boost_level} compact /></b>
+            <b>{s.name} {s.is_official && <Badge color="var(--accent)"><Ic n="check" /> Officiel</Badge>} <BoostBadge boosts={s.boosts} /></b>
             {s.flame_count > 0 && <span className="sc-flame" title={`Record : ${s.flame_best} jour(s)`}><Ic n="flame" /> Serveur en feu : {s.flame_count} jour{s.flame_count > 1 ? 's' : ''}</span>}
             <p>{s.description || 'Aucune description.'}</p>
             <div className="sc-foot">

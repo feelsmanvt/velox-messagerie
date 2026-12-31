@@ -10,6 +10,9 @@
 //! Le code et le jeton `state` dépendent du compte Zouplin et du serveur Discord : impossible de copier
 //! le serveur de quelqu'un d'autre.
 //!
+//! Autre entrée : un lien de modèle Discord (`discord.new/…`). Discord le donne à toute personne qui a le
+//! lien : ni bot ni preuve de propriété, mais seulement les rôles, les catégories et les salons.
+//!
 //! Correspondances :
 //!  - rôles : ordre, nom, couleur, affichage séparé, permissions (Discord → 22 permissions Zouplin) ;
 //!    rôles gérés (bots, booster) ignorés ;
@@ -600,6 +603,94 @@ async fn fetch(st: &AppState, guild_id: &str) -> ApiResult<Option<(DGuild, Vec<D
     Ok(Some((guild, channels)))
 }
 
+// ------------------------------------------------------------------ Modèles de serveur Discord
+
+/// Code d'un modèle : « discord.new/abc », « discord.com/template/abc » ou le code seul.
+fn template_code(link: &str) -> ApiResult<String> {
+    let s = link.trim();
+    let s = s.strip_prefix("https://").or_else(|| s.strip_prefix("http://")).unwrap_or(s);
+    let s = s.strip_prefix("www.").unwrap_or(s);
+    let code = ["discord.new/", "discord.com/template/", "discordapp.com/template/"].iter().find_map(|p| s.strip_prefix(p)).unwrap_or(s);
+    let code = code.split(['?', '#']).next().unwrap_or("").trim_end_matches('/');
+    if !(2..=32).contains(&code.len()) || !code.chars().all(|c| c.is_ascii_alphanumeric() || c == '-') {
+        return Err(AppError::bad_request("Lien de modèle Discord invalide : il ressemble à https://discord.new/…"));
+    }
+    Ok(code.to_string())
+}
+
+/// Un modèle numérote ses rôles et ses salons avec de petits entiers (0 = @everyone) : ramené à la
+/// forme d'un serveur Discord pour passer par le même plan d'import.
+fn template_guild(t: &Value) -> Option<(DGuild, Vec<DChannel>)> {
+    fn ids(v: &mut Value, keys: &[&str]) {
+        for k in keys {
+            if let Some(n) = v[*k].as_i64() {
+                v[*k] = json!(n.to_string());
+            }
+        }
+    }
+    let mut g = t["serialized_source_guild"].clone();
+    let mut channels = g["channels"].as_array()?.clone();
+    for c in &mut channels {
+        ids(c, &["id", "parent_id"]);
+        for o in c.get_mut("permission_overwrites").and_then(Value::as_array_mut).into_iter().flatten() {
+            ids(o, &["id"]);
+        }
+    }
+    for r in g["roles"].as_array_mut()? {
+        ids(r, &["id"]);
+    }
+    ids(&mut g, &["system_channel_id"]);
+    g["id"] = json!("0");
+    // L'image du serveur n'appartient pas au modèle.
+    g["icon"] = Value::Null;
+    g["banner"] = Value::Null;
+    Some((serde_json::from_value(g).ok()?, serde_json::from_value(Value::Array(channels)).ok()?))
+}
+
+/// Lit un modèle public, sans le jeton du bot.
+async fn fetch_template(st: &AppState, link: &str) -> ApiResult<(DGuild, Vec<DChannel>)> {
+    let code = template_code(link)?;
+    let fail = |e: reqwest::Error| {
+        tracing::warn!("modèle Discord : {e}");
+        AppError::unavailable("Discord ne répond pas, réessayez dans un instant")
+    };
+    let res = st
+        .http
+        .get(format!("{}/guilds/templates/{code}", st.cfg.discord_api))
+        .header("User-Agent", "DiscordBot (https://chat.velox-panel.org, 1.0) Zouplin-import")
+        .send()
+        .await
+        .map_err(fail)?;
+    match res.status().as_u16() {
+        200 => {
+            let v: Value = res.json().await.map_err(fail)?;
+            template_guild(&v).ok_or_else(|| AppError::unavailable("Réponse de Discord illisible"))
+        }
+        404 => Err(AppError::not_found("Ce modèle Discord n'existe pas ou a été supprimé")),
+        429 => Err(AppError::too_many("Discord limite les requêtes : réessayez dans quelques secondes")),
+        _ => Err(AppError::unavailable("Discord a renvoyé une erreur, réessayez plus tard")),
+    }
+}
+
+/// Source de l'import : un modèle public, ou un serveur dont la propriété est prouvée.
+async fn load(st: &AppState, user_id: i64, guild_id: &str, template: Option<&str>) -> ApiResult<(DGuild, Vec<DChannel>, Plan)> {
+    if let Some(link) = template {
+        let (guild, channels) = fetch_template(st, link).await?;
+        let plan = template_plan(&guild, &channels);
+        return Ok((guild, channels, plan));
+    }
+    let gid = check_guild_id(guild_id)?;
+    let (guild, channels, code) = load_verified(st, user_id, &gid).await?;
+    let plan = build_plan(&guild, &channels, &code);
+    Ok((guild, channels, plan))
+}
+
+fn template_plan(guild: &DGuild, channels: &[DChannel]) -> Plan {
+    let mut plan = build_plan(guild, channels, "");
+    plan.notes.push("Un modèle Discord ne contient ni emojis, ni stickers, ni sons, ni icône, ni bannière".into());
+    plan
+}
+
 /// Code à donner comme nom de rôle sur Discord : propre au compte Zouplin et au serveur Discord.
 fn verify_code(st: &AppState, user_id: i64, guild_id: &str) -> String {
     use hmac::{Hmac, Mac};
@@ -897,12 +988,19 @@ async fn info(State(st): State<AppState>, _u: AuthUser) -> Json<Value> {
 
 #[derive(Deserialize)]
 struct CheckReq {
+    #[serde(default)]
     guild_id: String,
+    /// Lien de modèle Discord, à la place de l'identifiant du serveur.
+    template: Option<String>,
 }
 
 /// Aperçu : bot présent ? vérification faite ? et ce qui sera recopié.
 async fn check(State(st): State<AppState>, u: AuthUser, Json(r): Json<CheckReq>) -> ApiResult<Json<Value>> {
     st.actions.check(&st.db, u.id, "discord_check")?;
+    if let Some(link) = &r.template {
+        let (guild, channels) = fetch_template(&st, link).await?;
+        return Ok(Json(json!({ "bot_present": true, "verified": true, "guild": { "id": guild.id, "name": guild.name }, "plan": plan_summary(&template_plan(&guild, &channels)) })));
+    }
     let gid = check_guild_id(&r.guild_id)?;
     let code = verify_code(&st, u.id, &gid);
     let invite = invite_url(&st, Some(&gid));
@@ -921,7 +1019,9 @@ async fn check(State(st): State<AppState>, u: AuthUser, Json(r): Json<CheckReq>)
 
 #[derive(Deserialize)]
 struct CreateReq {
+    #[serde(default)]
     guild_id: String,
+    template: Option<String>,
     name: Option<String>,
     #[serde(default)]
     is_public: bool,
@@ -929,20 +1029,17 @@ struct CreateReq {
 
 /// Crée un nouveau serveur Zouplin, copie du serveur Discord.
 async fn create(State(st): State<AppState>, u: AuthUser, Json(r): Json<CreateReq>) -> ApiResult<Json<Value>> {
-    let gid = check_guild_id(&r.guild_id)?;
     // Limites appliquées avant tout appel à Discord : les échecs comptent aussi.
     st.actions.check(&st.db, u.id, "server_create")?;
     st.actions.check(&st.db, u.id, "discord_import")?;
-    let (guild, channels, code) = load_verified(&st, u.id, &gid).await?;
+    let (guild, _, plan) = load(&st, u.id, &r.guild_id, r.template.as_deref()).await?;
     let (owned,): (i64,) = sqlx::query_as("SELECT count(*) FROM servers WHERE owner_id = $1").bind(u.id).fetch_one(&st.db).await?;
     if owned >= 100 && !u.is_owner() {
         return Err(AppError::bad_request("Limite de 100 serveurs créés atteinte"));
     }
     let name: String = r.name.as_deref().map(str::trim).filter(|n| !n.is_empty()).unwrap_or(&guild.name).chars().take(64).collect();
-    let plan = build_plan(&guild, &channels, &code);
     let mut assets = download_assets(&st, &plan).await;
-    // Serveur neuf, donc sans boost : emplacements du niveau 0.
-    assets.sound_slots = 8;
+    assets.sound_slots = 48;
     let mut tx = st.db.begin().await?;
     let (sid,): (i64,) = sqlx::query_as("INSERT INTO servers (name, description, owner_id, is_public) VALUES ($1,$2,$3,$4) RETURNING id")
         .bind(&name)
@@ -960,7 +1057,7 @@ async fn create(State(st): State<AppState>, u: AuthUser, Json(r): Json<CreateReq
     let report = apply(&mut tx, sid, &plan, Mode::Fresh, &assets, u.id).await?;
     tx.commit().await?;
     servers::audit(&st, sid, u.id, "server_create", "server", Some(sid), json!({"name": name})).await;
-    servers::audit(&st, sid, u.id, "discord_import", "server", Some(sid), json!({"guild_id": gid, "counts": report["counts"]})).await;
+    servers::audit(&st, sid, u.id, "discord_import", "server", Some(sid), json!({"guild_id": r.guild_id, "template": r.template, "counts": report["counts"]})).await;
     crate::users::unlock_achievement(&st, u.id, "first_server").await;
     let payload = servers::server_payload(&st, sid, u.id).await?;
     st.hub.send_user(u.id, &event("SERVER_CREATE", payload.clone()));
@@ -969,7 +1066,9 @@ async fn create(State(st): State<AppState>, u: AuthUser, Json(r): Json<CreateReq
 
 #[derive(Deserialize)]
 struct ImportReq {
+    #[serde(default)]
     guild_id: String,
+    template: Option<String>,
     /// Supprime d'abord salons, catégories et rôles existants (propriétaire seulement).
     #[serde(default)]
     replace: bool,
@@ -988,17 +1087,15 @@ async fn import_into(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64
     if r.replace && owner != u.id {
         return Err(AppError::forbidden("Seul le propriétaire peut remplacer toute la structure du serveur"));
     }
-    let gid = check_guild_id(&r.guild_id)?;
     st.actions.check(&st.db, u.id, "discord_import")?;
-    let (guild, channels, code) = load_verified(&st, u.id, &gid).await?;
-    let plan = build_plan(&guild, &channels, &code);
+    let (_, _, plan) = load(&st, u.id, &r.guild_id, r.template.as_deref()).await?;
     let mut assets = download_assets(&st, &plan).await;
     assets.sound_slots = crate::features::soundboard::slots(&st, id, "sound").await?;
     let top = servers::top_role_position(&st, id, u.id).await?;
     let mut tx = st.db.begin().await?;
     let report = apply(&mut tx, id, &plan, if r.replace { Mode::Replace } else { Mode::Add { top } }, &assets, u.id).await?;
     tx.commit().await?;
-    servers::audit(&st, id, u.id, "discord_import", "server", Some(id), json!({"guild_id": gid, "replace": r.replace, "counts": report["counts"]})).await;
+    servers::audit(&st, id, u.id, "discord_import", "server", Some(id), json!({"guild_id": r.guild_id, "template": r.template, "replace": r.replace, "counts": report["counts"]})).await;
     servers::broadcast_server(&st, id, event("SERVER_UPDATE", json!({"server_id": id}))).await;
     Ok(Json(json!({ "server_id": id, "report": report })))
 }
@@ -1329,6 +1426,29 @@ mod tests {
         g.roles[1] = bot;
         assert!(bot_is_admin(&g, "42"));
         assert!(!bot_is_admin(&g, "7"));
+    }
+
+    #[test]
+    fn modele_discord() {
+        for l in ["https://discord.new/hgM48av5Q69A", "discord.com/template/hgM48av5Q69A", " hgM48av5Q69A ", "https://discord.new/hgM48av5Q69A?x=1"] {
+            assert_eq!(template_code(l).unwrap(), "hgM48av5Q69A");
+        }
+        for l in ["", "https://evil.example/abc", "../../users/@me", "abc/def", "discord.new/"] {
+            assert!(template_code(l).is_err(), "{l}");
+        }
+        let t = json!({ "serialized_source_guild": { "name": "Club", "system_channel_id": 2, "icon": "a_x",
+            "roles": [{ "id": 0, "name": "@everyone", "permissions": "1024", "color": 0 }, { "id": 1, "name": "Équipe", "permissions": "8", "color": 255, "hoist": true }],
+            "channels": [{ "id": 1, "type": 4, "name": "Infos" }, { "id": 2, "type": 0, "name": "accueil", "parent_id": 1, "topic": null,
+                "permission_overwrites": [{ "id": 0, "type": 0, "allow": "0", "deny": "2048" }, { "id": 1, "type": 0, "allow": "2048", "deny": "0" }] }] } });
+        let (g, c) = template_guild(&t).unwrap();
+        let p = template_plan(&g, &c);
+        assert_eq!((p.roles.len(), p.roles[0].name.as_str(), p.categories.len(), p.channels.len()), (1, "Équipe", 1, 1));
+        assert_eq!(p.everyone_perms, perm::VIEW_CHANNELS);
+        assert_eq!(p.channels[0].category, Some(0));
+        assert_eq!(p.channels[0].overwrites, vec![(Target::Everyone, 0, perm::SEND_MESSAGES), (Target::Role(0), perm::SEND_MESSAGES, 0)]);
+        assert_eq!(p.welcome, Some(0));
+        assert!(p.assets.is_empty());
+        assert!(template_guild(&json!({ "message": "404" })).is_none());
     }
 
     #[test]

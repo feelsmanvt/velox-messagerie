@@ -53,7 +53,7 @@ async fn render(st: &AppState, id: i64, c: &Value) -> ApiResult<String> {
         "online" => super::member_ids(st, id).await?.iter().filter(|u| st.hub.presence_of(**u) != "offline").count() as i64,
         "boosts" => sqlx::query_scalar("SELECT boosts::bigint FROM servers WHERE id = $1").bind(id).fetch_one(&st.db).await?,
         "role" => sqlx::query_scalar("SELECT count(*) FROM member_roles WHERE server_id = $1 AND role_id = $2").bind(id).bind(c["role_id"].as_i64()).fetch_one(&st.db).await?,
-        "flame" => sqlx::query_scalar("SELECT coalesce((SELECT f.count::bigint FROM server_flames f JOIN servers s ON s.id = f.server_id WHERE s.id = $1 AND s.boost_level > 0), 0)").bind(id).fetch_one(&st.db).await?,
+        "flame" => sqlx::query_scalar("SELECT coalesce((SELECT count::bigint FROM server_flames WHERE server_id = $1), 0)").bind(id).fetch_one(&st.db).await?,
         _ => sqlx::query_scalar("SELECT count(*) FROM server_members WHERE server_id = $1").bind(id).fetch_one(&st.db).await?,
     };
     Ok(c["text"].as_str().unwrap_or("{n}").replace("{n}", &spaced(n)))

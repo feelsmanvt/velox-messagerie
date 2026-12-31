@@ -10,8 +10,8 @@ const line = `stroke="${K}" stroke-width="8" stroke-linejoin="round" stroke-line
 export const HARE_COLORS = ['#C6F432', '#8AB4FF', '#FF8FB1', '#F5C542', '#B79CFF', '#7FE0C3', '#EDEDED', '#FF9B5E'];
 
 export type HareSlot = 'eyes' | 'head' | 'neck' | 'face';
-/** `how` : libre pour tous, à gagner, ou collection Zouplin+. */
-export type HareItem = { code: string; name: string; slot: HareSlot; how?: string; plus?: boolean; art: string };
+/** `how` : absent = libre pour tous ; sinon, comment le gagner. */
+export type HareItem = { code: string; name: string; slot: HareSlot; how?: string; art: string };
 
 export const HARE_ITEMS: HareItem[] = [
   // Yeux
@@ -40,11 +40,11 @@ export const HARE_ITEMS: HareItem[] = [
   // Visage
   { code: 'joues', name: 'Joues roses', slot: 'face', art: '<g fill="#FF5C8A" fill-opacity=".55"><ellipse cx="66" cy="208" rx="14" ry="9"/><ellipse cx="190" cy="208" rx="14" ry="9"/></g>' },
   { code: 'moustache', name: 'Moustache', slot: 'face', art: `<path fill="${K}" d="M128 220 C116 212 100 214 92 228 C104 236 120 234 128 226 C136 234 152 236 164 228 C156 214 140 212 128 220 Z"/>` },
-  // Collection Zouplin+
-  { code: 'aureole', name: 'Auréole', slot: 'head', plus: true, art: `<ellipse cx="128" cy="78" rx="52" ry="15" fill="none" stroke="${K}" stroke-width="20"/><ellipse cx="128" cy="78" rx="52" ry="15" fill="none" stroke="#F5C542" stroke-width="9"/>` },
-  { code: 'astronaute', name: 'Casque spatial', slot: 'head', plus: true, art: `<circle cx="128" cy="172" r="90" fill="#8AB4FF" fill-opacity=".25" stroke="${K}" stroke-width="20"/><circle cx="128" cy="172" r="90" fill="none" stroke="#ededed" stroke-width="9"/><path fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" d="M66 142 A70 70 0 0 1 96 110"/>` },
-  { code: 'visiere', name: 'Visière holographique', slot: 'eyes', plus: true, art: `<path fill="#7FE0C3" ${line} d="M52 160 H204 V184 A20 20 0 0 1 184 204 H142 L128 192 L114 204 H72 A20 20 0 0 1 52 184 Z"/><path stroke="#fff" stroke-width="7" stroke-linecap="round" d="M70 174 H112 M150 174 H164"/>` },
-  { code: 'diademe', name: 'Diadème de cristal', slot: 'head', plus: true, art: `<g ${line}><path fill="#ededed" d="M66 142 Q128 118 190 142 L184 128 Q128 102 72 128 Z"/><path fill="#8AB4FF" d="M128 66 L146 92 L128 116 L110 92 Z"/><path fill="#B79CFF" d="M86 92 L97 108 L86 122 L75 108 Z M170 92 L181 108 L170 122 L159 108 Z"/></g>` },
+  // Collection
+  { code: 'aureole', name: 'Auréole', slot: 'head', art: `<ellipse cx="128" cy="78" rx="52" ry="15" fill="none" stroke="${K}" stroke-width="20"/><ellipse cx="128" cy="78" rx="52" ry="15" fill="none" stroke="#F5C542" stroke-width="9"/>` },
+  { code: 'astronaute', name: 'Casque spatial', slot: 'head', art: `<circle cx="128" cy="172" r="90" fill="#8AB4FF" fill-opacity=".25" stroke="${K}" stroke-width="20"/><circle cx="128" cy="172" r="90" fill="none" stroke="#ededed" stroke-width="9"/><path fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" d="M66 142 A70 70 0 0 1 96 110"/>` },
+  { code: 'visiere', name: 'Visière holographique', slot: 'eyes', art: `<path fill="#7FE0C3" ${line} d="M52 160 H204 V184 A20 20 0 0 1 184 204 H142 L128 192 L114 204 H72 A20 20 0 0 1 52 184 Z"/><path stroke="#fff" stroke-width="7" stroke-linecap="round" d="M70 174 H112 M150 174 H164"/>` },
+  { code: 'diademe', name: 'Diadème de cristal', slot: 'head', art: `<g ${line}><path fill="#ededed" d="M66 142 Q128 118 190 142 L184 128 Q128 102 72 128 Z"/><path fill="#8AB4FF" d="M128 66 L146 92 L128 116 L110 92 Z"/><path fill="#B79CFF" d="M86 92 L97 108 L86 122 L75 108 Z M170 92 L181 108 L170 122 L159 108 Z"/></g>` },
 ];
 
 export type HareLook = { color?: string; eyes?: string | null; head?: string | null; neck?: string | null; face?: string | null };

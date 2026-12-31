@@ -4,7 +4,7 @@ import { mediaUrl } from '../lib/api';
 import { extImg } from '../lib/extimg';
 import { emojiUrl } from '../lib/markdown';
 import { closeModal, displayName, User, useStore } from '../lib/store';
-import { Medal, PlusBadge, StaffBadge } from './Badges';
+import { Medal, StaffBadge, ThanksBadges } from './Badges';
 import { loc, t } from '../lib/i18n';
 
 export const PRESENCE_LABEL: Record<string, string> = {
@@ -122,14 +122,14 @@ export function OwnerBadge() {
   return <span className="owner-badge" title="Fondateur de Zouplin"><Medal art="owner" size={16} />Owner</span>;
 }
 
-/** Badges d'identité à côté du nom : Owner, grade de l'équipe, Zouplin+. */
+/** Badges d'identité à côté du nom : Owner, grade de l'équipe, Soutien, Testeur. */
 export function UserBadges({ user }: { user: any }) {
   if (!user) return null;
   return (
     <>
       {user.is_owner && <OwnerBadge />}
       {user.staff && <StaffBadge role={user.staff} />}
-      {user.plus && <PlusBadge size={16} />}
+      <ThanksBadges user={user} />
     </>
   );
 }

@@ -520,7 +520,7 @@ pub async fn tick(st: &AppState) {
             broadcast(st, f.channel_id).await;
             continue;
         }
-        // Boucliers personnels (Zouplin+ : 1 par mois, plus ceux offerts) : un seul suffit pour toute la flamme.
+        // Boucliers personnels (1 par mois, plus ceux offerts) : un seul suffit pour toute la flamme.
         // D'abord celui d'une personne qui a oublié sa photo, sinon celui d'un autre membre.
         let mut order = missing.clone();
         let others: Vec<i64> = sqlx::query_scalar(

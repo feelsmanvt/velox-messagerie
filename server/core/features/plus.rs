@@ -1,5 +1,5 @@
-//! Avantages liés au membre : profil par serveur (Zouplin+), niveau de vérification à l'entrée d'un
-//! serveur, boucliers de flamme personnels (1 par mois avec Zouplin+, plus ceux offerts par l'administration).
+//! Avantages liés au membre : profil par serveur, niveau de vérification à l'entrée d'un
+//! serveur, boucliers de flamme personnels (1 par mois, plus ceux offerts par l'administration).
 
 use axum::{
     extract::{Path, State},
@@ -46,10 +46,6 @@ async fn update_server_profile(State(st): State<AppState>, u: AuthUser, Path(id)
     let avatar = media_or_none(&r.avatar_url)?;
     let banner = media_or_none(&r.banner_url)?;
     let bio: Option<String> = r.bio.as_deref().map(|b| b.trim().chars().take(190).collect::<String>()).filter(|b| !b.is_empty());
-    // Tout retirer reste possible sans Zouplin+ ; personnaliser le demande.
-    if (avatar.is_some() || banner.is_some() || bio.is_some()) && !super::is_plus(&st, u.id).await {
-        return Err(AppError::forbidden("Le profil par serveur est un avantage Zouplin+"));
-    }
     sqlx::query("UPDATE server_members SET avatar_url = $3, banner_url = $4, bio = $5 WHERE server_id = $1 AND user_id = $2")
         .bind(id)
         .bind(u.id)
@@ -65,7 +61,6 @@ async fn update_server_profile(State(st): State<AppState>, u: AuthUser, Path(id)
 // ------------------------------------------------------------------ Vérification à l'entrée
 
 /// 0 : aucune · 1 : e-mail vérifié · 2 : + compte de plus de 10 minutes · 3 : + membre depuis plus de 10 minutes.
-pub const LEVELS: [&str; 4] = ["Aucune", "Faible", "Moyenne", "Élevée"];
 
 #[derive(Deserialize)]
 struct VerificationReq {
@@ -115,17 +110,17 @@ pub async fn check_verification(st: &AppState, server_id: i64, user_id: i64) -> 
 
 // ------------------------------------------------------------------ Boucliers de flamme personnels
 
-/// Bouclier disponible : mensuel Zouplin+ ou offert (objet « flame_shield »).
+/// Bouclier disponible : du mois ou offert (objet « flame_shield »).
 async fn shield_source(st: &AppState, user_id: i64) -> Option<&'static str> {
     let month = Utc::now().format("%Y-%m").to_string();
-    let (plus, used): (bool, Option<String>) = sqlx::query_as("SELECT coalesce(plus_until > now(), false) OR id = 1, plus_shield_month FROM users WHERE id = $1")
+    let used: Option<String> = sqlx::query_scalar("SELECT plus_shield_month FROM users WHERE id = $1")
         .bind(user_id)
         .fetch_optional(&st.db)
         .await
         .ok()
         .flatten()?;
-    if plus && used.as_deref() != Some(month.as_str()) {
-        return Some("plus");
+    if used.as_deref() != Some(month.as_str()) {
+        return Some("month");
     }
     let extra: i32 = sqlx::query_scalar("SELECT coalesce(sum(quantity), 0)::int FROM user_items WHERE user_id = $1 AND kind = 'flame_shield'")
         .bind(user_id)
@@ -142,7 +137,7 @@ pub async fn use_shield(st: &AppState, members: &[i64]) -> Option<i64> {
     for m in members {
         // Les conditions sont revérifiées à l'écriture : un bouclier ne sert jamais deux fois.
         let used = match shield_source(st, *m).await {
-            Some("plus") => {
+            Some("month") => {
                 sqlx::query("UPDATE users SET plus_shield_month = $2 WHERE id = $1 AND plus_shield_month IS DISTINCT FROM $2").bind(m).bind(&month).execute(&st.db).await
             }
             Some(_) => {
@@ -167,15 +162,15 @@ pub async fn use_shield(st: &AppState, members: &[i64]) -> Option<i64> {
 /// Boucliers personnels restants (pour l'affichage).
 pub async fn shields_left(st: &AppState, user_id: i64) -> Value {
     let month = Utc::now().format("%Y-%m").to_string();
-    let (plus, used): (bool, Option<String>) = sqlx::query_as("SELECT coalesce(plus_until > now(), false) OR id = 1, plus_shield_month FROM users WHERE id = $1")
+    let used: Option<String> = sqlx::query_scalar("SELECT plus_shield_month FROM users WHERE id = $1")
         .bind(user_id)
         .fetch_one(&st.db)
         .await
-        .unwrap_or((false, None));
+        .unwrap_or_default();
     let extra: i32 = sqlx::query_scalar("SELECT coalesce(sum(quantity), 0)::int FROM user_items WHERE user_id = $1 AND kind = 'flame_shield'")
         .bind(user_id)
         .fetch_one(&st.db)
         .await
         .unwrap_or(0);
-    json!({ "monthly": plus && used.as_deref() != Some(month.as_str()), "plus": plus, "extra": extra })
+    json!({ "monthly": used.as_deref() != Some(month.as_str()), "extra": extra })
 }

@@ -136,7 +136,7 @@ pub async fn create(State(st): State<AppState>, u: AuthUser, Json(r): Json<NewAp
     sqlx::query("INSERT INTO identity_redirects (app_id, uri) VALUES ($1,$2)").bind(id).bind(&redirect).execute(&mut *tx).await?;
     // Trois personnes fictives pour essayer les cas courants.
     for (n, p, s) in [
-        ("Testeur complet", json!({"username": "testeur-complet", "bio": "Compte de test Zouplin.", "badges": ["plus"], "achievements": [{"code": "first_message", "name": "Premier message"}], "member_since": "2026-01-15", "email": "complet@example.test", "email_verified": true}), false),
+        ("Testeur complet", json!({"username": "testeur-complet", "bio": "Compte de test Zouplin.", "badges": ["supporter", "tester"], "achievements": [{"code": "first_message", "name": "Premier message"}], "member_since": "2026-01-15", "email": "complet@example.test", "email_verified": true}), false),
         ("Testeur minimal", json!({"username": "testeur-minimal", "bio": "", "badges": [], "achievements": [], "member_since": "2026-06-01", "email": "minimal@example.test", "email_verified": false}), false),
         ("Testeur suspendu", json!({"username": "testeur-suspendu", "bio": "", "badges": [], "achievements": [], "member_since": "2026-03-10", "email": "suspendu@example.test", "email_verified": true}), true),
     ] {

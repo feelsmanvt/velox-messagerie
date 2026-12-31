@@ -30,7 +30,7 @@ export function SceneEffect({ code, once }: { code: string; once?: string }) {
       box.replaceChildren(im);
     };
     // Vignettes de choix et animations réduites : l'image fixe suffit, rien d'autre n'est téléchargé.
-    if (calm() || box.closest('.reward-tile, .plus-effect, .shop-card-preview')) {
+    if (calm() || box.closest('.reward-tile, .shop-card-preview')) {
       still();
       return () => box.replaceChildren();
     }

@@ -1,42 +1,30 @@
-// Boosts de serveur : niveaux donnés par l'Owner de Zouplin, flamme du serveur, effets animés
+// Boost de serveur (un par personne, gratuit), flamme du serveur, effets animés
 // de l'icône et de la bannière, lien court, et intégrations (webhooks entrants et sortants, flux RSS).
 import { cropImage } from '../lib/crop';
 import { useEffect, useState } from 'react';
 import { api, mediaUrl, publicBase, uploadFile } from '../lib/api';
-import { openModal, refreshServer, refreshServerList, S, toast, useStore, type ServerFlame } from '../lib/store';
+import { closeModal, openModal, refreshServer, refreshServerList, S, toast, useStore, type ServerFlame } from '../lib/store';
 import { Ic } from './Icon';
 import { ProfileEffect } from './ProfileEffects';
 import { copy, Modal, Toggle } from './ui';
-import { loc, t as tr } from '../lib/i18n';
+import { f, loc, t } from '../lib/i18n';
 
-export const TIERS = [
-  { level: 1, boosts: 2, name: 'Étincelle', perks: ['Flamme du serveur, 1 bouclier par mois', "Effet animé sur l'icône", 'Lien court personnalisé'] },
-  { level: 2, boosts: 7, name: 'Brasier', perks: ['2 boucliers par mois', 'Effet animé sur la bannière', 'Rôles en dégradé et icônes animées'] },
-  { level: 3, boosts: 14, name: 'Supernova', perks: ['4 boucliers par mois', "Effets premium : Pluie d'étoiles, Braises, Neige, Holographique, Orbite"] },
-];
-const BASIC = ['etincelles', 'lueur', 'particules', 'aurore_boreale'];
-const PREMIUM = ['pluie_etoiles', 'braises_plus', 'neige', 'holo', 'orbite'];
 export const EFFECT_NAMES: Record<string, string> = {
   etincelles: 'Étincelles', lueur: 'Lueur', particules: 'Particules', aurore_boreale: 'Aurore boréale',
   pluie_etoiles: "Pluie d'étoiles", braises_plus: 'Braises', neige: 'Neige', holo: 'Holographique', orbite: 'Orbite',
 };
 export const ROLE_ANIMS: [string, string][] = [['', 'Aucune'], ['pulse', 'Pulsation'], ['spin', 'Rotation'], ['bounce', 'Rebond'], ['shine', 'Éclat'], ['float', 'Flottement']];
 
-/** Effets disponibles à ce niveau (la bannière demande le niveau 2). */
-export function effectsFor(level: number, banner: boolean): string[] {
-  if (level < (banner ? 2 : 1)) return [];
-  return level >= 3 ? [...BASIC, ...PREMIUM] : BASIC;
+const EFFECTS = Object.keys(EFFECT_NAMES);
+
+export function BoostBadge({ boosts }: { boosts?: number | null }) {
+  if (!boosts) return null;
+  return <span className="boost-badge" title={`${boosts} boost${boosts > 1 ? 's' : ''}`}><Ic n="rocket" />{boosts}</span>;
 }
 
-const tierName = (level: number) => tr(TIERS.find((t) => t.level === level)?.name ?? '');
-
-export function BoostBadge({ level, compact }: { level?: number | null; compact?: boolean }) {
-  if (!level) return null;
-  return (
-    <span className="boost-badge" title={`Serveur boosté : niveau ${level} (${tierName(level)})`}>
-      <Ic n="rocket" />{compact ? level : `Niveau ${level}`}
-    </span>
-  );
+/** « 3e place » sur la page d'accueil ; le serveur officiel est hors classement. */
+export function placeName(place: number) {
+  return place ? f(place === 1 ? '{0}re place' : '{0}e place', place) : t('Serveur officiel');
 }
 
 /** « Serveur en feu : N jours », avec la progression du jour. */
@@ -59,131 +47,69 @@ export function ServerIcon({ sv, size = 48 }: { sv: any; size?: number }) {
   return (
     <span className="srv-icon" style={{ width: size, height: size }}>
       {sv.icon_url ? <img src={mediaUrl(sv.icon_url)} alt="" /> : <span className="rail-initials">{String(sv.name ?? '').slice(0, 2).toUpperCase()}</span>}
-      {sv.icon_effect && sv.boost_level > 0 && <span className="srv-fx"><ProfileEffect code={sv.icon_effect} /></span>}
+      {sv.icon_effect && <span className="srv-fx"><ProfileEffect code={sv.icon_effect} /></span>}
     </span>
   );
 }
 
 // ------------------------------------------------------------------ Booster un serveur
 
-const SOURCE_LABEL: Record<string, string> = { plus: 'Inclus avec Zouplin+', gift: "Offert par l'équipe Zouplin", purchase: 'Acheté' };
+type MyBoost = { id: number; server_id: number | null; server_name: string | null; placed_at: string | null };
 
-type MyBoost = { id: number; source: string; expires_at: string | null; server_id: number | null; server_name: string | null };
-
-/** Fenêtre « Booster le serveur » : chacun place ses boosts (Zouplin+, offerts, achetés) ; le niveau suit
- *  le nombre total de boosts. L'Owner de Zouplin peut en plus fixer directement un niveau. */
+/** Fenêtre « Booster le serveur » : chaque personne pose, déplace ou retire son unique boost. */
 export function BoostModal({ serverId }: { serverId: number }) {
-  const sp = useStore((s) => s.servers[serverId]);
-  const isOwner = !!useStore((s) => s.me?.is_owner);
-  const [mine, setMine] = useState<{ boosts: MyBoost[]; price_eur: number; purchase_available: boolean } | null>(null);
-  const [level, setLevel] = useState<number>(sp?.server.granted_level ?? sp?.server.boost_level ?? 0);
+  const sv = useStore((s) => s.servers[serverId]?.server);
+  const [mine, setMine] = useState<MyBoost | null>(null);
+  const [state, setState] = useState<{ boosts: number; place: number | null } | null>(null);
   const [busy, setBusy] = useState(false);
+  const load = () => api(`/servers/${serverId}/boost`).then(setState);
   useEffect(() => {
-    api('/me/boosts').then(setMine).catch((e) => toast(e.message, 'error'));
-  }, []);
-  if (!sp) return null;
-  const sv = sp.server;
-  const total: number = sv.boosts ?? 0;
-  const cur: number = sv.boost_level ?? 0;
-  const next = TIERS.find((t) => t.level === cur + 1);
-  const refresh = async () => {
-    await refreshServer(serverId);
-    await refreshServerList();
-  };
-  const place = async (b: MyBoost, target: number | null) => {
+    void Promise.all([load(), api('/me/boosts').then((r) => setMine(r.boosts[0] ?? null))]).catch((e) => toast(e.message, 'error'));
+  }, [serverId]);
+  if (!sv) return null;
+  const here = mine?.server_id === serverId;
+  const place = async () => {
+    if (!mine) return;
     setBusy(true);
     try {
-      const r = await api(`/me/boosts/${b.id}`, { method: 'PUT', body: { server_id: target } });
-      setMine((m) => (m ? { ...m, boosts: r.boosts } : m));
-      await refresh();
-      toast(target ? 'Boost placé sur ce serveur' : 'Boost retiré de ce serveur');
+      const r = await api(`/me/boosts/${mine.id}`, { method: 'PUT', body: { server_id: here ? null : serverId } });
+      setMine(r.boosts[0]);
+      await Promise.all([load(), refreshServer(serverId)]);
+      toast(here ? 'Boost retiré de ce serveur' : 'Boost placé sur ce serveur');
     } catch (e: any) {
       toast(e.message, 'error');
     }
     setBusy(false);
   };
-  const saveLevel = async () => {
-    setBusy(true);
-    try {
-      await api(`/servers/${serverId}/boost`, { method: 'PUT', body: { level } });
-      await refresh();
-      toast(level ? `Niveau ${level} donné à ce serveur` : 'Niveau donné retiré');
-    } catch (e: any) {
-      toast(e.message, 'error');
-    }
-    setBusy(false);
-  };
-  const here = mine?.boosts.filter((b) => b.server_id === serverId) ?? [];
-  const free = mine?.boosts.filter((b) => !b.server_id) ?? [];
-  const elsewhere = mine?.boosts.filter((b) => b.server_id && b.server_id !== serverId) ?? [];
-  const row = (b: MyBoost, action: React.ReactNode) => (
-    <div key={b.id} className="my-boost">
-      <Ic n="rocket" />
-      <div className="grow">
-        <b>{SOURCE_LABEL[b.source] ?? 'Boost'}</b>
-        <small>
-          {b.server_id ? (b.server_id === serverId ? 'Placé sur ce serveur' : `Placé sur « ${b.server_name ?? 'un autre serveur'} »`) : 'Disponible'}
-          {b.expires_at ? ` · jusqu'au ${new Date(b.expires_at).toLocaleDateString(loc())}` : ''}
-        </small>
-      </div>
-      {action}
-    </div>
-  );
+  const n = state?.boosts ?? sv.boosts ?? 0;
+  const since = mine?.placed_at ? new Date(mine.placed_at).toLocaleDateString(loc(), { day: 'numeric', month: 'long' }) : '';
   return (
     <Modal title={<><Ic n="rocket" /> Booster « {sv.name} »</>}>
       <div className="boost-status">
+        <ServerIcon sv={sv} size={52} />
+        <div className="grow">
+          <b>{n} boost{n > 1 ? 's' : ''}</b>
+          <small>{state?.place == null ? 'Pas affiché sur la page d’accueil' : state.place ? `${placeName(state.place)} · ${t('Page d’accueil')}` : 'Serveur officiel, toujours en premier'}</small>
+        </div>
+        {mine && !here && <span className="vx-tag">+1 avec vous</span>}
+      </div>
+      <div className="boost-status">
         <Ic n="rocket" />
-        <div>
-          <b>{cur ? `Niveau ${cur} · ${tierName(cur)}` : 'Serveur non boosté'} — {total} boost{total > 1 ? 's' : ''}</b>
-          <small>{next ? `Encore ${Math.max(0, next.boosts - total)} boost${next.boosts - total > 1 ? 's' : ''} pour le niveau ${next.level} (${tr(next.name)}).` : 'Niveau maximal atteint.'}</small>
+        <div className="grow">
+          <b>Votre boost</b>
+          <small>{!mine ? 'Chargement…' : here ? `Placé ici depuis le ${since}` : mine.server_id ? `Placé sur « ${mine.server_name} » depuis le ${since}` : 'Pas encore placé'}</small>
         </div>
       </div>
-      {next && <div className="boost-progress"><span style={{ width: `${Math.min(100, (total / next.boosts) * 100)}%` }} /></div>}
-
-      <h4><Ic n="rocket" /> Vos boosts</h4>
-      {!mine ? <p className="hint">Chargement…</p> : !mine.boosts.length ? (
-        <p className="hint">Vous n'avez aucun boost. Zouplin+ en inclut deux, et l'équipe Zouplin peut vous en offrir.</p>
-      ) : (
-        <div className="col">
-          {here.map((b) => row(b, <button disabled={busy} onClick={() => void place(b, null)}>Retirer</button>))}
-          {free.map((b) => row(b, <button className="primary" disabled={busy} onClick={() => void place(b, serverId)}>Booster ce serveur</button>))}
-          {elsewhere.map((b) => row(b, <button disabled={busy} onClick={() => void place(b, serverId)}>Déplacer ici</button>))}
-        </div>
-      )}
-      <p className="hint">Vos boosts s'ajoutent à ceux des autres membres : le niveau monte tout seul à 2, 7 et 14 boosts. Vous pouvez retirer ou déplacer un boost à tout moment.</p>
-
-      <h4><Ic n="gem" /> Obtenir des boosts</h4>
-      <div className="boost-buy">
-        <div><b>{mine?.price_eur ?? 2} € par boost et par mois</b><small>Zouplin+ inclut 2 boosts tant que l'abonnement court.</small></div>
-        <button disabled title="Le paiement n'est pas encore en place">Acheter — bientôt disponible</button>
+      <p className="hint">Chaque personne a un boost gratuit. Il fait monter un serveur sur la page d’accueil, et rien d’autre. Vous pouvez le déplacer quand vous voulez.</p>
+      <div className="row end">
+        <button onClick={closeModal}>Fermer</button>
+        <button className={here ? '' : 'primary'} disabled={busy || !mine} onClick={() => void place()}><Ic n="rocket" /> {here ? 'Retirer mon boost' : mine?.server_id ? 'Déplacer mon boost ici' : 'Placer mon boost ici'}</button>
       </div>
-
-      {isOwner && (
-        <>
-          <h4><Ic n="crown" /> Niveau donné par l'Owner</h4>
-          <p className="hint">Réservé à l'Owner de Zouplin : fixe directement un niveau minimum. Les boosts des membres s'y ajoutent ; le niveau 0 retire ce niveau donné.</p>
-          <div className="boost-tiers">
-            <button type="button" className={`boost-tier ${level === 0 ? 'on' : ''}`} onClick={() => setLevel(0)} aria-pressed={level === 0}>
-              <b>Niveau 0</b><small>Aucun niveau donné</small>
-            </button>
-            {TIERS.map((t) => (
-              <button type="button" key={t.level} className={`boost-tier ${level === t.level ? 'on' : ''}`} onClick={() => setLevel(t.level)} aria-pressed={level === t.level}>
-                <b><Ic n="rocket" /> Niveau {t.level} · {tr(t.name)}</b>
-                <small>{t.boosts} boosts</small>
-                <ul>{t.perks.map((p) => <li key={p}>{p}</li>)}</ul>
-              </button>
-            ))}
-          </div>
-          <div className="row end">
-            <button className="primary" disabled={busy || level === (sv.granted_level ?? 0)} onClick={() => void saveLevel()}>Appliquer</button>
-          </div>
-        </>
-      )}
     </Modal>
   );
 }
 
-// ------------------------------------------------------------------ Onglet « Boost » des paramètres
+// ------------------------------------------------------------------ Onglet « Apparence et lien » des paramètres
 
 function EffectGrid({ list, value, onChange, preview }: { list: string[]; value: string; onChange: (c: string) => void; preview: (code: string) => React.ReactNode }) {
   return (
@@ -202,7 +128,6 @@ function EffectGrid({ list, value, onChange, preview }: { list: string[]; value:
 export function BoostTab({ serverId }: { serverId: number }) {
   const sp = useStore((s) => s.servers[serverId])!;
   const sv = sp.server;
-  const level: number = sv.boost_level ?? 0;
   const [icon, setIcon] = useState<string>(sv.icon_effect ?? '');
   const [banner, setBanner] = useState<string>(sv.banner_effect ?? '');
   const [vanity, setVanity] = useState<string>(sv.vanity ?? '');
@@ -210,73 +135,51 @@ export function BoostTab({ serverId }: { serverId: number }) {
   const base = publicBase(S().config?.public_url as string | undefined);
   const save = async () => {
     try {
-      await api(`/servers/${serverId}/perks`, { method: 'PATCH', body: { icon_effect: icon, banner_effect: level >= 2 ? banner : undefined, vanity: vanity.trim().toLowerCase() } });
+      await api(`/servers/${serverId}/perks`, { method: 'PATCH', body: { icon_effect: icon, banner_effect: banner, vanity: vanity.trim().toLowerCase() } });
       await refreshServer(serverId);
       await refreshServerList();
-      toast('Avantages enregistrés');
+      toast('Réglages enregistrés');
     } catch (e: any) {
       toast(e.message, 'error');
     }
   };
   return (
     <div className="col">
-      <div className="boost-status">
-        <Ic n="rocket" />
-        <div>
-          <b>{level ? `Niveau ${level} · ${tierName(level)}` : 'Serveur non boosté'}</b>
-          <small>{level ? `${sv.boosts} boosts` : 'Aucun boost pour le moment.'} Les membres boostent le serveur depuis son menu (« Booster le serveur »).</small>
+      <h4><Ic n="flame" /> Flamme du serveur</h4>
+      <ServerFlameBar flame={sp.flame} />
+      <p className="hint">
+        La série monte chaque jour (heure de Paris) où au moins {sp.flame?.threshold ?? 2} membres différents postent un message ou une photo.
+        Un jour creux consomme un bouclier ; sans bouclier, la série repart de zéro. Les boucliers se rechargent le 1er de chaque mois.
+      </p>
+      <h4><Ic n="sparkles" /> Effet animé de l'icône</h4>
+      <EffectGrid list={EFFECTS} value={icon} onChange={setIcon} preview={(code) => (
+        <span className="srv-fx-preview"><ServerIcon sv={{ ...sv, icon_effect: code }} size={44} /></span>
+      )} />
+      <h4><Ic n="image" /> Effet animé de la bannière</h4>
+      <EffectGrid list={EFFECTS} value={banner} onChange={setBanner} preview={(code) => (
+        <span className="banner-fx-preview" style={sv.banner_url ? { backgroundImage: `url(${mediaUrl(sv.banner_url)})` } : undefined}>{code && <ProfileEffect code={code} />}</span>
+        )} />
+      <h4><Ic n="link" /> Lien court</h4>
+      <label>Identifiant (3 à 32 caractères : lettres minuscules, chiffres, tirets)
+        <div className="vanity-input">
+          <span>{base.replace(/^https?:\/\//, '')}/</span>
+          <input value={vanity} maxLength={32} placeholder="mon-serveur" onChange={(e) => setVanity(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))} />
         </div>
-      </div>
-      <div className="boost-tiers compact">
-        {TIERS.map((t) => (
-          <div key={t.level} className={`boost-tier ${level >= t.level ? 'on' : 'locked'}`}>
-            <b>{level >= t.level ? <Ic n="check" /> : <Ic n="lock" />} Niveau {t.level} · {tr(t.name)} <small>({t.boosts} boosts)</small></b>
-            <ul>{t.perks.map((p) => <li key={p}>{p}</li>)}</ul>
-          </div>
-        ))}
-      </div>
-      {level > 0 && (
-        <>
-          <h4><Ic n="flame" /> Flamme du serveur</h4>
-          <ServerFlameBar flame={sp.flame} />
-          <p className="hint">
-            La série monte chaque jour (heure de Paris) où au moins {sp.flame?.threshold ?? 2} membres différents postent un message ou une photo.
-            Un jour creux consomme un bouclier ; sans bouclier, la série repart de zéro. Les boucliers se rechargent le 1er de chaque mois.
-          </p>
-          <h4><Ic n="sparkles" /> Effet animé de l'icône</h4>
-          <EffectGrid list={effectsFor(level, false)} value={icon} onChange={setIcon} preview={(code) => (
-            <span className="srv-fx-preview"><ServerIcon sv={{ ...sv, icon_effect: code, boost_level: level }} size={44} /></span>
-          )} />
-          <h4><Ic n="image" /> Effet animé de la bannière</h4>
-          {level >= 2 ? (
-            <EffectGrid list={effectsFor(level, true)} value={banner} onChange={setBanner} preview={(code) => (
-              <span className="banner-fx-preview" style={sv.banner_url ? { backgroundImage: `url(${mediaUrl(sv.banner_url)})` } : undefined}>{code && <ProfileEffect code={code} />}</span>
-            )} />
-          ) : <p className="hint"><Ic n="lock" /> Débloqué au niveau 2.</p>}
-          <h4><Ic n="link" /> Lien court</h4>
-          <label>Identifiant (3 à 32 caractères : lettres minuscules, chiffres, tirets)
-            <div className="vanity-input">
-              <span>{base.replace(/^https?:\/\//, '')}/</span>
-              <input value={vanity} maxLength={32} placeholder="mon-serveur" onChange={(e) => setVanity(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))} />
-            </div>
-          </label>
-          {sv.vanity && (
-            <div className="row vanity-link">
-              <code className="grow">{base}/{sv.vanity}</code>
-              <button onClick={() => void copy(`${base}/${sv.vanity}`)}><Ic n="copy" /> Copier</button>
-            </div>
-          )}
-          <p className="hint">Le lien fonctionne comme une invitation permanente. Écrit dans un message sous la forme <code>velox/{sv.vanity || 'identifiant'}</code>, il s'affiche aussi comme une invitation.</p>
-          <button className="primary" onClick={() => void save()}>Enregistrer</button>
-        </>
+      </label>
+      {sv.vanity && (
+        <div className="row vanity-link">
+          <code className="grow">{base}/{sv.vanity}</code>
+          <button onClick={() => void copy(`${base}/${sv.vanity}`)}><Ic n="copy" /> Copier</button>
+        </div>
       )}
+      <p className="hint">Le lien fonctionne comme une invitation permanente. Écrit dans un message sous la forme <code>velox/{sv.vanity || 'identifiant'}</code>, il s'affiche aussi comme une invitation.</p>
+      <button className="primary" onClick={() => void save()}>Enregistrer</button>
     </div>
   );
 }
 
-/** Champs « dégradé » et « animation de l'icône » de l'éditeur de rôle (niveau 2 de boost). */
-export function RoleBoostFields({ level, draft, setDraft }: { level: number; draft: any; setDraft: (d: any) => void }) {
-  if (level < 2) return <p className="hint"><Ic n="lock" /> Dégradés et icônes animées : niveau 2 de boost.</p>;
+/** Champs « dégradé » et « animation de l'icône » de l'éditeur de rôle. */
+export function RoleStyleFields({ draft, setDraft }: { draft: any; setDraft: (d: any) => void }) {
   const g: string[] = draft.gradient ?? [];
   const setG = (list: string[]) => setDraft({ ...draft, gradient: list });
   return (
@@ -302,7 +205,7 @@ export function RoleBoostFields({ level, draft, setDraft }: { level: number; dra
 
 const EVENT_LABELS: Record<string, string> = {
   message_create: 'Nouveau message', member_join: 'Arrivée d\'un membre', member_leave: 'Départ d\'un membre',
-  channel_create: 'Salon créé', channel_delete: 'Salon supprimé', boost_update: 'Niveau de boost', server_flame: 'Flamme du serveur',
+  channel_create: 'Salon créé', channel_delete: 'Salon supprimé', boost_update: 'Nombre de boosts', server_flame: 'Flamme du serveur',
 };
 
 function Secret({ label, value, onClose }: { label: string; value: string; onClose: () => void }) {

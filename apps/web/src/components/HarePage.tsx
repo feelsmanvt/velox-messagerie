@@ -12,7 +12,7 @@ import { loc, t } from '../lib/i18n';
 const fail = (e: any) => toast(e.message, 'error');
 const TABS: [string, string, (i: HareItem) => boolean][] = [
   ['all', 'Tout', () => true], ['eyes', 'Lunettes', (i) => i.slot === 'eyes'], ['head', 'Tête', (i) => i.slot === 'head'],
-  ['neck', 'Cou', (i) => i.slot === 'neck'], ['face', 'Visage', (i) => i.slot === 'face'], ['plus', 'Collection', (i) => !!i.plus],
+  ['neck', 'Cou', (i) => i.slot === 'neck'], ['face', 'Visage', (i) => i.slot === 'face'],
 ];
 
 /** Image PNG carrée du lapin, sur un fond uni, pour la photo de profil. */
@@ -37,10 +37,10 @@ export function HarePage() {
   const [busy, setBusy] = useState(false);
   useEffect(() => void api('/me/hare').then((d) => { const l = { color: HARE_COLORS[0], ...d.look }; setLook(l); setSaved(JSON.stringify(l)); setOwned(d.owned); }).catch(fail), []);
   if (!look) return <div className="center-msg"><Spinner /></div>;
-  const has = (i: HareItem) => (!i.how && !i.plus) || owned.includes(i.code);
+  const has = (i: HareItem) => !i.how || owned.includes(i.code);
   const items = HARE_ITEMS.filter(TABS.find((t) => t[0] === tab)![2]);
   const wear = (i: HareItem) => {
-    if (!has(i)) return toast(i.plus ? 'Collection réservée à Zouplin+' : `À gagner : ${t(i.how ?? '')}`);
+    if (!has(i)) return toast(`À gagner : ${t(i.how ?? '')}`);
     setLook({ ...look, [i.slot]: look[i.slot] === i.code ? null : i.code });
   };
   const random = () => {
@@ -78,14 +78,14 @@ export function HarePage() {
             <label className="hare-any" title="Autre couleur"><Ic n="palette" /><input type="color" value={look.color} aria-label="Autre couleur" onChange={(e) => setLook({ ...look, color: e.target.value })} /></label></div>
           <div className="vx-tabs" role="tablist">{TABS.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'active' : ''} onClick={() => setTab(k)}>{l}</button>)}</div>
           <div className="hare-grid">
-            {tab !== 'plus' && <button onClick={() => setLook(tab === 'all' ? { color: look.color } : { ...look, [tab]: null })}><Hare size={62} color={look.color} /><small>Aucun</small></button>}
+            <button onClick={() => setLook(tab === 'all' ? { color: look.color } : { ...look, [tab]: null })}><Hare size={62} color={look.color} /><small>Aucun</small></button>
             {items.map((i) => (
-              <button key={i.code} className={look[i.slot] === i.code ? 'on' : ''} aria-pressed={look[i.slot] === i.code} data-locked={!has(i) || undefined} title={has(i) ? i.name : i.plus ? `${t(i.name)} : collection Zouplin+` : `${t(i.name)} : ${t(i.how ?? '')}`} onClick={() => wear(i)}>
-                <Hare size={62} color={look.color} {...{ [i.slot]: i.code }} /><small>{i.name}</small>{(i.how || i.plus) && <span className="hare-lock"><Ic n={i.plus ? 'crown' : has(i) ? 'check' : 'gift'} /></span>}
+              <button key={i.code} className={look[i.slot] === i.code ? 'on' : ''} aria-pressed={look[i.slot] === i.code} data-locked={!has(i) || undefined} title={has(i) ? i.name : `${t(i.name)} : ${t(i.how ?? '')}`} onClick={() => wear(i)}>
+                <Hare size={62} color={look.color} {...{ [i.slot]: i.code }} /><small>{i.name}</small>{i.how && <span className="hare-lock"><Ic n={has(i) ? 'check' : 'gift'} /></span>}
               </button>
             ))}
           </div>
-          <small className="hint hare-legend"><span><Ic n="gift" /> À gagner : quêtes, flammes, parrainage, saisons</span><span><Ic n="crown" /> Collection Zouplin+</span></small>
+          <small className="hint hare-legend"><span><Ic n="gift" /> À gagner : quêtes, flammes, parrainage, saisons</span></small>
         </div>
       </div>
     </div>

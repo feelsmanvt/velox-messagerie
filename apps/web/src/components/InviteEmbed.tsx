@@ -63,7 +63,7 @@ export function InviteEmbed({ code, quiet }: { code: string; quiet?: boolean }) 
     <div className="invite-embed">
       <small className="ie-title">{inv.vanity ? <>Lien court · velox/{inv.code}</> : 'Invitation à rejoindre un serveur'}</small>
       <div className="ie-row">
-        {sv.icon_effect && sv.boost_level > 0 ? <span className="ie-icon"><ServerIcon sv={sv} size={48} /></span> : sv.icon_url ? <img className="ie-icon" src={mediaUrl(sv.icon_url)} alt="" /> : <div className="ie-icon ie-letter">{sv.name.slice(0, 2).toUpperCase()}</div>}
+        {sv.icon_effect ? <span className="ie-icon"><ServerIcon sv={sv} size={48} /></span> : sv.icon_url ? <img className="ie-icon" src={mediaUrl(sv.icon_url)} alt="" /> : <div className="ie-icon ie-letter">{sv.name.slice(0, 2).toUpperCase()}</div>}
         <div className="ie-info">
           <b translate="no">{sv.name}</b>
           <small><span className="ie-dot" /> {sv.member_count} membre{sv.member_count > 1 ? 's' : ''}</small>

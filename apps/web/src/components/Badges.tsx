@@ -1,5 +1,5 @@
-// Badges de profil : succès, Zouplin+, Owner et grades de l'équipe. Dessins à plat construits avec les formes du logo
-// (voir lib/badgeArt.ts). Vert = succès, or = les plus durs, violet = Zouplin+, blanc = équipe.
+// Badges de profil : succès, Soutien, Testeur, Owner et grades de l'équipe. Dessins à plat construits avec les formes du logo
+// (voir lib/badgeArt.ts). Vert = succès, or = les plus durs, violet = Soutien, blanc = équipe.
 import { BADGE_ART } from '../lib/badgeArt';
 
 /** Un badge dessiné. `art` inconnu : médaille par défaut. */
@@ -16,9 +16,16 @@ export function AchievementBadge({ code, size, title }: { code: string; size?: n
   return <Medal art={code} size={size} title={title} />;
 }
 
-/** Badge Zouplin+ (en plus du badge de succès choisi). */
-export function PlusBadge({ size = 18 }: { size?: number }) {
-  return <Medal art="plus" size={size} title="Abonné Zouplin+" />;
+/** Badges donnés par le projet, en plus du grade d'équipe : champ de la personne, dessin, nom, raison. */
+export const THANKS = [
+  ['supporter', 'soutien', 'Soutien', 'A donné au projet'],
+  ['tester', 'testeur', 'Testeur', 'A essayé Zouplin dès ses débuts'],
+] as const;
+
+export function ThanksBadges({ user }: { user: any }) {
+  return THANKS.filter(([k]) => user[k]).map(([k, art, name, why]) => (
+    <span key={k} className="staff-badge" title={`${name} : ${why}`}><Medal art={art} size={16} />{name}</span>
+  ));
 }
 
 const STAFF = ['support', 'moderateur', 'administrateur', 'developpeur', 'partenaire'];

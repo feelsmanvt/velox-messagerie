@@ -1,5 +1,5 @@
-//! Boutique : cadres et effets exclusifs ou saisonniers, packs d'autocollants Zouplin, boucliers de
-//! flamme, Zouplin+ et boosts. Pas de paiement dans l'application pour l'instant : les prix sont
+//! Boutique : cadres exclusifs ou saisonniers, packs d'autocollants Zouplin, boucliers de
+//! flamme. Pas de paiement dans l'application pour l'instant : les prix sont
 //! affichés, et c'est l'équipe Zouplin qui offre les objets depuis l'administration (cadeaux).
 
 use axum::{
@@ -23,10 +23,6 @@ pub const ITEMS: &[(&str, &str, &str, &str, f32, &str)] = &[
     ("frame", "coeur", "Cœur", "Cadre rose qui bat doucement.", 1.99, "Saint-Valentin"),
     ("frame", "artifice", "Feu d'artifice", "Cadre doré qui scintille.", 1.99, "Nouvel An"),
     ("frame", "diamant", "Diamant", "Cadre cristallin aux reflets irisés.", 2.99, ""),
-    ("effect", "confettis", "Confettis", "Une pluie de confettis sur le profil.", 2.49, ""),
-    ("effect", "petales", "Pétales", "Des pétales de cerisier qui tombent.", 2.49, "Printemps"),
-    ("effect", "eclairs", "Éclairs", "Des éclairs bleus autour du profil.", 2.49, ""),
-    ("effect", "bulles", "Bulles", "Des bulles qui montent lentement.", 2.49, ""),
     ("sticker_pack", "classiques", "Pack Zouplin Classiques", "6 autocollants Zouplin utilisables partout.", 0.99, ""),
     ("sticker_pack", "fetes", "Pack Fêtes", "6 autocollants pour les fêtes, utilisables partout.", 0.99, "Saisonnier"),
     ("flame_shield", "bouclier", "Bouclier de flamme", "Sauve une flamme (conversation privée ou groupe) le jour où des photos sont oubliées. Un seul suffit pour tous les membres.", 0.49, ""),
@@ -99,8 +95,6 @@ async fn catalog(State(st): State<AppState>, u: AuthUser) -> ApiResult<Json<Valu
         .collect();
     Ok(Json(json!({
         "items": items,
-        "plus": {"price_month": 4.99, "boosts": 2},
-        "boost": {"price_month": 2.0},
         "payment_available": false,
         "notice": "Le paiement en ligne n'est pas encore disponible : les objets sont offerts par l'équipe Zouplin.",
     })))

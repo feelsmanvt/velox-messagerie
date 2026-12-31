@@ -84,7 +84,7 @@ import { ReviewModal, ReviewsModal } from './Reviews';
 import { SeasonModal } from './SeasonModal';
 import { AppealModal, isolateMember, ReportCaseModal, ReportModal } from './Moderation';
 import { Avatar, Badge, copy, Empty, fmtDate, fmtTime, Modal, UserBadges, PRESENCE_LABEL, StatusEmoji, Toggle } from './ui';
-import { AchievementBadge, PlusBadge } from './Badges';
+import { AchievementBadge } from './Badges';
 import { loc, t } from '../lib/i18n';
 
 export default function ModalHost() {
@@ -281,7 +281,7 @@ function Profile({ userId, serverId: sid }: { userId: number; serverId?: number 
   }, [userId]);
   const sm = useStore((s) => (serverId ? s.members[serverId]?.find((m: any) => m.id === userId) : null)) as any;
   if (!u0) return null;
-  // Profil propre à ce serveur (Zouplin+) : avatar, bannière et bio remplacent ceux du compte.
+  // Profil propre à ce serveur : avatar, bannière et bio remplacent ceux du compte.
   const u = sm && (sm.server_avatar_url || sm.server_banner_url || sm.server_bio)
     ? { ...u0, avatar_url: sm.server_avatar_url || u0.avatar_url, banner_url: sm.server_banner_url || u0.banner_url, bio: sm.server_bio || u0.bio }
     : u0;

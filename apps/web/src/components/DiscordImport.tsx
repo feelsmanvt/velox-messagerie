@@ -2,7 +2,8 @@
 // soundboard, icône et bannière.
 // Deux entrées : « Créer un serveur » (nouveau serveur copié de Discord) et Paramètres du serveur → Bots
 // (ou la commande /importdiscord) pour recopier dans un serveur existant.
-// Étapes : ID du serveur Discord → ajout du bot si absent → preuve de propriété au choix (connexion
+// Au choix : un lien de modèle Discord (rien à prouver, structure seulement), ou le serveur entier.
+// Étapes du serveur entier : ID du serveur Discord → ajout du bot si absent → preuve de propriété au choix (connexion
 // Discord, qui ajoute aussi le bot en un clic, ou rôle portant un code) → aperçu → import → rapport.
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
@@ -66,10 +67,15 @@ export function DiscordImportModal({ serverId, guildId }: { serverId?: number; g
   // Autorisation reçue : reste à recopier le code affiché dans le navigateur.
   const [pending, setPending] = useState(false);
   const [codeIn, setCodeIn] = useState('');
+  const [link, setLink] = useState('');
+  const [way, setWay] = useState<'guild' | 'template'>('guild');
+  const template = way === 'template';
+  const source = template ? { template: link.trim() } : { guild_id: gid.trim() };
+  const pick = (w: typeof way) => { setWay(w); setChk(null); setErr(''); setName(''); setWaiting(false); setPending(false); };
 
   useEffect(() => {
     api<{ enabled: boolean; oauth: boolean }>('/discord-import')
-      .then((r) => { setEnabled(r.enabled); setOauth(!!r.oauth); })
+      .then((r) => { setEnabled(r.enabled); setOauth(!!r.oauth); if (!r.enabled) setWay('template'); })
       .catch(() => setEnabled(false));
   }, []);
   // Après « Se connecter avec Discord » : on regarde toutes les 3 s (5 minutes au plus) si l'autorisation est arrivée.
@@ -95,10 +101,10 @@ export function DiscordImportModal({ serverId, guildId }: { serverId?: number; g
 
   const verify = async (silent = false) => {
     const id = gid.trim();
-    if (!/^\d{15,21}$/.test(id)) return setErr("Collez l'ID du serveur Discord (17 à 20 chiffres)");
+    if (!template && !/^\d{15,21}$/.test(id)) return setErr("Collez l'ID du serveur Discord (17 à 20 chiffres)");
     if (!silent) { setBusy(true); setErr(''); }
     try {
-      const r = await api<Check>('/discord-import/check', { body: { guild_id: id } });
+      const r = await api<Check>('/discord-import/check', { body: source });
       setChk(r);
       if (r.guild && !name) setName(r.guild.name);
       if (r.verified) setWaiting(false);
@@ -159,11 +165,11 @@ export function DiscordImportModal({ serverId, guildId }: { serverId?: number; g
     const timer = window.setInterval(() => setStep((s) => Math.min(s + 1, STEPS.length - 1)), 450);
     try {
       if (serverId) {
-        const r = await api<{ report: Report }>(`/servers/${serverId}/discord-import`, { body: { guild_id: gid.trim(), replace } });
+        const r = await api<{ report: Report }>(`/servers/${serverId}/discord-import`, { body: { ...source, replace } });
         await refreshServer(serverId);
         setReport(r.report);
       } else {
-        const r = await api<{ server: any; report: Report }>('/discord-import/create', { body: { guild_id: gid.trim(), name, is_public: isPublic } });
+        const r = await api<{ server: any; report: Report }>('/discord-import/create', { body: { ...source, name, is_public: isPublic } });
         setS({ servers: { ...S().servers, [r.server.server.id]: r.server } });
         await refreshServerList();
         navigate({ view: 'server', serverId: r.server.server.id });
@@ -181,14 +187,6 @@ export function DiscordImportModal({ serverId, guildId }: { serverId?: number; g
 
   const title = serverId ? 'Importer depuis Discord' : 'Créer un serveur depuis Discord';
 
-  if (enabled === false) {
-    return (
-      <Modal title={title}>
-        <div className="form-error">L'import depuis Discord n'est pas encore activé sur ce serveur Zouplin.</div>
-      </Modal>
-    );
-  }
-
   if (report) {
     return (
       <Modal title="Import terminé">
@@ -200,7 +198,7 @@ export function DiscordImportModal({ serverId, guildId }: { serverId?: number; g
             <ul className="dimport-notes">{report.notes.map((n, i) => <li key={i}><Ic n="info" /> {n}</li>)}</ul>
           </>
         )}
-        <p className="hint">Vous pouvez maintenant retirer le bot Zouplin de Discord si vous le souhaitez, ainsi que le rôle « {chk?.code} » si vous l'avez créé pour la vérification.</p>
+        {!template && <p className="hint">Vous pouvez maintenant retirer le bot Zouplin de Discord si vous le souhaitez, ainsi que le rôle « {chk?.code} » si vous l'avez créé pour la vérification.</p>}
         <button className="primary full" onClick={closeModal}>Terminer</button>
       </Modal>
     );
@@ -208,15 +206,27 @@ export function DiscordImportModal({ serverId, guildId }: { serverId?: number; g
 
   return (
     <Modal title={title} wide>
-      <p className="hint">Zouplin recopie la structure de votre serveur Discord : rôles dans l'ordre (couleurs, permissions), catégories, salons et leurs permissions. Les forums deviennent des salons avec le bot de fils automatiques ; les emojis, stickers, sons de la soundboard, l'icône et la bannière sont copiés aussi. Les messages et les membres ne sont pas copiés.</p>
+      <div className="vx-tabs" role="tablist">
+        {enabled !== false && <button role="tab" aria-selected={!template} className={template ? '' : 'active'} disabled={busy} onClick={() => pick('guild')}>Mon serveur Discord</button>}
+        <button role="tab" aria-selected={template} className={template ? 'active' : ''} disabled={busy} onClick={() => pick('template')}>Lien de modèle</button>
+      </div>
+      {template ? <p className="hint">Collez le lien d'un modèle de serveur Discord : Zouplin recopie ses rôles, ses catégories et ses salons avec leurs permissions. Pas de bot à ajouter. Un modèle ne contient ni emojis, ni sons, ni images.</p> : <p className="hint">Zouplin recopie la structure de votre serveur Discord : rôles dans l'ordre (couleurs, permissions), catégories, salons et leurs permissions. Les forums deviennent des salons avec le bot de fils automatiques ; les emojis, stickers, sons de la soundboard, l'icône et la bannière sont copiés aussi. Les messages et les membres ne sont pas copiés.</p>}
       {err && <div className="form-error">{err}</div>}
 
+      {template ? <>
+        <form className="row" onSubmit={(e) => { e.preventDefault(); void verify(); }}>
+          <input placeholder="https://discord.new/…" aria-label="Lien de modèle" value={link} maxLength={120} disabled={busy || step >= 0} onChange={(e) => { setLink(e.target.value); setChk(null); }} />
+          <button disabled={busy || step >= 0 || !link.trim()}>{busy && !chk ? <Ic n="loader" className="spin-ic" /> : <Ic n="search" />} Vérifier</button>
+        </form>
+        <small className="hint">Sur Discord : Paramètres du serveur → Modèle de serveur → Générer un modèle, puis copiez le lien.</small>
+      </> : <>
       <div className="bot-sub">1. Serveur Discord</div>
       <form className="row" onSubmit={(e) => { e.preventDefault(); void verify(); }}>
         <input placeholder="ID du serveur Discord" value={gid} inputMode="numeric" disabled={busy || step >= 0} onChange={(e) => { setGid(e.target.value.replace(/\D/g, '')); setChk(null); }} />
         <button disabled={busy || step >= 0 || !gid}>{busy && !chk ? <Ic n="loader" className="spin-ic" /> : <Ic n="search" />} Vérifier</button>
       </form>
       <small className="hint">Sur Discord : Paramètres → Avancés → Mode développeur, puis clic droit sur le serveur → Copier l'identifiant du serveur.</small>
+      </>}
 
       {chk && !chk.bot_present && (
         <div className="dimport-box">

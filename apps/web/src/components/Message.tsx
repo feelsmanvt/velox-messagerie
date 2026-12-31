@@ -10,6 +10,7 @@ import React, { memo, useEffect, useRef, useState } from 'react';
 import { MemberMenu } from './MemberRoles';
 import { actionContent, renderCommand } from '../lib/commands';
 import { botComponent, renderBotText } from './Bots';
+import { GithubMark } from './Icon';
 import { cardCodes } from '../lib/card';
 import { CardEmbed } from './CardView';
 import { InviteEmbed, inviteCodes, vanityCodes } from './InviteEmbed';
@@ -128,6 +129,23 @@ function SentGif({ src, secret, url, name, w, h }: { src: string | null; secret?
 /** Image ou vidéo marquée « spoiler » par la personne qui l'envoie. */
 /** Annonces venues d'un autre serveur : étiquette et explication. */
 const AUTO = ['automation', 'replies'];
+
+/** Photo des bots intégrés : l'icône de l'application. */
+function BotLogo({ size = 40 }: { size?: number }) {
+  return <img className="bot-logo" src="/icon-192.png" alt="" width={size} height={size} />;
+}
+
+/** Image d'un message sans compte : logo GitHub, icône de Zouplin pour ses bots, ou dessin du webhook. */
+function WebhookAvatar({ w }: { w: any }) {
+  const src: string = w.source ?? '';
+  if (AUTO.includes(src)) return <BotLogo />;
+  const github = w.github ? w.name === 'GitHub' : src === 'github';
+  return (
+    <span className={`webhook-avatar ${github ? 'github-avatar' : ''}`}>
+      {SHARED[src] ? w.name.slice(0, 2).toUpperCase() : github ? <GithubMark /> : <Ic n={w.github ? 'folderGit' : src === 'rss' ? 'rss' : 'webhook'} />}
+    </span>
+  );
+}
 const SHARED: Record<string, [string, string]> = { follow: ['SUIVI', "Annonce d'un salon suivi"], ally: ['ALLIÉ', "Annonce d'un serveur allié"], ally_own: ['VOUS', 'Annonce de votre serveur'] };
 
 export const isSpoiler = (a: any, secret?: EncAttachment) => !!(secret ? secret.spoiler : a.spoiler) && /^(image|video)\//.test(secret?.mime ?? a.mime ?? '');
@@ -406,6 +424,8 @@ function MessageItem({ m, grouped, onReply, onEdit, serverId, readBy }: Props) {
     const call = parseCall(m.content ?? '');
     const opened = CAPSULE_OPEN.exec(m.content ?? '');
     const card = call ? null : opened ? <CapsuleNotice channelId={m.channel_id} id={Number(opened[1])} /> : m.poll ? <PollResult m={m} /> : botComponent(m.content, m.channel_id, m);
+    // Cartes des bots intégrés : signées Zouplin, avec l'icône de l'application.
+    const bot = !!card && !opened;
     const onMenu = (e: React.MouseEvent) => {
       if (m.id < 0) return;
       e.preventDefault();
@@ -416,10 +436,16 @@ function MessageItem({ m, grouped, onReply, onEdit, serverId, readBy }: Props) {
         {call ? (
           <CallCard channelId={m.channel_id} content={m.content} createdAt={m.created_at} />
         ) : card ? (
-          card
+          bot ? <div className="msg-row">
+            <div className="msg-gutter"><BotLogo /></div>
+            <div className="msg-body">
+              <div className="msg-head"><b className="no-i18n">Zouplin</b><span className="webhook-tag" title="Bot intégré de Zouplin">BOT</span><time title={new Date(m.created_at).toLocaleString(loc())}>{fmtTime(m.created_at)}</time></div>
+              {card}
+            </div>
+          </div> : card
         ) : (
           <>
-            <span className="sys-icon">✦</span>
+            <span className="sys-icon"><BotLogo size={24} /></span>
             <span className="msg-content" dangerouslySetInnerHTML={{ __html: renderBotText(m.content) ?? renderMarkdown(m.content) }} />
             <time>{fmtTime(m.created_at)}</time>
           </>
@@ -483,7 +509,7 @@ function MessageItem({ m, grouped, onReply, onEdit, serverId, readBy }: Props) {
             <time className="hover-time">{new Date(m.created_at).toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' })}</time>
           ) : (
             <button className="avatar-btn" onClick={() => author && !m.webhook && openModal('profile', { userId: author.id, serverId })} onContextMenu={m.webhook ? undefined : authorMenu}>
-              {m.webhook && !m.webhook.avatar_url ? <span className={`webhook-avatar ${m.webhook.github ? 'github-avatar' : ''}`}>{SHARED[m.webhook.source ?? ''] ? m.webhook.name.slice(0, 2).toUpperCase() : <Ic n={m.webhook.github ? 'folderGit' : m.webhook.source === 'rss' ? 'rss' : AUTO.includes(m.webhook.source ?? '') ? 'zap' : 'webhook'} />}</span> : <Avatar user={author} size={40} />}
+              {m.webhook && !m.webhook.avatar_url ? <WebhookAvatar w={m.webhook} /> : <Avatar user={author} size={40} />}
             </button>
           )}
         </div>
@@ -495,7 +521,7 @@ function MessageItem({ m, grouped, onReply, onEdit, serverId, readBy }: Props) {
               </button>
               {m.webhook && SHARED[m.webhook.source ?? ''] ? <span className="webhook-tag shared-tag" title={SHARED[m.webhook.source!][1]}>{SHARED[m.webhook.source!][0]}</span> : m.webhook && <span className="webhook-tag" title={m.webhook.github ? 'Bot des dépôts de ce serveur' : m.webhook.source === 'rss' ? 'Flux RSS' : m.webhook.source === 'github' ? 'Webhook GitHub' : AUTO.includes(m.webhook.source ?? '') ? 'Message envoyé tout seul par ce serveur' : 'Webhook'}>{m.webhook.github ? 'BOT' : m.webhook.source === 'rss' ? 'RSS' : AUTO.includes(m.webhook.source ?? '') ? 'AUTOMATIQUE' : 'WEBHOOK'}</span>}
               {!m.webhook && (author as any)?.bot && <span className={`bot-tag ${(author as any).bot_verified ? 'verified' : ''}`} title={(author as any).bot_verified ? 'Bot vérifié par l’équipe Zouplin' : 'Bot créé par un développeur'}>{(author as any).bot_verified && <Ic n="check" />}BOT</span>}
-              {!m.webhook && <RoleIcon role={topRole} className={roleIconClass(topRole)} />}
+              {!m.webhook && !topRole?.badge && <RoleIcon role={topRole} className={roleIconClass(topRole)} />}
               {!m.webhook && roleNames && topRole?.color && <span className="vx-tag role-name no-i18n">{topRole.name}</span>}
               <UserBadges user={author} />
               {m.encrypted && (payload && keyChanged(m.author_id)

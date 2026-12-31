@@ -117,6 +117,8 @@ async fn main() -> anyhow::Result<()> {
 
     // Fichiers envoyés : jamais interprétés comme du HTML/JS.
     let media_service = Router::new()
+        // Image du rôle « Testeur » du serveur officiel, fournie avec le serveur.
+        .route("/badges/testeur.png", axum::routing::get(|| async { ([(header::CONTENT_TYPE, "image/png")], include_bytes!("../assets/badge-testeur.png").as_slice()) }))
         .fallback_service(ServeDir::new(&cfg.media_dir))
         .layer(middleware::from_fn(download_name))
         .layer(SetResponseHeaderLayer::overriding(header::X_CONTENT_TYPE_OPTIONS, HeaderValue::from_static("nosniff")))
@@ -260,8 +262,7 @@ fn spawn_background_tasks(st: AppState) {
             moderation::images::cleanup(&st).await;
             messaging::close_idle_threads(&st).await;
             community::tick(&st).await;
-            community::expire_boosts(&st).await;
-            servers::expire_plus_roles(&st).await;
+            community::free_boosts(&st).await;
             cards::cleanup(&st).await;
             features::slow_tick(&st).await;
             social::tick(&st).await;

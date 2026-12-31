@@ -1,4 +1,5 @@
 // Capsules temporelles : un message ou une photo qui ne s'ouvre qu'à la date choisie.
+import { MAX_FILE_MB } from '../lib/api';
 import { useEffect, useRef, useState } from 'react';
 import { loc } from '../lib/i18n';
 import { sendCapsule, type OutFile } from '../lib/send';
@@ -19,11 +20,10 @@ export function CapsuleModal({ channelId, text: initial, files: given, onSent }:
   const [notify, setNotify] = useState(true);
   const [busy, setBusy] = useState(false);
   const pick = useRef<HTMLInputElement>(null);
-  const maxMb = useStore((s) => (s.me?.plus || s.me?.is_owner ? 500 : (s.config?.max_upload_mb ?? 50)));
   const add = async (list: File[]) => {
     const out: OutFile[] = [];
     for (const f of list) {
-      if (f.size > maxMb * 1024 * 1024) { toast(`« ${f.name} » dépasse ${maxMb} Mo`, 'error'); continue; }
+      if (f.size > MAX_FILE_MB * 1024 * 1024) { toast(`« ${f.name} » dépasse ${MAX_FILE_MB} Mo`, 'error'); continue; }
       const bmp = f.type.startsWith('image/') ? await createImageBitmap(f).catch(() => null) : null;
       out.push({ blob: f, name: f.name, mime: f.type || 'application/octet-stream', width: bmp?.width, height: bmp?.height });
       bmp?.close();

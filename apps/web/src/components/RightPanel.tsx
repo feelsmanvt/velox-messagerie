@@ -74,7 +74,7 @@ function MemberRow({ m, roles, serverId }: { m: any; roles?: any[]; serverId?: n
     >
       <Avatar user={user} size={32} presence />
       <span className="member-info">
-        <span className="member-name"><span style={nameStyle(user, top?.color, top?.gradient)}>{m.nickname || displayName(user)}</span> <RoleIcon role={top} className={roleIconClass(top)} /> <UserBadges user={user} /></span>
+        <span className="member-name"><span style={nameStyle(user, top?.color, top?.gradient)}>{m.nickname || displayName(user)}</span> {!top?.badge && <RoleIcon role={top} className={roleIconClass(top)} />} <UserBadges user={user} /></span>
         <small translate="no">
           <StatusEmoji value={user.custom_status_emoji} /> {user.custom_status_text ||
             (act ? f(({ playing: 'Joue à {0}', listening: 'Écoute {0}', watching: 'Regarde {0}', velox: 'Utilise {0}' } as any)[act.type] ?? '{0}', act.name) : '')}

@@ -67,12 +67,12 @@ pub const FRAMES: &[(&str, &str, i32)] = &[
     ("decor-phare", "Phare dans la tempête", 1),
     ("decor-dragon", "Dragon de jade", 1),
     ("decor-geode", "Géode", 1),
-    // Zouplin+ (niveau 0 = réservé aux abonnés)
-    ("prisme", "Prisme", 0),
-    ("obsidienne", "Obsidienne", 0),
-    ("eclipse", "Éclipse", 0),
-    ("cristal", "Cristal", 0),
-    ("nebuleuse", "Nébuleuse", 0),
+    // Ouverts à tout le monde
+    ("prisme", "Prisme", 1),
+    ("obsidienne", "Obsidienne", 1),
+    ("eclipse", "Éclipse", 1),
+    ("cristal", "Cristal", 1),
+    ("nebuleuse", "Nébuleuse", 1),
     // Boutique (niveau -1 = objet possédé, offert par l'équipe Zouplin)
     ("citrouille", "Citrouille", -1),
     ("flocon", "Flocon", -1),
@@ -80,31 +80,29 @@ pub const FRAMES: &[(&str, &str, i32)] = &[
     ("artifice", "Feu d'artifice", -1),
     ("diamant", "Diamant", -1),
 ];
+/// Un effet s'obtient avec une quête finie : -1 = objet possédé, comme pour la boutique.
 pub const EFFECTS: &[(&str, &str, i32)] = &[
     ("none", "Aucun", 1),
-    ("etincelles", "Étincelles", 5),
-    ("lueur", "Lueur", 15),
-    ("particules", "Particules", 25),
-    ("aurore_boreale", "Aurore boréale", 40),
-    // Effets illustrés, ouverts à tout le monde (images dans apps/web/src/effets)
-    ("scene-meduse", "Méduse de minuit", 1),
-    ("scene-montgolfieres", "Départ des montgolfières", 1),
-    // Zouplin+
-    ("pluie_etoiles", "Pluie d'étoiles", 0),
-    ("braises_plus", "Braises", 0),
-    ("neige", "Neige", 0),
-    ("holo", "Holographique", 0),
-    ("orbite", "Orbite", 0),
-    // Boutique
+    ("etincelles", "Étincelles", -1),
+    ("lueur", "Lueur", -1),
+    ("particules", "Particules", -1),
+    ("aurore_boreale", "Aurore boréale", -1),
+    // Effets illustrés (images dans apps/web/src/effets)
+    ("scene-meduse", "Méduse de minuit", -1),
+    ("scene-montgolfieres", "Départ des montgolfières", -1),
+    ("pluie_etoiles", "Pluie d'étoiles", -1),
+    ("braises_plus", "Braises", -1),
+    ("neige", "Neige", -1),
+    ("holo", "Holographique", -1),
+    ("orbite", "Orbite", -1),
     ("confettis", "Confettis", -1),
     ("petales", "Pétales", -1),
     ("eclairs", "Éclairs", -1),
     ("bulles", "Bulles", -1),
 ];
 
-/// Profils multiples : 3 sans Zouplin+, 10 avec.
-pub const PROFILES_FREE: i64 = 3;
-pub const PROFILES_PLUS: i64 = 10;
+/// Profils multiples par compte.
+pub const PROFILES_MAX: i64 = 10;
 pub const TITLES: &[(i32, &str)] =
     &[(1, "Nouveau"), (5, "Habitué"), (10, "Pilier"), (20, "Vétéran"), (35, "Légende"), (50, "Mythique")];
 
@@ -141,7 +139,7 @@ pub fn title_for(level: i32) -> &'static str {
     TITLES.iter().rev().find(|(l, _)| level >= *l).map(|(_, t)| *t).unwrap_or("Nouveau")
 }
 
-fn reward_allowed(list: &[(&str, &str, i32)], code: &str, level: i32, is_owner: bool, plus: bool, owned: &[String]) -> bool {
+fn reward_allowed(list: &[(&str, &str, i32)], code: &str, level: i32, is_owner: bool, owned: &[String]) -> bool {
     if is_owner && code == "fondateur" {
         return true;
     }
@@ -149,20 +147,18 @@ fn reward_allowed(list: &[(&str, &str, i32)], code: &str, level: i32, is_owner: 
         *c == code
             && match *l {
                 -1 => is_owner || owned.iter().any(|o| o == code),
-                0 => plus || is_owner,
                 l => level >= l,
             }
     })
 }
 
-/// Niveau et abonnement Zouplin+ actif.
-async fn level_plus(st: &AppState, id: i64) -> ApiResult<(i32, bool)> {
-    Ok(sqlx::query_as("SELECT level, coalesce(plus_until > now(), false) FROM users WHERE id = $1").bind(id).fetch_one(&st.db).await?)
+async fn level_of(st: &AppState, id: i64) -> ApiResult<i32> {
+    Ok(sqlx::query_scalar("SELECT level FROM users WHERE id = $1").bind(id).fetch_one(&st.db).await?)
 }
 
 async fn rewards_catalog() -> Json<Value> {
     let map = |l: &[(&str, &str, i32)]| -> Vec<Value> {
-        l.iter().map(|(c, n, lv)| json!({"code": c, "name": n, "level": lv, "plus": *lv == 0, "shop": *lv == -1})).collect()
+        l.iter().map(|(c, n, lv)| json!({"code": c, "name": n, "level": lv, "shop": *lv == -1})).collect()
     };
     Json(json!({
         "frames": map(FRAMES),
@@ -329,9 +325,9 @@ pub const PUBLIC_USER_SQL: &str = "jsonb_build_object(
     'id', u.id, 'username', u.username, 'display_name', u.display_name,
     'avatar_url', u.avatar_url, 'banner_url', u.banner_url, 'bio', u.bio,
     'accent_color', u.accent_color,
-    'frame', CASE WHEN u.frame IN ('prisme','obsidienne','eclipse','cristal','nebuleuse') AND u.id <> 1 AND NOT coalesce(u.plus_until > now(), false) THEN 'none' ELSE u.frame END,
-    'profile_effect', CASE WHEN u.profile_effect IN ('pluie_etoiles','braises_plus','neige','holo','orbite') AND u.id <> 1 AND NOT coalesce(u.plus_until > now(), false) THEN 'none' ELSE u.profile_effect END,
-    'style', u.profile_style, 'plus', coalesce(u.plus_until > now(), false), 'staff', u.staff_role,
+    'frame', u.frame,
+    'profile_effect', u.profile_effect,
+    'style', u.profile_style, 'supporter', u.supporter_since IS NOT NULL, 'tester', u.tester, 'staff', u.staff_role,
     'custom_status_text', CASE WHEN u.custom_status_expires_at IS NULL OR u.custom_status_expires_at > now() THEN u.custom_status_text END,
     'custom_status_emoji', CASE WHEN u.custom_status_expires_at IS NULL OR u.custom_status_expires_at > now() THEN u.custom_status_emoji END,
     'activity', CASE WHEN u.activity_visible AND u.status <> 'invisible' THEN u.activity END,
@@ -343,8 +339,8 @@ pub const PUBLIC_USER_SQL: &str = "jsonb_build_object(
 pub const MINI_USER_SQL: &str = "jsonb_build_object(
     'id', u.id, 'username', u.username, 'display_name', u.display_name,
     'avatar_url', u.avatar_url, 'accent_color', u.accent_color,
-    'frame', CASE WHEN u.frame IN ('prisme','obsidienne','eclipse','cristal','nebuleuse') AND u.id <> 1 AND NOT coalesce(u.plus_until > now(), false) THEN 'none' ELSE u.frame END,
-    'style', u.profile_style, 'plus', coalesce(u.plus_until > now(), false), 'staff', u.staff_role,
+    'frame', u.frame,
+    'style', u.profile_style, 'supporter', u.supporter_since IS NOT NULL, 'tester', u.tester, 'staff', u.staff_role,
     'level', u.level, 'is_owner', u.id = 1, 'bot', u.is_bot, 'banned', coalesce(u.banned_until > now(), false),
     'bot_verified', u.is_bot AND EXISTS(SELECT 1 FROM bot_apps ba WHERE ba.bot_id = u.id AND ba.verified))";
 
@@ -390,16 +386,16 @@ pub async fn load_me(st: &AppState, id: i64) -> ApiResult<Value> {
     v["activity_visible"] = json!(vis);
     v["activity"] = activity.unwrap_or(Value::Null);
     v["has_e2ee_keys"] = json!(has_keys);
-    // Cadres et effets de la boutique possédés (offerts par l'équipe ; l'Owner les a tous).
+    // Cadres de la boutique et effets possédés (l'Owner les a tous).
     let mut items = crate::features::shop::owned(st, id, "frame").await;
     items.extend(crate::features::shop::owned(st, id, "effect").await);
     if id == crate::auth::OWNER_ID {
         items = FRAMES.iter().chain(EFFECTS.iter()).filter(|x| x.2 == -1).map(|x| x.0.to_string()).collect();
     }
     v["items"] = json!(items);
-    let plus_until: Option<chrono::DateTime<chrono::Utc>> =
-        sqlx::query_scalar("SELECT plus_until FROM users WHERE id = $1 AND plus_until > now()").bind(id).fetch_optional(&st.db).await?.flatten();
-    v["plus_until"] = json!(plus_until);
+    v["effects_left"] = json!(crate::social::quests::effects_left(st, id).await?);
+    // Les applications PC déjà installées réservent encore certaines options à « plus ».
+    v["plus"] = json!(true);
     let (ev, e2fa, news, protected, masked): (bool, bool, bool, bool, bool) =
         sqlx::query_as("SELECT email_verified, email_2fa, email_news, login_protected, masked_code_hash IS NOT NULL FROM users WHERE id = $1").bind(id).fetch_one(&st.db).await?;
     v["email_verified"] = json!(ev);
@@ -500,14 +496,14 @@ async fn update_me(State(st): State<AppState>, u: AuthUser, Json(r): Json<Update
         Some(v) => Some(clean_style(v)?),
         None => None,
     };
-    let (level, plus) = level_plus(&st, u.id).await?;
+    let level = level_of(&st, u.id).await?;
     if let Some(f) = &r.frame {
-        if !reward_allowed(FRAMES, f, level, u.is_owner(), plus, &crate::features::shop::owned(&st, u.id, "frame").await) {
+        if !reward_allowed(FRAMES, f, level, u.is_owner(), &crate::features::shop::owned(&st, u.id, "frame").await) {
             return Err(AppError::forbidden("Ce cadre n'est pas encore débloqué"));
         }
     }
     if let Some(e) = &r.profile_effect {
-        if !reward_allowed(EFFECTS, e, level, u.is_owner(), plus, &crate::features::shop::owned(&st, u.id, "effect").await) {
+        if !reward_allowed(EFFECTS, e, level, u.is_owner(), &crate::features::shop::owned(&st, u.id, "effect").await) {
             return Err(AppError::forbidden("Cet effet n'est pas encore débloqué"));
         }
     }
@@ -924,14 +920,8 @@ struct ProfileReq {
 
 async fn create_profile(State(st): State<AppState>, u: AuthUser, Json(r): Json<ProfileReq>) -> ApiResult<Json<Value>> {
     let (count,): (i64,) = sqlx::query_as("SELECT count(*) FROM user_profiles WHERE user_id = $1").bind(u.id).fetch_one(&st.db).await?;
-    let (_, plus) = level_plus(&st, u.id).await?;
-    let max = if plus || u.is_owner() { PROFILES_PLUS } else { PROFILES_FREE };
-    if count >= max {
-        return Err(AppError::bad_request(if max == PROFILES_FREE {
-            "3 profils maximum (10 avec Zouplin+)"
-        } else {
-            "10 profils maximum"
-        }));
+    if count >= PROFILES_MAX {
+        return Err(AppError::bad_request(format!("{PROFILES_MAX} profils maximum")));
     }
     let name = r.name.unwrap_or_else(|| format!("Profil {}", count + 1));
     let v: Value = sqlx::query_scalar(
@@ -954,10 +944,10 @@ async fn update_profile(State(st): State<AppState>, u: AuthUser, Path(id): Path<
     crate::media::check_own(&r.avatar_url, avatar.as_deref())?;
     crate::media::check_own(&r.banner_url, banner.as_deref())?;
     check_profile_text(&r.display_name, &r.bio, &r.accent_color)?;
-    let (level, plus) = level_plus(&st, u.id).await?;
+    let level = level_of(&st, u.id).await?;
     let (own_f, own_e) = (crate::features::shop::owned(&st, u.id, "frame").await, crate::features::shop::owned(&st, u.id, "effect").await);
-    if r.frame.as_ref().is_some_and(|f| !reward_allowed(FRAMES, f, level, u.is_owner(), plus, &own_f))
-        || r.profile_effect.as_ref().is_some_and(|e| !reward_allowed(EFFECTS, e, level, u.is_owner(), plus, &own_e))
+    if r.frame.as_ref().is_some_and(|f| !reward_allowed(FRAMES, f, level, u.is_owner(), &own_f))
+        || r.profile_effect.as_ref().is_some_and(|e| !reward_allowed(EFFECTS, e, level, u.is_owner(), &own_e))
     {
         return Err(AppError::forbidden("Récompense non débloquée"));
     }
@@ -1016,14 +1006,14 @@ async fn activate_profile(State(st): State<AppState>, u: AuthUser, Path(id): Pat
     Ok(Json(load_me(&st, u.id).await?))
 }
 
-/// Cadre et effet revérifiés : un cosmétique retiré (boutique, Zouplin+, niveau) ne revient pas.
+/// Cadre et effet revérifiés : un cosmétique retiré (boutique, niveau) ne revient pas.
 async fn recheck_cosmetics(st: &AppState, u: &AuthUser, id: i64) -> ApiResult<()> {
     let (frame, effect): (Option<String>, Option<String>) =
         sqlx::query_as("SELECT frame, profile_effect FROM user_profiles WHERE id = $1 AND user_id = $2").bind(id).bind(u.id).fetch_one(&st.db).await?;
-    let (level, plus) = level_plus(st, u.id).await?;
+    let level = level_of(st, u.id).await?;
     let (own_f, own_e) = (crate::features::shop::owned(st, u.id, "frame").await, crate::features::shop::owned(st, u.id, "effect").await);
-    let bad_f = frame.as_deref().is_some_and(|f| !f.is_empty() && f != "none" && !reward_allowed(FRAMES, f, level, u.is_owner(), plus, &own_f));
-    let bad_e = effect.as_deref().is_some_and(|e| !e.is_empty() && e != "none" && !reward_allowed(EFFECTS, e, level, u.is_owner(), plus, &own_e));
+    let bad_f = frame.as_deref().is_some_and(|f| !f.is_empty() && f != "none" && !reward_allowed(FRAMES, f, level, u.is_owner(), &own_f));
+    let bad_e = effect.as_deref().is_some_and(|e| !e.is_empty() && e != "none" && !reward_allowed(EFFECTS, e, level, u.is_owner(), &own_e));
     if bad_f || bad_e {
         sqlx::query(
             "UPDATE user_profiles SET frame = CASE WHEN $3 THEN 'none' ELSE frame END, profile_effect = CASE WHEN $4 THEN 'none' ELSE profile_effect END

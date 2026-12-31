@@ -270,7 +270,7 @@ export function BotsTab({ serverId }: { serverId: number }) {
             </label>
             {!bt.config.channel_id && <small className="muted">Choisissez un salon pour activer les remerciements.</small>}
             <BoostMessage value={bt.config.message ?? ''} onSave={(message) => void save('boost', { ...bt, config: { ...bt.config, message: message || undefined } })} />
-            <small className="muted">Variables : {'{user}'} (mention du membre), {'{server}'} (nom du serveur), {'{boosts}'} (nombre de boosts), {'{level}'} (niveau). Un seul remerciement par membre toutes les 10 minutes.</small>
+            <small className="muted">Variables : {'{user}'} (mention du membre), {'{server}'} (nom du serveur), {'{boosts}'} (nombre de boosts). Un seul remerciement par membre toutes les 10 minutes.</small>
           </div>
         )}
       </section>
@@ -322,7 +322,7 @@ function ChannelPicker({ channels, categories, selected, onAdd }: { channels: an
   );
 }
 
-const BOOST_THANKS_DEFAULT = "🚀 Merci {user} d'avoir boosté **{server}** ! Le serveur compte maintenant **{boosts} boosts** (niveau {level}).";
+const BOOST_THANKS_DEFAULT = "🚀 Merci {user} d'avoir boosté **{server}** ! Le serveur compte maintenant **{boosts} boosts**.";
 
 /// Message du bot de remerciement : enregistré quand on quitte le champ (pas à chaque touche).
 function BoostMessage({ value, onSave }: { value: string; onSave: (v: string) => void }) {

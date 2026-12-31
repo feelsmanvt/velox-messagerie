@@ -31,9 +31,9 @@ pub fn routes() -> Router<AppState> {
         .route("/admin/users/{id}/unban", post(unban_user))
         .route("/admin/users/{id}/sessions", delete(kill_sessions))
         .route("/admin/users/{id}/staff", put(set_staff))
-        .route("/admin/plus", get(list_plus).post(grant_plus))
+        .route("/admin/supporters", get(list_supporters).post(add_supporter))
         .route("/admin/staff", get(list_staff).post(give_staff))
-        .route("/admin/plus/{id}", delete(revoke_plus))
+        .route("/admin/supporters/{id}", delete(remove_supporter))
         .route("/admin/servers", get(list_servers))
         .route("/admin/performance", get(performance))
         .route("/admin/reports", get(list_reports))
@@ -100,19 +100,13 @@ async fn search_users(State(st): State<AppState>, u: AuthUser, Query(q): Query<S
     let v: Value = sqlx::query_scalar(
         "SELECT coalesce(jsonb_agg(jsonb_build_object('id', id, 'username', username, 'email', email, 'created_at', created_at,
             'level', level, 'messages_sent', messages_sent, 'totp_enabled', totp_enabled, 'banned_until', banned_until, 'ban_reason', ban_reason,
-            'boosts_used', boosts_used, 'boosts_total', boosts_total) ORDER BY id), '[]')
+            'boost_server', boost_server) ORDER BY id), '[]')
          FROM (SELECT u.*,
-            -- Boosts actifs : placés sur un serveur / possédés (offerts, achetés, et ceux inclus avec Zouplin+ même pas encore créés).
-            (SELECT count(*) FROM user_boosts b WHERE b.user_id = u.id AND b.server_id IS NOT NULL
-                AND (b.expires_at IS NULL OR b.expires_at > now())) AS boosts_used,
-            (SELECT count(*) FROM user_boosts b WHERE b.user_id = u.id AND b.source <> 'plus'
-                AND (b.expires_at IS NULL OR b.expires_at > now()))
-              + CASE WHEN u.plus_until > now() THEN $3 ELSE 0 END AS boosts_total
+            (SELECT s.name FROM user_boosts b JOIN servers s ON s.id = b.server_id WHERE b.user_id = u.id) AS boost_server
             FROM users u WHERE $1 = '' OR id = $2 OR lower(username) LIKE '%' || $1 || '%' OR lower(email) LIKE '%' || $1 || '%' ORDER BY id LIMIT 100) x",
     )
     .bind(&term)
     .bind(id)
-    .bind(crate::community::PLUS_BOOSTS as i64)
     .fetch_one(&st.db)
     .await?;
     Ok(Json(v))
@@ -122,7 +116,7 @@ async fn user_detail(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64
     owner(&u)?;
     let sql = format!(
         "SELECT {PUBLIC_USER_SQL} || jsonb_build_object('email', u.email, 'messages_sent', u.messages_sent, 'totp_enabled', u.totp_enabled,
-            'banned_until', u.banned_until, 'ban_reason', u.ban_reason, 'plus_until', u.plus_until, 'staff_role', u.staff_role,
+            'banned_until', u.banned_until, 'ban_reason', u.ban_reason, 'staff_role', u.staff_role,
             'servers', (SELECT count(*) FROM server_members WHERE user_id = u.id),
             'active_sessions', (SELECT count(*) FROM sessions WHERE user_id = u.id AND NOT revoked),
             'reports_against', (SELECT count(*) FROM reports WHERE target_type = 'user' AND target_id = u.id),
@@ -133,9 +127,8 @@ async fn user_detail(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64
     let v: Option<Value> = sqlx::query_scalar(&sql).bind(id).fetch_optional(&st.db).await?;
     let mut v = v.ok_or_else(|| AppError::not_found("Utilisateur introuvable"))?;
     v["presence"] = json!(st.hub.presence_of(id));
-    // Boosts de l'utilisateur : ceux de Zouplin+ sont créés ou retirés selon l'abonnement avant d'être listés.
-    crate::community::sync_plus_boost(&st, id).await?;
-    v["boosts"] = crate::community::boost_list(&st, id).await?;
+    let boost: Option<String> = sqlx::query_scalar("SELECT s.name FROM user_boosts b JOIN servers s ON s.id = b.server_id WHERE b.user_id = $1").bind(id).fetch_optional(&st.db).await?;
+    v["boost_server"] = json!(boost);
     Ok(Json(v))
 }
 
@@ -434,7 +427,7 @@ async fn security_events(State(st): State<AppState>, u: AuthUser) -> ApiResult<J
     Ok(Json(v))
 }
 
-// ------------------------------------------------------------------ Grades d'équipe et Zouplin+
+// ------------------------------------------------------------------ Grades d'équipe et badge Soutien
 
 #[derive(Deserialize)]
 struct StaffReq {
@@ -492,51 +485,42 @@ async fn list_staff(State(st): State<AppState>, u: AuthUser) -> ApiResult<Json<V
 }
 
 #[derive(Deserialize)]
-struct PlusReq {
+struct SupporterReq {
     /// Identifiant numérique, « #12 » ou « @pseudo ».
     user: String,
-    /// 1 (un mois) ou 12 (un an).
-    months: i32,
 }
 
-async fn grant_plus(State(st): State<AppState>, u: AuthUser, Json(r): Json<PlusReq>) -> ApiResult<Json<Value>> {
+/// Badge Soutien : un merci aux personnes qui ont donné, sans aucun avantage.
+async fn add_supporter(State(st): State<AppState>, u: AuthUser, Json(r): Json<SupporterReq>) -> ApiResult<Json<Value>> {
     owner(&u)?;
-    if r.months != 1 && r.months != 12 {
-        return Err(AppError::bad_request("Durée : 1 mois ou 1 an"));
-    }
     let id = find_user(&st, &r.user).await?;
-    let (username, until): (String, chrono::DateTime<chrono::Utc>) = sqlx::query_as(
-        "UPDATE users SET plus_until = greatest(coalesce(plus_until, now()), now()) + make_interval(months => $2)
-         WHERE id = $1 RETURNING username, plus_until",
-    )
-    .bind(id)
-    .bind(r.months)
-    .fetch_one(&st.db)
-    .await?;
-    crate::servers::sync_plus_role(&st, id).await;
-    let _ = crate::community::sync_plus_boost(&st, id).await;
+    let new = sqlx::query("UPDATE users SET supporter_since = now() WHERE id = $1 AND supporter_since IS NULL AND NOT is_bot").bind(id).execute(&st.db).await?.rows_affected() == 1;
+    if !new {
+        return Err(AppError::conflict("Ce compte a déjà le badge Soutien, ou c'est un bot"));
+    }
+    crate::servers::give_badge_roles(&st, id).await;
     crate::users::broadcast_user_update(&st, id).await;
-    crate::notifications::notify(&st, id, "plus_granted", json!({"until": until, "months": r.months})).await;
-    crate::security::log_event(&st.db, "admin_plus_grant", Some(id), "", json!({"months": r.months, "until": until}));
-    Ok(Json(json!({ "id": id, "username": username, "plus_until": until })))
+    crate::notifications::notify(&st, id, "supporter", json!({})).await;
+    crate::security::log_event(&st.db, "admin_supporter_add", Some(id), "", json!({}));
+    let username: String = sqlx::query_scalar("SELECT username FROM users WHERE id = $1").bind(id).fetch_one(&st.db).await?;
+    Ok(Json(json!({ "id": id, "username": username })))
 }
 
-async fn revoke_plus(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>) -> ApiResult<Json<Value>> {
+async fn remove_supporter(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>) -> ApiResult<Json<Value>> {
     owner(&u)?;
-    sqlx::query("UPDATE users SET plus_until = NULL WHERE id = $1").bind(id).execute(&st.db).await?;
-    crate::servers::sync_plus_role(&st, id).await;
-    let _ = crate::community::sync_plus_boost(&st, id).await;
+    sqlx::query("UPDATE users SET supporter_since = NULL WHERE id = $1").bind(id).execute(&st.db).await?;
+    crate::servers::remove_supporter_role(&st, id).await;
     crate::users::broadcast_user_update(&st, id).await;
-    crate::security::log_event(&st.db, "admin_plus_revoke", Some(id), "", json!({}));
+    crate::security::log_event(&st.db, "admin_supporter_remove", Some(id), "", json!({}));
     Ok(Json(json!({ "ok": true })))
 }
 
-async fn list_plus(State(st): State<AppState>, u: AuthUser) -> ApiResult<Json<Value>> {
+async fn list_supporters(State(st): State<AppState>, u: AuthUser) -> ApiResult<Json<Value>> {
     owner(&u)?;
     let v: Value = sqlx::query_scalar(
         "SELECT coalesce(jsonb_agg(jsonb_build_object('id', id, 'username', username, 'display_name', display_name,
-            'avatar_url', avatar_url, 'plus_until', plus_until) ORDER BY plus_until), '[]')
-         FROM users WHERE plus_until > now()",
+            'avatar_url', avatar_url, 'since', supporter_since) ORDER BY supporter_since DESC), '[]')
+         FROM users WHERE supporter_since IS NOT NULL",
     )
     .fetch_one(&st.db)
     .await?;

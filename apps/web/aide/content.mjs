@@ -680,7 +680,7 @@ ${steps(
   'Choisissez le <b>salon des remerciements</b> (un salon texte ou d’annonces).',
   'Personnalisez le <b>message</b> si vous le souhaitez : il est enregistré dès que vous quittez le champ.',
 )}
-<p>Variables du message : <code>{user}</code> mentionne le membre, <code>{server}</code> donne le nom du serveur, <code>{boosts}</code> le nombre de boosts et <code>{level}</code> le niveau atteint. Sans message personnalisé, Zouplin publie : « 🚀 Merci @membre d’avoir boosté <b>le serveur</b> ! Le serveur compte maintenant <b>N boosts</b> (niveau X). »</p>
+<p>Variables du message : <code>{user}</code> mentionne le membre, <code>{server}</code> donne le nom du serveur, et <code>{boosts}</code> le nombre de boosts. Sans message personnalisé, Zouplin publie : « 🚀 Merci @membre d’avoir boosté <b>le serveur</b> ! Le serveur compte maintenant <b>N boosts</b> ! »</p>
 <p>Un membre n’est remercié qu’une fois toutes les 10 minutes : retirer puis replacer un boost ne remplit pas le salon.</p>`,
   },
   {
@@ -765,7 +765,7 @@ ${steps(
   {
     slug: 'import-discord', cat: 'bots', title: 'Importer un serveur Discord',
     summary: 'Le bot Zouplin recopie votre serveur Discord : rôles, catégories, salons, permissions, emojis et stickers.',
-    keywords: ['discord', 'import', 'importer', 'migrer', 'migration', 'copier', 'recopier', 'bot', 'forum', 'transférer', 'emoji', 'sticker', 'oauth', 'connexion discord'],
+    keywords: ['discord', 'import', 'importer', 'migrer', 'migration', 'copier', 'recopier', 'bot', 'forum', 'transférer', 'emoji', 'sticker', 'oauth', 'connexion discord', 'modèle', 'template', 'discord.new'],
     related: ['creer-un-serveur', 'fils-automatiques', 'permissions-par-salon', 'liste-des-permissions'],
     body: `
 <p>Vous quittez Discord ? Zouplin recopie votre serveur en une minute : rôles, catégories, salons, permissions, emojis et stickers. <b>Aucun message ni aucun membre</b> n’est copié.</p>
@@ -775,6 +775,9 @@ ${steps(
   <li>Sur Zouplin, il suffit d’un compte : l’import peut créer un nouveau serveur. Pour importer dans un serveur existant, il faut en être propriétaire ou administrateur.</li>
   <li>Comptez une à deux minutes. Rien n’est modifié sur Discord : le bot lit seulement la structure.</li>
 </ul>
+<h2>Le plus rapide : un lien de modèle</h2>
+<p>Discord sait créer un <b>modèle</b> d’un serveur. Dans la fenêtre d’import, choisissez <b>Lien de modèle</b>, collez un lien <code>https://discord.new/…</code>, puis <b>Vérifier</b>. Il n’y a ni bot à ajouter, ni propriété à prouver.</p>
+<p>Pour créer ce lien sur Discord : <b>Paramètres du serveur → Modèle de serveur → Générer un modèle</b>. Un modèle contient les rôles, les catégories, les salons et leurs permissions, mais pas les emojis, les autocollants, les sons ni les images. Pour les copier aussi, suivez les étapes ci-dessous.</p>
 <h2>1. Copier l’identifiant du serveur Discord</h2>
 ${steps(
   'Dans Discord, ouvrez {{i:settings}} <b>Paramètres utilisateur → Avancés</b> et activez le <b>Mode développeur</b>.',
@@ -934,7 +937,7 @@ ${steps(
   'Cliquez sur <b>Choisir la source</b>, sélectionnez la fenêtre ou l’écran, puis validez.',
   'Cliquez de nouveau sur le bouton pour arrêter le partage.',
 )}
-<p>Le son se partage depuis l’écran entier ou un onglet. Le 1080p, le 1440p et les 60 images/s sont réservés à Zouplin+. Les autres voient votre partage comme une vidéo ; un double-clic l’affiche en plein écran. Il faut la permission <b>Caméra et partage d’écran</b> dans un salon de serveur.</p>
+<p>Le son se partage depuis l’écran entier ou un onglet. Vous pouvez choisir jusqu’à la 4K et 60 images/s. Les autres voient votre partage comme une vidéo ; un double-clic l’affiche en plein écran. Il faut la permission <b>Caméra et partage d’écran</b> dans un salon de serveur.</p>
 ${note('Sur Android, le partage d’écran dépend de la prise en charge par le téléphone ; sur ordinateur, préférez l’application PC ou un navigateur récent (Chrome, Edge, Firefox).')}`,
   },
   {
@@ -1027,37 +1030,32 @@ ${fig('flamme', 'Le panneau Flamme d’une conversation : compteur de jours, rec
   },
 
   {
-    slug: 'boosts-serveur', cat: 'serveurs-salons', title: 'Boosts de serveur : niveaux et avantages',
-    summary: 'Les trois niveaux de boost, la flamme du serveur, les effets animés, les rôles en dégradé et le lien court personnalisé.',
-    keywords: ['boost', 'boosts', 'niveau', 'flamme', 'serveur en feu', 'bouclier', 'lien court', 'vanity', 'effet', 'dégradé', 'icône animée', 'communautés actives'],
-    related: ['parametres-serveur', 'flammes', 'creer-des-roles', 'webhooks-integrations'],
+    slug: 'boosts-serveur', cat: 'serveurs-salons', title: 'Booster un serveur : effets, flamme et lien court',
+    summary: 'Un boost gratuit par personne pour faire monter un serveur, et les options ouvertes à tous les serveurs.',
+    keywords: ['boost', 'boosts', 'classement', 'accueil', 'flamme', 'serveur en feu', 'bouclier', 'lien court', 'vanity', 'effet', 'dégradé', 'icône animée', 'communautés actives'],
+    related: ['parametres-serveur', 'flammes', 'creer-des-roles', 'page-publique'],
     body: `
-<h2>Les niveaux</h2>
-<p>Chaque membre peut booster un serveur : ouvrez le menu du serveur puis {{i:rocket}} <b>Booster le serveur</b>, et placez-y un de vos boosts. Les boosts de tous les membres s’additionnent et le niveau monte tout seul à 2, 7 puis 14 boosts. Vous pouvez retirer ou déplacer un boost à tout moment.</p>
-<p>Où trouver des boosts : <b>Zouplin+</b> en inclut 2 tant que l’abonnement court, et l’équipe Zouplin peut en offrir (valables 1 mois, sur le serveur de votre choix). L’achat coûtera <b>2 € par boost et par mois</b> une fois le paiement en place. Le niveau apparaît à côté du nom du serveur ({{i:rocket}}) et dans <b>Paramètres du serveur → Boost</b>.</p>
-<ul>
-  <li><b>Niveau 1 · Étincelle (2 boosts)</b> : flamme du serveur avec 1 bouclier par mois, effet animé sur l’icône, lien court personnalisé.</li>
-  <li><b>Niveau 2 · Brasier (7 boosts)</b> : 2 boucliers par mois, effet animé sur la bannière, rôles en dégradé et icônes de rôle animées.</li>
-  <li><b>Niveau 3 · Supernova (14 boosts)</b> : 4 boucliers par mois et effets premium (Pluie d’étoiles, Braises, Neige, Holographique, Orbite).</li>
-</ul>
+<h2>Votre boost</h2>
+<p>Chaque personne a <b>un boost gratuit</b>. Ouvrez le menu du serveur, puis {{i:rocket}} <b>Booster le serveur</b>. Vous pouvez le déplacer ou le retirer quand vous voulez.</p>
+<p>Un boost fait monter le serveur sur la page <a href="/server">Serveurs à découvrir</a> : plus un serveur a de boosts, plus il est haut. Il ne donne rien d’autre, et un boost ne s’achète pas.</p>
 <h2>La flamme du serveur</h2>
-<p>Sous le nom du serveur, la barre {{i:flame}} <b>Serveur en feu : N jours</b> montre la série en cours. Un jour compte quand assez de membres <b>différents</b> postent un message ou une photo (heure de Paris) :</p>
+<p>Tous les serveurs ont une flamme. Sous le nom du serveur, la barre {{i:flame}} <b>Serveur en feu : N jours</b> montre la série en cours. Un jour compte quand assez de membres <b>différents</b> postent un message ou une photo (heure de Paris) :</p>
 <ul>
   <li>jusqu’à 5 membres : 2 participants ; jusqu’à 25 : 3 ; jusqu’à 100 : 5 ; jusqu’à 500 : 8 ; au-delà : 12.</li>
   <li>Un jour creux consomme automatiquement un {{i:shield}} <b>bouclier</b> : la série continue. Sans bouclier, elle repart de zéro (le record est conservé).</li>
-  <li>Les boucliers se rechargent le 1er de chaque mois, selon le niveau.</li>
+  <li>Chaque serveur reçoit 4 boucliers le 1er du mois.</li>
 </ul>
-<p>Dans {{i:compass}} <b>Découvrir</b>, l’onglet <b>Communautés actives</b> classe les serveurs publics boostés par série la plus longue.</p>
+<p>Dans {{i:compass}} <b>Découvrir</b>, l’onglet <b>Communautés actives</b> classe les serveurs publics par série la plus longue.</p>
 <h2>Effets animés</h2>
 ${steps(
   'Ouvrez <b>Paramètres du serveur → Boost</b> (permission « Gérer le serveur »).',
-  'Choisissez un effet pour l’icône (niveau 1) et, dès le niveau 2, pour la bannière. Un aperçu est affiché pour chaque effet.',
+  'Choisissez un effet pour l’icône et un pour la bannière. Un aperçu est affiché pour chaque effet.',
   'Cliquez sur <b>Enregistrer</b> : l’effet apparaît dans la barre des serveurs, en haut de la liste des salons et dans Découvrir.',
 )}
 <h2>Rôles en dégradé et icônes animées</h2>
-<p>Au niveau 2, l’éditeur de rôle propose <b>Nom en dégradé</b> (2 ou 3 couleurs) et une <b>animation de l’icône</b> (pulsation, rotation, rebond, éclat, flottement). Ils s’affichent dans la liste des membres et sur le pseudo dans les messages.</p>
+<p>L’éditeur de rôle propose <b>Nom en dégradé</b> (2 ou 3 couleurs) et une <b>animation de l’icône</b> (pulsation, rotation, rebond, éclat, flottement). Ils s’affichent dans la liste des membres et sur le pseudo dans les messages.</p>
 <h2>Lien court</h2>
-<p>Dans l’onglet <b>Boost</b>, choisissez un identifiant (3 à 32 caractères : lettres minuscules, chiffres et tirets). <code>chat.velox-panel.org/identifiant</code> fonctionne alors comme une invitation permanente. Écrit dans un message sous la forme <code>velox/identifiant</code>, il s’affiche aussi comme une carte d’invitation. Certains noms sont réservés (api, aide, docs…) et chaque identifiant est unique. Si le serveur perd son boost, le lien court est libéré.</p>`,
+<p>Dans l’onglet <b>Boost</b>, choisissez un identifiant (3 à 32 caractères : lettres minuscules, chiffres et tirets). <code>chat.velox-panel.org/identifiant</code> fonctionne alors comme une invitation permanente. Écrit dans un message sous la forme <code>velox/identifiant</code>, il s’affiche aussi comme une carte d’invitation. Certains noms sont réservés (api, aide, docs…) et chaque identifiant est unique.</p>`,
   },
   {
     slug: 'webhooks-integrations', cat: 'serveurs-salons', title: 'Webhooks, intégrations et flux RSS',
@@ -1344,7 +1342,7 @@ ${steps(
   'Choisissez un délai (20 minutes, 1 heure, demain à 9 h…) ou une date précise, et ajoutez une note si vous le souhaitez.',
   'Au moment voulu, Zouplin vous envoie une notification. Un clic vous ramène au message.',
 )}
-<p>Retrouvez et supprimez vos rappels dans <b>Mes rappels</b> (colonne de gauche des messages privés). Gratuit : 10 rappels en attente ; illimité avec Zouplin+. La même limite s’applique aux messages programmés.</p>`,
+<p>Retrouvez et supprimez vos rappels dans <b>Mes rappels</b> (colonne de gauche des messages privés). Les rappels et les messages programmés ne sont pas limités (1 000 en attente au plus).</p>`,
   },
   {
     slug: 'recherche-globale', cat: 'serveurs-salons', title: 'Rechercher dans tous ses messages',
@@ -1407,7 +1405,7 @@ ${steps(
   'Un modérateur ajoute des sons dans <b>Paramètres du serveur → Emojis & autocollants</b>, section Soundboard (MP3, OGG ou WAV, 1 Mo max).',
   'Pendant un appel dans le serveur, touchez l’icône de note de musique dans la barre d’appel, puis un son : tout le salon l’entend.',
 )}
-<p>Emplacements : 8 sons, puis 16, 24 et 48 avec les niveaux de boost. Pour ne plus entendre les sons des autres, cochez <b>Couper les sons des autres</b> dans le panneau. Il faut pouvoir parler dans le salon pour jouer un son.</p>`,
+<p>Chaque serveur a 48 emplacements. Pour ne plus entendre les sons des autres, cochez <b>Couper les sons des autres</b> dans le panneau. Il faut pouvoir parler dans le salon pour jouer un son.</p>`,
   },
   {
     slug: 'activites-en-appel', cat: 'appels', title: 'Regarder, écouter, dessiner et jouer ensemble',
@@ -1531,7 +1529,7 @@ ${steps(
     body: `
 <p>Onglet <b>Statistiques</b> des paramètres du serveur (permission « Gérer le serveur » ou « Voir le journal d’audit ») : membres et membres en ligne, messages sur 30 jours, membres actifs sur 7 et 30 jours, arrivées et départs jour par jour, salons les plus actifs.</p>
 <h2>Statistiques avancées</h2>
-<p>Si le propriétaire a Zouplin+ ou si le serveur est au niveau 3 de boost : heures les plus actives, provenance des membres (invitation par invitation, page Découvrir) et rétention des nouveaux membres semaine par semaine.</p>`,
+<p>Pour tous les serveurs : heures les plus actives, provenance des membres (invitation par invitation, page Découvrir) et rétention des nouveaux membres semaine par semaine.</p>`,
   },
   {
     slug: 'dossier-moderation', cat: 'roles-permissions', title: 'Dossier de modération et avertissements',
@@ -1592,32 +1590,32 @@ ${steps(
 <p>Pour publier, cliquez sur <b>Publier un thème</b> : nom, description, couleurs d’aperçu et CSS. Chaque thème est vérifié à la publication : pas d’<code>@import</code>, de polices ou d’images externes, ni de code. Les images doivent être envoyées sur Zouplin ou intégrées (<code>data:image</code>).</p>`,
   },
   {
-    slug: 'profil-par-serveur', cat: 'premiers-pas', title: 'Un profil différent par serveur (Zouplin+)',
+    slug: 'profil-par-serveur', cat: 'premiers-pas', title: 'Un profil différent par serveur',
     summary: 'Avatar, bannière et bio propres à chaque serveur.',
-    keywords: ['profil serveur', 'avatar serveur', 'velox+', 'bio'],
+    keywords: ['profil serveur', 'avatar serveur', 'bio'],
     related: [],
-    body: `<p>Avec Zouplin+, ouvrez votre profil depuis un serveur puis <b>Profil sur ce serveur</b>. Choisissez un avatar, une bannière et une bio qui ne s’afficheront que sur ce serveur. <b>Revenir au profil principal</b> efface ces réglages.</p>`,
+    body: `<p>Ouvrez votre profil depuis un serveur puis <b>Profil sur ce serveur</b>. Choisissez un avatar, une bannière et une bio qui ne s’afficheront que sur ce serveur. <b>Revenir au profil principal</b> efface ces réglages.</p>`,
   },
   {
-    slug: 'boutique', cat: 'premiers-pas', title: 'La boutique : cadres, effets, autocollants, boucliers',
+    slug: 'boutique', cat: 'premiers-pas', title: 'La boutique : cadres, autocollants, boucliers',
     summary: 'Des objets cosmétiques et des boucliers de flamme, offerts par l’équipe Zouplin.',
-    keywords: ['boutique', 'shop', 'cadre', 'effet', 'autocollant', 'bouclier', 'cadeau'],
+    keywords: ['boutique', 'shop', 'cadre', 'autocollant', 'bouclier', 'cadeau'],
     related: ['profil-par-serveur'],
     body: `
 <p>Ouvrez <b>Boutique</b> dans la colonne de gauche. Le paiement n’est pas encore ouvert : pour l’instant, les objets sont <b>offerts par l’équipe Zouplin</b> (événements, concours, remerciements). Vous recevez une notification 🎁 quand on vous en offre un.</p>
 <ul>
-  <li><b>Cadres et effets</b> : apparaissent dans <b>Paramètres → Mon profil</b>.</li>
+  <li><b>Cadres</b> : apparaissent dans <b>Paramètres → Mon profil</b>. Les effets de profil se gagnent avec les <a href="/aide/a/quetes-parrainage.html">quêtes</a>.</li>
   <li><b>Packs d’autocollants</b> : utilisables partout, dans le sélecteur d’autocollants.</li>
-  <li><b>Boucliers de flamme</b> : sauvent automatiquement une flamme le jour où des photos sont oubliées. Un seul suffit, même si plusieurs membres ont oublié. Zouplin+ inclut un bouclier par mois.</li>
+  <li><b>Boucliers de flamme</b> : sauvent automatiquement une flamme le jour où des photos sont oubliées. Un seul suffit, même si plusieurs membres ont oublié. Tout le monde en reçoit un par mois.</li>
 </ul>
 <p>La sécurité et la confidentialité ne sont jamais payantes : chiffrement, double authentification et protections restent gratuits pour tous.</p>`,
   },
   {
     slug: 'fichiers-lourds', cat: 'serveurs-salons', title: 'Taille des fichiers',
-    summary: '50 Mo par fichier, 500 Mo avec Zouplin+.',
+    summary: '500 Mo par fichier, pour tout le monde.',
     keywords: ['fichier', 'taille', 'limite', 'mo', 'envoyer', 'vidéo', 'lourd'],
     related: [],
-    body: `<p>Chaque fichier peut faire jusqu’à <b>50 Mo</b>, et jusqu’à <b>500 Mo avec Zouplin+</b>. Au-delà de 45 Mo, Zouplin envoie le fichier en morceaux : une coupure réseau courte ne fait pas tout recommencer. Le partage d’écran passe aussi en 1080p 60 images/s avec Zouplin+ (720p 30 sinon).</p>`,
+    body: `<p>Chaque fichier peut faire jusqu’à <b>500 Mo</b>. Au-delà de 45 Mo, Zouplin envoie le fichier en morceaux : une coupure réseau courte ne fait pas tout recommencer.</p>`,
   },
   {
     slug: 'application-linux', cat: 'applications', title: 'L’application Linux',
@@ -1726,7 +1724,7 @@ ${steps(
 )}
 <p>Seuls les noms des salons visibles par tout le monde apparaissent. Les messages ne sont jamais montrés, sauf la dernière annonce si vous l’avez cochée.</p>
 <h2>La vitrine</h2>
-<p>La page <a href="/server">Trouver un serveur</a> réunit les serveurs qui ont activé <b>Apparaître dans la vitrine</b>. Les serveurs boostés sont placés en haut, dans <b>En avant</b>.</p>
+<p>La page <a href="/server">Trouver un serveur</a> réunit les serveurs qui ont activé <b>Apparaître dans la vitrine</b>. Les serveurs qui ont le plus de <a href="/aide/a/boosts-serveur.html">boosts</a> sont affichés en premier.</p>
 <p>L’équipe Zouplin peut retirer un serveur de la vitrine et de Découvrir. La raison est alors affichée dans <b>Paramètres du serveur → Page publique</b>. La page, les liens et les membres ne changent pas.</p>`,
   },
   {
@@ -1945,11 +1943,12 @@ ${steps(
   },
   {
     slug: 'quetes-parrainage', cat: 'premiers-pas', title: 'Quêtes de la semaine et parrainage',
-    summary: 'Trois défis chaque lundi, et un lien pour inviter vos amis.',
-    keywords: ['quête', 'défi', 'xp', 'semaine', 'parrainage', 'lien', 'badge'],
+    summary: 'Trois défis chaque lundi, un effet de profil au choix pour chaque quête finie, et un lien pour inviter vos amis.',
+    keywords: ['quête', 'défi', 'xp', 'effet de profil', 'semaine', 'parrainage', 'lien', 'badge'],
     related: ['bot-niveaux', 'amis'],
     body: `
 <p>La page <b>Quêtes</b> propose trois défis, les mêmes pour tout le monde, renouvelés chaque lundi. Ils donnent de l’XP et ne comptent jamais le nombre de messages.</p>
+<p><b>Chaque quête finie vous offre un effet de profil au choix</b>, parmi 15. Il reste à vous pour toujours. Les quêtes finies auparavant comptent aussi. Choisissez l’effet dans la page Quêtes ou dans <b>Paramètres → Mon profil</b>.</p>
 <p>Dans <b>Paramètres → Parrainage</b>, copiez votre lien. Un badge arrive dès l’inscription d’un ami, puis à 5 et 10 amis.</p>`,
   },
   {
@@ -1958,7 +1957,7 @@ ${steps(
     keywords: ['lapin', 'avatar', 'accessoire', 'chapeau', 'lunettes', 'flamme', 'autocollant', 'sticker', 'saison', 'noël'],
     related: ['boutique', 'apparence'],
     body: `
-<p>Dans <b>Mon lapin</b>, choisissez sa couleur et ses accessoires, puis <b>Utiliser comme photo de profil</b>. Certains accessoires se gagnent avec les flammes, les quêtes et les saisons. Une petite collection est réservée à Zouplin+.</p>
+<p>Dans <b>Mon lapin</b>, choisissez sa couleur et ses accessoires, puis <b>Utiliser comme photo de profil</b>. Certains accessoires se gagnent avec les flammes, les quêtes et les saisons.</p>
 <h2>Lapin des flammes</h2>
 <p>Il grandit avec votre série et s’endort quand elle risque de se perdre dans la journée.</p>
 <h2>Vos autocollants</h2>
@@ -2258,6 +2257,18 @@ ${note('Cette adresse est personnelle. Si vous l’avez partagée par erreur, ch
 
 // ================================================================== Annonces / notes de version (du plus récent au plus ancien)
 export const ANNONCES = [
+  {
+    id: '2026-12-31-tout-pour-tous', date: '31 décembre 2026', tag: 'Web, PC et Android', title: 'Zouplin+ disparaît, ses avantages sont pour tout le monde',
+    summary: 'Fichiers de 500 Mo, partage en 4K et profil par serveur pour tous, des effets de profil à gagner avec les quêtes et un nouveau badge.',
+    body: `<ul>
+  <li><b>Fin de Zouplin+</b> : <a href="/aide/a/fichiers-lourds.html">fichiers jusqu’à 500 Mo</a>, partage d’écran jusqu’à la 4K, <a href="/aide/a/profil-par-serveur.html">profil par serveur</a>, 10 profils, cadres, rappels sans limite et bouclier de flamme mensuel pour tout le monde.</li>
+  <li><b>Effets de profil</b> : <a href="/aide/a/quetes-parrainage.html">chaque quête finie en offre un au choix</a>. Vos quêtes déjà finies comptent.</li>
+  <li><b>Boosts</b> : <a href="/aide/a/boosts-serveur.html">un boost gratuit par personne</a>, qui fait monter un serveur sur la page d’accueil. Flamme, effets, dégradés et lien court sont ouverts à tous les serveurs.</li>
+  <li><b>Badge Testeur</b> : pour les personnes inscrites avant cette mise à jour. Merci d’avoir essayé Zouplin si tôt.</li>
+  <li><b>Badge Soutien</b> : pour les personnes qui aident le projet. Il ne donne aucun avantage.</li>
+  <li><b>Import Discord</b> : <a href="/aide/a/import-discord.html">un lien de modèle</a> suffit pour recopier les rôles et les salons.</li>
+</ul>`,
+  },
   {
     id: '2026-12-31-quarante-nouveautes', date: '31 décembre 2026', tag: 'Web, PC et Android', title: 'Tournois, tours de parole, capsules, échecs, connexion par QR code',
     summary: 'Quarante et une nouveautés pour vos appels, vos serveurs et vos amis.',

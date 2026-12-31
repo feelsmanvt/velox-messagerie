@@ -396,7 +396,7 @@ function ServerRail() {
           setMenu({ x: e.clientX, y: e.clientY, items: serverMenu(sv) });
         }}
       >
-        {sv.icon_effect && sv.boost_level > 0 ? <ServerIcon sv={sv} size={44} /> : sv.icon_url ? <img src={mediaUrl(sv.icon_url)} alt="" /> : <span className="rail-initials">{sv.name.slice(0, 2).toUpperCase()}</span>}
+        {sv.icon_effect ? <ServerIcon sv={sv} size={44} /> : sv.icon_url ? <img src={mediaUrl(sv.icon_url)} alt="" /> : <span className="rail-initials">{sv.name.slice(0, 2).toUpperCase()}</span>}
         <span translate="no" className="rail-name">{sv.name}</span>
         {sv.is_official && <span className="official-tick" title="Serveur officiel"><Ic n="check" /></span>}
         {pinged > 0 ? <span className="ping-badge" title={`${pinged} mention(s)`}>@{pinged > 99 ? '99+' : pinged}</span> : unread && <span className="rail-dot" />}
@@ -816,13 +816,13 @@ function ServerSidebar({ serverId }: { serverId: number }) {
     <div className="side-scroll">
       <div className={`server-head ${sp.server.banner_url ? 'has-banner' : ''}`} onClick={() => setHeadMenu(!headMenu)}>
         {sp.server.banner_url && <img className="server-head-banner" src={mediaUrl(sp.server.banner_url)} alt="" />}
-        {sp.server.banner_url && sp.server.banner_effect && sp.server.boost_level >= 2 && <span className="server-head-fx"><ProfileEffect code={sp.server.banner_effect} /></span>}
+        {sp.server.banner_url && sp.server.banner_effect && <span className="server-head-fx"><ProfileEffect code={sp.server.banner_effect} /></span>}
         <span className="server-head-name">{sp.server.name}{sp.server.is_official && <span className="official-tick inline"><Ic n="check" /></span>}</span>
         {!!sp.trophies?.length && <span className="server-trophy" title={sp.trophies.map((x) => f('Défi gagné contre {0}', x.against)).join('\n')}><Ic n="trophy" /></span>}
-        <BoostBadge level={sp.server.boost_level} compact />
+        <BoostBadge boosts={sp.server.boosts} />
         <Ic n="down" />
       </div>
-      {sp.server.boost_level > 0 && <ServerFlameBar flame={sp.flame} />}
+      <ServerFlameBar flame={sp.flame} />
       {headMenu && (
         <div className="server-menu" onClick={() => setHeadMenu(false)}>
           {previewRole ? <button onClick={stopPreview}><Ic n="eyeOff" /> Quitter l'aperçu du rôle</button> : <>

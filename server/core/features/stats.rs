@@ -1,6 +1,5 @@
-//! Statistiques d'un serveur : membres, actifs, messages par jour, arrivées et départs (gratuit).
-//! Statistiques avancées (rétention, heures d'activité, sources d'invitation) : si le propriétaire a
-//! Zouplin+ ou si le serveur est au niveau 3.
+//! Statistiques d'un serveur : membres, actifs, messages par jour, arrivées et départs, rétention,
+//! heures d'activité et sources d'invitation.
 
 use axum::{
     extract::{Path, State},
@@ -18,11 +17,6 @@ use crate::{
 
 pub fn routes() -> Router<AppState> {
     Router::new().route("/servers/{id}/stats", get(stats))
-}
-
-pub async fn advanced_allowed(st: &AppState, server_id: i64) -> ApiResult<bool> {
-    let owner: i64 = sqlx::query_scalar("SELECT owner_id FROM servers WHERE id = $1").bind(server_id).fetch_one(&st.db).await?;
-    Ok(super::is_plus(st, owner).await || crate::community::server_level(st, server_id).await? >= 3)
 }
 
 async fn stats(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>) -> ApiResult<Json<Value>> {
@@ -70,9 +64,9 @@ async fn stats(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>) -> 
     .await?;
     let mut out = json!({
         "members": members.len(), "online": online, "summary": summary, "days": days, "top_channels": top_channels,
-        "advanced_available": advanced_allowed(&st, id).await?,
+        "advanced_available": true,
     });
-    if out["advanced_available"] == json!(true) {
+    {
         let hours: Value = sqlx::query_scalar(
             "SELECT jsonb_agg(coalesce(x.n, 0) ORDER BY h.h) FROM generate_series(0, 23) h(h)
              LEFT JOIN (SELECT extract(hour FROM m.created_at AT TIME ZONE 'Europe/Paris')::int AS h, count(*) n

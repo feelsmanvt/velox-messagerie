@@ -13,23 +13,20 @@ use serde_json::{json, Value};
 use crate::{
     auth::AuthUser,
     error::{ApiResult, AppError},
-    features,
     state::AppState,
 };
 
 /// Accessoires libres, par emplacement.
 const FREE: [(&str, &[&str]); 4] = [
-    ("eyes", &["rondes", "soleil", "carrees", "pirate"]),
-    ("head", &["casquette", "bonnet", "casque", "fleur", "chapeau", "chef"]),
+    ("eyes", &["rondes", "soleil", "carrees", "pirate", "visiere"]),
+    ("head", &["casquette", "bonnet", "casque", "fleur", "chapeau", "chef", "aureole", "astronaute", "diademe"]),
     ("neck", &["noeud", "echarpe", "cravate"]),
     ("face", &["joues", "moustache"]),
 ];
-/// À gagner ou de la collection Zouplin+ (code, emplacement).
-const LOCKED: [(&str, &str); 11] = [
+/// À gagner (code, emplacement).
+const LOCKED: [(&str, &str); 7] = [
     ("coeurs", "eyes"), ("fete", "head"), ("noel", "head"), ("sorcier", "head"), ("paille", "head"), ("couronne", "head"), ("medaille", "neck"),
-    ("aureole", "head"), ("astronaute", "head"), ("visiere", "eyes"), ("diademe", "head"),
 ];
-const PLUS: [&str; 4] = ["aureole", "astronaute", "visiere", "diademe"];
 const MY_STICKERS: i64 = 30;
 
 pub fn routes() -> Router<AppState> {
@@ -54,9 +51,6 @@ async fn owned(st: &AppState, uid: i64) -> ApiResult<Vec<String>> {
         if ok {
             out.push(code.into());
         }
-    }
-    if features::is_plus(st, uid).await {
-        out.extend(PLUS.iter().map(|c| c.to_string()));
     }
     Ok(out)
 }

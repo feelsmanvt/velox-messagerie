@@ -5,9 +5,10 @@ import { api, mediaUrl } from '../lib/api';
 import { uiConfirm } from '../lib/dialog';
 import { openChannel } from '../lib/open';
 import { setLabels } from '../lib/social';
-import { closeModal, displayName, getUser, hasPerm, openModal, PERMS, toast, useStore } from '../lib/store';
+import { closeModal, displayName, getUser, hasPerm, openModal, PERMS, S, setS, toast, useStore } from '../lib/store';
 import { FormCard } from './Forms';
 import { Hare } from './Hare';
+import { EffectGrid, ownedRewards } from './ProfileEffects';
 import { TournamentCard } from './Tournaments';
 import { Ic, type IconName } from './Icon';
 import { Avatar, copy, Empty, fmtDate, fmtTime, Modal, Spinner, Toggle } from './ui';
@@ -135,13 +136,19 @@ export function BirthdaysSettings({ state, channels, onSave }: { state: { enable
 // ------------------------------------------------------------------ Quêtes de la semaine
 
 export function QuestsPage() {
+  const me = useStore((s) => s.me)! as any;
   const [d, setD] = useState<any>(null);
+  const [effects, setEffects] = useState<any[]>([]);
+  const [all, setAll] = useState(false);
   useEffect(() => {
-    const load = () => void api('/me/quests').then(setD).catch(fail);
+    const load = () => void api('/me/quests').then((r) => { setD(r); setS({ me: { ...S().me!, effects_left: r.effects_left } as any }); }).catch(fail);
     load();
+    void api('/rewards').then((r) => setEffects(r.effects)).catch(() => {});
     window.addEventListener('velox:quest', load);
     return () => window.removeEventListener('velox:quest', load);
   }, []);
+  const mine = ownedRewards(effects, me);
+  const toChoose = effects.filter((x) => !mine.includes(x));
   const days = d ? Math.max(1, Math.ceil((new Date(d.next).getTime() - Date.now()) / 86400_000)) : 0;
   const done = d?.items.filter((q: any) => q.done).length ?? 0;
   return (
@@ -152,10 +159,16 @@ export function QuestsPage() {
           <div className="row"><span className="grow muted">Les mêmes pour tout le monde. Nouvelles quêtes lundi, dans {days} jour{days > 1 ? 's' : ''}.</span><span className="vx-tag">{done} finie{done > 1 ? 's' : ''} sur 3</span></div>
           {d.items.map((q: any) => (
             <section key={q.code} className="quest-card" data-done={q.done || undefined}>
-              <div className="row"><Ic n={q.icon as IconName} /><span className="grow"><b>{q.title}</b><small>{q.done ? 'Terminée' : q.count ? `${q.count} sur ${q.goal} (${t(q.unit)})` : 'Pas encore commencée'}</small></span><span className="vx-tag">{q.done ? `${q.xp} XP reçus` : `+${q.xp} XP`}</span></div>
+              <div className="row"><Ic n={q.icon as IconName} /><span className="grow"><b>{q.title}</b><small>{q.done ? 'Terminée' : q.count ? `${q.count} sur ${q.goal} (${t(q.unit)})` : 'Pas encore commencée'}</small></span><span className="vx-tag">{q.done ? '1 effet reçu' : '+1 effet au choix'}</span><span className="vx-tag">+{q.xp} XP</span></div>
               <div className="inv-bar" role="progressbar" aria-label={q.title} aria-valuemin={0} aria-valuemax={q.goal} aria-valuenow={q.count}><i style={{ width: `${(q.count / q.goal) * 100}%` }} /></div>
             </section>
           ))}
+          {me.effects_left > 0 && toChoose.length > 0 && (
+            <section className="quest-card quest-gift">
+              <div className="row"><Ic n="gift" /><span className="grow"><b>Vous avez {me.effects_left} effet{me.effects_left > 1 ? 's' : ''} de profil à choisir</b><small>Chaque quête finie en offre un. Il reste à vous pour toujours.</small></span><button onClick={() => setAll(!all)}>{all ? 'Réduire' : 'Tout voir'}</button></div>
+              <EffectGrid list={all ? toChoose : toChoose.slice(0, 5)} />
+            </section>
+          )}
           <small className="hint">Les quêtes ne comptent jamais le nombre de messages envoyés.</small>
         </>}
       </div>

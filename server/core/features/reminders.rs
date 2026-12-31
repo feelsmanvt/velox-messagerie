@@ -1,5 +1,5 @@
 //! Rappels : « Me le rappeler » sur un message (dans 1 h, ce soir, demain…). À l'échéance, une
-//! notification (et un Web Push) renvoie vers le message. Gratuit : 10 rappels en attente ; Zouplin+ : illimité.
+//! notification (et un Web Push) renvoie vers le message. Garde-fou : 1 000 en attente.
 
 use axum::{
     extract::{Path, State},
@@ -17,8 +17,8 @@ use crate::{
     state::AppState,
 };
 
-/// Rappels et messages programmés en attente pour un compte gratuit (Zouplin+ : sans limite).
-pub const FREE_PENDING: i64 = 10;
+/// Garde-fou contre les abus : rappels, ou messages programmés, en attente par compte.
+pub const MAX_PENDING: i64 = 1000;
 
 pub fn routes() -> Router<AppState> {
     Router::new()
@@ -43,11 +43,9 @@ async fn create(State(st): State<AppState>, u: AuthUser, Json(r): Json<ReminderR
     if r.remind_at < now + Duration::seconds(30) || r.remind_at > now + Duration::days(366) {
         return Err(AppError::bad_request("Choisissez un moment entre 1 minute et 1 an"));
     }
-    if !super::is_plus(&st, u.id).await {
-        let (n,): (i64,) = sqlx::query_as("SELECT count(*) FROM reminders WHERE user_id = $1").bind(u.id).fetch_one(&st.db).await?;
-        if n >= FREE_PENDING {
-            return Err(AppError::forbidden(format!("{FREE_PENDING} rappels en attente au maximum (illimité avec Zouplin+)")));
-        }
+    let (n,): (i64,) = sqlx::query_as("SELECT count(*) FROM reminders WHERE user_id = $1").bind(u.id).fetch_one(&st.db).await?;
+    if n >= MAX_PENDING {
+        return Err(AppError::forbidden("1 000 rappels en attente au maximum"));
     }
     let note: String = r.note.trim().chars().take(300).collect();
     let (mut channel_id, mut server_id, mut preview) = (r.channel_id, None::<i64>, String::new());

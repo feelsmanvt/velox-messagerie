@@ -100,12 +100,12 @@ export function AuditLog({ serverId }: { serverId: number }) {
       case 'server_delete': return { text: <>a supprimé le serveur</>, chips };
       case 'server_boost':
         chips.push(<span key="b" className="au-chip">{d.boosts} boost{d.boosts > 1 ? 's' : ''}</span>);
-        return { text: d.from === d.to ? <>a changé le nombre de boosts (niveau {d.to})</> : <>a fait passer le serveur du niveau <b>{d.from}</b> au niveau <b>{d.to}</b> de boost</>, chips };
+        return { text: <>a changé le nombre de boosts</>, chips };
       case 'server_perks':
         if (d.vanity) chips.push(<span key="v" className="au-chip">Lien court : /{d.vanity}</span>);
         if (d.icon_effect) chips.push(<span key="i" className="au-chip">Effet d'icône : {d.icon_effect}</span>);
         if (d.banner_effect) chips.push(<span key="b" className="au-chip">Effet de bannière : {d.banner_effect}</span>);
-        return { text: <>a modifié les avantages de boost</>, chips };
+        return { text: <>a modifié l'apparence du serveur</>, chips };
       case 'role_create': return { text: <>a créé le rôle {ctx.role(t ?? d.id, d.name)}</>, chips };
       case 'role_update':
         if (d.color) chips.push(<span key="c" className="au-chip"><span className="au-swatch" style={{ background: d.color }} />{d.color}</span>);

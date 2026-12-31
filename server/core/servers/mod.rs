@@ -656,7 +656,7 @@ pub(crate) async fn add_member(st: &AppState, server_id: i64, user_id: i64) -> A
     sqlx::query("DELETE FROM server_timeouts WHERE server_id = $1 AND user_id = $2").bind(server_id).bind(user_id).execute(&st.db).await?;
     // Rôle d'arrivée (bot `autorole`, configuré dans Paramètres du serveur → Bots).
     crate::bots::on_join(st, server_id, user_id).await;
-    Box::pin(sync_plus_role(st, user_id)).await;
+    Box::pin(give_badge_roles(st, user_id)).await;
 
     // Le salon de bienvenue n'est utilisé que s'il appartient bien à ce serveur.
     let (name, welcome, wch): (String, String, Option<i64>) =
@@ -759,26 +759,26 @@ async fn get_server(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>
 struct DiscoverQ {
     q: Option<String>,
     tag: Option<String>,
-    /// « active » : communautés actives (serveurs boostés), classées par série de flamme.
+    /// « active » : communautés actives, classées par série de flamme.
     sort: Option<String>,
 }
 
 async fn discover(State(st): State<AppState>, u: AuthUser, Query(q): Query<DiscoverQ>) -> ApiResult<Json<Value>> {
     let v: Option<Value> = sqlx::query_scalar(&format!(
         "SELECT jsonb_agg(x ORDER BY CASE WHEN $4 THEN x.flame_count ELSE 0 END DESC, CASE WHEN $4 THEN x.flame_best ELSE 0 END DESC,
-                                  x.is_official DESC, x.member_count DESC) FROM (
+                                  x.is_official DESC, x.boosts DESC, x.member_count DESC) FROM (
             SELECT s.id, s.name, s.description, s.icon_url, s.banner_url, s.tags, s.is_official,
-                s.boost_level, s.icon_effect, s.banner_effect, s.vanity, {} AS rating,
-                CASE WHEN s.boost_level > 0 THEN coalesce(f.count, 0) ELSE 0 END AS flame_count,
-                CASE WHEN s.boost_level > 0 THEN coalesce(f.best, 0) ELSE 0 END AS flame_best,
+                s.boosts, s.boost_level, s.icon_effect, s.banner_effect, s.vanity, {} AS rating,
+                coalesce(f.count, 0) AS flame_count,
+                coalesce(f.best, 0) AS flame_best,
                 (SELECT count(*) FROM server_members WHERE server_id = s.id) AS member_count,
                 EXISTS(SELECT 1 FROM server_members WHERE server_id = s.id AND user_id = $3) AS joined
             FROM servers s LEFT JOIN server_flames f ON f.server_id = s.id
             WHERE s.is_public AND NOT EXISTS(SELECT 1 FROM showcase_removals r WHERE r.server_id = s.id)
               AND ($1::text IS NULL OR s.name ILIKE '%' || $1 || '%' OR s.description ILIKE '%' || $1 || '%')
               AND ($2::text IS NULL OR $2 = ANY(s.tags))
-              AND (NOT $4 OR (s.boost_level > 0 AND f.count > 0))
-            ORDER BY CASE WHEN $4 THEN f.count ELSE 0 END DESC NULLS LAST, s.is_official DESC
+              AND (NOT $4 OR f.count > 0)
+            ORDER BY CASE WHEN $4 THEN f.count ELSE 0 END DESC NULLS LAST, s.is_official DESC, s.boosts DESC
             LIMIT 100) x",
         reviews::RATING_SQL
     ))
@@ -1125,6 +1125,8 @@ async fn update_member(State(st): State<AppState>, u: AuthUser, Path((id, uid)):
                 .bind(id).bind(uid).bind(rid).execute(&mut *tx).await?;
         }
         tx.commit().await?;
+        // Un rôle lié à un badge revient tant que la personne a le badge.
+        give_badge_roles(&st, uid).await;
         let after: Vec<i64> = sqlx::query_scalar("SELECT role_id FROM member_roles WHERE server_id = $1 AND user_id = $2")
             .bind(id).bind(uid).fetch_all(&st.db).await?;
         let added: Vec<i64> = after.iter().filter(|r| !before.contains(r)).copied().collect();
@@ -1246,13 +1248,9 @@ fn check_role_image(u: &Option<String>) -> ApiResult<()> {
     }
 }
 
-/// Dégradé et animation d'icône : contrôlés, et réservés aux serveurs boostés (niveau 2).
+/// Dégradé et animation d'icône : contrôlés.
 /// Renvoie (dégradé, animation) au format SQL : None = inchangé, Some(vide) = retiré.
-async fn role_style(st: &AppState, server_id: i64, r: &RoleReq) -> ApiResult<(Option<Vec<String>>, Option<String>)> {
-    let wants = r.gradient.as_ref().is_some_and(|g| !g.is_empty()) || r.icon_anim.as_deref().is_some_and(|a| !a.is_empty());
-    if wants && crate::community::server_level(st, server_id).await? < 2 {
-        return Err(AppError::forbidden("Les dégradés et icônes animées demandent le niveau 2 de boost"));
-    }
+fn role_style(r: &RoleReq) -> ApiResult<(Option<Vec<String>>, Option<String>)> {
     if let Some(g) = &r.gradient {
         if !g.is_empty() && !(2..=3).contains(&g.len()) {
             return Err(AppError::bad_request("Un dégradé compte 2 ou 3 couleurs"));
@@ -1278,7 +1276,7 @@ async fn create_role(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64
     check_len(&r.icon, 16, "Icône du rôle")?;
     check_role_image(&r.icon_url)?;
     check_room(&st, id, "roles", 500, "rôles").await?;
-    let (gradient, anim) = role_style(&st, id, &r).await?;
+    let (gradient, anim) = role_style(&r)?;
     let p = r.permissions.unwrap_or(perm::DEFAULT) & my & perm::ALL;
     let top = top_role_position(&st, id, u.id).await?;
     let (maxpos,): (Option<i32>,) = sqlx::query_as("SELECT max(position) FROM roles WHERE server_id = $1").bind(id).fetch_one(&st.db).await?;
@@ -1301,7 +1299,7 @@ async fn update_role(State(st): State<AppState>, u: AuthUser, Path((id, rid)): P
     check_len(&r.icon, 16, "Icône du rôle")?;
     check_role_image(&r.icon_url)?;
     r.name = check_name(r.name.take(), 32)?;
-    let (gradient, anim) = role_style(&st, id, &r).await?;
+    let (gradient, anim) = role_style(&r)?;
     let top = top_role_position(&st, id, u.id).await?;
     let (pos, is_default): (i32, bool) = sqlx::query_as("SELECT position, is_default FROM roles WHERE id = $1 AND server_id = $2")
         .bind(rid).bind(id).fetch_one(&st.db).await?;
@@ -1778,7 +1776,7 @@ async fn preview_invite(State(st): State<AppState>, _u: AuthUser, Path(code): Pa
     if let Some(v) = v {
         return Ok(Json(v));
     }
-    // Lien court d'un serveur boosté (chat.velox-panel.org/<identifiant>).
+    // Lien court d'un serveur (chat.velox-panel.org/<identifiant>).
     let sid = crate::community::vanity_server(&st, &code).await?.ok_or_else(|| AppError::not_found("Invitation invalide ou expirée"))?;
     let v: Value = sqlx::query_scalar(
         "SELECT jsonb_build_object('code', s.vanity, 'vanity', true, 'server', jsonb_build_object('id', s.id, 'name', s.name, 'description', s.description,
@@ -2032,71 +2030,31 @@ pub async fn event_reminders(st: &AppState) {
     }
 }
 
-// ------------------------------------------------------------------ Rôle Zouplin+ du serveur officiel
+// ------------------------------------------------------------------ Rôles du serveur officiel donnés d'après un badge
 
-/// Rôle « Zouplin+ » du serveur officiel : créé au besoin (violet, affiché à part dans la liste).
-async fn official_plus_role(st: &AppState) -> Option<(i64, i64)> {
-    let sid: i64 = sqlx::query_scalar("SELECT id FROM servers WHERE is_official LIMIT 1").fetch_optional(&st.db).await.ok()??;
-    if let Ok(Some(rid)) = sqlx::query_scalar::<_, i64>("SELECT id FROM roles WHERE server_id = $1 AND name = 'Zouplin+' LIMIT 1")
-        .bind(sid)
-        .fetch_optional(&st.db)
-        .await
-    {
-        return Some((sid, rid));
-    }
-    // Juste au-dessus de « Membre » : ne donne aucune permission, seulement la couleur et le groupe.
-    let rid: i64 = sqlx::query_scalar(
-        "INSERT INTO roles (server_id, name, color, permissions, position, hoist)
-         VALUES ($1, 'Zouplin+', '#c084fc', 0,
-                 coalesce((SELECT position + 1 FROM roles WHERE server_id = $1 AND name = 'Membre' LIMIT 1), 1), TRUE)
-         RETURNING id",
+/// Donne les rôles « Testeur » et « Soutien » du serveur officiel à une personne qui a le badge.
+/// Dans un seul sens : avoir le rôle ne donne jamais le badge.
+pub async fn give_badge_roles(st: &AppState, user_id: i64) {
+    let given: Vec<i64> = sqlx::query_scalar(
+        "INSERT INTO member_roles (server_id, user_id, role_id)
+         SELECT r.server_id, u.id, r.id FROM roles r
+           JOIN servers s ON s.id = r.server_id AND s.is_official
+           JOIN users u ON u.id = $1
+           JOIN server_members m ON m.server_id = r.server_id AND m.user_id = u.id
+          WHERE (r.badge = 'tester' AND u.tester) OR (r.badge = 'supporter' AND u.supporter_since IS NOT NULL)
+         ON CONFLICT DO NOTHING RETURNING server_id",
     )
-    .bind(sid)
-    .fetch_one(&st.db)
-    .await
-    .ok()?;
-    broadcast_server(st, sid, event("SERVER_UPDATE", json!({"server_id": sid}))).await;
-    Some((sid, rid))
+    .bind(user_id).fetch_all(&st.db).await.unwrap_or_default();
+    if let Some(sid) = given.first() {
+        broadcast_server(st, *sid, event("MEMBER_UPDATE", json!({"server_id": sid, "user_id": user_id}))).await;
+    }
 }
 
-/// Donne ou retire le rôle Zouplin+ selon l'abonnement (offert, retiré ou expiré).
-pub async fn sync_plus_role(st: &AppState, user_id: i64) {
-    let plus: bool = sqlx::query_scalar("SELECT coalesce(plus_until > now(), false) FROM users WHERE id = $1")
-        .bind(user_id)
-        .fetch_optional(&st.db)
-        .await
-        .ok()
-        .flatten()
-        .unwrap_or(false);
-    let Some((sid, rid)) = official_plus_role(st).await else { return };
-    let changed = if plus {
-        sqlx::query(
-            "INSERT INTO member_roles (server_id, user_id, role_id)
-             SELECT $1, $2, $3 WHERE EXISTS (SELECT 1 FROM server_members WHERE server_id = $1 AND user_id = $2)
-             ON CONFLICT DO NOTHING",
-        )
-        .bind(sid).bind(user_id).bind(rid).execute(&st.db).await
-    } else {
-        sqlx::query("DELETE FROM member_roles WHERE server_id = $1 AND user_id = $2 AND role_id = $3")
-            .bind(sid).bind(user_id).bind(rid).execute(&st.db).await
-    };
-    if matches!(changed, Ok(ref r) if r.rows_affected() > 0) {
+/// Badge Soutien retiré : le rôle part aussi.
+pub async fn remove_supporter_role(st: &AppState, user_id: i64) {
+    let sid: Option<i64> = sqlx::query_scalar("DELETE FROM member_roles WHERE user_id = $1 AND role_id IN (SELECT id FROM roles WHERE badge = 'supporter') RETURNING server_id")
+        .bind(user_id).fetch_optional(&st.db).await.ok().flatten();
+    if let Some(sid) = sid {
         broadcast_server(st, sid, event("MEMBER_UPDATE", json!({"server_id": sid, "user_id": user_id}))).await;
-    }
-}
-
-/// Toutes les minutes : retire le rôle aux abonnements arrivés à échéance.
-pub async fn expire_plus_roles(st: &AppState) {
-    let ids: Vec<i64> = sqlx::query_scalar(
-        "SELECT mr.user_id FROM member_roles mr JOIN roles r ON r.id = mr.role_id JOIN servers s ON s.id = r.server_id
-         JOIN users u ON u.id = mr.user_id
-         WHERE s.is_official AND r.name = 'Zouplin+' AND NOT coalesce(u.plus_until > now(), false)",
-    )
-    .fetch_all(&st.db)
-    .await
-    .unwrap_or_default();
-    for id in ids {
-        sync_plus_role(st, id).await;
-        crate::users::broadcast_user_update(st, id).await;
     }
 }

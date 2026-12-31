@@ -53,7 +53,7 @@ use crate::{
 const BOTS: [&str; 19] = ["xp", "tickets", "giveaway", "autothread", "roles", "boost", "grades", "autorole", "automod", "raid", "honor", "counters", "counting", "quarantine", "appeals", "birthdays", "replies", "economy", "github"];
 
 /// Message de remerciement par défaut du bot `boost`.
-pub const BOOST_THANKS_DEFAULT: &str = "🚀 Merci {user} d'avoir boosté **{server}** ! Le serveur compte maintenant **{boosts} boosts** (niveau {level}).";
+pub const BOOST_THANKS_DEFAULT: &str = "🚀 Merci {user} d'avoir boosté **{server}** ! Le serveur compte maintenant **{boosts} boosts**.";
 
 pub fn routes() -> Router<AppState> {
     Router::new()
@@ -699,7 +699,7 @@ async fn expire_ranks(st: &AppState) {
 
 /// Bot `boost` : remercie un membre qui vient de placer un boost sur le serveur, dans le salon choisi.
 /// Un seul remerciement par membre et par 10 minutes : retirer et replacer un boost ne fait pas de spam.
-pub async fn on_boost(st: &AppState, server_id: i64, user_id: i64, level: i32, boosts: i32) {
+pub async fn on_boost(st: &AppState, server_id: i64, user_id: i64, boosts: i32) {
     let Some(cfg) = config(st, server_id, "boost").await else { return };
     let Some(target) = cfg["channel_id"].as_i64() else { return };
     let row: Option<String> = sqlx::query_scalar(
@@ -729,11 +729,13 @@ pub async fn on_boost(st: &AppState, server_id: i64, user_id: i64, level: i32, b
     let tpl = cfg["message"].as_str().map(str::trim).filter(|m| !m.is_empty()).unwrap_or(BOOST_THANKS_DEFAULT);
     // « 1 boosts » → « 1 boost ».
     let tpl = if boosts <= 1 { tpl.replace("{boosts} boosts", "{boosts} boost") } else { tpl.to_string() };
+    // Les niveaux n'existent plus : un ancien message personnalisé reste lisible.
     let text = tpl
+        .replace(" (niveau {level})", "")
+        .replace("{level}", "")
         .replace("{user}", &format!("<@{user_id}>"))
         .replace("{server}", &name)
-        .replace("{boosts}", &boosts.to_string())
-        .replace("{level}", &level.to_string());
+        .replace("{boosts}", &boosts.to_string());
     let _ = messaging::post_system_message(st, target, &crate::webhooks::neutralize_tokens(&text), vec![user_id]).await;
 }
 

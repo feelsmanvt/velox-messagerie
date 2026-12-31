@@ -160,7 +160,10 @@ export async function uploadFile(file: Blob, name = 'fichier', onProgress?: Uplo
   return r;
 }
 
-/** Envoi en morceaux de 16 Mo : 50 Mo par fichier pour tous, 500 Mo avec Zouplin+. */
+/** Taille maximale d'un fichier, pour tout le monde. */
+export const MAX_FILE_MB = 500;
+
+/** Envoi en morceaux de 16 Mo. */
 async function uploadChunked(file: Blob, name: string, onProgress?: UploadProgress) {
   const mime = file.type || 'application/octet-stream';
   const start = await api<{ id: string; chunk_size: number; chunks: number }>('/media/uploads', { body: { name, size: file.size, mime } });

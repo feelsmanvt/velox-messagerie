@@ -6,7 +6,7 @@ import React, { useEffect, useState } from 'react';
 import { api } from '../lib/api';
 import { openModal, toast, useStore } from '../lib/store';
 import { Avatar, Badge, Empty, fmtBytes, fmtDate, fmtDuration, Toggle } from './ui';
-import { PlusBadge, StaffBadge, STAFF_PRESETS } from './Badges';
+import { Medal, StaffBadge, STAFF_PRESETS } from './Badges';
 import MailBroadcast from './MailBroadcast';
 
 import { AdminGifts } from './Features';
@@ -14,14 +14,14 @@ import AdminIdentity from './AdminIdentity';
 import { PauseAdmin } from './Security';
 import { loc } from '../lib/i18n';
 
-type Tab = 'help' | 'overview' | 'users' | 'pause' | 'staff' | 'plus' | 'servers' | 'performance' | 'reports' | 'maintenance' | 'announcements' | 'versions' | 'mail' | 'security' | 'shop' | 'identity';
+type Tab = 'help' | 'overview' | 'users' | 'pause' | 'staff' | 'supporters' | 'servers' | 'performance' | 'reports' | 'maintenance' | 'announcements' | 'versions' | 'mail' | 'security' | 'shop' | 'identity';
 
 const TABS: [Tab, string][] = [
   ['overview', 'Vue d\'ensemble'],
   ['users', 'Utilisateurs'],
   ['pause', 'Comptes en pause'],
   ['staff', 'Grades'],
-  ['plus', 'Zouplin+ et boosts'],
+  ['supporters', 'Soutien'],
   ['shop', 'Boutique et cadeaux'],
   ['servers', 'Serveurs'],
   ['performance', 'Performances'],
@@ -50,7 +50,7 @@ export default function AdminDashboard() {
         {tab === 'users' && <Users />}
         {tab === 'pause' && <PauseAdmin />}
         {tab === 'staff' && <StaffAdmin />}
-        {tab === 'plus' && <PlusAdmin />}
+        {tab === 'supporters' && <SupportersAdmin />}
         {tab === 'shop' && <AdminGifts />}
         {tab === 'servers' && <Servers />}
         {tab === 'performance' && <Performance />}
@@ -149,12 +149,12 @@ function Users() {
       <input autoComplete="off" placeholder="Rechercher par pseudo, e-mail ou #ID" value={q} onChange={(e) => setQ(e.target.value)} />
       <div className="admin-split">
         <table className="table">
-          <thead><tr><th>ID</th><th>Pseudo</th><th>E-mail</th><th>Niv.</th><th>Messages</th><th title="Boosts placés sur un serveur / boosts possédés">Boosts</th><th>2FA</th><th>Statut</th></tr></thead>
+          <thead><tr><th>ID</th><th>Pseudo</th><th>E-mail</th><th>Niv.</th><th>Messages</th><th>Boost</th><th>2FA</th><th>Statut</th></tr></thead>
           <tbody>
             {list?.map((u) => (
               <tr key={u.id} className={sel === u.id ? 'sel' : ''} onClick={() => setSel(u.id)}>
                 <td>{u.id}</td><td>{u.username}</td><td>{u.email}</td><td>{u.level}</td><td>{u.messages_sent}</td>
-                <td title={`${u.boosts_used} utilisé(s), ${u.boosts_total - u.boosts_used} utilisable(s)`}>{u.boosts_total ? `${u.boosts_used} / ${u.boosts_total}` : '—'}</td>
+                <td translate="no">{u.boost_server ?? '—'}</td>
                 <td>{u.totp_enabled ? <Ic n="check" /> : '—'}</td>
                 <td>{u.banned_until && new Date(u.banned_until) > new Date() ? <Badge color="var(--danger)">Banni</Badge> : 'Actif'}</td>
               </tr>
@@ -167,16 +167,12 @@ function Users() {
   );
 }
 
-const BOOST_SOURCE: Record<string, string> = { plus: 'Inclus avec Zouplin+', gift: 'Offert', purchase: 'Acheté' };
-
 function UserDetail({ id, onChange, onDeleted }: { id: number; onChange: () => void; onDeleted: () => void }) {
   const [u, reload] = useLoad<any>(`/admin/users/${id}`, [id]);
   const [reason, setReason] = useState('');
   const [hours, setHours] = useState('');
   if (!u) return <div className="admin-detail"><p className="hint">Chargement…</p></div>;
   const banned = u.banned_until && new Date(u.banned_until) > new Date();
-  const boosts: any[] = u.boosts ?? [];
-  const used = boosts.filter((b) => b.server_id);
   const act = async (fn: () => Promise<any>, msg: string) => {
     try {
       await fn();
@@ -200,23 +196,9 @@ function UserDetail({ id, onChange, onDeleted }: { id: number; onChange: () => v
         <dt>Sessions actives</dt><dd>{u.active_sessions}</dd>
         <dt>2FA</dt><dd>{u.totp_enabled ? 'activée' : 'non'}</dd>
         <dt>Signalements reçus</dt><dd>{u.reports_against}</dd>
-        <dt>Boosts</dt><dd>{boosts.length ? `${used.length} utilisé${used.length > 1 ? 's' : ''} · ${boosts.length - used.length} utilisable${boosts.length - used.length > 1 ? 's' : ''} (sur ${boosts.length})` : 'aucun'}</dd>
+        <dt>Boost placé sur</dt><dd>{u.boost_server ? <span translate="no">{u.boost_server}</span> : 'aucun serveur'}</dd>
         {banned && <><dt>Banni jusqu'au</dt><dd>{new Date(u.banned_until).getFullYear() > 9000 ? 'définitivement' : new Date(u.banned_until).toLocaleString(loc())} — {u.ban_reason}</dd></>}
       </dl>
-      {boosts.length > 0 && (
-        <>
-          <h4>Boosts</h4>
-          <ul className="compact-list">
-            {boosts.map((b: any) => (
-              <li key={b.id}>
-                {b.server_id ? <Ic n="check" /> : <Ic n="x" />} {BOOST_SOURCE[b.source] ?? b.source}
-                {' · '}{b.server_id ? <>placé sur <b>{b.server_name ?? `#${b.server_id}`}</b>{b.placed_at && ` depuis le ${fmtDate(b.placed_at)}`}</> : 'non placé (utilisable)'}
-                {' · '}{b.expires_at ? `jusqu'au ${fmtDate(b.expires_at)}` : 'sans fin'}
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
       <h4>Dernières connexions</h4>
       <ul className="compact-list">
         {u.recent_logins.map((l: any, i: number) => (
@@ -255,20 +237,11 @@ function UserDetail({ id, onChange, onDeleted }: { id: number; onChange: () => v
       )}
       <h4>Grade de l'équipe</h4>
       <StaffPicker value={u.staff_role ?? ''} onSave={(role) => act(() => api(`/admin/users/${id}/staff`, { method: 'PUT', body: { role } }), role ? `Grade « ${role} » donné` : 'Grade retiré')} />
-      <h4>Zouplin+</h4>
-      <p className="hint">{u.plus_until && new Date(u.plus_until) > new Date() ? `Actif jusqu'au ${fmtDate(u.plus_until)}` : 'Non abonné'}</p>
-      <div className="row wrap">
-        <button onClick={() => act(() => api('/admin/plus', { body: { user: String(id), months: 1 } }), 'Zouplin+ offert 1 mois')}>Offrir 1 mois</button>
-        <button onClick={() => act(() => api('/admin/plus', { body: { user: String(id), months: 12 } }), 'Zouplin+ offert 1 an')}>Offrir 1 an</button>
-        {u.plus_until && new Date(u.plus_until) > new Date() && <button className="danger" onClick={() => act(() => api(`/admin/plus/${id}`, { method: 'DELETE' }), 'Zouplin+ retiré')}>Retirer</button>}
-      </div>
-      <h4>Boosts de serveur</h4>
-      <p className="hint">Boosts d'un mois, que la personne place sur le serveur de son choix.</p>
-      <div className="row wrap">
-        <button onClick={() => act(() => api('/admin/boosts', { body: { user: String(id), count: 1 } }), '1 boost offert (1 mois)')}>Offrir 1 boost</button>
-        <button onClick={() => act(() => api('/admin/boosts', { body: { user: String(id), count: 2 } }), '2 boosts offerts (1 mois)')}>Offrir 2 boosts</button>
-        <button onClick={() => act(() => api('/admin/boosts', { body: { user: String(id), count: 7 } }), '7 boosts offerts (1 mois)')}>Offrir 7 boosts</button>
-      </div>
+      <h4>Badge Soutien</h4>
+      <p className="hint">Pour une personne qui a donné au projet. Aucun avantage.</p>
+      {u.supporter
+        ? <button className="danger" onClick={() => act(() => api(`/admin/supporters/${id}`, { method: 'DELETE' }), 'Badge Soutien retiré')}>Retirer le badge</button>
+        : <button onClick={() => act(() => api('/admin/supporters', { body: { user: String(id) } }), 'Badge Soutien donné')}>Donner le badge</button>}
       <button onClick={() => openModal('profile', { userId: id })}>Voir le profil public</button>
     </div>
   );
@@ -335,15 +308,16 @@ function StaffAdmin() {
   );
 }
 
-function PlusAdmin() {
-  const [list, reload] = useLoad<any[]>('/admin/plus');
+/** Badge Soutien : un merci aux personnes qui ont donné, sans avantage. */
+function SupportersAdmin() {
+  const [list, reload] = useLoad<any[]>('/admin/supporters');
   const [who, setWho] = useState('');
   const [busy, setBusy] = useState(false);
-  const grant = async (months: number) => {
+  const act = async (fn: () => Promise<any>, msg: string) => {
     setBusy(true);
     try {
-      const r = await api('/admin/plus', { body: { user: who, months } });
-      toast(`Zouplin+ offert à @${r.username} jusqu'au ${fmtDate(r.plus_until)}`);
+      await fn();
+      toast(msg);
       setWho('');
       reload();
     } catch (e: any) {
@@ -354,64 +328,19 @@ function PlusAdmin() {
   };
   return (
     <>
-      <h2><PlusBadge size={22} /> Zouplin+</h2>
-      <p className="hint">5 € par mois une fois le paiement en place. En attendant, offrez-le : 5 cadres et 5 effets de profil exclusifs, le badge Zouplin+ en plus du badge choisi, 10 profils multiples au lieu de 3, et 2 boosts de serveur. Offrir à un abonné prolonge son abonnement.</p>
+      <h2><Medal art="soutien" size={22} /> Soutien</h2>
+      <p className="hint">Un badge pour remercier les personnes qui ont donné de l'argent au projet. Il ne donne aucun avantage. Elles reçoivent aussi le rôle « Soutien » du serveur officiel.</p>
       <div className="card col">
         <input placeholder="Identifiant ou @pseudo (ex. 12 ou @testeur)" value={who} onChange={(e) => setWho(e.target.value)} />
-        <div className="row wrap">
-          <button className="primary" disabled={!who.trim() || busy} onClick={() => void grant(1)}>Offrir 1 mois</button>
-          <button className="primary" disabled={!who.trim() || busy} onClick={() => void grant(12)}>Offrir 1 an</button>
-        </div>
+        <button className="primary" disabled={!who.trim() || busy} onClick={() => void act(() => api('/admin/supporters', { body: { user: who } }), 'Badge Soutien donné')}>Donner le badge</button>
       </div>
-      <h4>Abonnés ({list?.length ?? 0})</h4>
-      {list?.length === 0 && <p className="hint">Aucun abonné pour le moment.</p>}
+      <h4>Personnes remerciées ({list?.length ?? 0})</h4>
+      {list?.length === 0 && <p className="hint">Personne pour le moment.</p>}
       {list?.map((x) => (
         <div key={x.id} className="friend-row">
           <Avatar user={x} size={32} />
-          <div className="session-info"><b>{x.display_name || x.username}</b><small>@{x.username} · jusqu'au {fmtDate(x.plus_until)}</small></div>
-          <button className="danger" onClick={async () => { await api(`/admin/plus/${x.id}`, { method: 'DELETE' }); toast('Zouplin+ retiré'); reload(); }}>Retirer</button>
-        </div>
-      ))}
-      <BoostGifts />
-    </>
-  );
-}
-
-/** Boosts offerts par l'Owner : 1 mois chacun, utilisables sur n'importe quel serveur. */
-function BoostGifts() {
-  const [list, reload] = useLoad<any[]>('/admin/boosts');
-  const [who, setWho] = useState('');
-  const [count, setCount] = useState(1);
-  const [busy, setBusy] = useState(false);
-  const gift = async () => {
-    setBusy(true);
-    try {
-      const r = await api('/admin/boosts', { body: { user: who, count } });
-      toast(`${r.count} boost${r.count > 1 ? 's' : ''} d'un mois offert${r.count > 1 ? 's' : ''} à @${r.username}`);
-      setWho('');
-      reload();
-    } catch (e: any) {
-      toast(e.message, 'error');
-    } finally {
-      setBusy(false);
-    }
-  };
-  return (
-    <>
-      <h2><Ic n="rocket" /> Boosts offerts</h2>
-      <p className="hint">2 € par boost et par mois une fois le paiement en place ; Zouplin+ inclut 2 boosts. Les boosts offerts durent 1 mois et se placent sur n'importe quel serveur dont la personne est membre.</p>
-      <div className="card col">
-        <input placeholder="Identifiant ou @pseudo (ex. 12 ou @testeur)" value={who} onChange={(e) => setWho(e.target.value)} />
-        <label>Nombre de boosts<input type="number" min={1} max={14} value={count} onChange={(e) => setCount(Math.max(1, Math.min(14, Number(e.target.value) || 1)))} /></label>
-        <button className="primary" disabled={!who.trim() || busy} onClick={() => void gift()}>Offrir {count} boost{count > 1 ? 's' : ''} (1 mois)</button>
-      </div>
-      <h4>Boosts offerts actifs ({list?.length ?? 0})</h4>
-      {list?.length === 0 && <p className="hint">Aucun boost offert en cours.</p>}
-      {list?.map((x) => (
-        <div key={x.id} className="friend-row">
-          <Ic n="rocket" />
-          <div className="session-info"><b>{x.display_name || x.username}</b><small>@{x.username} · {x.server_name ? `sur « ${x.server_name} »` : 'pas encore placé'} · jusqu'au {fmtDate(x.expires_at)}</small></div>
-          <button className="danger" onClick={async () => { await api(`/admin/boosts/${x.id}`, { method: 'DELETE' }); toast('Boost retiré'); reload(); }}>Retirer</button>
+          <div className="session-info"><b>{x.display_name || x.username}</b><small>@{x.username} · depuis le {fmtDate(x.since)}</small></div>
+          <button className="danger" disabled={busy} onClick={() => void act(() => api(`/admin/supporters/${x.id}`, { method: 'DELETE' }), 'Badge Soutien retiré')}>Retirer</button>
         </div>
       ))}
     </>

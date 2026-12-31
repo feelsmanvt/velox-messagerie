@@ -1,11 +1,22 @@
 //! Quêtes de la semaine : trois défis, les mêmes pour tout le monde, renouvelés chaque lundi (heure de
-//! Paris). Elles ne donnent que de l'XP et ne comptent jamais le nombre de messages.
+//! Paris). Chacune donne de l'XP et un effet de profil au choix ; le nombre de messages ne compte jamais.
 
-use axum::{extract::State, routing::get, Json, Router};
+use axum::{
+    extract::State,
+    routing::{get, post},
+    Json, Router,
+};
 use chrono::{Datelike, Duration, NaiveDate, TimeZone, Utc};
+use serde::Deserialize;
 use serde_json::{json, Value};
 
-use crate::{auth::AuthUser, error::ApiResult, notifications::notify, state::AppState, users};
+use crate::{
+    auth::AuthUser,
+    error::{ApiResult, AppError},
+    notifications::notify,
+    state::AppState,
+    users,
+};
 
 struct Quest {
     code: &'static str,
@@ -35,7 +46,7 @@ const POOL: [Quest; 9] = [
 ];
 
 pub fn routes() -> Router<AppState> {
-    Router::new().route("/me/quests", get(list))
+    Router::new().route("/me/quests", get(list)).route("/me/quests/effect", post(choose_effect))
 }
 
 /// Lundi de la semaine en cours, heure de Paris.
@@ -60,7 +71,45 @@ async fn list(State(st): State<AppState>, u: AuthUser) -> ApiResult<Json<Value>>
         })
         .collect();
     let next = chrono_tz::Europe::Paris.from_local_datetime(&(w + Duration::days(7)).and_hms_opt(0, 0, 0).unwrap_or_default()).earliest().map(|d| d.with_timezone(&Utc));
-    Ok(Json(json!({ "items": items, "next": next })))
+    Ok(Json(json!({ "items": items, "next": next, "effects_left": effects_left(&st, u.id).await? })))
+}
+
+/// Une quête finie = un effet au choix ; les quêtes finies avant cette règle comptent aussi.
+const LEFT_SQL: &str = "SELECT greatest((SELECT count(*) FROM quest_done WHERE user_id = $1)
+    - (SELECT count(*) FROM user_items WHERE user_id = $1 AND kind = 'effect' AND source = 'quest'), 0)";
+
+/// Effets de profil encore à choisir.
+pub async fn effects_left(st: &AppState, uid: i64) -> ApiResult<i64> {
+    Ok(sqlx::query_scalar(LEFT_SQL).bind(uid).fetch_one(&st.db).await?)
+}
+
+#[derive(Deserialize)]
+struct EffectReq {
+    code: String,
+}
+
+/// Prend un effet de profil avec une quête finie. Il reste acquis pour toujours.
+async fn choose_effect(State(st): State<AppState>, u: AuthUser, Json(r): Json<EffectReq>) -> ApiResult<Json<Value>> {
+    if !users::EFFECTS.iter().any(|e| e.0 == r.code && e.0 != "none") {
+        return Err(AppError::bad_request("Effet inconnu"));
+    }
+    if u.is_owner() {
+        return Err(AppError::conflict("Cet effet est déjà à vous"));
+    }
+    let mut tx = st.db.begin().await?;
+    // Deux choix en même temps passent l'un après l'autre : une quête ne donne jamais deux effets.
+    sqlx::query("SELECT id FROM users WHERE id = $1 FOR UPDATE").bind(u.id).execute(&mut *tx).await?;
+    let owned: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM user_items WHERE user_id = $1 AND kind = 'effect' AND item = $2)").bind(u.id).bind(&r.code).fetch_one(&mut *tx).await?;
+    if owned {
+        return Err(AppError::conflict("Cet effet est déjà à vous"));
+    }
+    let left: i64 = sqlx::query_scalar(LEFT_SQL).bind(u.id).fetch_one(&mut *tx).await?;
+    if left < 1 {
+        return Err(AppError::forbidden("Finissez une quête pour choisir un effet"));
+    }
+    sqlx::query("INSERT INTO user_items (user_id, kind, item, source) VALUES ($1, 'effect', $2, 'quest')").bind(u.id).bind(&r.code).execute(&mut *tx).await?;
+    tx.commit().await?;
+    Ok(Json(users::load_me(&st, u.id).await?))
 }
 
 /// Avance une quête. `key` : ce qui a compté (un jour, un sondage, une partie), jamais compté deux fois.
@@ -97,7 +146,7 @@ async fn add(st: &AppState, uid: i64, w: NaiveDate, q: &Quest, key: &str) -> Api
         .await?;
     if done.rows_affected() == 1 {
         users::add_xp(st, uid, q.xp).await;
-        notify(st, uid, "quest", json!({ "title": q.title, "xp": q.xp })).await;
+        notify(st, uid, "quest", json!({ "title": q.title, "xp": q.xp, "effect": true })).await;
         crate::servers::duels::quest_done(st, uid, &format!("{w}:{}", q.code)).await;
     }
     Ok(())

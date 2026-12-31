@@ -66,6 +66,12 @@ pub async fn open_to_all(st: &AppState, server_id: i64) -> ApiResult<bool> {
 
 // ------------------------------------------------------------------ Vitrine
 
+/// Place de chaque serveur sur la page d'accueil : le plus boosté d'abord, puis le plus grand.
+/// Le serveur officiel est hors classement (place 0), toujours en tête.
+pub const RANK_SQL: &str = "SELECT s.id AS server_id, CASE WHEN s.is_official THEN 0 ELSE row_number() OVER (PARTITION BY s.is_official ORDER BY s.boosts DESC, (SELECT count(*) FROM server_members WHERE server_id = s.id) DESC, s.name, s.id) END AS place
+    FROM server_pages p JOIN servers s ON s.id = p.server_id
+    WHERE p.enabled AND p.listed AND NOT EXISTS(SELECT 1 FROM showcase_removals r WHERE r.server_id = s.id)";
+
 #[derive(Deserialize)]
 struct ShowcaseQ {
     q: Option<String>,
@@ -80,16 +86,15 @@ async fn showcase(State(st): State<AppState>, Query(q): Query<ShowcaseQ>) -> Api
         Some(t) => Some(THEMES.iter().find(|x| x.0 == t).map(|x| x.1.to_vec()).ok_or_else(|| AppError::bad_request("Étiquette inconnue"))?),
     };
     let v: Value = sqlx::query_scalar(&format!(
-        "SELECT coalesce(jsonb_agg(to_jsonb(x) - 'n' ORDER BY x.boosted DESC, x.n DESC, x.name), '[]') FROM (
+        "SELECT coalesce(jsonb_agg(to_jsonb(x) - 'n' ORDER BY x.place), '[]') FROM (
             SELECT p.slug, s.name, CASE WHEN p.intro <> '' THEN p.intro ELSE s.description END AS intro, s.icon_url, s.banner_url, s.tags,
-                   s.boost_level > 0 AS boosted, {RATING_SQL} AS rating, c.n, CASE WHEN p.show_members THEN c.n END AS members
-              FROM server_pages p JOIN servers s ON s.id = p.server_id
+                   s.boosts, k.place, {RATING_SQL} AS rating, c.n, CASE WHEN p.show_members THEN c.n END AS members
+              FROM server_pages p JOIN servers s ON s.id = p.server_id JOIN ({RANK_SQL}) k ON k.server_id = s.id
               CROSS JOIN LATERAL (SELECT count(*) AS n FROM server_members WHERE server_id = s.id) c
-             WHERE p.enabled AND p.listed AND NOT EXISTS(SELECT 1 FROM showcase_removals r WHERE r.server_id = s.id)
-               AND ($1::text IS NULL OR s.name ILIKE '%' || $1 || '%' OR p.intro ILIKE '%' || $1 || '%' OR s.description ILIKE '%' || $1 || '%'
+             WHERE ($1::text IS NULL OR s.name ILIKE '%' || $1 || '%' OR p.intro ILIKE '%' || $1 || '%' OR s.description ILIKE '%' || $1 || '%'
                     OR EXISTS(SELECT 1 FROM unnest(s.tags) x WHERE x ILIKE '%' || $1 || '%'))
                AND ($2::text[] IS NULL OR EXISTS(SELECT 1 FROM unnest(s.tags) x WHERE {UNACCENT} = ANY($2)))
-             ORDER BY s.boost_level > 0 DESC, c.n DESC LIMIT 120) x"
+             ORDER BY k.place LIMIT 120) x"
     ))
     .bind(text)
     .bind(tags)
