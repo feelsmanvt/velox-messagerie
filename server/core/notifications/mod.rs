@@ -171,6 +171,26 @@ impl Hub {
         self.conns.get(&user_id).map(|e| e.iter().any(|c| !c.background)).unwrap_or(false)
     }
 
+    /// Une seule connexion du compte.
+    pub fn send_conn(&self, user_id: i64, conn_id: u64, event: &Value) {
+        if let Some(c) = self.conns.get(&user_id).and_then(|e| e.iter().find(|c| c.id == conn_id).map(|c| c.out.clone())) {
+            c.push(event.to_string());
+        }
+    }
+
+    /// VELOX est-il ouvert sur cet appareil ?
+    pub fn session_open(&self, user_id: i64, session_id: Uuid) -> bool {
+        self.conns.get(&user_id).is_some_and(|e| e.iter().any(|c| c.session_id == session_id && !c.background))
+    }
+
+    /// Un seul appareil du compte. Faux s'il n'est pas ouvert.
+    pub fn send_session(&self, user_id: i64, session_id: Uuid, event: &Value) -> bool {
+        let Some(e) = self.conns.get(&user_id) else { return false };
+        let open: Vec<&Conn> = e.iter().filter(|c| c.session_id == session_id && !c.background).collect();
+        open.iter().for_each(|c| c.out.push(event.to_string()));
+        !open.is_empty()
+    }
+
     pub fn disconnect_session(&self, user_id: i64, session_id: Uuid) {
         if let Some(e) = self.conns.get(&user_id) {
             for c in e.iter().filter(|c| c.session_id == session_id) {
@@ -491,6 +511,7 @@ async fn handle_op(st: &AppState, user: &AuthUser, conn_id: u64, out: &Out, f: C
                         .execute(&st.db)
                         .await;
                     st.hub.set_presence(user.id, s);
+                    crate::social::clock::by_hand(st, user.id).await;
                 }
             }
         }

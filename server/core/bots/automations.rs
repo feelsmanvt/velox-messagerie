@@ -142,6 +142,9 @@ struct Draft {
     actions: Vec<Action>,
     #[serde(default = "yes")]
     enabled: bool,
+    /// Modèle de la galerie dont elle vient.
+    #[serde(default)]
+    template: Option<i64>,
 }
 
 fn yes() -> bool {
@@ -295,6 +298,9 @@ async fn create(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>, Js
     .await?
     .ok_or_else(|| AppError::bad_request("20 automatisations au maximum par serveur"))?;
     tx.commit().await?;
+    if let Some(t) = r.template {
+        super::gallery::installed(&st, id, t).await;
+    }
     servers::audit(&st, id, u.id, "automation_create", "automation", Some(aid), json!({ "name": r.name })).await;
     Ok(Json(json!({ "id": aid })))
 }

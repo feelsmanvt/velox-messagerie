@@ -1,4 +1,5 @@
 // Attribution des rôles d'un membre : depuis le clic droit sur un membre ou son profil ouvert dans un serveur.
+import { askReason } from './ModTools';
 import { uiConfirm, uiPrompt } from '../lib/dialog';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { api } from '../lib/api';
@@ -198,7 +199,7 @@ export function MemberMenu({ serverId, userId, x, y, onClose }: { serverId: numb
       )}
       {canBan && (
         <button className="danger" onClick={async () => {
-          const reason = (await uiPrompt(`Bannir ${name} : motif (facultatif)`));
+          const reason = await askReason(serverId, `Bannir ${name} : motif (facultatif)`);
           if (reason === null) return;
           void run(() => api(`/servers/${serverId}/bans`, { body: { user_id: userId, reason, delete_messages: false } }), 'Membre banni');
         }}><Ic n="ban" /> Bannir</button>

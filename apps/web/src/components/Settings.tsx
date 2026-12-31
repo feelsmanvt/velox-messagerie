@@ -8,6 +8,10 @@ import { ThemeEditor } from './ThemeEditor';
 import { BirthdaySection, ReferralTab } from './Social';
 import { canOverlay } from '../lib/overlay';
 import { OverlaySettings } from './OverlaySettings';
+import { ColorAssist, FlashAssist } from './Assist';
+import { ClockTab } from './Clock';
+import { LoansTab } from './Loans';
+import { PlaytimeTab } from './Playtime';
 import { OfflineSettings } from './Offline';
 import { PasskeySection } from './Passkeys';
 import { LockTab, ProtectedNote, PwnedNote } from './Security';
@@ -68,13 +72,16 @@ function DndSchedule() {
   );
 }
 
-type Tab = 'files' | 'shortcuts' | 'pc' | 'profile' | 'referral' | 'plus' | 'profiles' | 'account' | 'sessions' | 'privacy' | 'appearance' | 'accessibility' | 'voice' | 'sounds' | 'notifications' | 'achievements' | 'developer' | 'data' | 'update' | 'themes' | 'bots' | 'sites' | 'identity' | 'card' | 'lock';
+type Tab = 'clock' | 'loans' | 'playtime' | 'files' | 'shortcuts' | 'pc' | 'profile' | 'referral' | 'plus' | 'profiles' | 'account' | 'sessions' | 'privacy' | 'appearance' | 'accessibility' | 'voice' | 'sounds' | 'notifications' | 'achievements' | 'developer' | 'data' | 'update' | 'themes' | 'bots' | 'sites' | 'identity' | 'card' | 'lock';
 
 const GROUPS: SettingsGroup<Tab>[] = [
   ['Mon compte', [
     { key: 'profile', icon: 'user', label: 'Mon profil', words: 'pseudo nom avatar photo banniere biographie anniversaire couleur' },
     { key: 'account', icon: 'lock', label: 'Compte & sécurité', words: 'mot de passe mail e-mail double authentification cle acces empreinte supprimer' },
     { key: 'sessions', icon: 'screen', label: 'Appareils & connexions', words: 'session deconnecter qr code scanner ordinateur prete perdu effacer' },
+    { key: 'clock', icon: 'clock', label: 'Statut et heure', words: 'fuseau horaire presence absent travail dormir programme' },
+    { key: 'loans', icon: 'handshake', label: 'Prêts', words: 'preter emprunter rendre objet ami' },
+    { key: 'playtime', icon: 'game', label: 'Temps de jeu', words: 'heures jeu partie minutes' },
     { key: 'privacy', icon: 'eyeOff', label: 'Confidentialité', words: 'bloquer qui peut message ami' },
     { key: 'lock', icon: 'fingerprint', label: 'Verrouillage et écran', words: 'code capture empreinte urgence' },
     { key: 'profiles', icon: 'users', label: 'Profils multiples' },
@@ -129,6 +136,9 @@ export default function SettingsModal({ tab: initial }: { tab?: Tab }) {
     <SettingsShell title="Paramètres" tab={tab} setTab={setTab} direct={!!initial}
       groups={GROUPS.map(([name, items]) => [name, items.filter((i) => !i.key || shown(i.key))])}>
       {tab === 'profile' && <><ProfileTab /><BirthdaySection /></>}
+      {tab === 'clock' && <ClockTab />}
+      {tab === 'loans' && <LoansTab />}
+      {tab === 'playtime' && <PlaytimeTab />}
       {tab === 'referral' && <ReferralTab />}
       {tab === 'plus' && <PlusTab />}
       {tab === 'profiles' && <ProfilesTab />}
@@ -826,10 +836,12 @@ function AccessibilityTab() {
       <Toggle checked={s.underlineLinks} onChange={(v) => void updateSettings({ underlineLinks: v })} label="Souligner les liens" />
       <Toggle checked={s.focusRing} onChange={(v) => void updateSettings({ focusRing: v })} label="Contour de sélection bien visible" hint="Pour naviguer au clavier (Tab)." />
       <Toggle checked={!!s.dyslexicFont} onChange={(v) => void updateSettings({ dyslexicFont: v })} label="Police pour la dyslexie" hint="Lettres plus lourdes en bas, plus faciles à distinguer." />
+      <ColorAssist />
       <Toggle checked={s.reduceMotion} onChange={(v) => void updateSettings({ reduceMotion: v })} label="Réduire les animations" />
+      <FlashAssist />
       <VoiceSettings />
       <button onClick={() => openModal('keys')}><Ic n="keyboard" /> Voir les touches</button>
-      <button onClick={() => { setZoom(1); setDeviceZoom(1); void updateSettings({ fontScale: 1, lineHeight: 1.45, letterSpacing: false, highContrast: false, underlineLinks: false, focusRing: false, reduceMotion: false, dyslexicFont: false }); }}>Réinitialiser l'accessibilité</button>
+      <button onClick={() => { setZoom(1); setDeviceZoom(1); void updateSettings({ fontScale: 1, lineHeight: 1.45, letterSpacing: false, colorVision: '', colorLevel: 'normal', colorShapes: false, roleNames: false, highContrast: false, underlineLinks: false, focusRing: false, reduceMotion: false, dyslexicFont: false }); }}>Réinitialiser l'accessibilité</button>
     </div>
   );
 }

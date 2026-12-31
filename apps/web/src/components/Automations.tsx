@@ -2,13 +2,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../lib/api';
 import { uiConfirm } from '../lib/dialog';
-import { displayName, EMPTY_ARR, toast, useStore } from '../lib/store';
+import { displayName, EMPTY_ARR, openModal, toast, useStore } from '../lib/store';
+import { AutoGallery } from './AutoGallery';
 import { Ic, type IconName } from './Icon';
 import { Empty, fmtTime, Spinner, Toggle } from './ui';
 import { t } from '../lib/i18n';
 
 const fail = (e: any) => toast(e.message, 'error');
-type Rule = { id?: number; name: string; enabled: boolean; trigger: any; conditions: any[]; actions: any[] };
+type Rule = { id?: number; template?: number; name: string; enabled: boolean; trigger: any; conditions: any[]; actions: any[] };
 
 const TRIGGERS: Record<string, [IconName, string]> = {
   join: ['userPlus', 'Un membre arrive'],
@@ -44,6 +45,7 @@ const keyOf = (t: any) => (t.type === 'message' ? `message:${t.what}` : t.type);
 export function AutomationsTab({ serverId }: { serverId: number }) {
   const [d, setD] = useState<any>(null);
   const [edit, setEdit] = useState<Rule | null>(null);
+  const [gallery, setGallery] = useState(false);
   const channels = useStore((s) => s.servers[serverId]?.channels ?? EMPTY_ARR) as any[];
   const load = useCallback(() => void api(`/servers/${serverId}/automations`).then(setD, fail), [serverId]);
   useEffect(load, [load]);
@@ -53,6 +55,9 @@ export function AutomationsTab({ serverId }: { serverId: number }) {
   return (
     <div className="col">
       <div className="row"><h3 className="grow">Automatisations ({d.list.length} sur {d.max})</h3><button className="primary" disabled={d.list.length >= d.max} onClick={() => setEdit({ name: '', enabled: true, trigger: { type: 'join' }, conditions: [], actions: [{ type: 'message', ...NEW.message }] })}><Ic n="plus" /> Créer</button></div>
+      <div className="row wrap"><div className="vx-tabs grow" role="tablist">{[[false, 'Les miennes'], [true, 'Galerie']].map(([k, l]) => <button key={String(k)} role="tab" aria-selected={gallery === k} className={gallery === k ? 'active' : ''} onClick={() => setGallery(k as boolean)}>{l}</button>)}</div>
+        <button disabled={!d.list.length} onClick={() => openModal('shareAutomation', { serverId, rules: d.list })}>Proposer la mienne</button></div>
+      {gallery ? <AutoGallery onInstall={(x) => setEdit({ template: x.id, name: x.name, enabled: false, trigger: x.trigger, conditions: x.conditions, actions: x.actions })} /> : <>
       {!d.list.length && <Empty icon={<Ic n="zap" />} title="Aucune automatisation">Accueillir les nouveaux, ranger les photos, bloquer les liens : tout se choisit ici, sans code.</Empty>}
       {d.list.map((r: any) => (
         <div key={r.id} className="vx-line"><Ic n={TRIGGERS[keyOf(r.trigger)]?.[0] ?? 'zap'} /><span><b className="no-i18n">{r.name}</b><small>{t(TRIGGERS[keyOf(r.trigger)]?.[1] ?? '')}{where(r.trigger)} · {r.runs} fois ce mois-ci · avec les droits de {displayName(r.creator)}</small></span>
@@ -61,6 +66,7 @@ export function AutomationsTab({ serverId }: { serverId: number }) {
           <button className="icon-btn danger" aria-label={`Supprimer ${r.name}`} onClick={async () => { if (await uiConfirm(`Supprimer « ${r.name} » ?`, { ok: 'Supprimer', danger: true })) void api(`/servers/${serverId}/automations/${r.id}`, { method: 'DELETE' }).then(load, fail); }}><Ic n="trash" /></button></div>
       ))}
       {d.runs.length > 0 && <><b>Dernières exécutions</b>{d.runs.map((r: any) => <div key={r.id} className="vx-line"><Ic n={r.error ? 'alert' : 'check'} /><span><b className="no-i18n">{r.name}</b><small>{fmtTime(r.at)}{r.user && <> · {displayName(r.user)}</>}{r.error && ` : ${r.error}`}</small></span></div>)}</>}
+      </>}
     </div>
   );
 }
@@ -95,6 +101,7 @@ function Editor({ serverId, rule, onClose }: { serverId: number; rule: Rule; onC
   return (
     <div className="col auto-edit">
       <div className="row"><button className="icon-btn" aria-label="Retour" onClick={onClose}><Ic n="back" /></button><h3 className="grow">{r.id ? 'Modifier' : 'Créer'} une automatisation</h3></div>
+      {r.template && <div className="vx-note"><Ic n="info" /><div>Choisissez vos salons et vos rôles, puis enregistrez. Elle restera éteinte tant que vous ne l'activez pas.</div></div>}
       <label>Nom<input autoFocus maxLength={60} value={r.name} placeholder="Accueillir les nouveaux" onChange={(e) => up({ name: e.target.value })} /></label>
       <section className="auto-step"><Ic n="zap" /><div className="col"><small>Quand</small>
         <select aria-label="Déclencheur" value={keyOf(t)} onChange={(e) => setT(e.target.value)}>{Object.entries(TRIGGERS).map(([k, v]) => <option key={k} value={k}>{v[1]}</option>)}</select>

@@ -60,13 +60,13 @@ export type Message = {
 };
 export type Channel = { id: number; kind: string; name: string; topic?: string; server_id?: number | null; category_id?: number | null; position?: number; [k: string]: any };
 export type ServerFlame = { count: number; best: number; today: string; lit_today: boolean; posters_today: number; threshold: number; shields_left: number; shields_per_month: number };
-export type ServerPayload = { server: any; categories: any[]; channels: Channel[]; roles: any[]; emojis: any[]; me: any; permissions: number; read_states: Record<string, number>; flame?: ServerFlame | null; applications?: { forms: { id: number; title: string }[]; review: boolean; pending: number } | null; quarantine?: { channel_id: number | null; reason: string; since: string; actor: any } | null };
+export type ServerPayload = { server: any; categories: any[]; channels: Channel[]; roles: any[]; emojis: any[]; me: any; permissions: number; read_states: Record<string, number>; flame?: ServerFlame | null; applications?: { forms: { id: number; title: string }[]; review: boolean; pending: number } | null; quarantine?: { channel_id: number | null; reason: string; since: string; actor: any } | null; calm?: { mode: 'slow' | 'read' | 'closed'; except: number[]; message: string; by: number | null; until: string } | null; trophies?: { against: string; until: string }[]; duel?: boolean };
 /** Salons sans messages : une note, un projet, un tableur ou des cartes. */
 export const NO_CHAT = ['note', 'project', 'sheet', 'cards'];
 
 export type Route =
   | { view: 'home'; channelId?: number; /** Équipe : discussion avec un compte en pause. */ pause?: number; /** Page de l'accueil autre que « Amis ». */ page?: 'quests' | 'hare' }
-  | { view: 'server'; serverId: number; channelId?: number }
+  | { view: 'server'; serverId: number; channelId?: number; /** Tournoi ou défi ouvert à la place du salon. */ page?: 'tournament' | 'duel'; pageId?: number }
   | { view: 'discover' }
   | { view: 'admin' };
 export type Notif = { id: number; kind: string; data: any; read: boolean; created_at: string; actor?: User | null };
@@ -245,7 +245,7 @@ export function isViewing(id: number): boolean {
   const st = S();
   if (st.threadId === id) return true;
   const r = st.route;
-  return (r.view === 'server' || r.view === 'home') && r.channelId === id && (!st.threadId || window.matchMedia(SIDE_THREAD).matches);
+  return (r.view === 'server' || r.view === 'home') && !r.page && r.channelId === id && (!st.threadId || window.matchMedia(SIDE_THREAD).matches);
 }
 
 export function upsertMessage(m: Message) {

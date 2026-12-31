@@ -3,10 +3,15 @@
 //! ou bloquer et avertir. Réglages dans le bot « automod » (Paramètres du serveur → Bots).
 //! L'équipe (Gérer les messages), le propriétaire, les rôles et salons exemptés ne sont pas filtrés.
 
-use axum::Router;
+use axum::{
+    extract::{Path, State},
+    routing::post,
+    Json, Router,
+};
 use chrono::{Duration, Utc};
 use once_cell::sync::Lazy;
 use regex::Regex;
+use serde::Deserialize;
 use serde_json::{json, Value};
 
 use crate::{
@@ -19,7 +24,7 @@ use crate::{
 };
 
 pub fn routes() -> Router<AppState> {
-    Router::new()
+    Router::new().route("/servers/{id}/automod/test", post(attempt))
 }
 
 static LINK: Lazy<Regex> = Lazy::new(|| Regex::new(r"(?i)\b(?:https?://|www\.)([a-z0-9.-]+\.[a-z]{2,})").unwrap());
@@ -70,44 +75,91 @@ fn normalize(s: &str) -> String {
         .collect()
 }
 
-/// Raison du blocage, s'il y en a une.
-fn violation(cfg: &Value, content: &str) -> Option<String> {
+/// Résultat d'une règle : `why` est rempli quand elle réagit.
+struct Rule {
+    code: &'static str,
+    on: bool,
+    why: Option<&'static str>,
+    /// Ce qui a été trouvé, montré seulement dans l'essai.
+    found: String,
+}
+
+/// Toutes les règles, dans l'ordre où elles s'appliquent.
+fn rules(cfg: &Value, content: &str) -> Vec<Rule> {
+    let mut out = vec![];
     let text = normalize(content);
-    for w in cfg["words"].as_array().into_iter().flatten().filter_map(|x| x.as_str()) {
+    let words: Vec<&str> = cfg["words"].as_array().into_iter().flatten().filter_map(|x| x.as_str()).collect();
+    let word = words.iter().find(|w| {
         let w = normalize(w);
-        let hit = if w.contains(' ') || w.ends_with('*') || w.starts_with('*') {
+        if w.contains(' ') || w.ends_with('*') || w.starts_with('*') {
             text.contains(w.trim_matches('*'))
         } else {
             text.split(|c: char| !c.is_alphanumeric()).any(|t| t == w)
-        };
-        if hit {
-            return Some("mot interdit".into());
         }
-    }
-    if cfg["block_invites"].as_bool() == Some(true) && INVITE.is_match(content) {
-        return Some("invitation vers un autre serveur".into());
-    }
-    if cfg["block_links"].as_bool() == Some(true) {
-        let allowed: Vec<String> = cfg["allowed_domains"].as_array().into_iter().flatten().filter_map(|x| x.as_str()).map(|x| x.trim_start_matches("www.").to_string()).collect();
-        for c in LINK.captures_iter(content) {
-            let host = c[1].to_lowercase();
-            let host = host.trim_start_matches("www.");
-            if !allowed.iter().any(|d| host == d || host.ends_with(&format!(".{d}"))) {
-                return Some("lien non autorisé".into());
-            }
-        }
-    }
+    });
+    out.push(Rule { code: "words", on: !words.is_empty(), why: word.map(|_| "mot interdit"), found: word.map(|w| w.to_string()).unwrap_or_default() });
+
+    let on = cfg["block_invites"].as_bool() == Some(true);
+    let hit = INVITE.find(content).filter(|_| on);
+    out.push(Rule { code: "invites", on, why: hit.map(|_| "invitation vers un autre serveur"), found: hit.map(|m| m.as_str().to_string()).unwrap_or_default() });
+
+    let on = cfg["block_links"].as_bool() == Some(true);
+    let allowed: Vec<&str> = cfg["allowed_domains"].as_array().into_iter().flatten().filter_map(|x| x.as_str()).map(|x| x.trim_start_matches("www.")).collect();
+    let bad = LINK.captures_iter(content).map(|c| c[1].to_lowercase().trim_start_matches("www.").to_string()).find(|h| on && !allowed.iter().any(|d| h == d || h.ends_with(&format!(".{d}"))));
+    out.push(Rule { code: "links", on, why: bad.as_ref().map(|_| "lien non autorisé"), found: bad.unwrap_or_default() });
+
     let max = cfg["max_mentions"].as_i64().unwrap_or(0);
-    if max > 0 && MENTION.find_iter(content).count() as i64 > max {
-        return Some("trop de mentions".into());
-    }
-    if cfg["caps"].as_bool() == Some(true) {
-        let letters: Vec<char> = content.chars().filter(|c| c.is_alphabetic()).collect();
-        if letters.len() >= 12 && letters.iter().filter(|c| c.is_uppercase()).count() * 100 / letters.len() >= 75 {
-            return Some("trop de majuscules".into());
+    let n = MENTION.find_iter(content).count() as i64;
+    out.push(Rule { code: "mentions", on: max > 0, why: (max > 0 && n > max).then_some("trop de mentions"), found: format!("{n}/{max}") });
+
+    let on = cfg["caps"].as_bool() == Some(true);
+    let letters: Vec<char> = content.chars().filter(|c| c.is_alphabetic()).collect();
+    let share = letters.iter().filter(|c| c.is_uppercase()).count() * 100 / letters.len().max(1);
+    out.push(Rule { code: "caps", on, why: (on && letters.len() >= 12 && share >= 75).then_some("trop de majuscules"), found: format!("{share} %") });
+    out
+}
+
+/// Raison du blocage, s'il y en a une.
+fn violation(cfg: &Value, content: &str) -> Option<String> {
+    rules(cfg, content).into_iter().find_map(|r| r.why).map(str::to_string)
+}
+
+#[derive(Deserialize)]
+struct Try {
+    text: String,
+    role_id: Option<i64>,
+    channel_id: Option<i64>,
+    /// Réglages pas encore enregistrés ; sinon ceux du serveur.
+    config: Option<Value>,
+}
+
+/// Essaie une phrase : rien n'est envoyé, gardé ni sanctionné.
+async fn attempt(State(st): State<AppState>, u: AuthUser, Path(sid): Path<i64>, Json(r): Json<Try>) -> ApiResult<Json<Value>> {
+    servers::require_perm(&st, sid, u.id, perm::MANAGE_SERVER).await?;
+    let text: String = r.text.chars().take(4000).collect();
+    let cfg = match r.config {
+        Some(mut c) => {
+            sanitize(&mut c)?;
+            c
+        }
+        None => sqlx::query_scalar("SELECT config FROM server_bots WHERE server_id = $1 AND bot = 'automod'").bind(sid).fetch_optional(&st.db).await?.unwrap_or_else(|| json!({})),
+    };
+    let has = |k: &str, id: i64| cfg[k].as_array().into_iter().flatten().any(|x| x.as_i64() == Some(id));
+    let mut skipped = None;
+    if let Some(rid) = r.role_id {
+        let team: bool = sqlx::query_scalar("SELECT permissions & $3 <> 0 FROM roles WHERE id = $1 AND server_id = $2").bind(rid).bind(sid).bind(perm::MANAGE_MESSAGES | perm::ADMINISTRATOR).fetch_optional(&st.db).await?.ok_or_else(|| AppError::not_found("Rôle introuvable"))?;
+        if team || has("exempt_roles", rid) {
+            skipped = Some("role");
         }
     }
-    None
+    if r.channel_id.is_some_and(|c| has("exempt_channels", c)) {
+        skipped = Some("channel");
+    }
+    let list = rules(&cfg, &text);
+    Ok(Json(json!({
+        "blocked": skipped.is_none() && list.iter().any(|r| r.why.is_some()), "skipped": skipped, "action": cfg["action"].as_str().unwrap_or("delete"),
+        "rules": list.iter().map(|r| json!({"code": r.code, "on": r.on, "hit": r.why.is_some(), "found": r.found})).collect::<Vec<_>>(),
+    })))
 }
 
 /// Vérifie un message avant son envoi. Refuse (et sanctionne selon la règle) s'il enfreint l'AutoMod.
@@ -195,4 +247,18 @@ pub async fn check(st: &AppState, user: &AuthUser, ctx: &ChannelCtx, content: &s
         }
     }
     Err(AppError::forbidden(format!("Message bloqué par l'AutoMod de ce serveur : {reason}")))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn regles_essayees_une_par_une() {
+        let cfg = json!({"words": ["arnaque"], "block_links": true, "allowed_domains": ["velox.test"], "max_mentions": 1, "caps": true});
+        let hits = |t: &str| rules(&cfg, t).into_iter().filter(|r| r.why.is_some()).map(|r| r.code).collect::<Vec<_>>();
+        assert!(hits("Bonjour, voir https://aide.velox.test").is_empty());
+        assert_eq!(hits("ARN4QUE https://mal.test @everyone <@1>"), vec!["words", "links", "mentions"]);
+        assert_eq!(hits("TOUT EN MAJUSCULES"), vec!["caps"]);
+    }
 }

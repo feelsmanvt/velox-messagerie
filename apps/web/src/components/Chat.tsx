@@ -1,4 +1,7 @@
 import { isForeign, readDraft, saveDraft, useDrafts } from '../lib/drafts';
+import { CalmBanner, calmSlow } from './ModTools';
+import { ClockHint } from './Clock';
+import { toggleDaily } from './Daily';
 import { toggleChoose, useChoose } from '../lib/choose';
 import { ChooseBar } from './Choose';
 import { ExpensesView } from './Expenses';
@@ -458,7 +461,7 @@ export function BlobImg({ blob }: { blob: Blob }) {
 function Composer({ channelId, serverId, replyTo, clearReply, editing, clearEdit, title, galleryRoom, onMoney }: {
   channelId: number; serverId: number | null; replyTo: Message | null; clearReply: () => void; editing: Message | null; clearEdit: () => void; title: string; galleryRoom?: boolean; onMoney?: () => void;
 }) {
-  const slow = useStore(() => (findChannel(channelId)?.slowmode as number | undefined) ?? 0);
+  const slow = useStore(() => Math.max((findChannel(channelId)?.slowmode as number | undefined) ?? 0, calmSlow(channelId)));
   const slowExempt = !!serverId && hasPerm(serverId, PERMS.MANAGE_MESSAGES, channelId);
   const [cooldownUntil, setCooldownUntil] = useState(0);
   const [, tick] = useState(0);
@@ -471,6 +474,8 @@ function Composer({ channelId, serverId, replyTo, clearReply, editing, clearEdit
   const [text, setText] = useState(() => sessionStorage.getItem('draft.' + channelId) ?? '');
   const [files, setFiles] = useState<OutFile[]>([]);
   const [retouch, setRetouch] = useState<OutFile | null>(null);
+  const pc = useStore((s) => s.privateChannels.find((c) => c.id === channelId));
+  const dm = pc?.kind === 'dm' ? pc.members.find((m: any) => m.id !== S().me?.id) : null;
   const formulas = useMemo(() => (text.includes('$') ? formulasIn(text) : []), [text]);
   const canViewOnce = !serverId && channelInfo(channelId).e2ee;
   const [picker, setPicker] = useState<'emoji' | 'gif' | 'sticker' | null>(null);
@@ -1056,11 +1061,13 @@ function Composer({ channelId, serverId, replyTo, clearReply, editing, clearEdit
           <button onClick={() => { setShowMore(false); openModal('poll', { channelId }); }}><Ic n="chart" /> Créer un sondage</button>
           <button onClick={() => { setShowMore(false); openModal('checklist', { channelId }); }}><Ic n="checklist" /> Créer une liste</button>
           {serverId && <button onClick={() => { setShowMore(false); openModal('players', { channelId, serverId }); }}><Ic n="game" /> Trouver des joueurs</button>}
+          {serverId && hasPerm(serverId, PERMS.MANAGE_EVENTS) && <button onClick={() => { setShowMore(false); openModal('tournamentNew', { serverId, channelId }); }}><Ic n="trophy" /> Créer un tournoi</button>}
           {serverId && <button onClick={() => { setShowMore(false); openModal('dates', { channelId }); }}><Ic n="dateSearch" /> Trouver une date</button>}
           <button onClick={() => { setShowMore(false); openModal('schedule', { channelId, text }); setText(''); }}><Ic n="alarm" /> Programmer l'envoi</button>
           <button onClick={() => { setShowMore(false); openModal('capsule', { channelId, text, files, onSent: () => { setText(''); setFiles([]); } }); }}><Ic n="hourglass" /> Capsule temporelle</button>
           {serverId && S().threadId !== channelId && slowExempt && <button onClick={() => { setShowMore(false); openModal('repeat', { serverId, channelId, text }); }}><Ic n="sync" /> Répéter un message</button>}
           {onMoney && <button onClick={() => { setShowMore(false); onMoney(); }}><Ic n="coins" /> Dépenses partagées</button>}
+          {pc?.e2ee && ['dm', 'group'].includes(pc.kind) && <button onClick={() => { setShowMore(false); void toggleDaily(channelId); }}><Ic n="help" /> Question du jour</button>}
           <div className="ctx-sep" />
           <div className="hint pad">Suppression programmée :</div>
           <div className="expiry-row">
@@ -1117,6 +1124,8 @@ function Composer({ channelId, serverId, replyTo, clearReply, editing, clearEdit
     <>
     <div className="composer-wrap" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); if (canAttach) void addFiles(e.dataTransfer.files); }}>
       {held.length > 0 && <HeldBanner ids={held} onClose={() => setHeld([])} onSend={() => void sendAnyway(held).then(() => { setHeld([]); if (text.trim() || files.length) return submit(); }).catch((e) => toast(e.message, 'error'))} />}
+      {serverId && <CalmBanner serverId={serverId} channelId={channelId} />}
+      {dm && !dm.bot && <ClockHint userId={dm.id} />}
       {slow > 0 && (
         <div className={`slowmode-bar ${left > 0 ? 'waiting' : ''}`}>
           <Ic n="timer" /> Mode lent : {fmtSlow(slow)}

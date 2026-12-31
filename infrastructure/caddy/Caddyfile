@@ -12,7 +12,7 @@
 		X-Frame-Options "DENY"
 		Referrer-Policy "strict-origin-when-cross-origin"
 		Permissions-Policy "camera=(self), microphone=(self), display-capture=(self), geolocation=()"
-		Content-Security-Policy "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com https://www.youtube-nocookie.com https://www.tiktok.com; img-src 'self' data: blob: https://media.tenor.com https://*.giphy.com; media-src 'self' blob: data:; connect-src 'self' wss://{$VELOX_DOMAIN} https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com https://www.youtube-nocookie.com https://www.tiktok.com; img-src 'self' data: blob: https://media.tenor.com https://*.giphy.com; media-src 'self' blob: data:; connect-src 'self' wss://{$VELOX_DOMAIN} https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
 		-Server
 	}
 

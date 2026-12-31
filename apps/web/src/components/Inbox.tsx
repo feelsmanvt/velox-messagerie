@@ -50,6 +50,8 @@ function notifText(n: any): [ReactNode, string] {
     case 'pause_chat': return [<Ic n="lock" />, String(d.text ?? '')];
     case 'identity': return [<Ic n="key" />, String(d.text ?? 'VELOX Connect')];
     case 'task_assigned': return [<Ic n="kanban" />, `${who} vous a confié « ${d.title} »`];
+    case 'reviewed': return [<Ic n={d.accepted ? 'check' : 'x'} />, `${d.what === 'translation' ? (d.accepted ? 'Traduction acceptée' : 'Traduction refusée') : d.accepted ? 'Modèle accepté' : 'Modèle refusé'} : « ${d.title} »${d.reason ? ` · ${d.reason}` : ''}`];
+    case 'loan': return [<Ic n="handshake" />, d.what === 'new' ? `${who} vous a prêté « ${d.item} »` : d.what === 'ping' ? `${who} vous rappelle de rendre « ${d.item} »` : d.what === 'due_mine' ? `« ${d.item} » doit vous être rendu bientôt` : `« ${d.item} » est à rendre bientôt à ${who}`];
     case 'birthday': return [<Ic n="cake" />, `C'est l'anniversaire de ${n.actor ? displayName(n.actor) : who}`];
     case 'quest': return [<Ic n="target" />, `Quête terminée : ${d.title} (+${d.xp} XP)`];
     case 'idea': return [<Ic n="bulb" />, `« ${d.title} » : ${d.state === 'refused' ? `idée refusée${d.reason ? ` (${d.reason})` : ''}` : d.state === 'open' ? 'votre idée est en ligne' : d.state === 'planned' ? 'votre idée est prévue' : d.state === 'doing' ? 'votre idée est en cours' : 'votre idée est faite'}`];
@@ -111,6 +113,7 @@ export function Inbox() {
     if (n.kind === 'friend_request' || n.kind === 'friend_accepted') return openModal('profile', { userId: d.from });
     if (n.kind === 'gift') return openModal('shop');
     if (n.kind === 'birthday' || n.kind === 'referral') return openModal('profile', { userId: d.from });
+    if (n.kind === 'loan') return openModal('settings', { tab: 'loans' });
     if (n.kind === 'idea') return openIdeas();
     if (n.kind === 'quest') { closeModal(); return navigate({ view: 'home', page: 'quests' }); }
     if (n.kind === 'pause_chat') { closeModal(); return navigate({ view: 'home', pause: d.chat_id }); }
@@ -122,7 +125,8 @@ export function Inbox() {
     } else if (n.kind === 'server_notice' && !S().serverList.some((s: any) => s.id === d.server_id)) {
       toast("Vous n'êtes pas sur ce serveur");
     } else if (n.kind === 'server_notice' && d.tab) {
-      openModal('serverSettings', { serverId: d.server_id, tab: d.tab });
+      if (d.tab === 'tournaments') openModal('tournaments', { serverId: d.server_id });
+      else openModal('serverSettings', { serverId: d.server_id, tab: d.tab });
     } else if (d.server_id) {
       closeModal();
       navigate({ view: 'server', serverId: d.server_id });

@@ -9,12 +9,15 @@ import { botAudioState, playBotAudio, showEphemeral, showModal, stopBotAudio } f
 import { playSound } from './soundboard';
 import { decoyDrops } from './decoy';
 import { startWidgetSync } from './widget';
-import { api, getToken, mediaUrl, wsUrl } from './api';
+import { api, clientKind, getToken, mediaUrl, wsUrl } from './api';
 import { decryptPayload, invalidatePublicKey, refreshKeysOnline } from './crypto';
 import { backOnline, forgetMessage } from './offline';
 import { startNotifKeySync } from './notifKeys';
 import { logNet, recordLatency, setWsState } from './devtools';
 import { plainPreview } from './markdown';
+import { flash } from './flash';
+import { showInGame } from './gameReply';
+import { keyNames, keysOf } from './shortcuts';
 import { settings } from './settings';
 import { consumeOpenParam, listenPushClicks } from './push';
 import { alive, initCallActivity, onAbsent, onActivity, onActOp, onAnnot } from './callActivity';
@@ -26,7 +29,7 @@ import {
   refreshPrivateChannels, refreshServer, refreshServerList, removeMessage, S, setS, toast, upsertMessage,
   openModal,
 } from './store';
-import { onVoiceJoined, onVoiceSignal, onVoiceStateUpdate, useVoice } from './voice';
+import { onFloorEvent, onVoiceJoined, onVoiceSignal, onVoiceStateUpdate, useVoice } from './voice';
 import { loc, t as tr } from './i18n';
 
 let ws: WebSocket | null = null;
@@ -286,6 +289,8 @@ async function notifyMessage(m: any) {
   const focused = document.hasFocus() && isViewing(m.channel_id);
   if (focused) return;
   if (st.presences[me.id] === 'dnd') return;
+  if (isPrivate || mentioned) flash(isPrivate ? 'dms' : 'mentions');
+  if (isPrivate || mentioned) void showInGame(m, keyNames(keysOf('reply')).join(' + '));
   const s = settings();
   const masked = isMasked(m.channel_id);
   if (pref.sound) playNotify(m.author_id);
@@ -374,7 +379,7 @@ function handle(t: string, d: any) {
       const vc = useVoice.getState().channelId;
       void refreshPrivateChannels().then(() => catchUpRing(voiceStates, d.user?.id, vc));
       for (const id of Object.keys(st.servers)) void refreshServer(Number(id));
-      if (vc) gatewaySend('VOICE_JOIN', { channel_id: vc });
+      if (vc) gatewaySend('VOICE_JOIN', { channel_id: vc, client: clientKind() });
       consumeOpenParam(openFromNotification);
       void api('/me/notifications').then((l) => setS({ notifications: l })).catch(() => {});
       if (everReady || wasOffline) {
@@ -525,6 +530,15 @@ function handle(t: string, d: any) {
     case 'CARD_UPDATE':
       window.dispatchEvent(new CustomEvent('velox:card', { detail: d }));
       break;
+    case 'SERVER_CALM': {
+      const sp = st.servers[d.server_id];
+      if (sp) setS({ servers: { ...st.servers, [d.server_id]: { ...sp, calm: d.calm } } });
+      break;
+    }
+    case 'DUEL_UPDATE':
+      if (st.servers[d.server_id]) void refreshServer(d.server_id);
+      window.dispatchEvent(new CustomEvent('velox:duel', { detail: d.server_id }));
+      break;
     case 'APPEAL_UPDATE':
       window.dispatchEvent(new CustomEvent('velox:appeal', { detail: d.id }));
       break;
@@ -578,6 +592,9 @@ function handle(t: string, d: any) {
     case 'SHEET_UPDATE':
     case 'SHEET_HERE':
       window.dispatchEvent(new CustomEvent('velox:sheet', { detail: { type: t, d } }));
+      break;
+    case 'LOANS_UPDATE':
+      window.dispatchEvent(new CustomEvent('velox:loans'));
       break;
     case 'DECKS_UPDATE':
       window.dispatchEvent(new CustomEvent('velox:decks', { detail: d }));
@@ -661,6 +678,9 @@ function handle(t: string, d: any) {
       break;
     case 'VOICE_ANNOT':
       onAnnot(d);
+      break;
+    case 'VOICE_WAITING': case 'VOICE_ADMITTED': case 'VOICE_REFUSED': case 'VOICE_WAITERS': case 'VOICE_PRIORITY': case 'VOICE_TURN': case 'VOICE_TURN_CUT': case 'VOICE_GROUPS': case 'VOICE_GROUPS_SAY': case 'VOICE_HANDOFF': case 'VOICE_TAKEN':
+      onFloorEvent(t, d);
       break;
     case 'VOICE_ABSENT':
       void onAbsent(d);

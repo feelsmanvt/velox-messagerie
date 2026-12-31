@@ -9,6 +9,8 @@
 // React coupe « Vu par {n} personnes » en plusieurs nœuds : les nœuds texte voisins sont recollés
 // avant la recherche. Un texte composé avec « · » est cherché entier, puis morceau par morceau.
 
+import { API_BASE } from './api';
+
 export const LANGUAGES: { code: string; label: string; hint: string }[] = [
   { code: 'fr', label: 'Français', hint: "Langue d'origine" },
   { code: 'en', label: 'English', hint: 'Anglais' },
@@ -278,13 +280,53 @@ export function onLanguage(fn: () => void) {
   return () => { listeners.delete(fn); };
 }
 
+// ------------------------------------------------------------------ Corrections des membres
+
+const FIX = 'velox.tr.';
+/** Phrases corrigées et acceptées par l'équipe VELOX, gardées pour le prochain démarrage. */
+function savedFixes(code: string): Record<string, string> {
+  try { return JSON.parse(localStorage.getItem(FIX + code) ?? '{}'); } catch { return {}; }
+}
+/** Seulement des phrases connues : une correction ne peut pas en ajouter. */
+function applyFixes(file: Record<string, string>, fixes: Record<string, string>) {
+  for (const [k, v] of Object.entries(fixes)) if (k in file && typeof v === 'string') file[k] = v;
+}
+async function refreshFixes(code: string) {
+  const r = await fetch(`${API_BASE}/api/translations/live/${code}`).catch(() => null);
+  if (!r?.ok) return;
+  const next = JSON.stringify(await r.json().catch(() => ({})));
+  if (next === JSON.stringify(savedFixes(code))) return;
+  try { localStorage.setItem(FIX + code, next); } catch { /* stockage plein */ }
+  // Une phrase retirée doit retrouver sa version d'origine : le dictionnaire est relu en entier.
+  if (lang === code) { const file = await loadDict(code); if (lang === code) { restore(document.body); dict = file; compile(); walk(document.body); observer?.takeRecords(); listeners.forEach((fn) => fn()); } }
+}
+
+/** Dictionnaire d'une langue, corrections comprises. Sans prototype : un message « constructor » ne doit rien trouver. */
+export async function loadDict(code: string): Promise<Record<string, string>> {
+  const file = Object.assign(Object.create(null), (await loaders[code]()).default);
+  applyFixes(file, savedFixes(code));
+  return file;
+}
+
+/** Phrases du dictionnaire visibles à l'écran, hors de la fenêtre ouverte. */
+export function shownPhrases(d: Record<string, string>): string[] {
+  const out = new Set<string>();
+  const add = (s: string) => {
+    const k = norm(s);
+    if (k in d) return void out.add(k);
+    for (const list of [byHead.get(k.slice(0, 3)), byTail.get(k.slice(-3)), others]) for (const p of list ?? []) if (p.re.test(k)) return void out.add(p.key);
+  };
+  each(document.body, (n) => { const p = n.parentElement; if (p && !p.closest('.modal, script, style, ' + SKIP) && p.getClientRects().length) add(sourceOf(n)); },
+    (e) => { if (!e.closest('.modal') && e.getClientRects().length) for (const a of ATTRS) { const v = originalAttr.get(e)?.[a]?.src ?? e.getAttribute(a); if (v) add(v); } });
+  return [...out];
+}
+
 let wanted = 'fr';
 export async function setLanguage(code: string) {
   const next = loaders[code] ? code : 'fr';
   if (next === wanted) return;
   wanted = next;
-  // Sans prototype : un message « constructor » ne doit rien trouver.
-  const file = next === 'fr' ? null : Object.assign(Object.create(null), (await loaders[next]()).default);
+  const file = next === 'fr' ? null : await loadDict(next);
   if (wanted !== next) return;
   observer?.disconnect();
   observer = null;
@@ -299,4 +341,5 @@ export async function setLanguage(code: string) {
     observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
   }
   listeners.forEach((fn) => fn());
+  if (dict) void refreshFixes(next);
 }

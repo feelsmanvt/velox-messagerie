@@ -1,5 +1,6 @@
 // Modération d'un serveur : signaler, traiter les signalements, sanctions progressives, planning de l'équipe,
 // quarantaine et demandes de retour des personnes bannies.
+import { askReason } from './ModTools';
 import { type ReactNode, useEffect, useState } from 'react';
 import { api } from '../lib/api';
 import { uiConfirm, uiPrompt } from '../lib/dialog';
@@ -249,11 +250,11 @@ export function ReportCaseModal({ serverId, id }: { serverId: number; id: number
           <div className="bot-actions">
             {c.target_type === 'message' && c.exists && <button disabled={busy} onClick={async () => { if (await uiConfirm('Supprimer ce message ?', { danger: true, ok: 'Supprimer' })) void send({ action: 'delete' }); }}><Ic n="trash" /> Supprimer le message</button>}
             {uid && c.member && hasPerm(serverId, PERMS.KICK_MEMBERS) && <>
-              <button disabled={busy} onClick={async () => { const r = await uiPrompt(`Avertir ${name} : raison`, c.reason); if (r?.trim()) void act('warn', () => api(`/servers/${serverId}/members/${uid}/cases`, { body: { kind: 'warn', reason: r } })); }}><Ic n="alert" /> Avertir</button>
+              <button disabled={busy} onClick={async () => { const r = await askReason(serverId, `Avertir ${name} : raison`, c.reason); if (r?.trim()) void act('warn', () => api(`/servers/${serverId}/members/${uid}/cases`, { body: { kind: 'warn', reason: r } })); }}><Ic n="alert" /> Avertir</button>
               <button disabled={busy} aria-expanded={ask === 'time'} onClick={() => setAsk(ask === 'time' ? null : 'time')}><Ic n="timer" /> Exclure</button>
               {isolation && !c.quarantined && <button disabled={busy} onClick={() => void act('isolate', () => api(`/servers/${serverId}/quarantine`, { body: { user_id: uid, reason: c.reason } }))}><Ic n="lock" /> Isoler</button>}
             </>}
-            {uid && hasPerm(serverId, PERMS.BAN_MEMBERS) && <button className="danger" disabled={busy} onClick={async () => { const r = await uiPrompt(`Bannir ${name} : raison`, c.reason); if (r !== null) void act('ban', () => api(`/servers/${serverId}/moderate`, { body: { action: 'ban', user_id: uid, reason: r } })); }}><Ic n="ban" /> Bannir</button>}
+            {uid && hasPerm(serverId, PERMS.BAN_MEMBERS) && <button className="danger" disabled={busy} onClick={async () => { const r = await askReason(serverId, `Bannir ${name} : raison`, c.reason); if (r !== null) void act('ban', () => api(`/servers/${serverId}/moderate`, { body: { action: 'ban', user_id: uid, reason: r } })); }}><Ic n="ban" /> Bannir</button>}
           </div>
         )}
         {ask === 'time' && <div className="vx-chips">{TIMES.map(([s, l]) => <button key={s} disabled={busy} onClick={() => void act('timeout', () => api(`/servers/${serverId}/moderate`, { body: { action: 'timeout', user_id: uid, seconds: s, reason: c.reason } }))}>{l}</button>)}</div>}

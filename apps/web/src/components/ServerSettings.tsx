@@ -21,6 +21,8 @@ import { applyMove, useLongPressSort } from '../lib/sortable';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { MediaViewer } from './MediaViewer';
+import { FormsTab } from './Forms';
+import { askReason, AutoModTab, ReasonsSection } from './ModTools';
 import { DutyTab, ReportsTab, SanctionsTab } from './Moderation';
 import { api, mediaUrl, publicBase, uploadFile } from '../lib/api';
 import {
@@ -28,7 +30,7 @@ import {
 import { Avatar, Badge, ContextMenu, copy, Empty, fmtDate, Modal, Toggle, type MenuItem, RoleIcon } from './ui';
 import { loc, t } from '../lib/i18n';
 
-type Tab = 'overview' | 'stats' | 'boost' | 'integrations' | 'welcome' | 'bots' | 'roles' | 'members' | 'bans' | 'invites' | 'emojis' | 'audit' | 'danger' | 'page' | 'autoroles' | 'applications' | 'allies' | 'reviews' | 'backup' | 'automations' | 'economy' | 'reports' | 'sanctions' | 'duty';
+type Tab = 'overview' | 'stats' | 'boost' | 'integrations' | 'welcome' | 'bots' | 'roles' | 'members' | 'bans' | 'invites' | 'emojis' | 'audit' | 'danger' | 'page' | 'autoroles' | 'applications' | 'allies' | 'reviews' | 'backup' | 'automations' | 'economy' | 'reports' | 'sanctions' | 'duty' | 'forms' | 'automod';
 
 export default function ServerSettings({ serverId, tab: initialTab, userId }: { serverId: number; tab?: Tab; userId?: number }) {
   const sp = useStore((s) => s.servers[serverId]);
@@ -54,12 +56,14 @@ export default function ServerSettings({ serverId, tab: initialTab, userId }: { 
       ...item('autoroles', 'clock', 'Rôles automatiques', can(PERMS.MANAGE_ROLES)),
       ...item('invites', 'userPlus', 'Invitations', manage || can(PERMS.CREATE_INVITES), { words: 'lien' }),
       ...item('applications', 'inbox', 'Candidatures', !!sp.applications?.review || manage, { badge: pending, words: 'formulaire' }),
+      ...item('forms', 'checklist', 'Formulaires', manage, { words: 'question sondage reponse' }),
       ...item('welcome', 'door', 'Accueil guidé', manage, { words: 'question bienvenue regles' }),
     ]],
     ['Modération', [
       ...item('reports', 'flag', 'Signalements', can(PERMS.MANAGE_MESSAGES)),
-      ...item('sanctions', 'gavel', 'Sanctions', manage, { words: 'avertissement exclusion' }),
+      ...item('sanctions', 'gavel', 'Sanctions', manage, { words: 'avertissement exclusion raison' }),
       ...item('duty', 'calendarDays', 'Équipe', can(PERMS.MANAGE_MESSAGES), { words: 'planning garde' }),
+      ...item('automod', 'shieldCheck', 'AutoMod', manage, { words: 'essayer phrase image supprimee' }),
       ...item('bans', 'ban', 'Bannissements', can(PERMS.BAN_MEMBERS)),
       ...item('audit', 'rules', "Journal d'audit", can(PERMS.VIEW_AUDIT_LOG)),
     ]],
@@ -95,7 +99,9 @@ export default function ServerSettings({ serverId, tab: initialTab, userId }: { 
       {tab === 'economy' && <EconomyTab serverId={serverId} />}
       {tab === 'members' && <Members serverId={serverId} initialUser={userId} />}
       {tab === 'reports' && <ReportsTab serverId={serverId} />}
-      {tab === 'sanctions' && <SanctionsTab serverId={serverId} />}
+      {tab === 'sanctions' && <><SanctionsTab serverId={serverId} /><ReasonsSection serverId={serverId} /></>}
+      {tab === 'automod' && <AutoModTab serverId={serverId} />}
+      {tab === 'forms' && <FormsTab serverId={serverId} />}
       {tab === 'duty' && <DutyTab serverId={serverId} />}
       {tab === 'bans' && <Bans serverId={serverId} />}
       {tab === 'invites' && <Invites serverId={serverId} />}
@@ -383,7 +389,7 @@ function Members({ serverId, initialUser }: { serverId: number; initialUser?: nu
                 )}
                 {hasPerm(serverId, PERMS.BAN_MEMBERS) && (
                   <button className="danger" onClick={async () => {
-                    const reason = (await uiPrompt(`Motif du bannissement de ${displayName(selected)} :`));
+                    const reason = await askReason(serverId, `Motif du bannissement de ${displayName(selected)} :`);
                     if (reason === null) return;
                     const purge = (await uiConfirm('Supprimer aussi ses messages des dernières 24 h ?', { ok: 'Oui', cancel: 'Non' }));
                     await api(`/servers/${serverId}/bans`, { body: { user_id: selected.id, reason, delete_messages: purge } }).catch((e) => toast(e.message, 'error'));

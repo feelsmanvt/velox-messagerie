@@ -3,6 +3,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { api, API_BASE, getToken } from '../lib/api';
 import { openExternal } from '../lib/external';
 import { displayName, toast } from '../lib/store';
+import { TemplatesTeam } from './AutoGallery';
+import { TranslationsTeam } from './Translations';
 import { Ic } from './Icon';
 import { VeloxMark } from './ProfileIdCard';
 import { Avatar, Empty, fmtDate, Spinner } from './ui';
@@ -107,15 +109,15 @@ function Comments({ idea, logged, team }: { idea: number; logged: boolean; team:
 
 /** Équipe VELOX : idées à relire et bugs signalés. */
 export function HelpTeam() {
-  const [tab, setTab] = useState<'ideas' | 'open' | 'closed'>('ideas');
+  const [tab, setTab] = useState<'ideas' | 'open' | 'closed' | 'templates' | 'translations'>('ideas');
   const [list, setList] = useState<any[] | null>(null);
-  const load = useCallback(() => void api<any[]>(tab === 'ideas' ? '/ideas/review' : `/bugs?status=${tab}`).then(setList, (e) => { setList([]); toast(e.message, 'error'); }), [tab]);
+  const load = useCallback(() => tab === 'templates' || tab === 'translations' ? undefined : void api<any[]>(tab === 'ideas' ? '/ideas/review' : `/bugs?status=${tab}`).then(setList, (e) => { setList([]); toast(e.message, 'error'); }), [tab]);
   useEffect(() => { setList(null); load(); }, [load]);
   const act = (p: Promise<unknown>) => void p.then(load, (e) => toast(e.message, 'error'));
   return (
     <div className="col">
-      <div className="vx-tabs" role="tablist">{([['ideas', 'Idées à relire'], ['open', 'Bugs signalés'], ['closed', 'Bugs traités']] as const).map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'active' : ''} onClick={() => setTab(k)}>{l}</button>)}</div>
-      {!list ? <Spinner /> : !list.length ? <Empty icon={<Ic n="check" />} title="Rien à traiter" /> : tab === 'ideas' ? (list as Idea[]).map((i) => <ReviewRow key={i.id} i={i} act={act} />)
+      <div className="vx-tabs" role="tablist">{([['ideas', 'Idées à relire'], ['open', 'Bugs signalés'], ['closed', 'Bugs traités'], ['templates', 'Automatisations'], ['translations', 'Traductions']] as const).map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'active' : ''} onClick={() => setTab(k)}>{l}</button>)}</div>
+      {tab === 'templates' ? <TemplatesTeam /> : tab === 'translations' ? <TranslationsTeam /> : !list ? <Spinner /> : !list.length ? <Empty icon={<Ic n="check" />} title="Rien à traiter" /> : tab === 'ideas' ? (list as Idea[]).map((i) => <ReviewRow key={i.id} i={i} act={act} />)
         : list.map((b) => (
           <article key={b.id} className="bug-row">
             <div className="row">{b.user && <Avatar user={b.user} size={26} />}<b className="grow">{b.user ? displayName(b.user) : 'Compte supprimé'}</b><small className="hint">{fmtDate(b.created_at)}</small></div>

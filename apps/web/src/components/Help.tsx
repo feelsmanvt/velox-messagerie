@@ -114,7 +114,7 @@ export function LanguagePicker() {
     <>
       <div className="lang-grid" role="radiogroup" aria-label="Langue">{LANGUAGES.map((l) => <button key={l.code} role="radio" aria-checked={s.language === l.code} className={`vx-line ${s.language === l.code ? 'on' : ''}`} onClick={() => void updateSettings({ language: l.code })}><span><b className="no-i18n">{l.label}</b><small>{l.hint}</small></span>{s.language === l.code && <Ic n="check" />}</button>)}</div>
       <small className="hint">L'allemand et le portugais n'ont pas encore été relus par une personne dont c'est la langue.</small>
-      <div><button onClick={() => openModal('bug', { what: `Mauvaise traduction (${LANGUAGES.find((l) => l.code === s.language)?.label}) : ` })}><Ic n="flag" /> Signaler une mauvaise traduction</button></div>
+      <div><button onClick={() => openModal('translateFix')}><Ic n="translate" /> Améliorer une traduction</button></div>
     </>
   );
 }

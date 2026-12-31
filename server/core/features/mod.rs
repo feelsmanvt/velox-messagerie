@@ -18,6 +18,7 @@ pub mod onboarding;
 pub mod plus;
 pub mod projects;
 pub mod decks;
+pub mod exams;
 pub mod sheet;
 pub mod reminders;
 pub mod search;
@@ -39,6 +40,7 @@ pub fn routes() -> Router<AppState> {
         .merge(notebook::routes())
         .merge(projects::routes())
         .merge(decks::routes())
+        .merge(exams::routes())
         .merge(sheet::routes())
         .merge(search::routes())
         .merge(stats::routes())

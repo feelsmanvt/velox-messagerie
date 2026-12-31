@@ -177,6 +177,19 @@ pub fn notification_payload(kind: &str, d: &Value) -> Value {
         "quest" => ("Quête terminée".to_string(), s("title")),
         "referral" => ("Parrainage".to_string(), format!("{} s'est inscrit avec votre lien", s("username"))),
         "players_soon" => ("Partie bientôt".to_string(), format!("« {} » commence dans quelques minutes", s("title"))),
+        "reviewed" => (
+            if d["accepted"] == true { "Proposition acceptée".to_string() } else { "Proposition refusée".to_string() },
+            s("title"),
+        ),
+        "loan" => (
+            "Prêt".to_string(),
+            match d["what"].as_str().unwrap_or("") {
+                "new" => format!("{} vous a prêté « {} »", s("username"), s("item")),
+                "ping" => format!("{} vous rappelle de rendre « {} »", s("username"), s("item")),
+                "due_mine" => format!("« {} » doit vous être rendu bientôt", s("item")),
+                _ => format!("« {} » est à rendre bientôt", s("item")),
+            },
+        ),
         "server_notice" => (s("server_name"), s("text")),
         "pause_chat" => ("Compte en pause".to_string(), s("text")),
         "identity" => ("VELOX Connect".to_string(), s("text")),

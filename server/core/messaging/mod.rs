@@ -347,7 +347,7 @@ fn check_locked(ctx: &ChannelCtx, user: &AuthUser) -> ApiResult<()> {
 }
 
 /// Droit d'écrire dans un salon, hors envoi de message (ligne ajoutée à une liste, photo à vue unique).
-async fn can_write(st: &AppState, user: &AuthUser, ctx: &ChannelCtx) -> ApiResult<()> {
+pub(crate) async fn can_write(st: &AppState, user: &AuthUser, ctx: &ChannelCtx) -> ApiResult<()> {
     if !ctx.can(perm::SEND_MESSAGES) || (ctx.root_kind == "announcement" && !ctx.can(perm::MANAGE_MESSAGES)) {
         return Err(AppError::forbidden("Vous ne pouvez pas écrire dans ce salon"));
     }
@@ -471,15 +471,17 @@ pub async fn create_message(st: &AppState, user: &AuthUser, ctx: &ChannelCtx, mu
         }
     }
     // Mode lent : délai minimal entre deux messages d'un même membre (l'équipe en est exemptée).
+    let calm = servers::calm::write_guard(st, ctx).await?;
     if ctx.server_id.is_some() && !ctx.can(perm::MANAGE_MESSAGES) && !user.is_owner() {
         let wait: Option<i64> = sqlx::query_scalar(
-            "SELECT (c.slowmode - EXTRACT(EPOCH FROM now() - m.created_at))::bigint
+            "SELECT (greatest(c.slowmode, $3) - EXTRACT(EPOCH FROM now() - m.created_at))::bigint
              FROM channels c
              JOIN LATERAL (SELECT created_at FROM messages WHERE channel_id = c.id AND author_id = $2 ORDER BY created_at DESC LIMIT 1) m ON TRUE
-             WHERE c.id = $1 AND c.slowmode > 0",
+             WHERE c.id = $1 AND greatest(c.slowmode, $3) > 0",
         )
         .bind(ctx.id)
         .bind(user.id)
+        .bind(calm)
         .fetch_optional(&st.db)
         .await?
         .flatten();
@@ -515,7 +517,7 @@ pub async fn create_message(st: &AppState, user: &AuthUser, ctx: &ChannelCtx, mu
         return Err(AppError::bad_request("Message trop long (4 000 caractères max)"));
     }
     // Cartes « joueurs » et « dates » : le jeton vient du serveur, l'API d'envoi refuse ces types.
-    if !matches!(m.kind.as_str(), "system" | "players" | "dates") && !m.encrypted {
+    if !matches!(m.kind.as_str(), "system" | "players" | "dates" | "tournament" | "form") && !m.encrypted {
         m.content = checked_tokens(st, user, &m.content, !m.attachments.is_empty()).await?;
     }
     if m.content.trim().is_empty() && m.attachments.is_empty() && m.sticker_id.is_none() && m.poll_id.is_none() && m.checklist_id.is_none() && m.components.is_none() {
@@ -527,6 +529,7 @@ pub async fn create_message(st: &AppState, user: &AuthUser, ctx: &ChannelCtx, mu
     validate_attachments(&m.attachments)?;
     if m.kind != "system" && !m.encrypted {
         crate::features::automod::check(st, user, ctx, &m.content).await?;
+        crate::moderation::images::check(st, user, ctx, &m.attachments).await?;
     }
     if let Some(sid) = ctx.server_id {
         crate::features::plus::check_verification(st, sid, user.id).await?;
@@ -1322,6 +1325,7 @@ pub(crate) async fn edit_own_message(st: &AppState, user: &AuthUser, id: i64, mi
         return Err(AppError::forbidden("Vous ne pouvez pas écrire dans ce salon"));
     }
     check_locked(&ctx, user)?;
+    servers::calm::write_guard(st, &ctx).await?;
     if let Some(sid) = ctx.server_id {
         server_write_guard(st, sid, user_id).await?;
         crate::features::plus::check_verification(st, sid, user_id).await?;
@@ -1339,7 +1343,7 @@ pub(crate) async fn edit_own_message(st: &AppState, user: &AuthUser, id: i64, mi
     }
     let (author, encrypted, kind, old): (Option<i64>, bool, String, String) =
         sqlx::query_as("SELECT author_id, encrypted, kind, content FROM messages WHERE id = $1 AND channel_id = $2").bind(mid).bind(id).fetch_one(&st.db).await?;
-    if author != Some(user_id) || matches!(kind.as_str(), "flame_photo" | "poll" | "checklist" | "view_once" | "players" | "dates" | "capsule") {
+    if author != Some(user_id) || matches!(kind.as_str(), "flame_photo" | "poll" | "checklist" | "view_once" | "players" | "dates" | "tournament" | "form" | "capsule") {
         return Err(AppError::forbidden("Vous ne pouvez modifier que vos propres messages"));
     }
     let max = if encrypted { 400_000 } else { 4000 };
@@ -1398,6 +1402,10 @@ pub async fn delete_message(State(st): State<AppState>, u: AuthUser, Path((id, m
     }
     view_once::drop_message(&st, mid).await;
     let copies = copies_of(&st, &[mid]).await;
+    if let (Some(sid), false) = (ctx.server_id, own) {
+        let pictures = crate::moderation::images::before_delete(&st, sid, u.id, &[mid]).await;
+        crate::moderation::images::remember(&st, sid, u.id, pictures, String::new());
+    }
     sqlx::query("DELETE FROM messages WHERE id = $1").bind(mid).execute(&st.db).await?;
     copies_gone(&st, copies).await;
     if let (Some(sid), false) = (ctx.server_id, own) {
@@ -1704,6 +1712,7 @@ async fn create_thread(State(st): State<AppState>, u: AuthUser, Path((id, mid)):
     }
     check_auto_close(r.auto_close_hours)?;
     check_locked(&ctx, &u)?;
+    servers::calm::write_guard(&st, &ctx).await?;
     if let Some(sid) = ctx.server_id {
         server_write_guard(&st, sid, u.id).await?;
     }

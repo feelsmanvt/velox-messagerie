@@ -13,7 +13,7 @@ import { S, toast } from './store';
 import { startOverlay } from './overlay';
 import { joinVoice, toggleMute, useVoice } from './voice';
 
-export type ActKind = 'watch' | 'listen' | 'board' | 'connect4' | 'tictactoe' | 'draw' | 'quiz';
+export type ActKind = 'watch' | 'listen' | 'board' | 'connect4' | 'tictactoe' | 'battleship' | 'chess' | 'draw' | 'bac' | 'werewolf' | 'quiz';
 export type Act = { channel_id: number; kind: ActKind; by: number; key: string | null; now: number; data: any };
 /** Élément d'un dessin : points à la suite (x, y, x, y…) dans un espace de 1600 × 900. */
 export type El = { t: 'pen' | 'marker' | 'line' | 'rect' | 'ellipse' | 'text' | 'note'; c: string; w: number; p: number[]; s?: string };
@@ -43,13 +43,17 @@ type State = {
 const EMPTY = { act: null, tracks: [], items: [], live: {}, chat: [], menu: false, people: false, annot: {}, strokes: {} };
 export const useAct = create<State>(() => ({ ...EMPTY, skew: 0, absent: null }));
 
-export const ACTIVITIES: { kind: ActKind; label: string; hint: string; icon: 'tv' | 'music' | 'board' | 'game' | 'grid' | 'palette' | 'checklist' }[] = [
+export const ACTIVITIES: { kind: ActKind; label: string; hint: string; icon: 'tv' | 'music' | 'board' | 'game' | 'grid' | 'palette' | 'checklist' | 'target' | 'crown' | 'edit' | 'moon' }[] = [
   { kind: 'watch', label: 'Regarder ensemble', hint: 'Une vidéo, au même moment pour tous', icon: 'tv' },
   { kind: 'listen', label: 'Écouter ensemble', hint: 'Une file de musique commune', icon: 'music' },
   { kind: 'board', label: 'Tableau blanc', hint: 'Dessiner à plusieurs', icon: 'board' },
   { kind: 'connect4', label: 'Puissance 4', hint: '2 joueurs', icon: 'game' },
   { kind: 'tictactoe', label: 'Morpion', hint: '2 joueurs', icon: 'grid' },
+  { kind: 'battleship', label: 'Bataille navale', hint: '2 joueurs', icon: 'target' },
+  { kind: 'chess', label: 'Échecs', hint: '2 joueurs', icon: 'crown' },
   { kind: 'draw', label: 'Dessin à deviner', hint: '2 à 12 joueurs', icon: 'palette' },
+  { kind: 'bac', label: 'Petit bac', hint: '2 à 12 joueurs', icon: 'edit' },
+  { kind: 'werewolf', label: 'Loup-garou', hint: '6 à 16 joueurs', icon: 'moon' },
   { kind: 'quiz', label: 'Quiz', hint: '2 joueurs ou plus', icon: 'checklist' },
 ];
 

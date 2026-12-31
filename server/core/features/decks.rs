@@ -30,7 +30,7 @@ pub fn routes() -> Router<AppState> {
         .route("/deck-cards/{id}/review", post(review))
 }
 
-async fn cards_ctx(st: &AppState, uid: i64, cid: i64) -> ApiResult<(ChannelCtx, i64)> {
+pub(super) async fn cards_ctx(st: &AppState, uid: i64, cid: i64) -> ApiResult<(ChannelCtx, i64)> {
     let ctx = messaging::channel_ctx(st, uid, cid).await?;
     match ctx.server_id {
         Some(sid) if ctx.kind == "cards" => Ok((ctx, sid)),
@@ -162,11 +162,15 @@ async fn read(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>) -> A
     let cards: Vec<Value> = rows
         .into_iter()
         .map(|(id, front, back, days, due)| {
-            let next: Vec<f64> = (0..4).map(|g| next_days(days.unwrap_or(0.0), g)).collect();
-            json!({ "id": id, "front": front, "back": back, "due": due.is_none_or(|d| d <= now), "next": next })
+            card_json(id, front, back, days, due.is_none_or(|d| d <= now))
         })
         .collect();
     Ok(Json(json!({ "id": id, "name": name, "edit": d.edit, "cards": cards })))
+}
+
+pub(super) fn card_json(id: i64, front: String, back: String, days: Option<f64>, due: bool) -> Value {
+    let next: Vec<f64> = (0..4).map(|g| next_days(days.unwrap_or(0.0), g)).collect();
+    json!({ "id": id, "front": front, "back": back, "due": due, "next": next })
 }
 
 /// Délai avant de revoir la carte, en jours. Raté : une minute.
@@ -223,7 +227,8 @@ async fn review(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>, Js
     }
     let days = next_days(prev.map_or(0.0, |p| p.0), r.grade);
     let kept = if r.grade == 0 { 0.0 } else { days };
-    sqlx::query("INSERT INTO card_progress (user_id, card_id, days, due) VALUES ($1,$2,$3, now() + make_interval(secs => $4)) ON CONFLICT (user_id, card_id) DO UPDATE SET days = EXCLUDED.days, due = EXCLUDED.due")
+    sqlx::query("INSERT INTO card_progress (user_id, card_id, days, due, reviewed_on) SELECT $1,$2,$3, now() + make_interval(secs => $4), CASE WHEN $3 > 0 THEN velox_local_now(timezone)::date END FROM users WHERE id = $1
+                 ON CONFLICT (user_id, card_id) DO UPDATE SET days = EXCLUDED.days, due = EXCLUDED.due, reviewed_on = coalesce(EXCLUDED.reviewed_on, card_progress.reviewed_on)")
         .bind(u.id)
         .bind(id)
         .bind(kept)

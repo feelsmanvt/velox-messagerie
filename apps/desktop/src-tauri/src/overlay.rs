@@ -52,7 +52,7 @@ pub async fn overlay_show(app: AppHandle, corner: String, width: f64, height: f6
 
 /// Centre de la fenêtre utilisée en ce moment (le jeu), en pixels de l'écran.
 #[cfg(windows)]
-fn active_center() -> Option<(f64, f64)> {
+pub(crate) fn active_center() -> Option<(f64, f64)> {
     use windows_sys::Win32::{Foundation::RECT, UI::WindowsAndMessaging::{GetForegroundWindow, GetWindowRect}};
     let mut r = RECT { left: 0, top: 0, right: 0, bottom: 0 };
     // SAFETY : simple lecture, `r` vit pendant l'appel.
@@ -63,12 +63,12 @@ fn active_center() -> Option<(f64, f64)> {
     ok.then(|| ((r.left + r.right) as f64 / 2.0, (r.top + r.bottom) as f64 / 2.0))
 }
 #[cfg(not(windows))]
-fn active_center() -> Option<(f64, f64)> {
+pub(crate) fn active_center() -> Option<(f64, f64)> {
     None
 }
 
 /// Un jeu ouvert après l'appel, ou lui aussi « toujours au premier plan », passait devant : on se remet au-dessus.
-fn raise(_w: &tauri::WebviewWindow) {
+pub(crate) fn raise(_w: &tauri::WebviewWindow) {
     #[cfg(windows)]
     if let Ok(h) = _w.hwnd() {
         use windows_sys::Win32::UI::WindowsAndMessaging::{SetWindowPos, HWND_TOPMOST, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_SHOWWINDOW};

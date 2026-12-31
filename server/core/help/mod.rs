@@ -2,6 +2,8 @@
 //!
 //! Une idée est relue par l'équipe VELOX avant d'être visible ; seul le propriétaire change son état.
 
+mod translations;
+
 use std::{path::PathBuf, time::Duration};
 
 use axum::{
@@ -40,6 +42,7 @@ pub fn routes() -> Router<AppState> {
         .route("/bugs", get(bugs).post(report_bug).layer(DefaultBodyLimit::max(MAX_IMAGE + 64 * 1024)))
         .route("/bugs/{id}", patch(set_bug).delete(remove_bug))
         .route("/bugs/{id}/image", get(bug_image))
+        .merge(translations::routes())
 }
 
 // ------------------------------------------------------------------ Idées

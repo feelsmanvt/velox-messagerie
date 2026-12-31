@@ -49,6 +49,7 @@ use webrtc::{
 
 type UtilResult<T> = Result<T, UtilError>;
 
+use crate::voice::floor::together;
 use crate::{config::Config, notifications::event, state::AppState};
 
 /// Port UDP du relais. Sous Windows, un paquet envoyé à un participant qui vient de partir fait échouer la
@@ -136,6 +137,8 @@ struct Peer {
 struct Room {
     peers: Mutex<HashMap<i64, Arc<Peer>>>,
     forwards: Mutex<Vec<Arc<Forward>>>,
+    /// Une seule modification des abonnements à la fois (arrivée, nouvelle piste, petits groupes).
+    gate: Mutex<()>,
 }
 
 pub struct Sfu {
@@ -270,7 +273,8 @@ impl Sfu {
         }));
 
         // Pistes déjà présentes dans le salon.
-        let existing: Vec<Arc<Forward>> = room.forwards.lock().await.iter().filter(|f| f.owner != user).cloned().collect();
+        let gate = room.gate.lock().await;
+        let existing: Vec<Arc<Forward>> = room.forwards.lock().await.iter().filter(|f| f.owner != user && together(channel, user, f.owner)).cloned().collect();
         for f in &existing {
             attach(&peer, f).await;
         }
@@ -278,6 +282,7 @@ impl Sfu {
             peer.dirty.store(true, Ordering::SeqCst);
         }
         room.peers.lock().await.insert(user, peer);
+        drop(gate);
         for f in existing {
             f.request_keyframe().await;
         }
@@ -296,11 +301,15 @@ impl Sfu {
         let id = format!("{owner}-{}", track.id());
         let local = Arc::new(TrackLocalStaticRTP::new(track.codec().capability, id.clone(), format!("u{owner}~{}", track.stream_id())));
         let fwd = Arc::new(Forward { id: id.clone(), owner, kind: track.kind(), local: local.clone(), source_ssrc: track.ssrc(), source_pc: pc_w });
+        let gate = room.gate.lock().await;
         room.forwards.lock().await.push(fwd.clone());
 
-        let peers: Vec<Arc<Peer>> = room.peers.lock().await.values().filter(|p| p.user != owner).cloned().collect();
+        let peers: Vec<Arc<Peer>> = room.peers.lock().await.values().filter(|p| p.user != owner && together(channel, p.user, owner)).cloned().collect();
         for p in &peers {
             attach(p, &fwd).await;
+        }
+        drop(gate);
+        for p in &peers {
             negotiate(&st, channel, p).await;
         }
 
@@ -339,8 +348,9 @@ impl Sfu {
                 }
             })
         };
+        let audio = track.kind() == RTPCodecType::Audio;
         while let Ok((pkt, _)) = track.read_rtp().await {
-            if !allowed.load(Ordering::Relaxed) || !crate::voice::can_speak_on_stage(&st, channel, owner) {
+            if !allowed.load(Ordering::Relaxed) || !crate::voice::can_speak_on_stage(&st, channel, owner) || (audio && crate::voice::activity::silenced(channel, owner)) {
                 continue;
             }
             if let Err(e) = local.write_rtp(&pkt).await {
@@ -354,6 +364,40 @@ impl Sfu {
         }
         checker.abort();
         self.remove_forward(&st, channel, &room, &id).await;
+    }
+
+    /// Petits groupes créés, changés ou terminés : chacun n'est relié qu'aux pistes de son groupe.
+    pub async fn regroup(&self, st: &AppState, channel: i64) {
+        let Some(room) = self.rooms.lock().await.get(&channel).cloned() else { return };
+        let gate = room.gate.lock().await;
+        let forwards: Vec<Arc<Forward>> = room.forwards.lock().await.clone();
+        let peers: Vec<Arc<Peer>> = room.peers.lock().await.values().cloned().collect();
+        let mut changed = vec![];
+        // D'abord couper, ensuite relier : personne n'entend deux groupes à la fois.
+        for p in &peers {
+            for f in forwards.iter().filter(|f| f.owner != p.user && !together(channel, p.user, f.owner)) {
+                let sender = p.senders.lock().await.remove(&f.id);
+                if let Some(s) = sender {
+                    let _ = p.pc.remove_track(&s).await;
+                    changed.push(p.user);
+                }
+            }
+        }
+        for p in &peers {
+            for f in forwards.iter().filter(|f| f.owner != p.user && together(channel, p.user, f.owner)) {
+                if !p.senders.lock().await.contains_key(&f.id) {
+                    attach(p, f).await;
+                    changed.push(p.user);
+                }
+            }
+        }
+        drop(gate);
+        for p in peers.iter().filter(|p| changed.contains(&p.user)) {
+            negotiate(st, channel, p).await;
+        }
+        for f in &forwards {
+            f.request_keyframe().await;
+        }
     }
 
     async fn remove_forward(&self, st: &AppState, channel: i64, room: &Arc<Room>, id: &str) {

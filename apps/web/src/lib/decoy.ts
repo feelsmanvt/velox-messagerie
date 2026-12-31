@@ -29,7 +29,7 @@ export function decoyClean(path: string, data: any): any {
   return data;
 }
 
-const PRIVATE = new Set(['CALL_RING', 'CALL_DECLINED', 'RELATIONSHIP_UPDATE', 'FRIEND_LABELS', 'STORY_UPDATE', 'FLAME_UPDATE', 'CARD_UPDATE', 'EXPENSE_UPDATE']);
+const PRIVATE = new Set(['CALL_RING', 'CALL_DECLINED', 'RELATIONSHIP_UPDATE', 'FRIEND_LABELS', 'STORY_UPDATE', 'FLAME_UPDATE', 'CARD_UPDATE', 'EXPENSE_UPDATE', 'LOANS_UPDATE']);
 /** Événement en direct à ignorer. */
 export function decoyDrops(t: string, d: any, known: (channel: number) => boolean): boolean {
   if (!decoy) return false;

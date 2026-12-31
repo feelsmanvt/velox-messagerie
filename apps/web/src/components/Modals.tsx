@@ -1,3 +1,4 @@
+import { BackgroundModal, HandoffModal, VoiceOptionsModal } from './Floor';
 import { BugModal, KeysModal } from './Help';
 import { HelpTeam } from './Ideas';
 import { AutostartAsk } from './Shortcuts';
@@ -5,11 +6,18 @@ import { HookLog } from './BotKits';
 import { GithubModal } from './Github';
 import { EconomyShop } from './Economy';
 import { DeckEdit } from './Decks';
+import { ShareAutomation } from './AutoGallery';
+import { TranslateFix } from './Translations';
+import { ExamEdit } from './Exam';
+import { FriendPlaytime } from './Playtime';
 import { MeetingSettings } from './Meeting';
 import { MessageTask } from './MessageTask';
 import { SheetHistory } from './Sheet';
 import { StickerMaker } from './StickerMaker';
+import { FormModal, FormSend } from './Forms';
+import { AgendaModal, CalmModal, PosterModal } from './ModTools';
 import { DatesNew, LabelModal, PlayersNew } from './Social';
+import { DecideModal, ScoreModal, TournamentNew, TournamentsModal } from './Tournaments';
 import { StoryNew, StoryOpen, StoryViews } from './Stories';
 import { BoardSendModal } from './Activities';
 import { PersonSoundsModal } from './PersonSounds';
@@ -91,6 +99,9 @@ export default function ModalHost() {
     case 'botModal': return <BotModal token={p.token} botId={p.botId} modal={p.modal} />;
     case 'invite': return p.code ? <JoinInvite code={p.code} /> : <CreateInvite serverId={p.serverId} />;
     case 'editChannel': return <EditChannel serverId={p.serverId} channel={p.channel} categoryId={p.categoryId} kind={p.kind} />;
+    case 'handoff': return <HandoffModal />;
+    case 'background': return <BackgroundModal />;
+    case 'voiceOptions': return <VoiceOptionsModal serverId={p.serverId} channel={p.channel} key={p.channel.id} />;
     case 'season': return <SeasonModal serverId={p.serverId} channel={p.channel} key={p.channel.id} />;
     case 'reviews': return <ReviewsModal serverId={p.serverId} />;
     case 'review': return <ReviewModal serverId={p.serverId} />;
@@ -146,12 +157,24 @@ export default function ModalHost() {
     case 'github': return <GithubModal serverId={p.serverId} state={p.state} />;
     case 'hookLog': return <HookLog {...p} />;
     case 'sheetHistory': return <SheetHistory {...p} />;
+    case 'translateFix': return <TranslateFix />;
+    case 'shareAutomation': return <ShareAutomation serverId={p.serverId} rules={p.rules} />;
+    case 'exam': return <ExamEdit channelId={p.channelId} decks={p.decks} plan={p.plan} />;
     case 'deckEdit': return <DeckEdit channelId={p.channelId} id={p.id} key={p.id ?? 'new'} />;
     case 'messageTask': return <MessageTask message={p.message} serverId={p.serverId} text={p.text} />;
     case 'stickerMaker': return <StickerMaker serverId={p.serverId} />;
     case 'storyNew': return <StoryNew />;
     case 'storyOpen': return <StoryOpen key={p.userId} userId={p.userId} />;
     case 'storyViews': return <StoryViews />;
+    case 'tournaments': return <TournamentsModal serverId={p.serverId} />;
+    case 'tournamentNew': return <TournamentNew serverId={p.serverId} channelId={p.channelId} />;
+    case 'tournamentScore': return <ScoreModal match={p.match} cup={p.cup} />;
+    case 'tournamentMatch': return <DecideModal match={p.match} cup={p.cup} />;
+    case 'form': return <FormModal id={p.id} preview={p.preview} />;
+    case 'formSend': return <FormSend serverId={p.serverId} form={p.form} />;
+    case 'calm': return <CalmModal serverId={p.serverId} />;
+    case 'agenda': return <AgendaModal serverId={p.serverId} />;
+    case 'poster': return <PosterModal serverId={p.serverId} />;
     case 'players': return <PlayersNew channelId={p.channelId} serverId={p.serverId} />;
     case 'dates': return <DatesNew channelId={p.channelId} />;
     case 'linkWarning': return <LinkWarning url={p.url} verdict={p.verdict} />;
@@ -324,6 +347,7 @@ function Profile({ userId, serverId: sid }: { userId: number; serverId?: number 
             <div className="row wrap">{u.mutual_servers.map((id: number) => servers[id] && <Badge key={id}>{servers[id].server.name}</Badge>)}</div>
           </>
         )}
+        {rel === 'friend' && <FriendPlaytime userId={userId} />}
         {!isMe && !u.bot && <VerifyButton userId={userId} />}
         <small className="hint">Membre de VELOX depuis le {fmtDate(u.created_at)}</small>
         {!isMe && <UserNote userId={userId} />}
@@ -431,6 +455,7 @@ function CreateInvite({ serverId }: { serverId: number }) {
         <button onClick={() => void create()}>Générer</button>
       </div>
       <small className="hint">Code : <span className="mono">{inv?.code}</span></small>
+      <button onClick={() => openModal('poster', { serverId })}><Ic n="qrCode" /> Créer une affiche avec un QR code</button>
       <InviteFriends serverId={serverId} />
     </Modal>
   );
@@ -639,6 +664,7 @@ function EditChannel({ serverId, channel, categoryId, kind }: { serverId: number
         </label>
       )}
       {channel && (d.kind === 'voice' || d.kind === 'stage') && !channel.temp_owner && <MeetingSettings serverId={serverId} channelId={channel.id} />}
+      {channel && d.kind === 'voice' && !d.temp_creator && !channel.temp_owner && <div className="vx-line"><Ic n="door" /><span><b>Voix prioritaire et salle d'attente</b><small>Baisser les autres voix quand un rôle parle, ou accepter chaque entrée.</small></span><button onClick={() => openModal('voiceOptions', { serverId, channel })}>Régler</button></div>}
       {canSeason(channel) && <div className="vx-line"><Ic n="calendar" /><span><b>Dates d'ouverture</b><small>Salon ouvert seulement une partie de l'année, par exemple à Noël.</small></span><button onClick={() => openModal('season', { serverId, channel })}>Choisir</button></div>}
       {canPerms && <ChannelPermissions serverId={serverId} kind={d.kind} value={overwrites} onChange={(o) => { setOverwrites(o); setOwDirty(true); }} />}
       <label>{d.kind === 'note' ? 'Dossier (catégorie)' : 'Catégorie'}

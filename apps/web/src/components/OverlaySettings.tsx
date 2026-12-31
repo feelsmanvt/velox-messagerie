@@ -1,11 +1,15 @@
 // Paramètres → Voix & vidéo : affichage en jeu.
 import { OVERLAY_SIZES, setOverlay, useOverlay, type Corner } from '../lib/overlay';
+import { setGameReply, useGameReply } from '../lib/gameReply';
+import { keysOf } from '../lib/shortcuts';
+import { Keys } from './Shortcuts';
 import { hue, Toggle } from './ui';
 
 const CORNERS: [Corner, string][] = [['top-left', 'En haut à gauche'], ['top-right', 'En haut à droite'], ['bottom-left', 'En bas à gauche'], ['bottom-right', 'En bas à droite']];
 
 export function OverlaySettings() {
   const o = useOverlay();
+  const reply = useGameReply();
   const demo = [{ n: 'Camille', on: false }, { n: 'Lina', on: true }, { n: 'Noé', on: false }].filter((p) => !o.talkingOnly || p.on);
   const s = OVERLAY_SIZES[o.size] * 0.7;
   return (
@@ -30,6 +34,9 @@ export function OverlaySettings() {
         <select value={o.size} onChange={(e) => setOverlay({ size: e.target.value as any })}><option value="small">Petite</option><option value="medium">Moyenne</option><option value="large">Grande</option></select>
       </label>
       <Toggle checked={o.talkingOnly} onChange={(talkingOnly) => setOverlay({ talkingOnly })} label="Seulement les personnes qui parlent" />
+      <Toggle checked={reply.on} onChange={setGameReply} label="Répondre depuis le jeu" hint="Un message privé ou une mention s'affiche 10 secondes pendant une partie. Rien ne s'affiche pendant un partage d'écran, ni si l'aperçu des messages est coupé." />
+      {reply.on && <div className="row"><Keys combo={keysOf('reply')} /><small className="hint">pour écrire la réponse, puis Entrée pour envoyer.</small></div>}
+      {reply.on && reply.old && <p className="hint" role="alert">Cette option demande la prochaine version de l'application PC.</p>}
       <p className="hint"><b>Le jeu doit être en fenêtré ou en « plein écran fenêtré ».</b> VELOX pose une fenêtre par-dessus et ne touche pas au jeu. En plein écran exclusif, elle ne se voit pas.</p>
     </>
   );

@@ -92,7 +92,7 @@ pub fn set_hotkeys(app: AppHandle, list: Vec<Hotkey>) -> Vec<String> {
     let _ = gs.unregister_all();
     let mut taken = Vec::new();
     for h in list.into_iter().take(5) {
-        let Some(id) = ["mute", "deafen", "overlay"].into_iter().find(|x| *x == h.id) else { continue };
+        let Some(id) = ["mute", "deafen", "overlay", "reply"].into_iter().find(|x| *x == h.id) else { continue };
         // Une touche seule serait volée à tous les programmes, sauf F1 à F24.
         let f_key = h.keys.rsplit('+').next().is_some_and(|k| k.len() > 1 && k.starts_with('f') && k[1..].parse::<u8>().is_ok());
         if !f_key && !h.keys.contains("ctrl+") && !h.keys.contains("alt+") {

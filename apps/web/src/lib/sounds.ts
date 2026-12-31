@@ -1,4 +1,5 @@
 import { mediaUrl } from './api';
+import { flashCall } from './flash';
 import { settings } from './settings';
 import { applySink, trackCtx } from './audioOut';
 
@@ -91,6 +92,7 @@ export function playNotify(userId?: number) {
 
 export function startRinging(userId?: number) {
   stopRinging();
+  flashCall(true);
   const s = settings();
   const p = userId ? s.personSounds?.[userId] : undefined;
   const ring = () => (p?.call ? playSound(p.call, p.callUrl) : playSound(s.callSound, s.customCallUrl));
@@ -98,6 +100,7 @@ export function startRinging(userId?: number) {
   ringTimer = window.setInterval(ring, 2500);
 }
 export function stopRinging() {
+  flashCall(false);
   clearInterval(ringTimer);
   ringAudio?.pause();
   ringAudio = null;

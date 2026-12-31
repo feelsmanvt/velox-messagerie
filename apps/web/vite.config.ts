@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -28,9 +28,27 @@ function versionFile(): Plugin {
   };
 }
 
+/** Arrière-plan de la caméra : les fichiers de MediaPipe viennent du paquet npm et sont servis par VELOX. */
+function mediapipe(): Plugin {
+  let out = 'dist', root = '.';
+  return {
+    name: 'velox-mediapipe',
+    apply: 'build',
+    configResolved(c) {
+      root = c.root;
+      out = resolve(c.root, c.build.outDir, 'mediapipe');
+    },
+    closeBundle() {
+      const from = join(root, 'node_modules/@mediapipe/selfie_segmentation');
+      mkdirSync(out, { recursive: true });
+      for (const f of readdirSync(from)) if (/^selfie_segmentation/.test(f)) copyFileSync(join(from, f), join(out, f));
+    },
+  };
+}
+
 // En développement, l'API Rust tourne sur 127.0.0.1:8090 : Vite relaie /api, /media et la WebSocket.
 export default defineConfig({
-  plugins: [react(), versionFile()],
+  plugins: [react(), versionFile(), mediapipe()],
   // Date de compilation de l'interface, affichée dans Paramètres → Mises à jour.
   define: { __BUILD_TIME__: JSON.stringify(BUILT.toISOString()) },
   server: {

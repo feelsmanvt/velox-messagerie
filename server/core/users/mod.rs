@@ -110,6 +110,7 @@ pub const ACHIEVEMENTS: &[(&str, &str, &str, &str)] = &[
     ("referral_1", "Premier ami", "Un ami s'est inscrit avec votre lien.", "hare"),
     ("referral_5", "Bon guide", "Cinq amis inscrits avec votre lien.", "hare"),
     ("referral_10", "Chef de meute", "Dix amis inscrits avec votre lien.", "hare"),
+    ("translator", "Traduction", "Une traduction proposée a été acceptée.", "translate"),
     ("messages_100", "Causeur", "100 messages envoyés.", "chat"),
     ("messages_10000", "Intarissable", "10 000 messages envoyés.", "chat"),
     ("level_25", "Confirmé", "Atteindre le niveau 25.", "star"),
@@ -698,7 +699,7 @@ struct StatusReq {
 }
 
 /// Emoji de statut : vide, un emoji classique (quelques caractères, sans balise), ou un emoji de serveur <:nom:id>.
-fn valid_status_emoji(e: &str) -> bool {
+pub(crate) fn valid_status_emoji(e: &str) -> bool {
     if e.is_empty() {
         return true;
     }
@@ -747,6 +748,8 @@ async fn update_status(State(st): State<AppState>, u: AuthUser, Json(r): Json<St
         .execute(&st.db)
         .await?;
     }
+    // Un statut choisi à la main passe avant les statuts programmés.
+    crate::social::clock::by_hand(&st, u.id).await;
     broadcast_user_update(&st, u.id).await;
     Ok(Json(load_me(&st, u.id).await?))
 }

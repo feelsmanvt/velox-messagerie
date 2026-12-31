@@ -139,7 +139,7 @@ export function FlameBar({ channelId }: { channelId: number }) {
     <div className="flame-bar" data-asleep={left != null || undefined}>
       <button className="flame-bar-main" title="Ouvrir la flamme" onClick={() => setS({ rightPanel: 'flame' })}>
         <Hare size={left != null ? 38 : 26} asleep={left != null} {...stepOf(flame.count)[2]} />
-        <span><b>{n}</b><small>{left != null ? `Le lapin s'endort : encore ${h ? `${h} h` : `${Math.max(1, Math.floor(left / 60_000))} min`} pour garder la flamme`
+        <span><b>{left != null && <Ic n="hourglass" className="shape-only" />}{n}</b><small>{left != null ? `Le lapin s'endort : encore ${h ? `${h} h` : `${Math.max(1, Math.floor(left / 60_000))} min`} pour garder la flamme`
           : flame.members.every((m: any) => m.submitted_today) ? 'Photos du jour envoyées' : mine?.submitted_today ? 'Votre photo est envoyée' : 'Photo du jour à envoyer'}</small></span>
       </button>
       {left != null && mine && !mine.submitted_today && <button className="primary" onClick={() => openModal('flameCamera', { flameId: flame.id, channelId })}><Ic n="camera" /> Envoyer une photo</button>}

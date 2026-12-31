@@ -152,7 +152,7 @@ async fn main() -> anyhow::Result<()> {
                 "target": { "namespace": "android_app", "package_name": "org.velox.app", "sha256_cert_fingerprints": certs } }]))
         }),
     );
-    let mut app = Router::new().merge(assetlinks).merge(identity::root_routes()).merge(cards::page_routes()).merge(servers::pages::page_routes()).nest("/api", api).nest_service("/media", media_service);
+    let mut app = Router::new().merge(assetlinks).merge(identity::root_routes()).merge(cards::page_routes()).merge(servers::pages::page_routes()).merge(servers::agenda::page_routes()).nest("/api", api).nest_service("/media", media_service);
     if let Some(dist) = &cfg.web_dist {
         let index = dist.join("index.html");
         app = app.fallback_service(ServeDir::new(dist).not_found_service(ServeFile::new(index)));
@@ -254,6 +254,10 @@ fn spawn_background_tasks(st: AppState) {
         loop {
             t.tick().await;
             servers::event_reminders(&st).await;
+            servers::calm::tick(&st).await;
+            servers::tournaments::tick(&st).await;
+            servers::duels::tick(&st).await;
+            moderation::images::cleanup(&st).await;
             messaging::close_idle_threads(&st).await;
             community::tick(&st).await;
             community::expire_boosts(&st).await;

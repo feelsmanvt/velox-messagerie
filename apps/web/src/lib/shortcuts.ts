@@ -4,6 +4,7 @@
 import { create } from 'zustand';
 import { closeModal, navigate, openModal, S, toast } from './store';
 import { isDesktopApp, settings, updateSettings } from './settings';
+import { useGameReply, writeInGame } from './gameReply';
 import { setOverlay, useOverlay } from './overlay';
 import { toggleDeafen, toggleMute, useVoice } from './voice';
 import { t } from './i18n';
@@ -29,6 +30,7 @@ export const SHORTCUTS: Def[] = [
   { id: 'mute', label: 'Couper le micro', keys: 'ctrl+shift+m', global: true, run: inCall(toggleMute) },
   { id: 'deafen', label: 'Couper le son', keys: 'ctrl+shift+s', global: true, run: inCall(toggleDeafen) },
   { id: 'overlay', label: 'Affichage en jeu', keys: 'ctrl+shift+o', global: true, run: inCall(() => setOverlay({ on: !useOverlay.getState().on })) },
+  ...(isDesktopApp() ? [{ id: 'reply', label: 'Répondre depuis le jeu', keys: 'alt+r', global: true, run: writeInGame }] : []),
   { id: 'prev', label: 'Salon précédent', keys: 'alt+arrowup', run: () => step(-1) },
   { id: 'next', label: 'Salon suivant', keys: 'alt+arrowdown', run: () => step(1) },
   { id: 'home', label: 'Messages privés', keys: 'alt+h', run: () => navigate({ view: 'home' } as any) },
@@ -41,7 +43,7 @@ const KEY = 'velox-raccourcis';
 const read = (): Record<string, string> => { try { const v = JSON.parse(localStorage.getItem(KEY) ?? '{}'); return v && typeof v === 'object' ? v : {}; } catch { return {}; } };
 export const useShortcuts = create<{ mine: Record<string, string>; /** Touches prises par un autre programme. */ taken: string[]; recording: boolean }>(() => ({ mine: read(), taken: [], recording: false }));
 
-export const keysOf = (id: string): string => useShortcuts.getState().mine[id] ?? SHORTCUTS.find((s) => s.id === id)!.keys;
+export const keysOf = (id: string): string => useShortcuts.getState().mine[id] ?? SHORTCUTS.find((s) => s.id === id)?.keys ?? '';
 
 export function setKeys(id: string, keys: string | null) {
   const mine = { ...useShortcuts.getState().mine };
@@ -93,6 +95,7 @@ export function startShortcuts() {
   };
   let was = false;
   useVoice.subscribe((v) => { if (!!v.channelId !== was) { was = !!v.channelId; syncHotkeys(); } });
+  useGameReply.subscribe((a, b) => { if ((!!a.message && !a.writing) !== (!!b.message && !b.writing)) syncHotkeys(); });
   window.addEventListener('focus', syncHotkeys);
   window.addEventListener('blur', syncHotkeys);
 }
@@ -101,7 +104,9 @@ export function startShortcuts() {
 function syncHotkeys() {
   const w = window as any;
   if (!isDesktopApp() || !w.__TAURI_INTERNALS__?.invoke) return;
-  const list = useVoice.getState().channelId && !document.hasFocus() ? SHORTCUTS.filter((s) => s.global).map((s) => ({ id: s.id, keys: keysOf(s.id) })).filter((x) => usable(x.keys)) : [];
+  // La réponse en jeu n'a sa touche que pendant les secondes où un message est affiché.
+  const reply = useGameReply.getState(), waiting = !!reply.message && !reply.writing, call = !!useVoice.getState().channelId;
+  const list = !document.hasFocus() ? SHORTCUTS.filter((s) => s.global && (s.id === 'reply' ? waiting : call)).map((s) => ({ id: s.id, keys: keysOf(s.id) })).filter((x) => usable(x.keys)) : [];
   w.__TAURI_INTERNALS__.invoke('set_hotkeys', { list }).then((taken: string[]) => {
     if (!list.length) return;
     const fresh = taken.filter((t) => !useShortcuts.getState().taken.includes(t));

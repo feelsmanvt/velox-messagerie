@@ -1,7 +1,7 @@
 // Icônes d'interface : jeu au trait cohérent (Lucide), à la place des emojis.
 // Les emojis restent réservés au contenu (réactions, messages, statuts personnalisés).
 import {
-  ChevronLeft, Cake, Target, Rabbit,
+  Swords, Snail, Printer, CalendarPlus, ChevronLeft, Cake, Target, Rabbit,
   ArrowDown, CalendarSearch, Crop, Type, Undo2, Redo2, ImageOff, Grid2x2,   AlarmClock, ArrowLeft, Pause, FlaskConical, ArrowLeftRight, AtSign, Forward, Ban, GripVertical, Bot, Ticket, BarChart3, Bell, BellOff, Bookmark, Calendar, Camera, Check, ChevronDown, ChevronRight, Medal, History, ListFilter, Tag,
   CircleHelp, Clock, Code, Compass, Copy, Crown, Download, Eye, EyeOff, File, Flag, Flame, Folder, FolderOpen, FolderPlus, Gamepad2,
   Gift, Globe, Hash, Headphones, HeadphoneOff, Image, Inbox, Info, Keyboard, Languages, Link, Lock, LogOut, Mail,
@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 
 const icons = {
+  swords: Swords, snail: Snail, printer: Printer, calendarPlus: CalendarPlus,
   cake: Cake, target: Target, hare: Rabbit,
   gallery: LayoutGrid, book: BookOpen, handshake: Handshake, hourglass: Hourglass, heart: Heart, archive: Archive,
   tv: Tv, board: Presentation, shapes: Shapes, skipForward: SkipForward, skipBack: SkipBack, eraser: Eraser, highlighter: Highlighter, pointer: MousePointer2, circle: Circle, minus: Minus, grid: Grid3x3, imageDown: ImageDown,

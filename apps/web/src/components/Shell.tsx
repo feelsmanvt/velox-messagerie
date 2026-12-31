@@ -1,4 +1,7 @@
 import { openIdeas } from './Ideas';
+import { f } from '../lib/i18n';
+import { stopCalm } from './ModTools';
+import { DuelPage, TournamentPage } from './Tournaments';
 import { Tour } from './Help';
 import { goToMessages } from '../lib/keynav';
 import { askAutostart } from './Shortcuts';
@@ -40,6 +43,7 @@ import DevTools, { PerfOverlay } from './DevTools';
 import Discover from './Discover';
 import FriendsHome from './Friends';
 import { DecksView } from './Decks';
+import { FlashFrame } from './Assist';
 import { SheetView } from './Sheet';
 import { HarePage } from './HarePage';
 
@@ -49,6 +53,7 @@ import RightPanel from './RightPanel';
 import { MemberMenu } from './MemberRoles';
 import { Avatar, Boundary, ContextMenu, copy, MenuItem, PRESENCE_LABEL, StatusEmoji, useMedia, useNarrow } from './ui';
 import { ActivityPlayer } from './ActivityPlayer';
+import { HandoffScreen } from './Floor';
 import VoiceRoom, { CallMini, ConnBadge, goToCall, RemoteAudio } from './VoiceRoom';
 import NotesView from './Notes';
 import { ProjectView } from './Project';
@@ -235,6 +240,8 @@ export default function Shell() {
   if (previewHides) main = <div className="center-msg">Ce rôle ne voit pas ce salon.</div>;
   else if (route.view === 'discover') main = <Discover />;
   else if (route.view === 'admin' && me?.is_owner) main = <AdminDashboard />;
+  else if (route.view === 'server' && route.page === 'tournament' && route.pageId) main = <TournamentPage id={route.pageId} key={route.pageId} />;
+  else if (route.view === 'server' && route.page === 'duel') main = <DuelPage serverId={route.serverId} key={route.serverId} />;
   else if (route.view === 'server' && route.channelId) {
     const ch = servers[route.serverId]?.channels.find((c) => c.id === route.channelId);
     main = (ch?.kind === 'voice' || ch?.kind === 'stage') && !threadId ? <VoiceRoom channelId={ch.id} />
@@ -261,7 +268,7 @@ export default function Shell() {
   const sidebar = useMemo(() => !s.hideSidebar && <Sidebar />, [me, route]);
   const rail = useMemo(() => <ServerRail />, [me, route]);
 
-  const chatOpen = (route.view === 'server' || route.view === 'home') && (route.channelId || (route.view === 'home' && (route.pause || route.page)));
+  const chatOpen = (route.view === 'server' || route.view === 'home') && (route.channelId || (route.view === 'home' && route.pause) || route.page);
   chatOpenRef.current = !!chatOpen;
 
   return (
@@ -294,12 +301,14 @@ export default function Shell() {
       </div>
       <Boundary label="fenêtre"><ModalHost /></Boundary>
       <IncomingCall />
+      <HandoffScreen />
       <RemoteAudio />
       <CallMini />
       <ActivityPlayer />
       <DevTools />
       <PerfOverlay />
-      {toastMsg && <div className={`toast ${toastMsg.kind ?? ''} ${toastMsg.top ? 'top' : ''}`} role="status">{toastMsg.text}</div>}
+      {toastMsg && <div className={`toast ${toastMsg.kind ?? ''} ${toastMsg.top ? 'top' : ''}`} role="status"><Ic n={toastMsg.kind === 'error' ? 'x' : 'check'} className="shape-only" />{toastMsg.text}</div>}
+      <FlashFrame />
     </div>
   );
 }
@@ -739,7 +748,7 @@ function ServerSidebar({ serverId }: { serverId: number }) {
         </div>
       </div>
     );
-    const active = route.view === 'server' && route.channelId === c.id;
+    const active = route.view === 'server' && route.channelId === c.id && !route.page;
     const unread = c.last_message_id && c.last_message_id > (sp.read_states[c.id] ?? 0);
     const pinged = unread ? pingCount(pings, c.id, sp.read_states[c.id]) : 0;
     const participants = voiceStates[c.id] ?? [];
@@ -807,6 +816,7 @@ function ServerSidebar({ serverId }: { serverId: number }) {
         {sp.server.banner_url && <img className="server-head-banner" src={mediaUrl(sp.server.banner_url)} alt="" />}
         {sp.server.banner_url && sp.server.banner_effect && sp.server.boost_level >= 2 && <span className="server-head-fx"><ProfileEffect code={sp.server.banner_effect} /></span>}
         <span className="server-head-name">{sp.server.name}{sp.server.is_official && <span className="official-tick inline"><Ic n="check" /></span>}</span>
+        {!!sp.trophies?.length && <span className="server-trophy" title={sp.trophies.map((x) => f('Défi gagné contre {0}', x.against)).join('\n')}><Ic n="trophy" /></span>}
         <BoostBadge level={sp.server.boost_level} compact />
         <Ic n="down" />
       </div>
@@ -818,6 +828,10 @@ function ServerSidebar({ serverId }: { serverId: number }) {
           <button onClick={() => openModal('boost', { serverId })}><Ic n="rocket" /> Booster le serveur</button>
           <button onClick={() => openModal('notifPrefs', { kind: 'server', id: serverId, name: sp.server.name })}><Ic n="bell" /> Notifications</button>
           <button onClick={() => setS({ rightPanel: 'events' })}><Ic n="calendar" /> Événements</button>
+          <button onClick={() => openModal('tournaments', { serverId })}><Ic n="trophy" /> Tournois</button>
+          {(sp.duel || hasPerm(serverId, PERMS.MANAGE_SERVER)) && <button onClick={() => { navigate({ view: 'server', serverId, page: 'duel', channelId: route.view === 'server' ? route.channelId : undefined }); }}><Ic n="swords" /> Défi entre serveurs</button>}
+          {hasPerm(serverId, PERMS.CREATE_INVITES) && <button onClick={() => openModal('poster', { serverId })}><Ic n="qrCode" /> Affiche du serveur</button>}
+          {canManage && hasPerm(serverId, PERMS.MANAGE_MESSAGES) && (sp.calm && new Date(sp.calm.until).getTime() > Date.now() ? <button onClick={() => void stopCalm(serverId)}><Ic n="snail" /> Arrêter le mode calme</button> : <button onClick={() => openModal('calm', { serverId })}><Ic n="snail" /> Calmer le serveur</button>)}
           {hasPerm(serverId, PERMS.MANAGE_SERVER) || hasPerm(serverId, PERMS.MANAGE_ROLES) || hasPerm(serverId, PERMS.VIEW_AUDIT_LOG) || hasPerm(serverId, PERMS.MANAGE_EMOJIS) ? (
             <button onClick={() => openModal('serverSettings', { serverId })}><Ic n="settings" /> Paramètres du serveur</button>
           ) : null}

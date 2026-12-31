@@ -11,6 +11,9 @@ import { gatewayOpen, gatewaySend } from './gateway';
 import { navigate, S, toast } from './store';
 import { onSilentMic, openProcessedMic, setRemoteSpeakingProbe, setSessionMic, type Mic } from './noise';
 import { settings, updateSettings } from './settings';
+import { onFloor, resetFloor, useFloor } from './floor';
+import { dressCamera, savedBg, saveBg, type Bg, type Dressed } from './blur';
+import { clientKind } from './api';
 
 // `sid` : identifiant de cette connexion. S'il change chez l'autre (il a quitté puis rejoint, ou sa
 // page s'est reconnectée), l'ancienne connexion est jetée et une neuve est créée des deux côtés :
@@ -303,7 +306,8 @@ function computeConn(): VoiceUI['conn'] {
 
 function updateConn() {
   const v = useVoice.getState();
-  if (!v.channelId) return;
+  // En salle d'attente : rien à connecter, et rien à refaire.
+  if (!v.channelId || useFloor.getState().waiting) return;
   const c = computeConn();
   tryingSince = c === 'connecting' ? tryingSince || Date.now() : 0;
   if (c === 'connected') redone = redoAt = 0;
@@ -313,7 +317,7 @@ function updateConn() {
       redone++;
       redoAt = 0;
       gatewaySend('VOICE_LEAVE', {});
-      gatewaySend('VOICE_JOIN', { channel_id: v.channelId, video: v.video });
+      gatewaySend('VOICE_JOIN', { channel_id: v.channelId, video: v.video, client: clientKind() });
       pushState();
       return;
     }
@@ -389,6 +393,7 @@ export function onVoiceJoined(d: { channel_id: number; participants: { user_id: 
   applyPtt();
   mode = d.mode === 'sfu' ? 'sfu' : 'mesh';
   joined = true;
+  useFloor.setState({ waiting: null });
   queueMicrotask(updateConn);
   if (mode === 'sfu') {
     // Une seule connexion : le client publie ses pistes, le serveur relaie celles des autres.
@@ -451,7 +456,7 @@ export async function joinVoice(channelId: number, withVideo = false) {
   androidCall(true);
   const me = S().me;
   if (me) watchLevel(me.id, localStream);
-  gatewaySend('VOICE_JOIN', { channel_id: channelId, video: withVideo });
+  gatewaySend('VOICE_JOIN', { channel_id: channelId, video: withVideo, client: clientKind() });
   if (withVideo) await toggleVideo();
 }
 
@@ -489,17 +494,21 @@ export async function retryVoice() {
   await joinVoice(id);
 }
 
-export async function leaveVoice() {
+/** `quiet` : l'appel continue sur un autre appareil, le serveur ne doit pas nous en retirer. */
+export async function leaveVoice(quiet = false) {
   const v = useVoice.getState();
   if (!v.channelId) return;
+  if (useFloor.getState().waiting) gatewaySend('VOICE_UNWAIT', {});
+  else if (!quiet) gatewaySend('VOICE_LEAVE', {});
+  resetFloor();
   joined = false;
   tryingSince = redone = redoAt = 0;
   clearInterval(connTimer);
-  gatewaySend('VOICE_LEAVE', {});
   peers.forEach((_, id) => closePeer(id));
   sfuStreams.clear();
   mode = 'mesh';
   for (const s of [v.localStream, v.cameraStream, v.screenStream]) s?.getTracks().forEach((t) => t.stop());
+  undress();
   mic?.stop();
   mic = null;
   analysers.clear();
@@ -648,11 +657,80 @@ function removeStream(stream: MediaStream | null) {
 
 let camRequest = 0;
 
+// ------------------------------------------------------------------ Arrière-plan de la caméra
+
+/** Caméra d'origine quand l'image envoyée est retouchée : elle seule tient le matériel. */
+let raw: MediaStream | null = null;
+let dressed: Dressed | null = null;
+function undress() {
+  dressed?.stop();
+  raw?.getTracks().forEach((t) => t.stop());
+  dressed = raw = null;
+}
+/** Image à envoyer : la caméra, ou la caméra avec l'arrière-plan choisi. */
+async function dress(cam: MediaStream): Promise<MediaStream> {
+  const bg = savedBg();
+  dressed?.stop();
+  dressed = null;
+  raw = cam;
+  if (bg === 'none') return cam;
+  try {
+    const d = await dressCamera(cam, bg, () => toast('Votre appareil ralentit : flou léger activé'));
+    if (raw !== cam) { d.stop(); return cam; }
+    dressed = d;
+    return d.stream;
+  } catch (e: any) {
+    // Mieux vaut ne rien envoyer que montrer une pièce que la personne voulait cacher.
+    cam.getTracks().forEach((t) => t.stop());
+    raw = null;
+    throw Object.assign(new Error(e?.message ?? 'arrière-plan'), { name: 'BackgroundError' });
+  }
+}
+/** Change l'arrière-plan, caméra allumée ou non, sans renégocier l'appel. */
+export async function setBackground(bg: Bg) {
+  saveBg(bg);
+  const old = useVoice.getState().cameraStream;
+  if (!old || !raw) return;
+  if (dressed && bg !== 'none') return dressed.set(bg);
+  const cam = raw;
+  const next = await dress(cam).catch((e) => { saveBg('none'); toast(e.message, 'error'); return null; });
+  if (!next || useVoice.getState().cameraStream !== old) { if (!next && useVoice.getState().cameraStream === old) await toggleVideo(); return; }
+  await swapVideo(old.getVideoTracks()[0]?.id, next.getVideoTracks()[0]);
+  if (old !== cam) old.getTracks().forEach((t) => t.stop());
+  useVoice.setState({ cameraStream: next });
+}
+/** Remplace une piste dans les envois en cours. */
+const swapVideo = (id: string | undefined, track: MediaStreamTrack) =>
+  Promise.all([...peers.values()].flatMap((p) => p.pc.getSenders().filter((s) => s.track?.id === id).map((s) => s.replaceTrack(track).catch(() => {}))));
+
+// ------------------------------------------------------------------ Salle d'attente, appareils
+
+/** Événements de `floor.ts`, avec ce qu'ils font à l'appel. */
+export function onFloorEvent(t: string, d: any) {
+  const ch = useVoice.getState().channelId;
+  if (t === 'VOICE_TAKEN') {
+    if (ch !== d.channel_id) return;
+    void leaveVoice(true);
+    return toast(d.client === 'android' ? 'Appel repris sur votre téléphone' : "Appel repris sur un autre appareil");
+  }
+  onFloor(t, d, ch === d.channel_id, {
+    rejoin: () => gatewaySend('VOICE_JOIN', { channel_id: ch, video: useVoice.getState().video, client: clientKind() }),
+    leave: () => void leaveVoice(),
+    mute: () => { if (!useVoice.getState().muted) toggleMute(); },
+  });
+}
+/** Reprend ici un appel commencé sur un autre appareil. */
+export async function takeCall(d: { channel_id: number }, micOn: boolean, video: boolean) {
+  await joinVoice(d.channel_id, video);
+  if (!micOn && useVoice.getState().channelId === d.channel_id && !useVoice.getState().muted) toggleMute();
+}
+
 export async function toggleVideo() {
   const v = useVoice.getState();
   if (v.cameraStream || v.camPending) {
     camRequest++; // annule un démarrage en cours
     removeStream(v.cameraStream);
+    undress();
     useVoice.setState({ cameraStream: null, video: false, camPending: false, flipping: false });
     pushState();
     return;
@@ -662,19 +740,21 @@ export async function toggleVideo() {
   useVoice.setState({ video: true, camPending: true });
   pushState();
   try {
-    const cam = await navigator.mediaDevices.getUserMedia({ video: camConstraints({ facingMode: { ideal: 'user' } }) });
+    const rawCam = await navigator.mediaDevices.getUserMedia({ video: camConstraints({ facingMode: { ideal: 'user' } }) });
+    const cam = await dress(rawCam);
     if (req !== camRequest || !useVoice.getState().channelId) {
-      cam.getTracks().forEach((t) => t.stop());
+      [rawCam, cam].forEach((s) => s.getTracks().forEach((t) => t.stop()));
+      if (raw === rawCam) undress();
       return;
     }
     addStream(cam);
-    useVoice.setState({ cameraStream: cam, video: true, camPending: false, facing: facingOf(cam.getVideoTracks()[0], 'user') });
+    useVoice.setState({ cameraStream: cam, video: true, camPending: false, facing: facingOf(rawCam.getVideoTracks()[0], 'user') });
     void countCameras();
   } catch (e: any) {
     if (req !== camRequest) return;
     useVoice.setState({ video: false, camPending: false });
     pushState();
-    toast(e?.name === 'NotAllowedError' ? "Accès à la caméra refusé" : e?.name === 'NotFoundError' ? 'Aucune caméra détectée' : e?.name === 'NotReadableError' ? 'La caméra est utilisée par une autre application' : 'Caméra inaccessible', 'error');
+    toast(e?.name === 'BackgroundError' ? e.message : e?.name === 'NotAllowedError' ? "Accès à la caméra refusé" : e?.name === 'NotFoundError' ? 'Aucune caméra détectée' : e?.name === 'NotReadableError' ? 'La caméra est utilisée par une autre application' : 'Caméra inaccessible', 'error');
   }
 }
 
@@ -721,14 +801,15 @@ export async function flipCamera() {
   const old = v.cameraStream;
   if (!old || v.flipping) return;
   const oldTrack = old.getVideoTracks()[0];
+  const lens = raw?.getVideoTracks()[0] ?? oldTrack;
   const next = v.facing === 'user' ? 'environment' : 'user';
   useVoice.setState({ flipping: true });
   // Beaucoup de téléphones n'ouvrent pas deux caméras à la fois : l'ancienne est libérée d'abord.
-  oldTrack?.stop();
+  lens?.stop();
   let cam: MediaStream;
   let side: 'user' | 'environment' = next;
   try {
-    cam = await openOtherCamera(oldTrack, next);
+    cam = await openOtherCamera(lens, next);
   } catch (e: any) {
     // Échec : on rouvre la caméra d'origine pour ne pas laisser l'image figée.
     try {
@@ -750,15 +831,19 @@ export async function flipCamera() {
     useVoice.setState({ flipping: false });
     return;
   }
+  const side2 = facingOf(cam.getVideoTracks()[0], side);
+  try {
+    cam = await dress(cam);
+  } catch (e: any) {
+    removeStream(old);
+    useVoice.setState({ cameraStream: null, video: false, flipping: false });
+    pushState();
+    return toast(e.message, 'error');
+  }
   const track = cam.getVideoTracks()[0];
-  const oldId = oldTrack?.id;
-  await Promise.all(
-    [...peers.values()].flatMap((p) =>
-      // La piste arrêtée reste attachée à son envoi : on la retrouve par son identifiant.
-      p.pc.getSenders().filter((s) => s.track?.id === oldId).map((s) => s.replaceTrack(track).catch(() => {})),
-    ),
-  );
-  useVoice.setState({ cameraStream: cam, facing: facingOf(track, side), flipping: false });
+  // La piste arrêtée reste attachée à son envoi : on la retrouve par son identifiant.
+  await swapVideo(oldTrack?.id, track);
+  useVoice.setState({ cameraStream: cam, facing: side2, flipping: false });
 }
 
 /** Réglages du partage d'écran, choisis dans la fenêtre « Partager votre écran ». */

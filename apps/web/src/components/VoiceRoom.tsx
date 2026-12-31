@@ -13,6 +13,8 @@ import { useAct } from '../lib/callActivity';
 import { canOverlay, setOverlay, useOverlay } from '../lib/overlay';
 import { ActivityMenu, ActivityStage } from './Activities';
 import { AnnotBar, AnnotLayer } from './Annotate';
+import { FloorMenu, GroupsPanel, TurnPanel, WaitersPanel, WaitingScreen } from './Floor';
+import { duck, sameGroup, useFloor } from '../lib/floor';
 
 /** L'appel en grand est-il à l'écran ? Sinon (discussion affichée en dessous, autre page), la mini-fenêtre prend le relais. */
 const useStageVisible = create<{ visible: boolean }>(() => ({ visible: false }));
@@ -63,7 +65,10 @@ export function setUserVolume(userId: number, v: number) {
 function AudioSink({ stream, userId, off }: { stream: MediaStream; userId: number; off?: boolean }) {
   const ref = useRef<HTMLAudioElement>(null);
   const deafened = useVoice((v) => v.deafened) || !!off;
-  const vol = useSettings().userVolumes?.[userId] ?? 1;
+  // Voix prioritaire : les autres baissent quand elle parle.
+  const prio = useFloor((s) => s.priority);
+  const ducked = useVoice((v) => duck(prio, v.speaking, userId));
+  const vol = (useSettings().userVolumes?.[userId] ?? 1) * ducked;
   const boost = vol > 1 && !deafened;
   const gain = useRef<GainNode | null>(null);
   useEffect(() => {
@@ -246,6 +251,8 @@ function CallDock({ compact }: { compact?: boolean }) {
   const [open, setOpen] = useState(false);
   const [board, setBoard] = useState(false);
   const menu = useAct((s) => s.menu);
+  const floor = useFloor((s) => s.menu);
+  const floorOn = useFloor((s) => !!s.turn || !!s.groups);
   const activity = useAct((s) => s.act?.kind);
   const overlay = useOverlay((o) => o.on);
   const inServer = useStore((s) => !!v.channelId && Object.values(s.servers).some((sp) => sp.channels.some((c) => c.id === v.channelId)));
@@ -273,6 +280,7 @@ function CallDock({ compact }: { compact?: boolean }) {
       <ConnBadge />
       {board && v.channelId && <SoundboardPanel channelId={v.channelId} onClose={() => setBoard(false)} />}
       {menu && <ActivityMenu onClose={() => useAct.setState({ menu: false })} />}
+      {floor && <FloorMenu onClose={() => useFloor.setState({ menu: false })} />}
       <PttButton />
       <div className="call-btns">
         <button className={v.video ? 'on' : ''} onClick={() => void toggleVideo()} title={v.camPending ? 'Démarrage de la caméra…' : 'Caméra'}>{v.camPending ? <span className="spin"><Ic n="loader" /></span> : <Ic n={v.video ? 'video' : 'videoOff'} />}</button>
@@ -286,6 +294,7 @@ function CallDock({ compact }: { compact?: boolean }) {
         <button className={v.deafened ? 'off' : ''} onClick={toggleDeafen} title="Son"><Ic n={v.deafened ? 'deafened' : 'headphones'} /></button>
         <button data-activities className={activity ? 'on' : ''} onClick={() => useAct.setState({ menu: !menu })} title={activity ? 'Activité en cours' : 'Activités'} aria-label={activity ? 'Activité en cours' : 'Activités'}><Ic n="shapes" /></button>
         {inServer && <button className={board ? 'on' : ''} onClick={() => setBoard(!board)} title="Soundboard"><Ic n="music" /></button>}
+        <button data-floor className={floorOn ? 'on' : ''} onClick={() => useFloor.setState({ menu: !floor })} title="Organiser l'appel" aria-label="Organiser l'appel"><Ic n="users" /></button>
         <button className="hang" onClick={() => void leaveVoice()} title="Raccrocher"><Ic n="hangup" /></button>
       </div>
       <div className="call-sheet">
@@ -342,9 +351,12 @@ function CallStage({ channelId, compact }: { channelId: number; compact?: boolea
   const me = useStore((s) => s.me);
   const participants = useStore((s) => s.voiceStates[channelId] ?? EMPTY_ARR);
   const name = useCallName(channelId);
+  const groups = useFloor((s) => s.groups);
+  const panel = useFloor((s) => s.panel);
+  const hasTurn = useFloor((s) => !!s.turn);
   const myStreams = [v.cameraStream, v.screenStream].filter(Boolean) as MediaStream[];
   const hasVideo = (streams: MediaStream[]) => streams.some((s) => s.getVideoTracks().some((t) => t.readyState === 'live'));
-  const others = participants.filter((p) => p.user_id !== me?.id).filter((p) => !v.onlyVideo || hasVideo(v.remote[p.user_id] ?? []));
+  const others = participants.filter((p) => p.user_id !== me?.id && sameGroup(groups, p.user_id)).filter((p) => !v.onlyVideo || hasVideo(v.remote[p.user_id] ?? []));
   const showMe = me && v.showSelf && (!v.onlyVideo || myStreams.length > 0);
   const toChat = (e: React.MouseEvent) => (e.currentTarget.closest('.call-wrap') as HTMLElement | null)?.scrollTo({ top: 1e6, behavior: 'smooth' });
   const minimize = () => {
@@ -386,8 +398,15 @@ function CallStage({ channelId, compact }: { channelId: number; compact?: boolea
         </div>
       )}
       <AnnotBar channelId={channelId} />
-      {playing && <ActivityStage />}
-      <div className={`call-grid n${Math.min(count, 4)}`} hidden={playing || (isStage && !count)}>
+      <WaitersPanel />
+      {playing && !panel && <ActivityStage />}
+      {(hasTurn || groups) && <div className="floor-tabs">
+        {hasTurn && <button className={`small ${panel === 'turn' ? 'primary' : ''}`} aria-pressed={panel === 'turn'} onClick={() => useFloor.setState({ panel: panel === 'turn' ? null : 'turn' })}><Ic n="timer" /> Tour de parole</button>}
+        {groups && <button className={`small ${panel === 'groups' ? 'primary' : ''}`} aria-pressed={panel === 'groups'} onClick={() => useFloor.setState({ panel: panel === 'groups' ? null : 'groups' })}><Ic n="users" /> Petits groupes</button>}
+      </div>}
+      {panel === 'turn' && <TurnPanel channelId={channelId} />}
+      {panel === 'groups' && <GroupsPanel channelId={channelId} />}
+      <div className={`call-grid n${Math.min(count, 4)}`} hidden={playing || !!panel || (isStage && !count)}>
         {showMe && <Tile userId={me.id} streams={myStreams} local />}
         {others.map((p) => <Tile key={p.user_id} userId={p.user_id} streams={v.remote[p.user_id] ?? []} />)}
         {!count && <p className="hint">Aucun participant avec la caméra.</p>}
@@ -458,7 +477,10 @@ export default function VoiceRoom({ channelId, compact }: { channelId: number; c
   const participants = useStore((s) => s.voiceStates[channelId] ?? EMPTY_ARR);
   const channelName = useCallName(channelId);
 
+  const waiting = useFloor((s) => s.waiting?.channel_id === channelId);
+
   if (compact && !inside) return null;
+  if (inside && waiting) return <div className="voice-room"><WaitingScreen channelId={channelId} /></div>;
   if (inside) return <div className={`voice-room ${compact ? 'compact' : ''}`}><CallStage channelId={channelId} compact={compact} /></div>;
 
   return (

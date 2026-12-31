@@ -26,6 +26,7 @@ pub mod appeals;
 pub mod automations;
 pub mod counting;
 pub mod economy;
+pub mod gallery;
 pub mod github;
 pub mod honor;
 pub mod quarantine;
@@ -78,6 +79,7 @@ pub fn routes() -> Router<AppState> {
         .merge(quarantine::routes())
         .merge(appeals::routes())
         .merge(automations::routes())
+        .merge(gallery::routes())
         .merge(economy::routes())
         .merge(github::routes())
 }

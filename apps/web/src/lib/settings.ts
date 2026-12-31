@@ -82,6 +82,12 @@ export type Settings = {
   focusRing: boolean;
   /** Police OpenDyslexic dans toute l'interface. */
   dyslexicFont: boolean;
+  /** Couleurs d'état adaptées à une vision des couleurs. */
+  colorVision: '' | 'deutan' | 'protan' | 'tritan';
+  colorLevel: 'normal' | 'strong';
+  colorShapes: boolean;
+  roleNames: boolean;
+  flash?: { on: boolean; calls: boolean; mentions: boolean; dms: boolean; color: string; torch: boolean };
   /** Bouton « Lire à voix haute » sur les messages. */
   readAloud: boolean;
   /** Dictée dans la zone de saisie (si le serveur VELOX sait transcrire). */
@@ -159,6 +165,10 @@ export const DEFAULTS: Settings = {
   underlineLinks: false,
   focusRing: false,
   dyslexicFont: false,
+  colorVision: '',
+  colorLevel: 'normal',
+  colorShapes: false,
+  roleNames: false,
   readAloud: false,
   dictation: true,
   tourDone: false,
@@ -242,6 +252,14 @@ export function currentTheme(s: Settings, d = new Date()): string {
   return day ? h.day : h.night;
 }
 
+/** Réussi, attention, erreur : [normal, fort, sur fond clair]. */
+const trio = (ok: string, warn: string, danger: string) => ({ '--ok': ok, '--warn': warn, '--danger': danger });
+const VISION: Record<string, Record<string, string>[]> = {
+  deutan: [trio('#4da3ff', '#ffd84d', '#ff8a1f'), trio('#7cc0ff', '#ffe98a', '#ff9d2e'), trio('#0b5fc2', '#7a5c00', '#b84a00')],
+  protan: [trio('#4da3ff', '#ffe04d', '#ffa53d'), trio('#7cc0ff', '#fff08a', '#ffb85c'), trio('#0b5fc2', '#7a5c00', '#a85200')],
+  tritan: [trio('#2dd4bf', '#ff9ebb', '#ff4d5e'), trio('#5eead4', '#ffc2d4', '#ff7080'), trio('#0b7a6c', '#9b3a5e', '#c21f33')],
+};
+
 let shownTheme = '';
 setInterval(() => { if (S().me && currentTheme(settings()) !== shownTheme) applySettings(); }, 30_000);
 
@@ -258,6 +276,9 @@ export function applySettings() {
   vars['--accent-fg'] = luminance(t.accent) > 0.55 ? '#000000' : '#ffffff';
   vars['--font'] = FONTS[s.font] ?? FONTS['Système'];
   if (own) Object.assign(vars, myVars(own));
+  // Avant le CSS personnalisé : un thème peut encore choisir ses propres couleurs.
+  const vision = VISION[s.colorVision];
+  if (vision) Object.assign(vars, vision[(own ? luminance(own.bg) > 0.5 : name === 'Clair') ? 2 : s.colorLevel === 'strong' ? 1 : 0]);
   vars['--scale'] = String(own ? +(s.fontScale * (own.size / 15)).toFixed(3) : s.fontScale);
   vars['--line'] = String(s.lineHeight || 1.45);
   vars['--sidebar-w'] = s.sidebarWidth + 'px';
@@ -278,6 +299,7 @@ export function applySettings() {
   document.body.classList.toggle('underline-links', !!s.underlineLinks);
   document.body.classList.toggle('focus-ring', !!s.focusRing);
   document.body.classList.toggle('dyslexic', !!s.dyslexicFont);
+  document.body.classList.toggle('shapes', !!s.colorShapes);
   // Chargée seulement si elle sert.
   if (s.dyslexicFont) void import('../styles-dyslexic');
   applyZoom();

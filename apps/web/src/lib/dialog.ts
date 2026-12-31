@@ -2,7 +2,7 @@
 // prompt() du navigateur (bandeau « … indique » en haut de la fenêtre, différent selon l'appareil).
 // Construites en DOM pur pour s'ouvrir par-dessus n'importe quelle modale React.
 
-type Opts = { ok?: string; cancel?: string; danger?: boolean; title?: string };
+type Opts = { ok?: string; cancel?: string; danger?: boolean; title?: string; /** Textes tout prêts : un clic remplit le champ. */ chips?: { label: string; text: string }[] };
 
 function open(message: string, opts: Opts, input?: { value: string; placeholder?: string }): Promise<string | null> {
   return new Promise((resolve) => {
@@ -26,6 +26,24 @@ function open(message: string, opts: Opts, input?: { value: string; placeholder?
       field.value = input.value;
       field.placeholder = input.placeholder ?? '';
       field.maxLength = 500;
+      if (opts.chips?.length) {
+        const chips = document.createElement('div');
+        chips.className = 'vx-chips';
+        for (const c of opts.chips) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.translate = false;
+          b.textContent = c.label;
+          b.onclick = () => {
+            chips.querySelectorAll('.on').forEach((x) => x.classList.remove('on'));
+            b.classList.add('on');
+            field!.value = c.text;
+            field!.focus();
+          };
+          chips.appendChild(b);
+        }
+        box.appendChild(chips);
+      }
       box.appendChild(field);
     }
     const row = document.createElement('div');
@@ -49,7 +67,7 @@ function open(message: string, opts: Opts, input?: { value: string; placeholder?
       if (e.key === 'Escape') {
         e.stopPropagation();
         done(null);
-      } else if (e.key === 'Enter') {
+      } else if (e.key === 'Enter' && !(document.activeElement as HTMLElement)?.closest('.ui-dialog .vx-chips')) {
         e.preventDefault();
         e.stopPropagation();
         done(field ? field.value : '');

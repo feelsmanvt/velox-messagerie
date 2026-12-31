@@ -6,7 +6,9 @@ import { uiConfirm } from '../lib/dialog';
 import { openChannel } from '../lib/open';
 import { setLabels } from '../lib/social';
 import { closeModal, displayName, getUser, hasPerm, openModal, PERMS, toast, useStore } from '../lib/store';
+import { FormCard } from './Forms';
 import { Hare } from './Hare';
+import { TournamentCard } from './Tournaments';
 import { Ic, type IconName } from './Icon';
 import { Avatar, copy, Empty, fmtDate, fmtTime, Modal, Spinner, Toggle } from './ui';
 import { loc, f, t } from '../lib/i18n';
@@ -82,7 +84,7 @@ export function BirthdaySection() {
 }
 
 /** Une carte publiée dans un salon : chargée à part, et rechargée quand quelqu'un y répond. */
-function useCard(kind: string, url: string, id: number): [any, (v: any) => void] {
+export function useCard(kind: string, url: string, id: number): [any, (v: any) => void] {
   const [d, setD] = useState<any>(undefined);
   useEffect(() => {
     const load = () => api(url).then(setD).catch(() => setD((x: any) => x ?? null));
@@ -307,8 +309,10 @@ export function DatesCard({ id, serverId }: { id: number; serverId?: number | nu
 
 /** Carte publiée au nom d'un membre : le jeton vient du serveur. */
 export function SocialCard({ content, serverId }: { content: string; serverId?: number | null }) {
-  const m = /^\[\[(players|dates):(\d+)\]\]$/.exec(content.trim());
+  const m = /^\[\[(players|dates|tournament|form):(\d+)\]\]$/.exec(content.trim());
   if (!m) return null;
+  if (m[1] === 'tournament') return <TournamentCard id={Number(m[2])} />;
+  if (m[1] === 'form') return <FormCard id={Number(m[2])} />;
   return m[1] === 'players' ? <PlayersCard id={Number(m[2])} serverId={serverId} /> : <DatesCard id={Number(m[2])} serverId={serverId} />;
 }
 

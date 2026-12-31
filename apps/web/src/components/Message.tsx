@@ -48,7 +48,7 @@ const QUICK_REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🔥', '', '
 const ONLY_CODE = /^\s*```(?:(?!```)[\s\S])*```\s*$/;
 
 /** Cartes publiées au nom d'un membre, dont le contenu vient du serveur. */
-const isCard = (kind: string) => kind === 'players' || kind === 'dates';
+const isCard = (kind: string) => ['players', 'dates', 'tournament', 'form'].includes(kind);
 
 export function useDecrypted(m: Message): { payload: PlainPayload | null; error: string | null } {
   const locked = useStore((s) => s.e2eeLocked);
@@ -213,7 +213,7 @@ function ReplyPreview({ r }: { r: any }) {
   }, [r.content, r.encrypted]);
   return (
     <div className="reply-preview" onClick={() => document.getElementById('msg-' + r.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' })}>
-      ↪ <Avatar user={r.author} size={16} noFrame /> <b translate="no">{displayName(r.author)}</b> <span>{r.author?.banned ? 'Message d’un utilisateur banni' : (mentionsToText(text) || (r.kind === 'checklist' ? 'Liste à cocher' : r.kind === 'players' ? 'Recherche de joueurs' : r.kind === 'dates' ? 'Recherche de date' : '[pièce jointe]')).slice(0, 120)}</span>
+      ↪ <Avatar user={r.author} size={16} noFrame /> <b translate="no">{displayName(r.author)}</b> <span>{r.author?.banned ? 'Message d’un utilisateur banni' : (mentionsToText(text) || (r.kind === 'checklist' ? 'Liste à cocher' : r.kind === 'players' ? 'Recherche de joueurs' : r.kind === 'dates' ? 'Recherche de date' : r.kind === 'tournament' ? 'Tournoi' : r.kind === 'form' ? 'Formulaire' : '[pièce jointe]')).slice(0, 120)}</span>
     </div>
   );
 }
@@ -396,6 +396,7 @@ function MessageItem({ m, grouped, onReply, onEdit, serverId, readBy }: Props) {
   const text = banned || (m.poll && payload?.poll) || m.checklist || isCard(m.kind) || m.kind === 'view_once' ? '' : fwd ? fwd.text : rawText;
   // La carte d'un dépôt GitHub montre déjà ses liens.
   const embeds = !!text && !m.webhook?.github;
+  const roleNames = useSettings().roleNames;
   const secretAtt = payload?.attachments ?? [];
   const big = text && !m.attachments.length && isEmojiOnly(text);
 
@@ -492,9 +493,10 @@ function MessageItem({ m, grouped, onReply, onEdit, serverId, readBy }: Props) {
               <button className="msg-author" style={m.webhook ? undefined : nameStyle(author, topRole?.color, topRole?.gradient)} onClick={() => author && !m.webhook && openModal('profile', { userId: author.id, serverId })} onContextMenu={m.webhook ? undefined : authorMenu}>
                 {!author && !m.webhook && m.author_id == null ? 'Utilisateur supprimé' : displayName(author)}
               </button>
-              {m.webhook && SHARED[m.webhook.source ?? ''] ? <span className="webhook-tag shared-tag" title={SHARED[m.webhook.source!][1]}>{SHARED[m.webhook.source!][0]}</span> : m.webhook && <span className="webhook-tag" title={m.webhook.github ? 'Bot GitHub de ce serveur' : m.webhook.source === 'rss' ? 'Flux RSS' : m.webhook.source === 'github' ? 'Webhook GitHub' : AUTO.includes(m.webhook.source ?? '') ? 'Message envoyé tout seul par ce serveur' : 'Webhook'}>{m.webhook.github ? 'BOT' : m.webhook.source === 'rss' ? 'RSS' : AUTO.includes(m.webhook.source ?? '') ? 'AUTOMATIQUE' : 'WEBHOOK'}</span>}
+              {m.webhook && SHARED[m.webhook.source ?? ''] ? <span className="webhook-tag shared-tag" title={SHARED[m.webhook.source!][1]}>{SHARED[m.webhook.source!][0]}</span> : m.webhook && <span className="webhook-tag" title={m.webhook.github ? 'Bot des dépôts de ce serveur' : m.webhook.source === 'rss' ? 'Flux RSS' : m.webhook.source === 'github' ? 'Webhook GitHub' : AUTO.includes(m.webhook.source ?? '') ? 'Message envoyé tout seul par ce serveur' : 'Webhook'}>{m.webhook.github ? 'BOT' : m.webhook.source === 'rss' ? 'RSS' : AUTO.includes(m.webhook.source ?? '') ? 'AUTOMATIQUE' : 'WEBHOOK'}</span>}
               {!m.webhook && (author as any)?.bot && <span className={`bot-tag ${(author as any).bot_verified ? 'verified' : ''}`} title={(author as any).bot_verified ? 'Bot vérifié par l’équipe VELOX' : 'Bot créé par un développeur'}>{(author as any).bot_verified && <Ic n="check" />}BOT</span>}
               {!m.webhook && <RoleIcon role={topRole} className={roleIconClass(topRole)} />}
+              {!m.webhook && roleNames && topRole?.color && <span className="vx-tag role-name no-i18n">{topRole.name}</span>}
               <UserBadges user={author} />
               {m.encrypted && (payload && keyChanged(m.author_id)
                 ? <span className="e2ee-tag" title="La clé de chiffrement de cette personne a changé : vérifiez que c'est bien elle avant de lui faire confiance"><Ic n="alert" /></span>

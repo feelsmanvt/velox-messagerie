@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { api } from '../lib/api';
 import { uiConfirm } from '../lib/dialog';
 import { closeModal, openModal, toast, useStore } from '../lib/store';
+import { ExamBox } from './Exam';
 import { Ic } from './Icon';
 import { Empty, Modal, Spinner } from './ui';
 
@@ -15,7 +16,7 @@ export function DecksView({ serverId, channelId }: { serverId: number; channelId
   const channel = useStore((s) => s.servers[serverId]?.channels.find((c) => c.id === channelId));
   const [d, setD] = useState<any>(null);
   const [error, setError] = useState('');
-  const [open, setOpen] = useState<{ id: number; all: boolean } | null>(null);
+  const [open, setOpen] = useState<{ id: number; all: boolean; exam?: boolean } | null>(null);
   const load = useCallback(() => void api(`/channels/${channelId}/decks`).then((x) => { setD(x); setError(''); }, (e: any) => setError(e.message)), [channelId]);
   useEffect(() => {
     load();
@@ -29,6 +30,7 @@ export function DecksView({ serverId, channelId }: { serverId: number; channelId
       <div className="decks-body">
         {error ? <Empty icon={<Ic n="alert" />} title={error} /> : !d ? <Spinner /> : open ? <Study key={open.id + String(open.all)} {...open} onEnd={() => { setOpen(null); load(); }} /> : <>
           <div className="row"><h3 className="grow">Paquets du salon</h3>{d.create && <button className="primary" onClick={() => openModal('deckEdit', { channelId })}><Ic n="plus" /> Nouveau paquet</button>}</div>
+          <ExamBox channelId={channelId} decks={d.decks} onStudy={() => setOpen({ id: channelId, all: false, exam: true })} />
           {!d.decks.length && <Empty icon={<Ic n="layers" />} title="Aucun paquet pour le moment">{d.create ? 'Créez un paquet : une question d’un côté, la réponse de l’autre.' : ''}</Empty>}
           {d.decks.map((k: any) => {
             const p = k.cards ? Math.round((k.known / k.cards) * 100) : 0;
@@ -46,14 +48,14 @@ export function DecksView({ serverId, channelId }: { serverId: number; channelId
   );
 }
 
-function Study({ id, all, onEnd }: { id: number; all: boolean; onEnd: () => void }) {
+function Study({ id, all, exam, onEnd }: { id: number; all: boolean; /** Cartes du jour d'un examen : `id` est le salon. */ exam?: boolean; onEnd: () => void }) {
   const [name, setName] = useState('');
   const [cards, setCards] = useState<Card[] | null>(null);
   const [total, setTotal] = useState(0);
   const [done, setDone] = useState(0);
   const [shown, setShown] = useState(false);
   const [busy, setBusy] = useState(false);
-  useEffect(() => void api(`/decks/${id}`).then((d) => { const l = d.cards.filter((c: Card) => all || c.due); setName(d.name); setCards(l); setTotal(l.length); }, (e: any) => { fail(e); onEnd(); }), []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => void api(exam ? `/channels/${id}/exam/study` : `/decks/${id}`).then((d) => { const l = d.cards.filter((c: Card) => all || c.due); setName(d.name); setCards(l); setTotal(l.length); }, (e: any) => { fail(e); onEnd(); }), []); // eslint-disable-line react-hooks/exhaustive-deps
   const card = cards?.[0];
   const grade = async (g: number) => {
     if (!card || busy) return;

@@ -8,6 +8,7 @@ import { closeModal, displayName, EMPTY_ARR, getUser, openModal, S, toast, useSt
 import { useVoice } from '../lib/voice';
 import { boardImage, Canvas } from './ActivityBoard';
 import { noEmbed, playerFullscreen, PlayerSlot, setVolume, usePlayer } from './ActivityPlayer';
+import { Bac, Battle, Chess, Wolf } from './Games';
 import { Ic } from './Icon';
 import { Avatar, fmtDuration, Modal, useOutsideClose } from './ui';
 import { f, t } from '../lib/i18n';
@@ -461,7 +462,7 @@ export function ActivityStage() {
   const v = useVoice();
   const states = useStore((s) => (a ? s.voiceStates[a.channel_id] ?? EMPTY_ARR : EMPTY_ARR));
   if (!a) return null;
-  const scores = (a.kind === 'draw' || a.kind === 'quiz') && a.data.phase !== 'lobby' ? (a.data.scores as Record<string, number>) : null;
+  const scores = (a.kind === 'draw' || a.kind === 'quiz' || a.kind === 'bac') && a.data.phase !== 'lobby' ? (a.data.scores as Record<string, number>) : null;
   const done: number[] = a.kind === 'quiz' && a.data.phase === 'play' ? a.data.answered : [];
   const people = (
     <div className="act-people">
@@ -478,6 +479,10 @@ export function ActivityStage() {
     case 'watch': case 'listen': return <Media people={people} />;
     case 'board': return <Board people={people} />;
     case 'connect4': case 'tictactoe': return <Duel people={people} />;
+    case 'battleship': return <Battle people={people} head={<Head kind="battleship" />} />;
+    case 'chess': return <Chess people={people} head={<Head kind="chess" />} />;
+    case 'bac': return <Bac people={people} head={<Head kind="bac" />} />;
+    case 'werewolf': return <Wolf people={people} head={<Head kind="werewolf" />} />;
     case 'draw': return <Draw people={people} />;
     default: return <Quiz people={people} />;
   }

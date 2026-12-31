@@ -4,6 +4,8 @@
 //! `[[mod:action:cible:auteur:secondes]]` suivi de la raison, que chaque client traduit.
 
 pub mod duty;
+pub mod images;
+pub mod reasons;
 pub mod reports;
 pub mod sanctions;
 
@@ -31,6 +33,8 @@ pub fn routes() -> Router<AppState> {
         .route("/channels/{cid}/purge", post(purge))
         .merge(reports::routes())
         .merge(duty::routes())
+        .merge(images::routes())
+        .merge(reasons::routes())
         .merge(sanctions::routes())
 }
 
@@ -161,8 +165,10 @@ async fn purge(State(st): State<AppState>, u: AuthUser, Path(cid): Path<i64>, Js
         .fetch_all(&st.db)
         .await?;
     let copies = messaging::copies_of(&st, &ids).await;
+    let pictures = images::before_delete(&st, sid, u.id, &ids).await;
     let ids: Vec<i64> = sqlx::query_scalar("DELETE FROM messages WHERE id = ANY($1) RETURNING id").bind(&ids).fetch_all(&st.db).await?;
     messaging::copies_gone(&st, copies).await;
+    images::remember(&st, sid, u.id, pictures, String::new());
     for mid in &ids {
         messaging::emit(&st, &ctx, event("MESSAGE_DELETE", json!({"id": mid, "channel_id": cid}))).await;
     }

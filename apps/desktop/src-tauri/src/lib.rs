@@ -14,6 +14,7 @@ mod activity;
 mod beta;
 mod discord;
 mod overlay;
+mod reply;
 #[cfg(windows)]
 mod shortcut_icon;
 mod startup;
@@ -150,6 +151,10 @@ pub fn run() {
             set_discord_presence,
             overlay::overlay_show,
             overlay::overlay_hide,
+            reply::reply_show,
+            reply::reply_focus,
+            reply::reply_done,
+            reply::reply_hide,
             startup::autostart_get,
             startup::autostart_set,
             startup::set_hotkeys,

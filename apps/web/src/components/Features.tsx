@@ -1,5 +1,7 @@
 // Fonctions de la feuille de route (idees-velox.md) : rappels, recherche globale, statistiques,
 // dossier de modération, notes, boutique, galerie de thèmes, portail des bots, calendrier.
+import { f } from '../lib/i18n';
+import { reasonAction, reasonsOf, type Reason } from './ModTools';
 import { readableText } from '../lib/send';
 import { isConcealed } from '../lib/masked';
 import { openChannel } from '../lib/open';
@@ -226,6 +228,9 @@ const CASE_LABEL: Record<string, [string, string]> = {
 export function ModCases({ serverId, userId }: { serverId: number; userId: number }) {
   const [d, setD] = useState<any | null>(null);
   const [text, setText] = useState('');
+  const [ready, setReady] = useState<Reason[]>([]);
+  const [pick, setPick] = useState<Reason | null>(null);
+  useEffect(() => void reasonsOf(serverId).then(setReady), [serverId]);
   const load = () => api(`/servers/${serverId}/members/${userId}/cases`).then(setD).catch(() => setD({ cases: [], counts: {} }));
   useEffect(() => void load(), [serverId, userId]);
   const add = async (kind: 'warn' | 'note') => {
@@ -238,6 +243,18 @@ export function ModCases({ serverId, userId }: { serverId: number; userId: numbe
       toast(e.message, 'error');
     }
   };
+  // Sanction proposée par la raison choisie : même route et mêmes contrôles que d'habitude.
+  const need = pick && { warn: null, timeout: PERMS.KICK_MEMBERS, kick: PERMS.KICK_MEMBERS, ban: PERMS.BAN_MEMBERS }[pick.action];
+  const apply = async () => {
+    if (!pick || !(await uiConfirm(f('{0} : confirmer ?', reasonAction(pick)), { danger: true }))) return;
+    try {
+      await api(`/servers/${serverId}/moderate`, { body: { action: pick.action, user_id: userId, seconds: pick.seconds, reason: text } });
+      toast('Sanction appliquée');
+      setText('');
+      setPick(null);
+      void load();
+    } catch (e: any) { toast(e.message, 'error'); }
+  };
   if (!d) return <Spinner />;
   return (
     <div className="mod-cases">
@@ -245,10 +262,12 @@ export function ModCases({ serverId, userId }: { serverId: number; userId: numbe
         {Object.entries(d.counts).map(([k, n]) => <span key={k} className="chip">{CASE_LABEL[k]?.[0] ?? k} : {String(n)}</span>)}
         {!Object.keys(d.counts).length && <small className="hint">Aucune sanction ni note.</small>}
       </div>
+      {ready.length > 0 && <div className="vx-chips">{ready.map((r) => <button key={r.label} translate="no" className={pick?.label === r.label ? 'on' : ''} onClick={() => { setPick(r); setText(r.text); }}>{r.label}</button>)}</div>}
       <textarea rows={2} placeholder="Raison de l'avertissement ou note interne" value={text} maxLength={500} onChange={(e) => setText(e.target.value)} />
       <div className="row">
         <button disabled={!text.trim()} onClick={() => void add('warn')}><Ic n="alert" /> Avertir</button>
         <button disabled={!text.trim()} onClick={() => void add('note')}><Ic n="note" /> Note interne</button>
+        {pick && need && hasPerm(serverId, need) && <button className="danger" disabled={!text.trim()} onClick={() => void apply()}><Ic n="gavel" /> {reasonAction(pick)}</button>}
       </div>
       {d.cases.map((c: any) => (
         <div key={c.id} className="case-row">

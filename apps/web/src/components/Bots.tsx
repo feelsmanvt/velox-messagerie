@@ -1,4 +1,5 @@
 // Bots intégrés : configuration (onglet « Bots » des paramètres du serveur), carte de giveaway,
+import { DisputeCard } from './Tournaments';
 import { RepliesSettings } from './Automations';
 import { uiConfirm } from '../lib/dialog';
 // carte d'ouverture de ticket, classement des niveaux et création de giveaway.
@@ -6,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { api, mediaUrl } from '../lib/api';
 import { currentLang, loc } from '../lib/i18n';
 import { cacheUsers, closeModal, displayName, getUser, hasPerm, navigate, openModal, PERMS, S, toast, useStore } from '../lib/store';
+import { DailyCard } from './Daily';
 import { Ic } from './Icon';
 import { EmojiPicker } from './Pickers';
 import { renderMarkdown } from '../lib/markdown';
@@ -620,6 +622,10 @@ export function botComponent(content: string, channelId: number, msg?: any) {
   if (m) return <AppealCard id={Number(m[1])} />;
   m = /^\[\[birthday:(\d+)\]\]$/.exec(content.trim());
   if (m) return <BirthdayCard id={Number(m[1])} />;
+  m = /^\[\[daily:(\d+)\]\]$/.exec(content.trim());
+  if (m) return <DailyCard id={Number(m[1])} />;
+  m = /^\[\[match:(\d+)\]\]$/.exec(content.trim());
+  if (m) return <DisputeCard id={Number(m[1])} />;
   m = /^\[\[report:(\d+)\]\]$/.exec(content.trim());
   if (m) return <ReportCard reportId={Number(m[1])} channelId={channelId} />;
   return null;

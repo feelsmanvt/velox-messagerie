@@ -451,7 +451,8 @@ function Events({ serverId }: { serverId: number }) {
       <div className="row">
         <button className={view === 'list' ? 'primary' : ''} onClick={() => setView('list')}><Ic n="list" /> Liste</button>
         <button className={view === 'month' ? 'primary' : ''} onClick={() => setView('month')}><Ic n="calendarDays" /> Mois</button>
-        <button title="Ajouter à mon agenda (Google, Outlook, Apple…)" disabled={!list?.length} onClick={() => downloadIcs(sname, list ?? [])}><Ic n="download" /> .ics</button>
+        <button title="Suivre ces événements dans mon agenda" onClick={() => openModal('agenda', { serverId })}><Ic n="calendarPlus" /> Mon agenda</button>
+        <button title="Télécharger les événements actuels" disabled={!list?.length} onClick={() => downloadIcs(sname, list ?? [])}><Ic n="download" /> .ics</button>
       </div>
       {view === 'month' && list && <MonthCalendar events={list} onPick={(e) => hasPerm(serverId, PERMS.MANAGE_EVENTS) && openModal('event', { serverId, event: e, onDone: load })} />}
       {list && !list.length && <Empty icon={<Ic n="calendar" />} title="Aucun événement à venir" />}

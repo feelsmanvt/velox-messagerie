@@ -98,6 +98,7 @@ async fn add(st: &AppState, uid: i64, w: NaiveDate, q: &Quest, key: &str) -> Api
     if done.rows_affected() == 1 {
         users::add_xp(st, uid, q.xp).await;
         notify(st, uid, "quest", json!({ "title": q.title, "xp": q.xp })).await;
+        crate::servers::duels::quest_done(st, uid, &format!("{w}:{}", q.code)).await;
     }
     Ok(())
 }

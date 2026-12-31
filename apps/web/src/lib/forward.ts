@@ -65,4 +65,4 @@ export async function forwardTo(m: Message, target: number, prepared?: { text: s
 }
 
 /** Cartes, photos à vue unique et capsules restent dans leur conversation. */
-export const canForward = (m: Message) => m.id > 0 && !['system', 'flame_photo', 'view_once', 'checklist', 'players', 'dates', 'capsule'].includes(m.kind) && !m.poll;
+export const canForward = (m: Message) => m.id > 0 && !['system', 'flame_photo', 'view_once', 'checklist', 'players', 'dates', 'tournament', 'form', 'capsule'].includes(m.kind) && !m.poll;

@@ -11,6 +11,7 @@ import { applySettings, settings, updateSettings } from './settings';
 import { cacheUsers, displayName, getUser, setS, useStore } from './store';
 import { leaveVoice } from './voice';
 import { startActivityReporter } from './activity';
+import { startPlaytime } from './playtime';
 import { stopPush, syncPush } from './push';
 import { borrowedUntil, endBorrow, leftovers } from './borrow';
 import { decoyErase } from './decoy';
@@ -56,6 +57,7 @@ export async function boot() {
     setS({ notifications });
     connectGateway((wipe) => void logout(wipe, wipe));
     startActivityReporter();
+    startPlaytime();
     askOnKeyChange();
     if (settings().desktopNotifications && 'Notification' in window && Notification.permission === 'default') {
       void Notification.requestPermission().then(() => syncPush());
@@ -94,6 +96,7 @@ async function bootOffline() {
     if (useStore.getState().me?.id !== me.id) return;
     void loadConfig();
     startActivityReporter();
+    startPlaytime();
     void syncPush();
   };
   window.addEventListener('velox:reconnected', back);

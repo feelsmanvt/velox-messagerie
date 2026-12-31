@@ -11,6 +11,8 @@
 pub mod absence;
 pub mod activity;
 mod annotate;
+pub mod floor;
+mod games;
 pub mod meetings;
 
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -43,6 +45,7 @@ pub fn routes() -> Router<AppState> {
         .merge(activity::routes())
         .merge(absence::routes())
         .merge(meetings::routes())
+        .merge(floor::routes())
 }
 
 #[derive(Clone, Serialize, Default)]
@@ -240,6 +243,7 @@ pub async fn leave(st: &AppState, user_id: i64) -> Option<i64> {
         }
     }
     activity::on_leave(st, ch, user_id);
+    floor::on_leave(st, ch, user_id, empty);
     annotate::on_leave(st, ch, user_id);
     emit_state(st, ch, user_id, None).await;
     Some(ch)
@@ -277,6 +281,7 @@ async fn end_call_message(st: &AppState, ch: i64, mid: i64, by: i64, started: u6
 /// arrière-plan) ne fait pas raccrocher tout de suite. Le client rejoint l'appel en se
 /// reconnectant ; sans retour dans le délai, il est retiré. Appel privé : 1 h, salon : 2 min.
 pub async fn leave_conn(st: &AppState, user_id: i64, conn_id: u64) {
+    floor::on_disconnect(st, user_id, conn_id).await;
     if st.voice.conn.get(&user_id).map(|c| *c) != Some(conn_id) {
         return;
     }
@@ -335,6 +340,13 @@ pub async fn handle_op(st: &AppState, user: &AuthUser, conn_id: u64, op: &str, d
                     st.hub.send_user(user.id, &event("VOICE_ERROR", json!({"message": e.message})));
                     return;
                 }
+                // Serveur fermé par le mode calme (l'équipe peut toujours entrer).
+                if !ctx.can(perm::MANAGE_MESSAGES) {
+                    if let Err(e) = crate::servers::calm::entry_guard(st, sid, Some(ch)).await {
+                        st.hub.send_user(user.id, &event("VOICE_ERROR", json!({"message": e.message})));
+                        return;
+                    }
+                }
             }
             if ctx.is_private() && ctx.locked_until.is_some_and(|l| l > chrono::Utc::now()) && !user.is_owner() {
                 st.hub.send_user(user.id, &event("VOICE_ERROR", json!({"message": "Conversation gelée (flamme perdue)"})));
@@ -356,6 +368,15 @@ pub async fn handle_op(st: &AppState, user: &AuthUser, conn_id: u64, op: &str, d
                         return;
                     }
                 }
+            }
+            // Salle d'attente : rien du salon n'est envoyé tant que la personne n'est pas acceptée.
+            let inside = current_room(st, user.id) == Some(ch);
+            if !inside && floor::hold(st, user, conn_id, ch, &ctx).await {
+                return;
+            }
+            // Appel repris depuis un autre appareil ou un autre onglet : l'ancien raccroche sans bruit.
+            if let Some(old) = st.voice.conn.get(&user.id).map(|c| *c).filter(|c| *c != conn_id) {
+                st.hub.send_conn(user.id, old, &event("VOICE_TAKEN", json!({"channel_id": ch, "client": d["client"].as_str().filter(|c| c.len() <= 40)})));
             }
             // Retour dans le même appel après une reconnexion : on ne refait pas sonner les autres.
             let rejoin = st.voice.user_room.get(&user.id).map(|r| *r) == Some(ch);
@@ -417,6 +438,7 @@ pub async fn handle_op(st: &AppState, user: &AuthUser, conn_id: u64, op: &str, d
             crate::features::botaudio::on_join(st, ch, user.id);
             activity::on_join(st, ch, user.id);
             meetings::on_join(st, ch, user.id);
+            floor::on_join(st, ch, user.id).await;
             if let Some(sid) = ctx.server_id {
                 crate::bots::automations::fire(st, sid, crate::bots::automations::Happened { kind: "voice", user_id: user.id, channel_id: Some(ch), ..Default::default() });
             }
@@ -446,6 +468,7 @@ pub async fn handle_op(st: &AppState, user: &AuthUser, conn_id: u64, op: &str, d
         "STAGE_HAND" | "STAGE_SPEAKER" => {
             stage_op(st, user, op, d).await;
         }
+        "VOICE_UNWAIT" | "VOICE_ADMIT" | "VOICE_TURN" | "VOICE_GROUPS" => floor::handle(st, user, op, d).await,
         "VOICE_LEAVE" => {
             leave(st, user.id).await;
         }

@@ -24,7 +24,7 @@ use rand::Rng;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
-use super::{can_speak_on_stage, current_room, now_ms, room_members};
+use super::{games, can_speak_on_stage, current_room, now_ms, room_members};
 use crate::{
     auth::AuthUser,
     error::{ApiResult, AppError},
@@ -315,6 +315,7 @@ enum Data {
     Duel(Duel),
     Draw(Draw),
     Quiz(Quiz),
+    Game(games::Game),
 }
 
 struct Act {
@@ -335,12 +336,17 @@ fn seq() -> u64 {
 }
 
 fn kind_of(k: &str) -> Option<&'static str> {
-    ["watch", "listen", "board", "connect4", "tictactoe", "draw", "quiz"].into_iter().find(|x| *x == k)
+    ["watch", "listen", "board", "connect4", "tictactoe", "draw", "quiz"].into_iter().chain(games::KINDS).find(|x| *x == k)
 }
 
 /// Une activité est-elle en cours dans ce salon ? (salon d'absence : personne n'en est retiré)
 pub fn running(ch: i64) -> bool {
     ACTS.contains_key(&ch)
+}
+
+/// Un jeu coupe-t-il le micro de cette personne ? (nuit du loup-garou)
+pub fn silenced(ch: i64, uid: i64) -> bool {
+    ACTS.get(&ch).is_some_and(|a| matches!(&a.data, Data::Game(g) if g.silenced(uid)))
 }
 
 // ------------------------------------------------------------------ Ce que voit chacun
@@ -381,6 +387,7 @@ fn view(ch: i64, a: &Act, uid: i64) -> Value {
                 "answered": q.answers.keys().collect::<Vec<_>>(),
             })
         }
+        Data::Game(g) => g.view(uid),
     };
     json!({"channel_id": ch, "kind": a.kind, "by": a.by, "key": a.key, "now": now_ms(), "data": data})
 }
@@ -502,6 +509,10 @@ async fn start(st: &AppState, user: &AuthUser, ch: i64, private: bool, d: &Value
             guesses: vec![],
             board: Board::default(),
         }),
+        k if games::KINDS.contains(&k) => match games::Game::new(k, user.id) {
+            Some(g) => Data::Game(g),
+            None => return,
+        },
         _ => match load_quiz(st, user.id, d).await {
             Some((title, author, qs)) => {
                 Data::Quiz(Quiz { title, author, qs, i: 0, phase: Phase::Lobby, deadline: 0, answers: HashMap::new(), scores: HashMap::new() })
@@ -710,7 +721,7 @@ fn step(st: &AppState, uid: i64, ch: i64, a: &str, d: &Value) -> Option<Vec<Stri
             "move" => {
                 let ok = g.play(uid, d["c"].as_u64()? as usize);
                 if ok && g.over.is_some() {
-                    quest(st, "game", ch, g.seats.iter().flatten().copied().collect());
+                    quest(st, "game", ch, g.seats.iter().flatten().copied().collect(), g.over.and_then(|i| g.seats.get(i).copied().flatten()).into_iter().collect());
                 }
                 ok
             }
@@ -756,6 +767,14 @@ fn step(st: &AppState, uid: i64, ch: i64, a: &str, d: &Value) -> Option<Vec<Stri
             }
             _ => false,
         },
+        Data::Game(g) => {
+            let before = !g.finished().is_empty();
+            let ok = g.step(uid, a, d, &mut timer);
+            if ok && !before {
+                quest(st, "game", ch, g.finished(), g.winners());
+            }
+            ok
+        }
     };
     if let Some(ms) = timer {
         act.gen = seq();
@@ -765,13 +784,16 @@ fn step(st: &AppState, uid: i64, ch: i64, a: &str, d: &Value) -> Option<Vec<Stri
 }
 
 /// Partie finie à plusieurs : compte pour la quête de la semaine de chaque personne.
-fn quest(st: &AppState, code: &'static str, ch: i64, who: Vec<i64>) {
+/// `won` : qui a gagné, pour le défi entre serveurs alliés.
+fn quest(st: &AppState, code: &'static str, ch: i64, who: Vec<i64>, won: Vec<i64>) {
     if who.len() < 2 {
         return;
     }
     let (st, key) = (st.clone(), format!("{ch}:{}", now_ms()));
     tokio::spawn(async move {
         crate::bots::economy::earn(&st, ch, &who).await;
+        let lost: Vec<i64> = who.iter().copied().filter(|u| !won.contains(u)).collect();
+        crate::servers::duels::game_won(&st, &won, &lost).await;
         for uid in who {
             crate::social::quests::hit(&st, uid, code, &key).await;
         }
@@ -794,7 +816,7 @@ fn arm(st: &AppState, ch: i64, gen: u64, ms: u64) {
                 Data::Draw(g) if g.phase == Phase::Reveal => {
                     draw_next(g, &mut timer);
                     if g.phase == Phase::End {
-                        quest(&st, "game", ch, g.players.clone());
+                        quest(&st, "game", ch, g.players.clone(), super::games::best(&g.scores));
                     }
                 }
                 Data::Quiz(q) if q.phase == Phase::Play => quiz_reveal(q, &mut timer),
@@ -805,7 +827,16 @@ fn arm(st: &AppState, ch: i64, gen: u64, ms: u64) {
                     } else {
                         q.phase = Phase::End;
                         let who: Vec<i64> = q.scores.keys().copied().collect();
-                        quest(&st, "quiz", ch, who);
+                        quest(&st, "quiz", ch, who, super::games::best(&q.scores));
+                    }
+                }
+                Data::Game(g) => {
+                    let before = !g.finished().is_empty();
+                    if !g.tick(&mut timer) {
+                        return;
+                    }
+                    if !before {
+                        quest(&st, "game", ch, g.finished(), g.winners());
                     }
                 }
                 _ => return,
@@ -839,7 +870,7 @@ fn pick_word(used: &mut Vec<String>) -> String {
 }
 
 /// Minuscules, sans accents ni signes : « Feu-de-Camp » vaut « feu de camp ».
-fn plain(s: &str) -> String {
+pub fn plain(s: &str) -> String {
     s.to_lowercase()
         .chars()
         .filter_map(|c| match c {

@@ -2,15 +2,20 @@
 //! salons & catégories, rôles et permissions, invitations, bienvenue, bannissements,
 //! journal d'audit infalsifiable (chaîne de hachage), événements, emojis & stickers.
 
+pub mod agenda;
 pub mod announce;
 pub mod applications;
 pub mod backups;
+pub mod calm;
 pub mod counters;
+pub mod duels;
+pub mod forms;
 pub mod invite_stats;
 pub mod pages;
 pub mod reviews;
 pub mod seasons;
 pub mod timed_roles;
+pub mod tournaments;
 
 use axum::{
     extract::{Path, Query, State},
@@ -33,7 +38,12 @@ use crate::{
 
 pub fn routes() -> Router<AppState> {
     Router::new()
+        .merge(agenda::routes())
         .merge(announce::routes())
+        .merge(calm::routes())
+        .merge(duels::routes())
+        .merge(forms::routes())
+        .merge(tournaments::routes())
         .merge(applications::routes())
         .merge(backups::routes())
         .merge(invite_stats::routes())
@@ -629,6 +639,7 @@ pub(crate) async fn add_member(st: &AppState, server_id: i64, user_id: i64) -> A
     if banned.is_some() {
         return Err(AppError::forbidden("Vous êtes banni de ce serveur"));
     }
+    calm::entry_guard(st, server_id, None).await?;
     let sql = format!("INSERT INTO server_members (server_id, user_id, onboarding) VALUES ($1, $2, {}) ON CONFLICT DO NOTHING", crate::features::onboarding::JOIN_STATE_SQL);
     let r = sqlx::query(&sql)
         .bind(server_id).bind(user_id).execute(&st.db).await?;
@@ -705,7 +716,7 @@ pub async fn server_payload(st: &AppState, server_id: i64, user_id: i64) -> ApiR
     // Les salons de ticket ne sont listés que pour leur auteur, le créateur du serveur et les rôles choisis.
     let channels: Value = sqlx::query_scalar::<_, Option<Value>>("SELECT jsonb_agg(jsonb_build_object('id', c.id, 'server_id', c.server_id, 'category_id', c.category_id, 'kind', c.kind,
         'name', c.name, 'topic', c.topic, 'position', c.position, 'slowmode', c.slowmode, 'emoji', c.emoji, 'date_jump', c.date_jump, 'gallery', c.gallery, 'followable', c.followable, 'counter', c.counter, 'ticket_owner', CASE WHEN c.is_ticket THEN COALESCE(c.ticket_owner, -1) END,
-        'forum_tags', c.forum_tags, 'temp_creator', c.temp_creator, 'temp_owner', c.temp_owner,
+        'forum_tags', c.forum_tags, 'temp_creator', c.temp_creator, 'temp_owner', c.temp_owner, 'voice_options', CASE WHEN c.kind = 'voice' THEN c.voice_options END,
         'restricted', EXISTS(SELECT 1 FROM channel_overwrites o WHERE o.channel_id = c.id),
         'season_closed', c.season_closed, 'season_opens', CASE WHEN c.season_closed THEN (SELECT x.opens_at FROM channel_seasons x WHERE x.channel_id = c.id AND x.opens_at > now()) END,
         'permissions', CASE WHEN $6 OR c.season_closed OR EXISTS(SELECT 1 FROM channel_overwrites o WHERE o.channel_id = c.id) THEN channel_perms(c.server_id, c.id, $2) ELSE $5 END,
@@ -736,6 +747,7 @@ pub async fn server_payload(st: &AppState, server_id: i64, user_id: i64) -> ApiR
         "server": server, "categories": categories, "channels": channels, "roles": roles,
         "emojis": emojis, "me": me, "permissions": perms, "read_states": read, "flame": flame,
         "applications": applications::summary(st, server_id, user_id).await?, "quarantine": quarantine,
+        "calm": calm::view(st, server_id).await, "trophies": duels::trophies(st, server_id).await, "duel": duels::running(st, server_id).await,
     }))
 }
 
