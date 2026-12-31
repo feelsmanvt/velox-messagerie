@@ -86,6 +86,9 @@ pub const EFFECTS: &[(&str, &str, i32)] = &[
     ("lueur", "Lueur", 15),
     ("particules", "Particules", 25),
     ("aurore_boreale", "Aurore boréale", 40),
+    // Effets illustrés, ouverts à tout le monde (images dans apps/web/src/effets)
+    ("scene-meduse", "Méduse de minuit", 1),
+    ("scene-montgolfieres", "Départ des montgolfières", 1),
     // Zouplin+
     ("pluie_etoiles", "Pluie d'étoiles", 0),
     ("braises_plus", "Braises", 0),

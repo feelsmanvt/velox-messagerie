@@ -117,6 +117,7 @@ ${steps(
   'Enregistrez. L’aperçu à droite montre votre carte de profil telle que les autres la verront.',
 )}
 ${fig('parametres-profil', 'Paramètres → Mon profil, avec l’aperçu de la carte de profil.')}
+<p>Un <b>cadre d’avatar</b> décore votre photo, un <b>effet de profil</b> anime votre carte. Les cadres et effets illustrés (lapin de givre, dragon de jade, méduse de minuit, départ des montgolfières…) sont ouverts à tout le monde. À l’ouverture du profil, un effet illustré joue une arrivée de quelques secondes, puis une boucle calme. Pour ne voir que des images fixes, activez <b>Paramètres → Accessibilité → Réduire les animations</b>.</p>
 <h2>Changer de statut</h2>
 <p>Cliquez sur votre avatar en bas à gauche et choisissez <b>En ligne</b>, <b>Absent</b>, <b>Ne pas déranger</b> ou <b>Invisible</b>. Le même menu propose :</p>
 <ul>

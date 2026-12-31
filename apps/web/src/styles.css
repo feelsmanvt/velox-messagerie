@@ -1776,6 +1776,9 @@ body.focus-ring :focus-visible, body.focus-ring button:focus, body.focus-ring in
 .pfx > .pfx-layer, .pfx > .pfx-layer2 { inset: 0; border-radius: inherit; }
 .pfx > i { left: var(--x); top: var(--y); }
 .plus-effect small { position: relative; z-index: 5; }
+/* Effets illustrés : images transparentes calées en haut de la carte, sur toute sa largeur */
+.pfx-scene > img { position: absolute; left: 0; top: 0; width: 100%; height: auto; opacity: var(--vx-effect-opacity, 1); }
+.reward-thumb.fx .pfx-scene > img { top: -32px; }
 
 /* Étincelles : étoiles dorées à quatre branches qui scintillent */
 .pfx-etincelles > i { width: calc(11px * var(--s)); height: calc(11px * var(--s)); background: linear-gradient(135deg, #fff, #fde68a 45%, #f59e0b); clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); animation: pfx-twinkle calc(2.6s * var(--t)) ease-in-out var(--d) infinite; }

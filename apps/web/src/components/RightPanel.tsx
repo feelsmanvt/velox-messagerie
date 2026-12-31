@@ -152,7 +152,7 @@ function ProfileMini({ userId }: { userId?: number }) {
   if (!user) return null;
   return (
     <div className={`profile-mini effect-${user.profile_effect ?? 'none'}`} style={profileCardStyle(user)}>
-      <ProfileEffect code={user.profile_effect} color={user.accent_color} />
+      <ProfileEffect code={user.profile_effect} color={user.accent_color} once={String(user.id)} />
       <div className="pm-banner" style={bannerStyle(user, mediaUrl)} />
       <Avatar user={user} size={80} presence />
       <h3><span translate="no" style={nameStyle(user)}>{displayName(user)}</span> <UserBadges user={user} /></h3>

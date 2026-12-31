@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import { Avatar } from './ui';
 import { Ic } from './Icon';
+import { SCENES, SceneEffect } from './SceneEffect';
 
 /** Nombre de particules par effet (les autres effets n'utilisent que des calques). */
 const PARTS: Record<string, number> = { etincelles: 10, particules: 12, pluie_etoiles: 15, braises_plus: 12, neige: 16, orbite: 3, confettis: 16, petales: 12, eclairs: 3, bulles: 12 };
@@ -22,8 +23,9 @@ function glowColor(c?: string | null): string | undefined {
  * Effet de profil : calque animé posé au-dessus de la carte (et non plus en fond),
  * pour rester visible quel que soit le fond ou la bannière choisis.
  */
-export function ProfileEffect({ code, color }: { code?: string | null; color?: string | null }) {
+export function ProfileEffect({ code, color, once }: { code?: string | null; color?: string | null; once?: string }) {
   if (!code || code === 'none') return null;
+  if (SCENES[code]) return <SceneEffect code={code} once={once} />;
   const n = PARTS[code] ?? 0;
   return (
     <div className={`pfx pfx-${code}`} aria-hidden style={glowColor(color) ? ({ '--pfx-c': glowColor(color) } as CSSProperties) : undefined}>
