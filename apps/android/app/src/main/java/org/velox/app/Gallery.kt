@@ -19,7 +19,7 @@ import java.io.ByteArrayOutputStream
 /**
  * Galerie intégrée du bouton « + » : photos et vidéos de l'appareil, lues via MediaStore
  * après l'autorisation Android (demandée une seule fois).
- * Les miniatures et fichiers sont servis à la WebView sur l'origine VELOX, sous /__gallery/…,
+ * Les miniatures et fichiers sont servis à la WebView sur l'origine Zouplin, sous /__gallery/…,
  * interceptés localement : ils ne passent jamais par le réseau.
  */
 object Gallery {

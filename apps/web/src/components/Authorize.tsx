@@ -8,12 +8,12 @@ import { Ic } from './Icon';
 import { DURATIONS, hostOf, ProfilePicker, ScopeSwitch, SiteLogo, Verified } from './IdentityUi';
 import { Spinner } from './ui';
 
-// Page `/oauth/authorize` : « Se connecter avec VELOX ». Elle remplace toute l'application : ni conversations,
+// Page `/oauth/authorize` : « Se connecter avec Zouplin ». Elle remplace toute l'application : ni conversations,
 // ni passerelle temps réel, ni clés de chiffrement déverrouillées.
 
 export const isAuthorizePage = () => location.pathname.replace(/\/$/, '') === '/oauth/authorize';
 
-/** Paramètres du site. Un paramètre présent deux fois est refusé : VELOX et le site pourraient le lire différemment. */
+/** Paramètres du site. Un paramètre présent deux fois est refusé : Zouplin et le site pourraient le lire différemment. */
 function readParams(): Record<string, string> | null {
   const out: Record<string, string> = {};
   for (const [k, v] of new URLSearchParams(location.search)) {
@@ -44,7 +44,7 @@ export default function Authorize() {
   }, [params]);
 
   useEffect(() => {
-    document.title = t('Se connecter avec VELOX');
+    document.title = t('Se connecter avec Zouplin');
     void loadConfig().then(load);
   }, [load]);
 
@@ -76,8 +76,8 @@ function Blocked({ error, params }: { error: { code: string; message: string }; 
           <span className="hint">Aucune information n'a été transmise.</span>
           {params?.redirect_uri && <code>{params.redirect_uri.slice(0, 200)}</code>}
         </div>
-        <div className="row"><a className="vi-link-btn" href="/">Revenir à VELOX</a></div>
-        <p className="hint">Vous êtes le développeur ? Vérifiez les réglages de votre application dans Paramètres, VELOX Connect.</p>
+        <div className="row"><a className="vi-link-btn" href="/">Revenir à Zouplin</a></div>
+        <p className="hint">Vous êtes le développeur ? Vérifiez les réglages de votre application dans Paramètres, Zouplin Connect.</p>
       </div>
     </main>
   );
@@ -126,7 +126,7 @@ function Consent({ data, params, onError, onSwitch }: { data: any; params: Recor
     }
   };
 
-  const pair = <div className="vi-pair"><SiteLogo app={app} size={48} /><Ic n="switch" /><img src="/logo.svg" width={48} height={48} alt="VELOX" /></div>;
+  const pair = <div className="vi-pair"><SiteLogo app={app} size={48} /><Ic n="switch" /><img src="/logo.svg" width={48} height={48} alt="Zouplin" /></div>;
 
   if (step === 'check')
     return (
@@ -142,10 +142,10 @@ function Consent({ data, params, onError, onSwitch }: { data: any; params: Recor
             </p>
           </div>
           {data.mfa === 'setup'
-            ? <p>Activez-la dans VELOX : Paramètres, Compte & sécurité. Puis recommencez depuis le site.</p>
+            ? <p>Activez-la dans Zouplin : Paramètres, Compte & sécurité. Puis recommencez depuis le site.</p>
             : (
               <>
-                {data.password && <label>Mot de passe VELOX<input type="password" autoFocus autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required /></label>}
+                {data.password && <label>Mot de passe Zouplin<input type="password" autoFocus autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required /></label>}
                 {data.mfa === 'code' && <label>Code de votre application, ou code de secours<input className="vi-otp" autoFocus={!data.password} inputMode="numeric" autoComplete="one-time-code" maxLength={20} value={code} onChange={(e) => setCode(e.target.value)} required /></label>}
               </>
             )}

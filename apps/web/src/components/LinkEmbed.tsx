@@ -1,5 +1,5 @@
 // Aperçu de lien sous un message (titre, description, image) avec lecteur intégré
-// pour YouTube et TikTok. Les données et les images passent par le serveur VELOX :
+// pour YouTube et TikTok. Les données et les images passent par le serveur Zouplin :
 // les sites visés ne voient pas l'adresse IP des membres.
 import { useEffect, useState } from 'react';
 import { api, API_BASE } from '../lib/api';

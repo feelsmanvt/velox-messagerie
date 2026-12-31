@@ -1,4 +1,4 @@
-//! Traductions améliorées par les membres : proposition, votes, relecture par l'équipe VELOX.
+//! Traductions améliorées par les membres : proposition, votes, relecture par l'équipe Zouplin.
 //!
 //! Une phrase acceptée est affichée à tout le monde sans nouvelle version. Le client ne remplace que
 //! des phrases qu'il connaît, et toujours comme du texte.

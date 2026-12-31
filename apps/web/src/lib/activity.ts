@@ -1,5 +1,5 @@
 // Activité en temps réel (Rich Presence).
-// - Web : « Utilise VELOX » ou activité saisie manuellement.
+// - Web : « Utilise Zouplin » ou activité saisie manuellement.
 // - Windows (Tauri) : détection automatique des jeux / lecteurs via la commande native `detect_activity`.
 
 import { api, clientKind } from './api';
@@ -34,7 +34,7 @@ async function report() {
   const manual = me.settings?.manualActivity;
   let activity: any = manual ?? null;
   if (!activity && clientKind() === 'desktop') activity = await detectNative();
-  if (!activity) activity = { type: 'velox', name: 'VELOX', details: clientKind() === 'web' ? 'Sur le Web' : clientKind() === 'desktop' ? 'Sur Windows' : 'Sur Android' };
+  if (!activity) activity = { type: 'velox', name: 'Zouplin', details: clientKind() === 'web' ? 'Sur le Web' : clientKind() === 'desktop' ? 'Sur Windows' : 'Sur Android' };
   const key = JSON.stringify(activity);
   if (key === last) return;
   last = key;

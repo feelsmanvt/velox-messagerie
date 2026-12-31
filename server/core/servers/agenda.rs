@@ -124,7 +124,7 @@ async fn feed(State(st): State<AppState>, Path(file): Path<String>) -> Response 
 fn calendar(name: &str, host: &str, rows: Vec<Row>) -> String {
     let at = |d: DateTime<Utc>| d.format("%Y%m%dT%H%M%SZ").to_string();
     let mut o = String::new();
-    for l in ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//VELOX//Agenda//FR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "REFRESH-INTERVAL;VALUE=DURATION:PT1H", "X-PUBLISHED-TTL:PT1H"] {
+    for l in ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Zouplin//Agenda//FR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "REFRESH-INTERVAL;VALUE=DURATION:PT1H", "X-PUBLISHED-TTL:PT1H"] {
         line(&mut o, l);
     }
     line(&mut o, &format!("X-WR-CALNAME:{}", text(name)));
@@ -138,7 +138,7 @@ fn calendar(name: &str, host: &str, rows: Vec<Row>) -> String {
         if !desc.is_empty() {
             line(&mut o, &format!("DESCRIPTION:{}", text(&desc)));
         }
-        let place = if place.is_empty() { chan.map(|c| format!("VELOX, {name}, {c}")).unwrap_or_default() } else { place };
+        let place = if place.is_empty() { chan.map(|c| format!("Zouplin, {name}, {c}")).unwrap_or_default() } else { place };
         if !place.is_empty() {
             line(&mut o, &format!("LOCATION:{}", text(&place)));
         }

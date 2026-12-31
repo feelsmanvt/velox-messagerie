@@ -11,7 +11,7 @@ import { extImg } from './extimg';
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const unesc = (s: string) => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 
-/** Adresse sûre pour un lien ou une image : http(s), ou fichier envoyé sur VELOX (/media/…). */
+/** Adresse sûre pour un lien ou une image : http(s), ou fichier envoyé sur Zouplin (/media/…). */
 function safeUrl(raw: string): string | null {
   const u = unesc(raw.trim());
   if (/^https?:\/\//i.test(u)) return u;

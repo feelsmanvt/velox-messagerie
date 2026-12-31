@@ -1,4 +1,4 @@
-//! Page publique /uptime : contrôle des services de VELOX, historique et pannes.
+//! Page publique /uptime : contrôle des services de Zouplin, historique et pannes.
 //!
 //! Le serveur se contrôle lui-même : s'il est arrêté, la page l'est aussi. L'arrêt est donc constaté
 //! au redémarrage (trou dans les contrôles) et compté comme une panne. Pour une surveillance vraiment
@@ -27,7 +27,7 @@ const MAINTENANCE: i16 = 2;
 
 /// (identifiant, nom affiché, description)
 const MONITORS: &[(&str, &str, &str)] = &[
-    ("site", "Site web", "La page de VELOX, vue depuis Internet"),
+    ("site", "Site web", "La page de Zouplin, vue depuis Internet"),
     ("api", "API", "Les actions de l'application : connexion, serveurs, réglages"),
     ("ws", "Messages en temps réel", "La réception instantanée des messages"),
     ("db", "Base de données", "Les comptes, serveurs et messages"),
@@ -229,7 +229,7 @@ async fn flush(st: &AppState, pending: &VecDeque<Check>, step: i64) -> sqlx::Res
     tx.commit().await
 }
 
-/// VELOX était arrêté entre `from` et `to` : chaque contrôle manqué compte comme une panne,
+/// Zouplin était arrêté entre `from` et `to` : chaque contrôle manqué compte comme une panne,
 /// sauf si l'arrêt a commencé pendant une maintenance.
 async fn offline(tx: &mut sqlx::PgConnection, st: &AppState, from: DateTime<Utc>, to: DateTime<Utc>, step: i64) -> sqlx::Result<()> {
     let planned: bool = sqlx::query_scalar("SELECT coalesce(bool_and(state = 2), FALSE) FROM uptime_checks WHERE at = $1").bind(from).fetch_one(&mut *tx).await?;

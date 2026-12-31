@@ -23,7 +23,7 @@ export function TranslateModal({ channelId, name }: { channelId: number; name: s
         </select>
       </label>
       <Toggle checked={auto.includes(channelId)} onChange={(v) => void flip(v)} label="Traduire ce salon automatiquement" hint="Visible par vous seul. Le message d'origine ne change jamais." />
-      <small className="hint">Pour un seul message : ouvrez son menu, puis « Traduire ». Tout est traduit sur le serveur VELOX, sans service extérieur.</small>
+      <small className="hint">Pour un seul message : ouvrez son menu, puis « Traduire ». Tout est traduit sur le serveur Zouplin, sans service extérieur.</small>
     </Modal>
   );
 }

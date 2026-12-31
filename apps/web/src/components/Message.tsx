@@ -494,7 +494,7 @@ function MessageItem({ m, grouped, onReply, onEdit, serverId, readBy }: Props) {
                 {!author && !m.webhook && m.author_id == null ? 'Utilisateur supprimé' : displayName(author)}
               </button>
               {m.webhook && SHARED[m.webhook.source ?? ''] ? <span className="webhook-tag shared-tag" title={SHARED[m.webhook.source!][1]}>{SHARED[m.webhook.source!][0]}</span> : m.webhook && <span className="webhook-tag" title={m.webhook.github ? 'Bot des dépôts de ce serveur' : m.webhook.source === 'rss' ? 'Flux RSS' : m.webhook.source === 'github' ? 'Webhook GitHub' : AUTO.includes(m.webhook.source ?? '') ? 'Message envoyé tout seul par ce serveur' : 'Webhook'}>{m.webhook.github ? 'BOT' : m.webhook.source === 'rss' ? 'RSS' : AUTO.includes(m.webhook.source ?? '') ? 'AUTOMATIQUE' : 'WEBHOOK'}</span>}
-              {!m.webhook && (author as any)?.bot && <span className={`bot-tag ${(author as any).bot_verified ? 'verified' : ''}`} title={(author as any).bot_verified ? 'Bot vérifié par l’équipe VELOX' : 'Bot créé par un développeur'}>{(author as any).bot_verified && <Ic n="check" />}BOT</span>}
+              {!m.webhook && (author as any)?.bot && <span className={`bot-tag ${(author as any).bot_verified ? 'verified' : ''}`} title={(author as any).bot_verified ? 'Bot vérifié par l’équipe Zouplin' : 'Bot créé par un développeur'}>{(author as any).bot_verified && <Ic n="check" />}BOT</span>}
               {!m.webhook && <RoleIcon role={topRole} className={roleIconClass(topRole)} />}
               {!m.webhook && roleNames && topRole?.color && <span className="vx-tag role-name no-i18n">{topRole.name}</span>}
               <UserBadges user={author} />

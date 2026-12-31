@@ -1,6 +1,6 @@
 //! Aide : boîte à idées et feuille de route (lisibles sans compte), signalement de bugs.
 //!
-//! Une idée est relue par l'équipe VELOX avant d'être visible ; seul le propriétaire change son état.
+//! Une idée est relue par l'équipe Zouplin avant d'être visible ; seul le propriétaire change son état.
 
 mod translations;
 
@@ -166,7 +166,7 @@ async fn comment(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>, J
     Ok(Json(json!({ "id": cid })))
 }
 
-/// Son propre commentaire, ou n'importe lequel pour l'équipe VELOX.
+/// Son propre commentaire, ou n'importe lequel pour l'équipe Zouplin.
 async fn remove_comment(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>) -> ApiResult<Json<Value>> {
     let staff = team(&st, &u).await.is_ok();
     let n = sqlx::query("DELETE FROM idea_comments WHERE id = $1 AND (author_id = $2 OR $3)").bind(id).bind(u.id).bind(staff).execute(&st.db).await?.rows_affected();
@@ -211,7 +211,7 @@ struct StateReq {
 
 async fn set_state(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>, Json(r): Json<StateReq>) -> ApiResult<Json<Value>> {
     if !u.is_owner() {
-        return Err(AppError::forbidden("Seul le propriétaire de VELOX change l'état d'une idée"));
+        return Err(AppError::forbidden("Seul le propriétaire de Zouplin change l'état d'une idée"));
     }
     if !["open", "planned", "doing", "done"].contains(&r.state.as_str()) {
         return Err(AppError::bad_request("État inconnu"));
@@ -237,7 +237,7 @@ async fn tell(st: &AppState, by: i64, author: Option<i64>, id: i64, title: &str,
     }
 }
 
-/// L'auteur tant que l'idée attend ; l'équipe VELOX à tout moment.
+/// L'auteur tant que l'idée attend ; l'équipe Zouplin à tout moment.
 async fn remove(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>) -> ApiResult<Json<Value>> {
     let staff = team(&st, &u).await.is_ok();
     let n = sqlx::query("DELETE FROM ideas WHERE id = $1 AND ($3 OR (author_id = $2 AND state IN ('pending', 'refused')))").bind(id).bind(u.id).bind(staff).execute(&st.db).await?.rows_affected();

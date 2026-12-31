@@ -1,5 +1,5 @@
-// VELOX Identity : carte de profil. Couleurs, image à enregistrer, partage et lecture des QR codes.
-// L'image est fabriquée sur l'appareil, à partir de la carte affichée : seul VELOX en garde une copie, pour l'aperçu du lien.
+// Zouplin Identity : carte de profil. Couleurs, image à enregistrer, partage et lecture des QR codes.
+// L'image est fabriquée sur l'appareil, à partir de la carte affichée : seul Zouplin en garde une copie, pour l'aperçu du lien.
 import type { CSSProperties } from 'react';
 import { api, mediaUrl, publicBase } from './api';
 import { downloadFile } from './download';
@@ -38,7 +38,7 @@ const CODE = '(?:p-)?[a-z0-9]{12,40}';
 const LINK_RE = new RegExp(`https?://([^\\s/]+)/c/(${CODE})(?![\\w-])`, 'g');
 const ownHost = (h: string) => h === 'chat.velox-panel.org' || h === new URL(publicBase(S().config?.public_url)).host;
 
-/** Codes de cartes VELOX présents dans un texte (3 au maximum). */
+/** Codes de cartes Zouplin présents dans un texte (3 au maximum). */
 export function cardCodes(text: string): string[] {
   const out = new Set<string>();
   for (const m of text.matchAll(LINK_RE)) if (ownHost(m[1])) out.add(m[2]);
@@ -195,7 +195,7 @@ export async function copyCard(make: () => Promise<Blob>) {
 export const canShareOut = () => !!(window as any).VeloxAndroid?.shareImage || typeof navigator.share === 'function';
 
 export async function shareCard(blob: Blob, c: CardData, url: string) {
-  const text = `Ajoute-moi sur VELOX : ${url}`;
+  const text = `Ajoute-moi sur Zouplin : ${url}`;
   const android = (window as any).VeloxAndroid;
   if (android?.shareImage) {
     if (!android.shareImage(fileName(c, blob), (await dataUrl(blob)).split(',')[1], text)) throw new Error('Partage impossible');
@@ -211,7 +211,7 @@ export async function shareCard(blob: Blob, c: CardData, url: string) {
 
 // ------------------------------------------------------------------ Lecture d'un QR code
 
-/** Code de carte lu dans une image ou une vidéo ; `other` : QR code qui n'est pas une carte VELOX. */
+/** Code de carte lu dans une image ou une vidéo ; `other` : QR code qui n'est pas une carte Zouplin. */
 export async function readQr(src: CanvasImageSource, w: number, h: number, max: number): Promise<{ code?: string; other?: boolean }> {
   const text = await readQrText(src, w, h, max);
   if (!text) return {};

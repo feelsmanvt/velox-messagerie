@@ -40,7 +40,7 @@ export function HarePage() {
   const has = (i: HareItem) => (!i.how && !i.plus) || owned.includes(i.code);
   const items = HARE_ITEMS.filter(TABS.find((t) => t[0] === tab)![2]);
   const wear = (i: HareItem) => {
-    if (!has(i)) return toast(i.plus ? 'Collection réservée à VELOX+' : `À gagner : ${t(i.how ?? '')}`);
+    if (!has(i)) return toast(i.plus ? 'Collection réservée à Zouplin+' : `À gagner : ${t(i.how ?? '')}`);
     setLook({ ...look, [i.slot]: look[i.slot] === i.code ? null : i.code });
   };
   const random = () => {
@@ -80,12 +80,12 @@ export function HarePage() {
           <div className="hare-grid">
             {tab !== 'plus' && <button onClick={() => setLook(tab === 'all' ? { color: look.color } : { ...look, [tab]: null })}><Hare size={62} color={look.color} /><small>Aucun</small></button>}
             {items.map((i) => (
-              <button key={i.code} className={look[i.slot] === i.code ? 'on' : ''} aria-pressed={look[i.slot] === i.code} data-locked={!has(i) || undefined} title={has(i) ? i.name : i.plus ? `${t(i.name)} : collection VELOX+` : `${t(i.name)} : ${t(i.how ?? '')}`} onClick={() => wear(i)}>
+              <button key={i.code} className={look[i.slot] === i.code ? 'on' : ''} aria-pressed={look[i.slot] === i.code} data-locked={!has(i) || undefined} title={has(i) ? i.name : i.plus ? `${t(i.name)} : collection Zouplin+` : `${t(i.name)} : ${t(i.how ?? '')}`} onClick={() => wear(i)}>
                 <Hare size={62} color={look.color} {...{ [i.slot]: i.code }} /><small>{i.name}</small>{(i.how || i.plus) && <span className="hare-lock"><Ic n={i.plus ? 'crown' : has(i) ? 'check' : 'gift'} /></span>}
               </button>
             ))}
           </div>
-          <small className="hint hare-legend"><span><Ic n="gift" /> À gagner : quêtes, flammes, parrainage, saisons</span><span><Ic n="crown" /> Collection VELOX+</span></small>
+          <small className="hint hare-legend"><span><Ic n="gift" /> À gagner : quêtes, flammes, parrainage, saisons</span><span><Ic n="crown" /> Collection Zouplin+</span></small>
         </div>
       </div>
     </div>

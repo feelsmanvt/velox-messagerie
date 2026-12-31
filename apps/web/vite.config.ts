@@ -28,7 +28,7 @@ function versionFile(): Plugin {
   };
 }
 
-/** Arrière-plan de la caméra : les fichiers de MediaPipe viennent du paquet npm et sont servis par VELOX. */
+/** Arrière-plan de la caméra : les fichiers de MediaPipe viennent du paquet npm et sont servis par Zouplin. */
 function mediapipe(): Plugin {
   let out = 'dist', root = '.';
   return {

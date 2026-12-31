@@ -1,4 +1,4 @@
-// VELOX Identity : carte en GIF animé. Seules la photo et la bannière bougent, le reste de la carte est fixe.
+// Zouplin Identity : carte en GIF animé. Seules la photo et la bannière bougent, le reste de la carte est fixe.
 // La carte est dessinée une fois avec l'image en noir, une fois en blanc et une fois sans elle : on en déduit
 // ce que chaque pixel montre de l'image, donc on peut y placer toutes les étapes de l'animation sans tout redessiner.
 import { applyPalette, GIFEncoder, quantize } from 'gifenc';

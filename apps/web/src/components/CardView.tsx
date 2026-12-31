@@ -1,4 +1,4 @@
-// VELOX Identity : carte d'une autre personne, dans l'application, dans un message ou sur la page publique `/c/<code>`.
+// Zouplin Identity : carte d'une autre personne, dans l'application, dans un message ou sur la page publique `/c/<code>`.
 import { useEffect, useRef, useState } from 'react';
 import { api, getToken } from '../lib/api';
 import { cardPageCode, readQr, rememberCard, type CardData, type Qr } from '../lib/card';
@@ -89,17 +89,17 @@ export function CardPage() {
     return () => m.remove();
   }, []);
   const name = d ? d.card.display_name || d.card.username : '';
-  useEffect(() => { if (name) document.title = `${name} · VELOX`; }, [name]);
+  useEffect(() => { if (name) document.title = `${name} · Zouplin`; }, [name]);
   const go = (path: string) => { if (!link?.relationship) rememberCard(code); location.href = path; };
   return (
     <div className="idc-page">
-      <header><span className="idc-logo"><VeloxMark />VELOX</span><button onClick={() => (logged ? (location.href = '/') : go('/'))}>{logged ? 'Ouvrir VELOX' : 'Se connecter'}</button></header>
+      <header><span className="idc-logo"><VeloxMark />Zouplin</span><button onClick={() => (logged ? (location.href = '/') : go('/'))}>{logged ? 'Ouvrir Zouplin' : 'Se connecter'}</button></header>
       <main>
         {error ? <div className="idc-side"><h1>Carte introuvable</h1><p className="hint">{error}</p></div> : !d ? <Spinner /> : (
           <>
             <FitCard card={d.card} qr={d.qr} size={size(d.card) + 1} />
             <div className="idc-side">
-              <h1>Ajouter {name} sur VELOX</h1>
+              <h1>Ajouter {name} sur Zouplin</h1>
               {d.open && !link?.relationship && !link?.mine && <p className="hint">{d.live ? 'Ce code vous ajoute directement en ami.' : `${name} devra accepter votre demande.`}</p>}
               {logged ? <AddButton code={code} d={d} link={link} setLink={setLink} big /> : d.open ? (
                 <>
@@ -126,7 +126,7 @@ export function CardScan() {
   const [torch, setTorch] = useState<boolean | null>(null);
   const found = (r: { code?: string; other?: boolean }) => {
     if (r.code) { openModal('card', { code: r.code }); return true; }
-    if (r.other) setHint("Ce QR code n'est pas une carte VELOX.");
+    if (r.other) setHint("Ce QR code n'est pas une carte Zouplin.");
     return false;
   };
   useEffect(() => {

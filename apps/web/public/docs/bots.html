@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VELOX — API des bots</title>
+<title>Zouplin — API des bots</title>
 <style>
   :root { --bg: #000; --bg2: #0a0a0a; --bg3: #161616; --text: #ededed; --muted: #8f8f8f; --border: #222; }
   * { box-sizing: border-box; }
@@ -39,12 +39,12 @@
 <main>
   <a class="back" href="/aide/a/bots-developpeurs.html">← Centre d'aide : créer un bot</a> <a class="back" href="/aide/" style="margin-left:14px">Centre d'aide</a>
   <h1>API des bots</h1>
-  <p class="lead">Créez vos propres bots VELOX : ils lisent et envoient des messages, déclarent des commandes <code>/slash</code> avec autocomplétion, et affichent des boutons et des menus.</p>
+  <p class="lead">Créez vos propres bots Zouplin : ils lisent et envoient des messages, déclarent des commandes <code>/slash</code> avec autocomplétion, et affichent des boutons et des menus.</p>
   <nav class="toc"><a href="#creer">Créer un bot</a><a href="#auth">Authentification</a><a href="#passerelle">Passerelle temps réel</a><a href="#messages">Messages</a><a href="#autres">Réactions, fichiers, fils…</a><a href="#commandes">Commandes</a><a href="#interactions">Interactions</a><a href="#composants">Boutons et menus</a><a href="#fenetres">Fenêtres de saisie</a><a href="#cartes">Cartes (embeds)</a><a href="#prives">Messages privés</a><a href="#vocal">Bots en vocal</a><a href="#url">Adresse d'interactions</a><a href="#limites">Limites</a><a href="#erreurs">Erreurs</a><a href="#sdk">Bibliothèques</a><a href="#annuaire">Annuaire et statistiques</a><a href="#exemple">Exemple complet</a></nav>
 
   <h2 id="creer">1. Créer un bot</h2>
   <ol>
-    <li>Dans VELOX : <b>Paramètres → Mes bots (développeurs)</b>, donnez un nom au bot puis <b>Créer un bot</b>.</li>
+    <li>Dans Zouplin : <b>Paramètres → Mes bots (développeurs)</b>, donnez un nom au bot puis <b>Créer un bot</b>.</li>
     <li>Copiez le <b>jeton</b> affiché : il ne sera plus montré. En cas de fuite, cliquez sur <b>Nouveau jeton</b> (l'ancien cesse aussitôt de fonctionner).</li>
     <li>Notez l'<b>ID du bot</b>. Pour l'ajouter à un serveur : <b>Paramètres du serveur → Bots → Applications</b>, collez l'ID, puis <b>Ajouter</b>. Il faut la permission « Gérer le serveur ».</li>
     <li>Cochez <b>Bot public</b> si d'autres administrateurs doivent pouvoir l'ajouter à leur serveur avec son ID.</li>
@@ -90,7 +90,7 @@ PATCH /api/channels/{salon}/messages/{message}
 DELETE /api/channels/{salon}/messages/{message}
 
 GET /api/channels/{salon}/messages?limit=50&amp;before={message}   // historique, du plus récent au plus ancien</code></pre>
-  <p>Mentions : <code>&lt;@ID&gt;</code> pour une personne (elle reçoit une notification), <code>&lt;@&amp;ID&gt;</code> pour un rôle, <code>&lt;#ID&gt;</code> pour un salon. Le texte accepte le Markdown de VELOX (gras, italique, code, citations, spoilers), jusqu'à 4 000 caractères.</p>
+  <p>Mentions : <code>&lt;@ID&gt;</code> pour une personne (elle reçoit une notification), <code>&lt;@&amp;ID&gt;</code> pour un rôle, <code>&lt;#ID&gt;</code> pour un salon. Le texte accepte le Markdown de Zouplin (gras, italique, code, citations, spoilers), jusqu'à 4 000 caractères.</p>
 
   <h2 id="autres">5. Réactions, fichiers, sondages, fils, épingles, statut</h2>
   <pre><code>// Réaction (emoji encodé dans l'adresse)
@@ -247,7 +247,7 @@ GET /api/bots/@me/servers/{server_id}/commands</code></pre>
       "color": "#7c5cff",
       "author": { "name": "Bot Tournois", "icon": "https://example.org/logo.png" },
       "fields": [ { "name": "Équipes", "value": "12 / 16", "inline": true },
-                  { "name": "Récompense", "value": "1 mois de VELOX+", "inline": true } ],
+                  { "name": "Récompense", "value": "1 mois de Zouplin+", "inline": true } ],
       "thumbnail": "https://example.org/coupe.png",
       "image": "/media/affiche.png",
       "footer": "Organisé par l'équipe", "timestamp": "2026-12-12T18:00:00Z" },
@@ -259,7 +259,7 @@ GET /api/bots/@me/servers/{server_id}/commands</code></pre>
     <tr><td><code>description</code></td><td>4 000 caractères, Markdown</td></tr>
     <tr><td><code>color</code></td><td>Couleur de la bordure, au format <code>#rrggbb</code></td></tr>
     <tr><td><code>fields</code></td><td>25 champs max (<code>name</code> 256, <code>value</code> 1 024, <code>inline</code> pour les mettre côte à côte)</td></tr>
-    <tr><td><code>image</code> / <code>thumbnail</code> / <code>author.icon</code></td><td>Adresse <code>https://</code> ou fichier envoyé sur VELOX (<code>/media/…</code>) ; toute autre adresse est retirée</td></tr>
+    <tr><td><code>image</code> / <code>thumbnail</code> / <code>author.icon</code></td><td>Adresse <code>https://</code> ou fichier envoyé sur Zouplin (<code>/media/…</code>) ; toute autre adresse est retirée</td></tr>
     <tr><td><code>footer</code> / <code>timestamp</code></td><td>200 caractères ; date ISO 8601 affichée à l'heure locale</td></tr>
   </table>
   <p>Une carte doit avoir au moins un titre, une description, une image, des champs ou un auteur, sinon la requête répond <code>400</code>.</p>
@@ -275,7 +275,7 @@ POST /api/channels/422/messages   { "content": "Votre ticket a été pris en cha
 { "url": "https://example.org/musique.mp3", "title": "Lofi du soir", "volume": 0.6, "loop": false, "live": false }
 GET    /api/channels/{voice_id}/audio    → son en cours ou null
 DELETE /api/channels/{voice_id}/audio    → arrêt</code></pre>
-  <p><code>url</code> : adresse <code>https://</code> (fichier ou flux en direct avec <code>"live": true</code>) ou fichier envoyé sur VELOX (<code>/media/…</code>). Un nouveau son remplace le précédent. Le bot reçoit <code>VOICE_AUDIO_STOP</code> (<code>reason</code> : <code>stopped</code>, <code>moderator</code> ou <code>empty</code> quand le salon se vide).</p>
+  <p><code>url</code> : adresse <code>https://</code> (fichier ou flux en direct avec <code>"live": true</code>) ou fichier envoyé sur Zouplin (<code>/media/…</code>). Un nouveau son remplace le précédent. Le bot reçoit <code>VOICE_AUDIO_STOP</code> (<code>reason</code> : <code>stopped</code>, <code>moderator</code> ou <code>empty</code> quand le salon se vide).</p>
 
   <h2 id="url">13. Adresse d'interactions (facultatif)</h2>
   <p>Sans connexion WebSocket permanente, indiquez dans la fiche du bot une adresse <code>https://</code> : chaque interaction y est envoyée en <code>POST</code> JSON, signée comme les webhooks sortants. Le <b>secret de signature</b> se copie dans <b>Paramètres → Mes bots</b>, sous l'adresse (bouton « Copier le secret »).</p>
@@ -320,7 +320,7 @@ const valide = timingSafeEqual(Buffer.from(attendu), Buffer.from(signature)) &am
   </table>
   <ul>
     <li>Un bot ne peut pas créer d'autres bots, ni contourner l'AutoMod, la vérification à l'entrée ou les permissions du serveur.</li>
-    <li>Un bot dont le nom imite VELOX ou son équipe est refusé.</li>
+    <li>Un bot dont le nom imite Zouplin ou son équipe est refusé.</li>
     <li>Seuls les bots peuvent envoyer des boutons, des menus et des cartes.</li>
   </ul>
 
@@ -366,7 +366,7 @@ bot.run()</code></pre>
   <h2 id="annuaire">17. Annuaire, badge, statistiques et bac à sable</h2>
   <ul>
     <li><b>Annuaire</b> : un bot <b>public</b> apparaît dans <b>Découvrir → Bots</b>, avec un bouton « Ajouter » pour les serveurs que l'on gère. API : <code>GET /api/bots/public?q=…</code>.</li>
-    <li><b>Bot vérifié</b> : après relecture par l'équipe VELOX, le badge <b>BOT</b> devient vert avec une coche (<code>bot_verified</code> dans les profils, <code>verified</code> dans l'annuaire).</li>
+    <li><b>Bot vérifié</b> : après relecture par l'équipe Zouplin, le badge <b>BOT</b> devient vert avec une coche (<code>bot_verified</code> dans les profils, <code>verified</code> dans l'annuaire).</li>
     <li><b>Statistiques</b> : bouton « Statistiques » dans <b>Mes bots</b> (serveurs, membres touchés, commandes, clics, formulaires, réactions, interactions non reçues, événements envoyés et échoués sur 30 jours). API : <code>GET /api/me/bots/{id}/stats</code>.</li>
     <li><b>Tester mon bot</b> : crée (ou rouvre) un serveur privé « Bac à sable · nom du bot » avec le bot déjà installé, pour essayer ses commandes sans déranger personne.</li>
   </ul>

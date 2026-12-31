@@ -1,4 +1,4 @@
-// Chiffrement de bout en bout (E2EE) de VELOX.
+// Chiffrement de bout en bout (E2EE) de Zouplin.
 //
 // - Chaque compte possède une paire ECDH P-256. La clé publique est publiée ; la clé privée est
 //   chiffrée côté client (PBKDF2-SHA256 310 000 itérations + AES-256-GCM, à partir du mot de passe)
@@ -387,7 +387,7 @@ export async function contactKeys(ids: number[]): Promise<{ user: number; keys: 
   const { privateKey, userId } = state;
   if (!privateKey || !userId) return null;
   const others = ids.filter((id) => id !== userId);
-  // Soi-même aussi : une réponse écrite dans la notification doit rester lisible dans VELOX.
+  // Soi-même aussi : une réponse écrite dans la notification doit rester lisible dans Zouplin.
   await fetchPublicKeys([...others, userId]);
   const keys: Record<string, string> = {};
   const seen: Record<string, string> = {};
@@ -519,7 +519,7 @@ export async function encryptFile(file: Blob): Promise<{ blob: Blob; key: string
 const fileCache = new Map<string, string>();
 
 /** Type MIME sûr pour un fichier déchiffré : le type vient de l'expéditeur, et un blob HTML ou SVG
- *  ouvert dans un onglet s'exécuterait sur l'origine de VELOX. Tout le reste devient binaire. */
+ *  ouvert dans un onglet s'exécuterait sur l'origine de Zouplin. Tout le reste devient binaire. */
 function safeBlobType(mime: string): string {
   const m = (mime || '').toLowerCase().split(';')[0].trim();
   if (/^image\/(png|jpe?g|gif|webp|avif|bmp)$/.test(m)) return m;
@@ -527,7 +527,7 @@ function safeBlobType(mime: string): string {
   return 'application/octet-stream';
 }
 
-/** Les pièces jointes chiffrées sont toujours hébergées sur VELOX (/media/) : pas d'URL externe
+/** Les pièces jointes chiffrées sont toujours hébergées sur Zouplin (/media/) : pas d'URL externe
  *  choisie par l'expéditeur (elle révélerait l'adresse IP du destinataire). */
 function isOwnMedia(url: string): boolean {
   try {

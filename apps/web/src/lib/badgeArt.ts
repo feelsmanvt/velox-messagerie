@@ -1,4 +1,4 @@
-// Fichier généré : les 30 badges VELOX, construits avec la géométrie du logo. [viewBox, contenu SVG].
+// Fichier généré : les 30 badges Zouplin, construits avec la géométrie du logo. [viewBox, contenu SVG].
 // Les couleurs sont reprises par les variables --vx-badge-… de styles.css, pour les thèmes.
 export const BADGE_ART: Record<string, [string, string]> = {
   referral_1: ['2 2 252 252', '<path d="M128 116 L178.23 29 A26 26 0 0 1 223.26 55 L184.14 122.76 A62 62 0 0 1 218 178 A62 62 0 0 1 156 240 H38 V178 A62 62 0 0 1 71.86 122.76 L32.74 55 A26 26 0 0 1 77.77 29 Z" fill="#C6F432" stroke="#0D0D0F" stroke-width="16" stroke-linejoin="round" paint-order="stroke"/><path d="M77 175 V189 A15 15 0 0 0 107 189 V175 A15 15 0 0 0 77 175 Z M149 175 V189 A15 15 0 0 0 179 189 V175 A15 15 0 0 0 149 175 Z M114 206 L128 220 L142 206 Z" fill="#0D0D0F"/>'],

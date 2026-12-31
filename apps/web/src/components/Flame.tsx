@@ -61,7 +61,7 @@ export function FlamePanel({ channelId }: { channelId: number }) {
 
       {(!f || f.status === 'ended') && (
         <>
-          <p>Lancez un défi quotidien : chaque jour, chaque membre envoie une photo prise avec la caméra VELOX avant <b>23h59</b>.</p>
+          <p>Lancez un défi quotidien : chaque jour, chaque membre envoie une photo prise avec la caméra Zouplin avant <b>23h59</b>.</p>
           <label>Fuseau horaire de la flamme<TimezoneSelect value={tz} onChange={setTz} /></label>
           <button className="primary" disabled={!!locked} onClick={() => act(`/channels/${channelId}/flame`, { timezone: tz })}><Ic n="flame" /> Proposer une flamme</button>
         </>

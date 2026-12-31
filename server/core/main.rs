@@ -1,4 +1,4 @@
-//! VELOX — serveur principal.
+//! Zouplin — serveur principal.
 //!
 //! *Communiquez librement. Rapidement. En toute confidentialité.*
 
@@ -88,7 +88,7 @@ async fn main() -> anyhow::Result<()> {
     config::UPLOAD_BODY_LIMIT.store((cfg.max_upload_mb + 1) * 1024 * 1024, std::sync::atomic::Ordering::Relaxed);
 
     let api = Router::new()
-        .route("/health", get(|| async { Json(json!({ "status": "ok", "name": "VELOX", "version": env!("CARGO_PKG_VERSION") })) }))
+        .route("/health", get(|| async { Json(json!({ "status": "ok", "name": "Zouplin", "version": env!("CARGO_PKG_VERSION") })) }))
         .route("/config", get(public_config))
         .merge(auth::routes())
         .merge(users::routes())
@@ -173,7 +173,7 @@ async fn main() -> anyhow::Result<()> {
         tracing::warn!("TRUST_PROXY désactivé : derrière Cloudflare, les limites par adresse IP ne voient pas l'adresse réelle des visiteurs");
     }
     let listener = tokio::net::TcpListener::bind(&cfg.bind_addr).await?;
-    tracing::info!("VELOX en écoute sur http://{}", cfg.bind_addr);
+    tracing::info!("Zouplin en écoute sur http://{}", cfg.bind_addr);
     axum::serve(listener, app.into_make_service_with_connect_info::<SocketAddr>())
         .with_graceful_shutdown(async {
             let _ = tokio::signal::ctrl_c().await;

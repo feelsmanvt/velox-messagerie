@@ -7,7 +7,7 @@ import { Ic, type IconName } from './Icon';
 import { dateTime, dayOf, DURATIONS, ERASURE, EventState, hostOf, ProfilePicker, ScopeSwitch, SCOPES, SiteLogo, Verified } from './IdentityUi';
 import { Empty, Spinner } from './ui';
 
-// Paramètres → Sites connectés (VELOX Connect).
+// Paramètres → Sites connectés (Zouplin Connect).
 
 const fail = (e: any) => toast(e.message, 'error');
 
@@ -44,7 +44,7 @@ export default function ConnectedSites() {
   return (
     <>
       <h3>Sites connectés</h3>
-      <p className="hint">Les sites et applications où vous vous connectez avec VELOX. Retirer un accès l'empêche de lire votre profil.</p>
+      <p className="hint">Les sites et applications où vous vous connectez avec Zouplin. Retirer un accès l'empêche de lire votre profil.</p>
       {active.length ? <div>{active.map(row)}</div> : <Empty icon={<Ic n="link2" />} title="Aucun site connecté" />}
       <div className="vi-box">
         <div className="row">
@@ -175,11 +175,11 @@ function SiteDetail({ id, onBack }: { id: number; onBack: () => void }) {
                   <span className="grow" />
                   <button disabled={pending} onClick={() => void erase()}>{pending ? 'Une demande est en cours' : 'Demander la suppression'}</button>
                 </>
-              ) : <span className="hint">Ce site ne reçoit pas les demandes de VELOX. Écrivez-lui depuis sa page de confidentialité.</span>}
+              ) : <span className="hint">Ce site ne reçoit pas les demandes de Zouplin. Écrivez-lui depuis sa page de confidentialité.</span>}
             </div>
           </div>
           {e && <Tracking e={e} />}
-          <p className="hint">VELOX prouve l'envoi et la réponse. La suppression elle-même est déclarée par le site. <button className="link" onClick={() => openExternal(s.privacy_url)}>Page de confidentialité du site</button></p>
+          <p className="hint">Zouplin prouve l'envoi et la réponse. La suppression elle-même est déclarée par le site. <button className="link" onClick={() => openExternal(s.privacy_url)}>Page de confidentialité du site</button></p>
         </>
       )}
     </>

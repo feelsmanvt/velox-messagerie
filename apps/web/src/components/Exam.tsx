@@ -22,7 +22,7 @@ export function ExamBox({ channelId, decks, onStudy }: { channelId: number; deck
   }, [channelId, decks]);
   if (p === undefined || !decks.length) return null;
   const edit = () => openModal('exam', { channelId, decks, plan: p });
-  if (!p) return <div className="vx-line"><Ic n="calendar" /><span><b>Un examen approche ?</b><small>Donnez la date : VELOX répartit les cartes jour par jour.</small></span><button onClick={edit}>Préparer un examen</button></div>;
+  if (!p) return <div className="vx-line"><Ic n="calendar" /><span><b>Un examen approche ?</b><small>Donnez la date : Zouplin répartit les cartes jour par jour.</small></span><button onClick={edit}>Préparer un examen</button></div>;
   const over = p.days_left <= 0;
   return (
     <section className="exam-box">
@@ -30,7 +30,7 @@ export function ExamBox({ channelId, decks, onStudy }: { channelId: number; deck
       <div className="inv-tiles"><div><b className="no-i18n">{p.cards ? Math.round((p.known / p.cards) * 100) : 0} %</b><small>des cartes connues</small></div><div><b>{p.today}</b><small>{p.today === 1 ? "carte à revoir aujourd'hui" : "cartes à revoir aujourd'hui"}</small></div><div><b className="no-i18n">{p.minutes} min</b><small>par jour environ</small></div></div>
       {!over && <><b>Les prochains jours</b>
         <div className="exam-days">{p.next.map((d: any) => <div key={d.day} data-off={d.off || undefined}><small className="no-i18n">{date(d.day, { weekday: 'short', day: 'numeric' })}</small><b>{d.cards}</b><small>{d.off ? 'repos' : d.cards > 1 ? 'cartes' : 'carte'}</small></div>)}</div>
-        <small className="hint">Un jour manqué ? VELOX répartit tout seul les cartes sur les jours qui restent.</small>
+        <small className="hint">Un jour manqué ? Zouplin répartit tout seul les cartes sur les jours qui restent.</small>
         {p.today > 0 ? <button className="primary big" onClick={onStudy}>{p.today > 1 ? `Réviser les ${p.today} cartes` : 'Réviser la carte'}</button> : <small className="exam-ok"><Ic n="check" /> {p.done_today ? "C'est fait pour aujourd'hui." : "Rien à revoir aujourd'hui."}</small>}</>}
     </section>
   );

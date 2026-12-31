@@ -178,7 +178,7 @@ impl Hub {
         }
     }
 
-    /// VELOX est-il ouvert sur cet appareil ?
+    /// Zouplin est-il ouvert sur cet appareil ?
     pub fn session_open(&self, user_id: i64, session_id: Uuid) -> bool {
         self.conns.get(&user_id).is_some_and(|e| e.iter().any(|c| c.session_id == session_id && !c.background))
     }

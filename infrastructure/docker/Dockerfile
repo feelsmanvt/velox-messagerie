@@ -1,4 +1,4 @@
-# VELOX — image de production : client Web + serveur Rust dans une image minimale.
+# Zouplin — image de production : client Web + serveur Rust dans une image minimale.
 # Construction depuis la racine du dépôt :  docker build -f infrastructure/docker/Dockerfile -t velox .
 
 # ---------- 1. Client Web ----------

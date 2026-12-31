@@ -432,7 +432,7 @@ pub async fn ensure_official_server(st: &AppState, owner_id: i64) -> ApiResult<i
     let mut tx = st.db.begin().await?;
     let (sid,): (i64,) = sqlx::query_as(
         "INSERT INTO servers (name, description, owner_id, is_official, is_public, tags, rules, welcome_message)
-         VALUES ('VELOX', 'Le serveur communautaire officiel de VELOX — annonces, entraide et discussions.', $1, TRUE, TRUE,
+         VALUES ('Zouplin', 'Le serveur communautaire officiel de Zouplin — annonces, entraide et discussions.', $1, TRUE, TRUE,
                  ARRAY['officiel','communauté','entraide'], $2,
                  'Bienvenue {user} sur **{server}** ! 🎉 Présente-toi dans #présentations et lis les #règles.')
          RETURNING id",
@@ -462,7 +462,7 @@ pub async fn ensure_official_server(st: &AppState, owner_id: i64) -> ApiResult<i
         ("Bienvenue", &[
             ("bienvenue", "text", "Arrivées des nouveaux membres"),
             ("règles", "text", "À lire avant tout"),
-            ("annonces", "announcement", "Nouveautés et annonces officielles de VELOX"),
+            ("annonces", "announcement", "Nouveautés et annonces officielles de Zouplin"),
         ]),
         ("Communauté", &[
             ("général", "text", "Discussions libres"),
@@ -471,7 +471,7 @@ pub async fn ensure_official_server(st: &AppState, owner_id: i64) -> ApiResult<i
             ("flammes", "text", "Partagez vos records de flammes 🔥"),
         ]),
         ("Entraide", &[
-            ("aide", "text", "Questions sur l'utilisation de VELOX"),
+            ("aide", "text", "Questions sur l'utilisation de Zouplin"),
             ("suggestions", "text", "Proposez vos idées"),
             ("bugs", "text", "Signalez les problèmes rencontrés"),
         ]),
@@ -501,7 +501,7 @@ pub async fn ensure_official_server(st: &AppState, owner_id: i64) -> ApiResult<i
     if let Some(rc) = rules_channel {
         sqlx::query("INSERT INTO messages (channel_id, author_id, kind, content, pinned) VALUES ($1,$2,'default',$3,TRUE)")
             .bind(rc).bind(owner_id)
-            .bind(format!("# Règles du serveur VELOX\n\n{OFFICIAL_RULES}"))
+            .bind(format!("# Règles du serveur Zouplin\n\n{OFFICIAL_RULES}"))
             .execute(&mut *tx).await?;
     }
     tx.commit().await?;
@@ -514,7 +514,7 @@ pub async fn ensure_official_server(st: &AppState, owner_id: i64) -> ApiResult<i
 }
 
 /// Mise à niveau idempotente du serveur officiel : rôles avec icônes, emojis de salons,
-/// espace publicité en mode lent, détente, emojis et autocollants VELOX. Ne touche jamais
+/// espace publicité en mode lent, détente, emojis et autocollants Zouplin. Ne touche jamais
 /// à ce qui a déjà été personnalisé (on ne remplit que les champs vides / éléments absents).
 async fn upgrade_official_server(st: &AppState, sid: i64, owner_id: i64) -> ApiResult<()> {
     // Rôles : (nom, couleur, icône, permissions, position, affiché à part)
@@ -549,9 +549,9 @@ async fn upgrade_official_server(st: &AppState, sid: i64, owner_id: i64) -> ApiR
     // Nouvelles catégories / salons : (catégorie, position, [(nom, type, sujet, mode lent)])
     let extra: &[(&str, i32, &[(&str, &str, &str, i32)])] = &[
         ("Publicité", 3, &[
-            ("pub-serveurs", "text", "Faites la promotion de votre serveur VELOX. Un message par heure, lien d'invitation obligatoire.", 3600),
+            ("pub-serveurs", "text", "Faites la promotion de votre serveur Zouplin. Un message par heure, lien d'invitation obligatoire.", 3600),
             ("pub-réseaux", "text", "Partagez vos réseaux et créations. Un message par heure.", 3600),
-            ("partenariats", "announcement", "Les partenaires officiels de VELOX", 0),
+            ("partenariats", "announcement", "Les partenaires officiels de Zouplin", 0),
         ]),
         ("Détente", 4, &[
             ("memes", "text", "Humour et memes (mode lent : 30 s)", 30),
@@ -592,10 +592,10 @@ async fn upgrade_official_server(st: &AppState, sid: i64, owner_id: i64) -> ApiR
             .bind(sid).bind(name).bind(e).execute(&st.db).await?;
     }
 
-    // Emojis et autocollants VELOX (fichiers fournis dans data/media/official). Les images restent un an
+    // Emojis et autocollants Zouplin (fichiers fournis dans data/media/official). Les images restent un an
     // en cache : un nouveau dessin doit donc porter un nouveau nom de fichier (ici « _feutre »).
     let pack: &[(&str, &str, &str)] = &[
-        ("velox", "emoji", "velox_feutre.png"), ("velox_feu", "emoji", "velox_feu_feutre.png"), ("gg", "emoji", "gg_feutre.png"),
+        ("zouplin", "emoji", "velox_feutre.png"), ("zouplin_feu", "emoji", "velox_feu_feutre.png"), ("gg", "emoji", "gg_feutre.png"),
         ("hype", "emoji", "hype_feutre.png"), ("merci", "emoji", "merci_feutre.png"), ("ok", "emoji", "ok_feutre.png"),
         ("bienvenue", "sticker", "st_bienvenue_feutre.png"), ("gg_wp", "sticker", "st_gg_feutre.png"), ("flamme", "sticker", "st_flamme_feutre.png"),
     ];
@@ -615,7 +615,7 @@ async fn upgrade_official_server(st: &AppState, sid: i64, owner_id: i64) -> ApiR
         )
         .bind(sid).bind(name).bind(format!("/media/official/{file}")).bind(kind).bind(owner_id)
         .execute(&st.db).await?;
-        // Remplace l'ancien dessin fourni par VELOX (jamais une image choisie par l'équipe).
+        // Remplace l'ancien dessin fourni par Zouplin (jamais une image choisie par l'équipe).
         let before: Vec<String> = ["", "_lievre"].iter().map(|v| format!("/media/official/{}", file.replace("_feutre", v))).collect();
         sqlx::query("UPDATE emojis SET url = $2 WHERE server_id = $1 AND kind = $3 AND url = ANY($4)")
             .bind(sid).bind(format!("/media/official/{file}")).bind(kind).bind(before)
@@ -1224,7 +1224,7 @@ struct RoleReq {
     name: Option<String>,
     color: Option<String>,
     icon: Option<String>,
-    /// Image envoyée sur VELOX, affichée à la place de l'émoji (vide = retirer).
+    /// Image envoyée sur Zouplin, affichée à la place de l'émoji (vide = retirer).
     icon_url: Option<String>,
     permissions: Option<i64>,
     position: Option<i32>,
@@ -1235,7 +1235,7 @@ struct RoleReq {
     icon_anim: Option<String>,
 }
 
-/// Image d'icône : un fichier image envoyé sur VELOX (pas d'adresse externe, pas d'autre type de fichier).
+/// Image d'icône : un fichier image envoyé sur Zouplin (pas d'adresse externe, pas d'autre type de fichier).
 fn check_role_image(u: &Option<String>) -> ApiResult<()> {
     crate::media::check_own(u, None)?;
     match u.as_deref().filter(|u| !u.is_empty()) {
@@ -1865,7 +1865,7 @@ async fn create_emoji(State(st): State<AppState>, u: AuthUser, Path(id): Path<i6
     require_perm(&st, id, u.id, perm::MANAGE_EMOJIS).await?;
     let name: String = r.name.trim().trim_matches(':').chars().filter(|c| c.is_alphanumeric() || *c == '_').take(32).collect();
     if name.len() < 2 || !crate::media::is_own(&r.url) || !matches!(r.kind.as_str(), "emoji" | "sticker") {
-        return Err(AppError::bad_request("Emoji invalide (nom ≥ 2 caractères, image envoyée sur VELOX)"));
+        return Err(AppError::bad_request("Emoji invalide (nom ≥ 2 caractères, image envoyée sur Zouplin)"));
     }
     let (count,): (i64,) = sqlx::query_as("SELECT count(*) FROM emojis WHERE server_id = $1 AND kind = $2").bind(id).bind(&r.kind).fetch_one(&st.db).await?;
     let max = crate::features::soundboard::slots(&st, id, &r.kind).await?;
@@ -2032,12 +2032,12 @@ pub async fn event_reminders(st: &AppState) {
     }
 }
 
-// ------------------------------------------------------------------ Rôle VELOX+ du serveur officiel
+// ------------------------------------------------------------------ Rôle Zouplin+ du serveur officiel
 
-/// Rôle « VELOX+ » du serveur officiel : créé au besoin (violet, affiché à part dans la liste).
+/// Rôle « Zouplin+ » du serveur officiel : créé au besoin (violet, affiché à part dans la liste).
 async fn official_plus_role(st: &AppState) -> Option<(i64, i64)> {
     let sid: i64 = sqlx::query_scalar("SELECT id FROM servers WHERE is_official LIMIT 1").fetch_optional(&st.db).await.ok()??;
-    if let Ok(Some(rid)) = sqlx::query_scalar::<_, i64>("SELECT id FROM roles WHERE server_id = $1 AND name = 'VELOX+' LIMIT 1")
+    if let Ok(Some(rid)) = sqlx::query_scalar::<_, i64>("SELECT id FROM roles WHERE server_id = $1 AND name = 'Zouplin+' LIMIT 1")
         .bind(sid)
         .fetch_optional(&st.db)
         .await
@@ -2047,7 +2047,7 @@ async fn official_plus_role(st: &AppState) -> Option<(i64, i64)> {
     // Juste au-dessus de « Membre » : ne donne aucune permission, seulement la couleur et le groupe.
     let rid: i64 = sqlx::query_scalar(
         "INSERT INTO roles (server_id, name, color, permissions, position, hoist)
-         VALUES ($1, 'VELOX+', '#c084fc', 0,
+         VALUES ($1, 'Zouplin+', '#c084fc', 0,
                  coalesce((SELECT position + 1 FROM roles WHERE server_id = $1 AND name = 'Membre' LIMIT 1), 1), TRUE)
          RETURNING id",
     )
@@ -2059,7 +2059,7 @@ async fn official_plus_role(st: &AppState) -> Option<(i64, i64)> {
     Some((sid, rid))
 }
 
-/// Donne ou retire le rôle VELOX+ selon l'abonnement (offert, retiré ou expiré).
+/// Donne ou retire le rôle Zouplin+ selon l'abonnement (offert, retiré ou expiré).
 pub async fn sync_plus_role(st: &AppState, user_id: i64) {
     let plus: bool = sqlx::query_scalar("SELECT coalesce(plus_until > now(), false) FROM users WHERE id = $1")
         .bind(user_id)
@@ -2090,7 +2090,7 @@ pub async fn expire_plus_roles(st: &AppState) {
     let ids: Vec<i64> = sqlx::query_scalar(
         "SELECT mr.user_id FROM member_roles mr JOIN roles r ON r.id = mr.role_id JOIN servers s ON s.id = r.server_id
          JOIN users u ON u.id = mr.user_id
-         WHERE s.is_official AND r.name = 'VELOX+' AND NOT coalesce(u.plus_until > now(), false)",
+         WHERE s.is_official AND r.name = 'Zouplin+' AND NOT coalesce(u.plus_until > now(), false)",
     )
     .fetch_all(&st.db)
     .await

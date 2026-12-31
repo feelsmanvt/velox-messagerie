@@ -53,7 +53,7 @@ async function apply(args: unknown) {
 function push() {
   const o = useOverlay.getState();
   const v = useVoice.getState();
-  // VELOX au premier plan : l'appel est déjà à l'écran.
+  // Zouplin au premier plan : l'appel est déjà à l'écran.
   if (!o.on || !v.channelId || document.hasFocus()) {
     if (shown) { shown = false; last = ''; void apply(null); }
     return;
@@ -84,6 +84,6 @@ export function startOverlay() {
   useStore.subscribe((s, p) => s.voiceStates !== p.voiceStates && push());
   window.addEventListener('focus', push);
   window.addEventListener('blur', push);
-  // Rappel régulier : la fenêtre s'efface seule si VELOX ne répond plus.
+  // Rappel régulier : la fenêtre s'efface seule si Zouplin ne répond plus.
   window.setInterval(push, 3000);
 }

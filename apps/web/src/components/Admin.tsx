@@ -21,13 +21,13 @@ const TABS: [Tab, string][] = [
   ['users', 'Utilisateurs'],
   ['pause', 'Comptes en pause'],
   ['staff', 'Grades'],
-  ['plus', 'VELOX+ et boosts'],
+  ['plus', 'Zouplin+ et boosts'],
   ['shop', 'Boutique et cadeaux'],
   ['servers', 'Serveurs'],
   ['performance', 'Performances'],
   ['reports', 'Signalements'],
   ['help', 'Idées et bugs'],
-  ['identity', 'VELOX Connect'],
+  ['identity', 'Zouplin Connect'],
   ['maintenance', 'Maintenance'],
   ['announcements', 'Annonces'],
   ['versions', 'Versions'],
@@ -167,7 +167,7 @@ function Users() {
   );
 }
 
-const BOOST_SOURCE: Record<string, string> = { plus: 'Inclus avec VELOX+', gift: 'Offert', purchase: 'Acheté' };
+const BOOST_SOURCE: Record<string, string> = { plus: 'Inclus avec Zouplin+', gift: 'Offert', purchase: 'Acheté' };
 
 function UserDetail({ id, onChange, onDeleted }: { id: number; onChange: () => void; onDeleted: () => void }) {
   const [u, reload] = useLoad<any>(`/admin/users/${id}`, [id]);
@@ -255,12 +255,12 @@ function UserDetail({ id, onChange, onDeleted }: { id: number; onChange: () => v
       )}
       <h4>Grade de l'équipe</h4>
       <StaffPicker value={u.staff_role ?? ''} onSave={(role) => act(() => api(`/admin/users/${id}/staff`, { method: 'PUT', body: { role } }), role ? `Grade « ${role} » donné` : 'Grade retiré')} />
-      <h4>VELOX+</h4>
+      <h4>Zouplin+</h4>
       <p className="hint">{u.plus_until && new Date(u.plus_until) > new Date() ? `Actif jusqu'au ${fmtDate(u.plus_until)}` : 'Non abonné'}</p>
       <div className="row wrap">
-        <button onClick={() => act(() => api('/admin/plus', { body: { user: String(id), months: 1 } }), 'VELOX+ offert 1 mois')}>Offrir 1 mois</button>
-        <button onClick={() => act(() => api('/admin/plus', { body: { user: String(id), months: 12 } }), 'VELOX+ offert 1 an')}>Offrir 1 an</button>
-        {u.plus_until && new Date(u.plus_until) > new Date() && <button className="danger" onClick={() => act(() => api(`/admin/plus/${id}`, { method: 'DELETE' }), 'VELOX+ retiré')}>Retirer</button>}
+        <button onClick={() => act(() => api('/admin/plus', { body: { user: String(id), months: 1 } }), 'Zouplin+ offert 1 mois')}>Offrir 1 mois</button>
+        <button onClick={() => act(() => api('/admin/plus', { body: { user: String(id), months: 12 } }), 'Zouplin+ offert 1 an')}>Offrir 1 an</button>
+        {u.plus_until && new Date(u.plus_until) > new Date() && <button className="danger" onClick={() => act(() => api(`/admin/plus/${id}`, { method: 'DELETE' }), 'Zouplin+ retiré')}>Retirer</button>}
       </div>
       <h4>Boosts de serveur</h4>
       <p className="hint">Boosts d'un mois, que la personne place sur le serveur de son choix.</p>
@@ -343,7 +343,7 @@ function PlusAdmin() {
     setBusy(true);
     try {
       const r = await api('/admin/plus', { body: { user: who, months } });
-      toast(`VELOX+ offert à @${r.username} jusqu'au ${fmtDate(r.plus_until)}`);
+      toast(`Zouplin+ offert à @${r.username} jusqu'au ${fmtDate(r.plus_until)}`);
       setWho('');
       reload();
     } catch (e: any) {
@@ -354,8 +354,8 @@ function PlusAdmin() {
   };
   return (
     <>
-      <h2><PlusBadge size={22} /> VELOX+</h2>
-      <p className="hint">5 € par mois une fois le paiement en place. En attendant, offrez-le : 5 cadres et 5 effets de profil exclusifs, le badge VELOX+ en plus du badge choisi, 10 profils multiples au lieu de 3, et 2 boosts de serveur. Offrir à un abonné prolonge son abonnement.</p>
+      <h2><PlusBadge size={22} /> Zouplin+</h2>
+      <p className="hint">5 € par mois une fois le paiement en place. En attendant, offrez-le : 5 cadres et 5 effets de profil exclusifs, le badge Zouplin+ en plus du badge choisi, 10 profils multiples au lieu de 3, et 2 boosts de serveur. Offrir à un abonné prolonge son abonnement.</p>
       <div className="card col">
         <input placeholder="Identifiant ou @pseudo (ex. 12 ou @testeur)" value={who} onChange={(e) => setWho(e.target.value)} />
         <div className="row wrap">
@@ -369,7 +369,7 @@ function PlusAdmin() {
         <div key={x.id} className="friend-row">
           <Avatar user={x} size={32} />
           <div className="session-info"><b>{x.display_name || x.username}</b><small>@{x.username} · jusqu'au {fmtDate(x.plus_until)}</small></div>
-          <button className="danger" onClick={async () => { await api(`/admin/plus/${x.id}`, { method: 'DELETE' }); toast('VELOX+ retiré'); reload(); }}>Retirer</button>
+          <button className="danger" onClick={async () => { await api(`/admin/plus/${x.id}`, { method: 'DELETE' }); toast('Zouplin+ retiré'); reload(); }}>Retirer</button>
         </div>
       ))}
       <BoostGifts />
@@ -399,7 +399,7 @@ function BoostGifts() {
   return (
     <>
       <h2><Ic n="rocket" /> Boosts offerts</h2>
-      <p className="hint">2 € par boost et par mois une fois le paiement en place ; VELOX+ inclut 2 boosts. Les boosts offerts durent 1 mois et se placent sur n'importe quel serveur dont la personne est membre.</p>
+      <p className="hint">2 € par boost et par mois une fois le paiement en place ; Zouplin+ inclut 2 boosts. Les boosts offerts durent 1 mois et se placent sur n'importe quel serveur dont la personne est membre.</p>
       <div className="card col">
         <input placeholder="Identifiant ou @pseudo (ex. 12 ou @testeur)" value={who} onChange={(e) => setWho(e.target.value)} />
         <label>Nombre de boosts<input type="number" min={1} max={14} value={count} onChange={(e) => setCount(Math.max(1, Math.min(14, Number(e.target.value) || 1)))} /></label>
@@ -459,7 +459,7 @@ function Performance() {
       <div className="stats">
         <Gauge label={`CPU (${p.system.cpu_count} cœurs)`} pct={p.system.cpu_percent} text={`${p.system.cpu_percent.toFixed(1)} %`} />
         <Gauge label="Mémoire système" pct={memPct} text={`${fmtBytes(p.system.memory_used)} / ${fmtBytes(p.system.memory_total)}`} />
-        <Stat label="Mémoire du serveur VELOX" value={fmtBytes(p.system.process_memory)} />
+        <Stat label="Mémoire du serveur Zouplin" value={fmtBytes(p.system.process_memory)} />
         <Stat label="Disponibilité" value={fmtDuration(p.uptime_secs)} sub={p.system.os} />
         <Stat label="WebSocket" value={p.websocket.connections} sub={`${p.websocket.online_users} utilisateur(s) en ligne`} />
         <Stat label="Vocal" value={p.voice.participants} sub="participant(s)" />
@@ -538,7 +538,7 @@ function Maintenance() {
     <>
       <h2>Mode maintenance</h2>
       <p>État actuel : {m.enabled ? <Badge color="var(--danger)">ACTIVÉ</Badge> : <Badge color="var(--ok)">Désactivé</Badge>}</p>
-      <label>Message affiché aux utilisateurs<textarea rows={3} value={msg} onChange={(e) => setMsg(e.target.value)} placeholder="VELOX est en cours de maintenance, retour très bientôt !" /></label>
+      <label>Message affiché aux utilisateurs<textarea rows={3} value={msg} onChange={(e) => setMsg(e.target.value)} placeholder="Zouplin est en cours de maintenance, retour très bientôt !" /></label>
       <div className="row">
         {m.enabled ? (
           <>

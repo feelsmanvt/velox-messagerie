@@ -436,7 +436,7 @@ async function openModalFor(a: any, secret?: EncAttachment) {
 function Events({ serverId }: { serverId: number }) {
   const [list, setList] = useState<any[] | null>(null);
   const [view, setView] = useState<'list' | 'month'>('list');
-  const sname = useStore((s) => s.servers[serverId]?.server.name ?? 'VELOX');
+  const sname = useStore((s) => s.servers[serverId]?.server.name ?? 'Zouplin');
   const load = () => api(`/servers/${serverId}/events`).then(setList).catch(() => setList([]));
   useEffect(() => {
     void load();

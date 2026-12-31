@@ -1,5 +1,5 @@
 // Arrière-plan de la caméra : flou ou image. Tout est calculé sur l'appareil avec MediaPipe
-// (Apache-2.0), dont les fichiers viennent du site VELOX : aucune image ne sort de l'appareil.
+// (Apache-2.0), dont les fichiers viennent du site Zouplin : aucune image ne sort de l'appareil.
 export type Bg = 'none' | 'light' | 'strong' | 'studio' | 'lake' | 'mine';
 export const BACKGROUNDS: [Bg, string][] = [['none', 'Aucun'], ['light', 'Flou léger'], ['strong', 'Flou fort'], ['studio', 'Studio'], ['lake', 'Lac'], ['mine', 'Mon image']];
 
@@ -30,7 +30,7 @@ function load(): Promise<void> {
     const s = document.createElement('script');
     s.src = BASE + 'selfie_segmentation.js';
     s.onload = () => ok();
-    s.onerror = () => { script = null; s.remove(); no(new Error("L'arrière-plan n'est pas disponible dans cette version de VELOX")); };
+    s.onerror = () => { script = null; s.remove(); no(new Error("L'arrière-plan n'est pas disponible dans cette version de Zouplin")); };
     document.head.append(s);
   }));
 }

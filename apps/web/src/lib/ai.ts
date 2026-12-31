@@ -1,4 +1,4 @@
-// Traduction et transcription : services libres installés sur le serveur VELOX (aucun service extérieur).
+// Traduction et transcription : services libres installés sur le serveur Zouplin (aucun service extérieur).
 // Une seule demande à la fois par compte côté serveur : les demandes passent ici l'une après l'autre.
 import { api } from './api';
 import { uiConfirm } from './dialog';
@@ -66,7 +66,7 @@ export const dictated = (blob: Blob) => queued(async () => {
 export async function allowPrivate(): Promise<boolean> {
   if (settings().aiPrivateOk) return true;
   const ok = await uiConfirm(
-    'Cette conversation est chiffrée. Pour traduire ou transcrire un message, votre appareil envoie son contenu au serveur VELOX le temps du traitement. VELOX ne l\'enregistre pas. Continuer ?',
+    'Cette conversation est chiffrée. Pour traduire ou transcrire un message, votre appareil envoie son contenu au serveur Zouplin le temps du traitement. Zouplin ne l\'enregistre pas. Continuer ?',
     { danger: false },
   );
   if (ok) void updateSettings({ aiPrivateOk: true });

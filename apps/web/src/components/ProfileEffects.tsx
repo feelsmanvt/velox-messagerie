@@ -44,7 +44,7 @@ export function ProfileEffect({ code, color }: { code?: string | null; color?: s
 
 type Reward = { code: string; name: string; level: number; plus?: boolean; shop?: boolean };
 
-/** Ce que la personne possède déjà : débloqué par son niveau, ou par VELOX+. */
+/** Ce que la personne possède déjà : débloqué par son niveau, ou par Zouplin+. */
 export function ownedRewards(list: Reward[], me: any): Reward[] {
   const plus = !!(me.plus || me.is_owner);
   const lvl = me.level ?? 1;
@@ -74,7 +74,7 @@ export function RewardPicker({ kind, list, me, value, onChange }: { kind: 'frame
           </button>
         ))}
       </div>
-      {locked > 0 && <span className="hint">{locked} autre{locked > 1 ? 's' : ''} à débloquer avec les niveaux, VELOX+ ou la boutique.</span>}
+      {locked > 0 && <span className="hint">{locked} autre{locked > 1 ? 's' : ''} à débloquer avec les niveaux, Zouplin+ ou la boutique.</span>}
     </div>
   );
 }

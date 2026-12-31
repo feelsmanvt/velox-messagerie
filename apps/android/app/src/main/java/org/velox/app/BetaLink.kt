@@ -12,7 +12,7 @@ import java.net.Socket
 import kotlin.concurrent.thread
 
 /**
- * VELOX Beta seulement : relie le téléphone au serveur d'essai du PC par le Wi-Fi de la maison.
+ * Zouplin Beta seulement : relie le téléphone au serveur d'essai du PC par le Wi-Fi de la maison.
  * Le téléphone ouvre http://localhost:8093 (adresse jugée sûre : micro et chiffrement marchent) et cette
  * classe transmet tout au PC. Elle n'écoute que sur le téléphone, et n'existe pas dans la vraie application.
  */
@@ -60,7 +60,7 @@ object BetaLink {
     fun ask(a: Activity, then: () -> Unit) {
         val field = EditText(a).apply { setText(host(a)); inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI; hint = "192.168.1.20" }
         AlertDialog.Builder(a).setTitle("PC introuvable")
-            .setMessage("Ouvrez VELOX Beta sur le PC et mettez le téléphone sur le même Wi-Fi. L'adresse du PC est écrite dans A-TESTER.md.")
+            .setMessage("Ouvrez Zouplin Beta sur le PC et mettez le téléphone sur le même Wi-Fi. L'adresse du PC est écrite dans A-TESTER.md.")
             .setView(field)
             .setPositiveButton("Réessayer") { _, _ ->
                 val h = field.text.toString().trim()

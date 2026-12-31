@@ -1,5 +1,5 @@
 //! Clés d'accès (WebAuthn) : connexion avec l'empreinte, le visage ou le code de l'appareil.
-//! VELOX ne reçoit qu'une clé publique et des signatures. Le mot de passe reste valable, et il est
+//! Zouplin ne reçoit qu'une clé publique et des signatures. Le mot de passe reste valable, et il est
 //! demandé pour ajouter une clé : une session volée ne suffit pas à s'installer durablement.
 //! L'appareil doit avoir vérifié la personne (drapeau UV) : la clé compte donc pour deux facteurs.
 
@@ -291,7 +291,7 @@ async fn register_options(State(st): State<AppState>, u: AuthUser, Json(r): Json
     let (flow, challenge) = start(Some(u.id), handle.clone())?;
     Ok(Json(json!({ "flow": flow, "publicKey": {
         "challenge": challenge,
-        "rp": { "id": host, "name": "VELOX" },
+        "rp": { "id": host, "name": "Zouplin" },
         "user": { "id": B64.encode(&handle), "name": u.username, "displayName": u.username },
         "pubKeyCredParams": [{ "type": "public-key", "alg": -7 }, { "type": "public-key", "alg": -257 }],
         "excludeCredentials": keys.iter().map(|k| json!({ "type": "public-key", "id": B64.encode(&k.0) })).collect::<Vec<_>>(),
@@ -405,7 +405,7 @@ async fn login_options(State(st): State<AppState>, ConnectInfo(addr): ConnectInf
     }
     let (_, host) = site(&st);
     let (flow, challenge) = start(None, vec![])?;
-    // Aucune liste de clés : l'appareil propose les siennes, et VELOX ne dit pas quels comptes existent.
+    // Aucune liste de clés : l'appareil propose les siennes, et Zouplin ne dit pas quels comptes existent.
     Ok(Json(json!({ "flow": flow, "publicKey": { "challenge": challenge, "rpId": host, "userVerification": "required", "timeout": 120000 } })))
 }
 
@@ -459,7 +459,7 @@ async fn verify_login(st: &AppState, p: &Pending, r: &LoginReq) -> ApiResult<i64
     let id = decode(&r.id, 1023)?;
     let row: Option<(i64, i64, Vec<u8>, i64, Vec<u8>)> =
         sqlx::query_as("SELECT id, user_id, public_key, sign_count, user_handle FROM passkeys WHERE credential_id = $1").bind(&id).fetch_optional(&st.db).await?;
-    let (kid, user, key, stored, handle) = row.ok_or_else(|| AppError::unauthorized("Cette clé d'accès n'est plus enregistrée sur VELOX"))?;
+    let (kid, user, key, stored, handle) = row.ok_or_else(|| AppError::unauthorized("Cette clé d'accès n'est plus enregistrée sur Zouplin"))?;
     if !r.user_handle.is_empty() && decode(&r.user_handle, 64)? != handle {
         return Err(bad());
     }

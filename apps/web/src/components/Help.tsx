@@ -60,7 +60,7 @@ function device() {
   const ua = navigator.userAgent;
   const os = /Android ([\d.]+)/.exec(ua)?.[0] ?? (/iPhone|iPad/.test(ua) ? 'iOS' : /Windows/.test(ua) ? 'Windows' : /Mac OS/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : 'Système inconnu');
   const app = (window as any).VeloxAndroid?.version ? `Application Android ${(window as any).VeloxAndroid.version()}` : isDesktopApp() ? 'Application PC' : /Edg\//.test(ua) ? 'Edge' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Navigateur';
-  return `VELOX du ${buildLabel()} · ${app} · ${os} · fenêtre ${innerWidth} × ${innerHeight}`;
+  return `Zouplin du ${buildLabel()} · ${app} · ${os} · fenêtre ${innerWidth} × ${innerHeight}`;
 }
 
 export function BugModal({ what: start = '' }: { what?: string }) {
@@ -77,7 +77,7 @@ export function BugModal({ what: start = '' }: { what?: string }) {
     form.append('how', how);
     if (join) form.append('device', info);
     if (file) form.append('file', file);
-    try { await api('/bugs', { form }); toast("Merci, l'équipe VELOX a reçu votre signalement"); closeModal(); } catch (e: any) { toast(e.message, 'error'); setBusy(false); }
+    try { await api('/bugs', { form }); toast("Merci, l'équipe Zouplin a reçu votre signalement"); closeModal(); } catch (e: any) { toast(e.message, 'error'); setBusy(false); }
   };
   return (
     <Modal title="Signaler un bug" footer={<><button onClick={closeModal}>Annuler</button><button className="primary" disabled={busy || what.trim().length < 10} onClick={() => void send()}>Envoyer</button></>}>

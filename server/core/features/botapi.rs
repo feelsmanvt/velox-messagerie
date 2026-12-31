@@ -123,7 +123,7 @@ async fn create_bot(State(st): State<AppState>, u: AuthUser, Json(r): Json<Creat
     }
     let name = crate::users::check_username(&st, 0, &r.username).await?;
     if crate::webhooks::impersonates(&name) {
-        return Err(AppError::bad_request("Ce nom imite VELOX ou son équipe"));
+        return Err(AppError::bad_request("Ce nom imite Zouplin ou son équipe"));
     }
     let email = format!("bot-{}@bots.velox.invalid", Uuid::new_v4().simple());
     let mut tx = st.db.begin().await?;
@@ -160,7 +160,7 @@ async fn update_bot(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>
     if let Some(n) = &r.username {
         let name = crate::users::check_username(&st, id, n).await?;
         if crate::webhooks::impersonates(&name) {
-            return Err(AppError::bad_request("Ce nom imite VELOX ou son équipe"));
+            return Err(AppError::bad_request("Ce nom imite Zouplin ou son équipe"));
         }
         sqlx::query("UPDATE users SET username = $2 WHERE id = $1").bind(id).bind(&name).execute(&st.db).await?;
     }
@@ -571,7 +571,7 @@ pub async fn validate_components(st: &AppState, author: i64, c: &Value) -> ApiRe
 }
 
 /// Carte (embed) : titre, description en Markdown, couleur, champs, image, miniature, auteur et pied.
-/// Les images viennent d'une adresse https:// ou d'un fichier envoyé sur VELOX (/media/…).
+/// Les images viennent d'une adresse https:// ou d'un fichier envoyé sur Zouplin (/media/…).
 fn embed(r: &Value) -> ApiResult<Value> {
     let text = |v: &Value, n: usize| -> String { v.as_str().unwrap_or("").trim().chars().take(n).collect() };
     let link = |v: &Value| -> Option<String> {
@@ -1172,10 +1172,10 @@ struct VerifyReq {
     verified: bool,
 }
 
-/// Badge « Bot vérifié » : donné par l'équipe VELOX après relecture.
+/// Badge « Bot vérifié » : donné par l'équipe Zouplin après relecture.
 async fn set_verified(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>, Json(r): Json<VerifyReq>) -> ApiResult<Json<Value>> {
     if !u.is_owner() {
-        return Err(AppError::forbidden("Réservé à l'équipe VELOX"));
+        return Err(AppError::forbidden("Réservé à l'équipe Zouplin"));
     }
     let n = sqlx::query("UPDATE bot_apps SET verified = $2 WHERE bot_id = $1").bind(id).bind(r.verified).execute(&st.db).await?.rows_affected();
     if n == 0 {

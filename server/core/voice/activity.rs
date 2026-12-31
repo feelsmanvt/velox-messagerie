@@ -578,7 +578,7 @@ fn board_op(st: &AppState, uid: i64, ch: i64, a: &str, d: &Value) {
     relay(st, ch, out);
 }
 
-/// Contenu d'un titre dans un salon de serveur : vidéo YouTube ou fichier envoyé sur VELOX, rien d'autre.
+/// Contenu d'un titre dans un salon de serveur : vidéo YouTube ou fichier envoyé sur Zouplin, rien d'autre.
 fn clean_item(raw: &str) -> Option<String> {
     let v: Value = serde_json::from_str(raw).ok()?;
     let text = |k: &str, n: usize| v[k].as_str().unwrap_or("").chars().filter(|c| !c.is_control()).take(n).collect::<String>();
@@ -986,7 +986,7 @@ fn quiz_reveal(q: &mut Quiz, timer: &mut Option<u64>) {
     *timer = Some(REVEAL_MS);
 }
 
-/// Quiz fournis avec VELOX : (code, titre, questions « question|bonne réponse|autre|autre|autre »).
+/// Quiz fournis avec Zouplin : (code, titre, questions « question|bonne réponse|autre|autre|autre »).
 const BUILTIN: &[(&str, &str, &[&str])] = &[
     (
         "culture",

@@ -1,4 +1,4 @@
-// Fenêtres de confirmation et de saisie VELOX, centrées à l'écran : remplacent confirm() et
+// Fenêtres de confirmation et de saisie Zouplin, centrées à l'écran : remplacent confirm() et
 // prompt() du navigateur (bandeau « … indique » en haut de la fenêtre, différent selon l'appareil).
 // Construites en DOM pur pour s'ouvrir par-dessus n'importe quelle modale React.
 

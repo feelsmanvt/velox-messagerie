@@ -7,7 +7,7 @@ import { toast } from '../lib/store';
 import { Ic } from './Icon';
 import { copy, Toggle } from './ui';
 
-const blank = (from = THEMES['Velox Sombre']): MyTheme => ({ id: '', name: 'Mon thème', bg: from.bg, bg2: from.bg2, text: from.text, accent: from.accent, radius: 6, gap: 3, size: 15, font: 'Système' });
+const blank = (from = THEMES['Zouplin Sombre']): MyTheme => ({ id: '', name: 'Mon thème', bg: from.bg, bg2: from.bg2, text: from.text, accent: from.accent, radius: 6, gap: 3, size: 15, font: 'Système' });
 
 export function ThemeEditor() {
   const s = useSettings();
@@ -50,7 +50,7 @@ export function ThemeEditor() {
       </div>
       {css && <div className="theme-css"><pre className="mono">{themeCss(d)}</pre><button onClick={() => copy(themeCss(d))}><Ic n="copy" /> Copier</button></div>}
       <div className="row theme-actions">
-        {d.id && <button className="danger" onClick={async () => { if (await uiConfirm(`Supprimer le thème « ${d.name} » ?`, { ok: 'Supprimer', danger: true })) { void updateSettings({ myThemes: mine.filter((t) => t.id !== d.id), ...(s.theme === 'mine:' + d.id ? { theme: 'Velox Sombre' } : {}) }); setD(blank()); } }}>Supprimer</button>}
+        {d.id && <button className="danger" onClick={async () => { if (await uiConfirm(`Supprimer le thème « ${d.name} » ?`, { ok: 'Supprimer', danger: true })) { void updateSettings({ myThemes: mine.filter((t) => t.id !== d.id), ...(s.theme === 'mine:' + d.id ? { theme: 'Zouplin Sombre' } : {}) }); setD(blank()); } }}>Supprimer</button>}
         <span className="grow" /><button onClick={() => setD({ ...blank(), id: d.id, name: d.name })}>Réinitialiser</button><button className="primary" onClick={save}>Enregistrer</button>
       </div>
       <ThemeHours />
@@ -60,7 +60,7 @@ export function ThemeEditor() {
 
 function ThemeHours() {
   const s = useSettings();
-  const h = s.themeHours ?? { on: false, from: '07:00', to: '20:00', day: 'Clair', night: 'Velox Sombre' };
+  const h = s.themeHours ?? { on: false, from: '07:00', to: '20:00', day: 'Clair', night: 'Zouplin Sombre' };
   const set = (p: Partial<typeof h>) => void updateSettings({ themeHours: { ...h, ...p } });
   const names: [string, string][] = [...Object.keys(THEMES).map((n) => [n, n] as [string, string]), ...(s.customTheme ? [['Personnalisé', 'Personnalisé'] as [string, string]] : []), ...(s.myThemes ?? []).map((t) => ['mine:' + t.id, t.name] as [string, string])];
   const pick = (k: 'day' | 'night', label: string) => <label>{label}<select value={h[k]} onChange={(e) => set({ [k]: e.target.value })}>{names.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>;

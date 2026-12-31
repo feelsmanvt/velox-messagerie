@@ -1,11 +1,11 @@
-//! VELOX pour Windows : enveloppe Tauri 2 du client Web.
+//! Zouplin pour Windows : enveloppe Tauri 2 du client Web.
 //! - `detect_activity` : rich presence locale (jeux / musique). Seuls le nom de l'activité et,
 //!   pour les lecteurs de musique, le titre de la fenêtre sont transmis — jamais d'autres données.
-//! - Présence Discord (« Joue à VELOX », module `discord`) : désactivable dans Paramètres.
+//! - Présence Discord (« Joue à Zouplin », module `discord`) : désactivable dans Paramètres.
 //! - Fermer la fenêtre la masque dans la zone de notification ; « Quitter » ferme l'application.
 //! - Démarrage avec Windows et raccourcis clavier globaux (module `startup`).
 //! - Mises à jour sans réinstallation (module `update`) : interface rechargée, application signée.
-//! - Protection : la fenêtre ne peut afficher que VELOX. Toute autre adresse web s'ouvre dans le
+//! - Protection : la fenêtre ne peut afficher que Zouplin. Toute autre adresse web s'ouvre dans le
 //!   navigateur du système, et les autres protocoles (fichiers, programmes, `ms-…`) sont bloqués :
 //!   un message, un bot ou un webhook ne peut rien lancer sur le PC.
 
@@ -74,7 +74,7 @@ fn is_app_url(url: &tauri::Url) -> bool {
     }
 }
 
-/// Garde de navigation : la fenêtre reste sur VELOX. Un lien web part dans le navigateur
+/// Garde de navigation : la fenêtre reste sur Zouplin. Un lien web part dans le navigateur
 /// du système ; tout autre protocole est refusé (pas d'exécution de programme ni de fichier).
 fn navigation_guard<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
     tauri::plugin::Builder::new("velox-navigation")
@@ -128,7 +128,7 @@ pub fn run() {
     let mut context = tauri::generate_context!();
     #[cfg(not(feature = "beta"))]
     update::install(&mut context);
-    // Ouvert par Windows au démarrage : VELOX reste près de l'horloge.
+    // Ouvert par Windows au démarrage : Zouplin reste près de l'horloge.
     if startup::started_small() {
         for w in &mut context.config_mut().app.windows {
             w.visible = false;
@@ -166,11 +166,11 @@ pub fn run() {
         .setup(|app| {
             #[cfg(feature = "beta")]
             beta::start(app.handle());
-            let open = MenuItem::with_id(app, "open", "Ouvrir VELOX", true, None::<&str>)?;
+            let open = MenuItem::with_id(app, "open", "Ouvrir Zouplin", true, None::<&str>)?;
             let quit = MenuItem::with_id(app, "quit", "Quitter", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&open, &quit])?;
             let mut tray = TrayIconBuilder::with_id("velox")
-                .tooltip(if cfg!(feature = "beta") { "VELOX Beta" } else { "VELOX" })
+                .tooltip(if cfg!(feature = "beta") { "Zouplin Beta" } else { "Zouplin" })
                 .menu(&menu)
                 .show_menu_on_left_click(false)
                 .on_menu_event(|app, e| match e.id.as_ref() {
@@ -209,7 +209,7 @@ pub fn run() {
             }
         })
         .build(context)
-        .expect("échec du démarrage de VELOX")
+        .expect("échec du démarrage de Zouplin")
         .run(|_app, event| {
             if let RunEvent::Exit = event {
                 discord::shutdown();

@@ -261,7 +261,7 @@
   "MajPcFaite.dc.html": {
    "h": 800,
    "page": "maj",
-   "title": "3. VELOX est à jour",
+   "title": "3. Zouplin est à jour",
    "w": 1280,
    "x": 2720,
    "y": 0
@@ -293,7 +293,7 @@
   "MajTelFaite.dc.html": {
    "h": 844,
    "page": "maj",
-   "title": "3. VELOX est à jour",
+   "title": "3. Zouplin est à jour",
    "w": 390,
    "x": 940,
    "y": 1340
@@ -707,7 +707,7 @@
   "VeloxPlus.dc.html": {
    "h": 800,
    "page": "parametres",
-   "title": "VELOX+",
+   "title": "Zouplin+",
    "w": 1280,
    "x": 2720,
    "y": 0
@@ -876,7 +876,7 @@
   "TelPartage.dc.html": {
    "h": 844,
    "page": "idees1",
-   "title": "14. Partager vers VELOX",
+   "title": "14. Partager vers Zouplin",
    "w": 390,
    "x": 470,
    "y": 4020
@@ -1812,7 +1812,7 @@
   "PcDemarrage.dc.html": {
    "h": 800,
    "page": "idees12",
-   "title": "1. Lancer VELOX avec Windows",
+   "title": "1. Lancer Zouplin avec Windows",
    "w": 1280,
    "x": 0,
    "y": 0
@@ -3488,5 +3488,5 @@
    "name": "Application · Téléphone"
   }
  ],
- "title": "VELOX : sondages et projets"
+ "title": "Zouplin : sondages et projets"
 }

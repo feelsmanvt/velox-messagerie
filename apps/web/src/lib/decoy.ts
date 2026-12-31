@@ -1,4 +1,4 @@
-// Code d'urgence (Android) : VELOX s'ouvre normalement, mais les conversations privées, les groupes et les
+// Code d'urgence (Android) : Zouplin s'ouvre normalement, mais les conversations privées, les groupes et les
 // amis paraissent vides. L'application décide, la page se recharge à chaque passage de l'un à l'autre.
 const read = (): { decoy?: boolean; erase?: boolean } => {
   try { return JSON.parse((window as any).VeloxAndroid?.lockState?.() ?? '{}'); } catch { return {}; }

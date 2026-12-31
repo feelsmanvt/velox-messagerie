@@ -260,7 +260,7 @@ async fn accept(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>) ->
         let _ = messaging::post_system_message(
             &st,
             f.channel_id,
-            "🔥 La flamme est **allumée** ! Envoyez chacun une photo prise avec la caméra VELOX avant 23h59 chaque jour.",
+            "🔥 La flamme est **allumée** ! Envoyez chacun une photo prise avec la caméra Zouplin avant 23h59 chaque jour.",
             vec![],
         )
         .await;
@@ -345,7 +345,7 @@ async fn submit(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>, Js
         return Err(AppError::bad_request("La flamme n'est pas active"));
     }
     if r.source != "camera" || r.attachments.len() != 1 {
-        return Err(AppError::bad_request("La photo doit être prise avec la caméra intégrée à VELOX"));
+        return Err(AppError::bad_request("La photo doit être prise avec la caméra intégrée à Zouplin"));
     }
     // Nonce : usage unique, émis pour cet utilisateur et cette flamme, il y a moins de 3 minutes.
     let used: Option<String> = sqlx::query_scalar(
@@ -520,7 +520,7 @@ pub async fn tick(st: &AppState) {
             broadcast(st, f.channel_id).await;
             continue;
         }
-        // Boucliers personnels (VELOX+ : 1 par mois, plus ceux offerts) : un seul suffit pour toute la flamme.
+        // Boucliers personnels (Zouplin+ : 1 par mois, plus ceux offerts) : un seul suffit pour toute la flamme.
         // D'abord celui d'une personne qui a oublié sa photo, sinon celui d'un autre membre.
         let mut order = missing.clone();
         let others: Vec<i64> = sqlx::query_scalar(

@@ -1,4 +1,4 @@
-// Mise à jour de VELOX sans réinstallation.
+// Mise à jour de Zouplin sans réinstallation.
 // - Interface : le site publie `version.json` ; une version plus récente se charge avec un simple
 //   rechargement. Sur PC, l'application télécharge et vérifie les fichiers avant de les utiliser.
 // - Application elle-même (rare) : installation silencieuse sur PC, confirmation Android sur téléphone.
@@ -64,10 +64,10 @@ export const reloadInterface = () =>
     location.reload();
   });
 
-/** Application PC : télécharge la nouvelle version signée, l'installe et relance VELOX. */
+/** Application PC : télécharge la nouvelle version signée, l'installe et relance Zouplin. */
 export const installDesktop = () => run(() => invokeApp('native_update'));
 
-/** Après une mise à jour : revient à la page quittée. Renvoie vrai si VELOX vient d'être mis à jour. */
+/** Après une mise à jour : revient à la page quittée. Renvoie vrai si Zouplin vient d'être mis à jour. */
 export function resumeAfterUpdate(): boolean {
   const raw = localStorage.getItem(MARK);
   if (!raw) return false;

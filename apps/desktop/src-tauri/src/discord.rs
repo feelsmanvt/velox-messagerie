@@ -1,5 +1,5 @@
-//! Présence Discord (Rich Presence) : tant que VELOX est ouvert, le profil Discord de
-//! l'utilisateur affiche « Joue à VELOX » avec le logo et un bouton « Rejoindre VELOX ».
+//! Présence Discord (Rich Presence) : tant que Zouplin est ouvert, le profil Discord de
+//! l'utilisateur affiche « Joue à Zouplin » avec le logo et un bouton « Rejoindre Zouplin ».
 //! - Passe par l'IPC local de Discord (canal nommé `discord-ipc-N`) : rien ne sort du PC
 //!   à part ce que Discord affiche lui-même. Aucun jeton, aucun secret.
 //! - Discord fermé : on ne fait rien et on réessaie toutes les 15 secondes, sans jamais planter.
@@ -11,7 +11,7 @@ use std::sync::mpsc::{channel, RecvTimeoutError, Sender};
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-/// Application « VELOX » du portail développeur Discord (identifiant public, pas un secret).
+/// Application « Zouplin » du portail développeur Discord (identifiant public, pas un secret).
 const APP_ID: &str = "1580660201009315916";
 /// Clé de l'image « Rich Presence Art Asset » téléversée sur le portail.
 const LOGO_ASSET: &str = "velox";
@@ -51,11 +51,11 @@ pub fn shutdown() {
 
 fn activity(start: i64) -> Activity<'static> {
     Activity::new()
-        .name("VELOX")
+        .name("Zouplin")
         .details("Messagerie, salons vocaux et serveurs")
-        .assets(Assets::new().large_image(LOGO_ASSET).large_text("VELOX"))
+        .assets(Assets::new().large_image(LOGO_ASSET).large_text("Zouplin"))
         .timestamps(Timestamps::new().start(start))
-        .buttons(vec![Button::new("Rejoindre VELOX", SIGNUP_URL)])
+        .buttons(vec![Button::new("Rejoindre Zouplin", SIGNUP_URL)])
 }
 
 /// Envoie l'activité et lit la réponse de Discord (garde le canal vidé, et une erreur

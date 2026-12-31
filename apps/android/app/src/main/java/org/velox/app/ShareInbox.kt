@@ -34,7 +34,7 @@ object ShareInbox {
             else IntentCompat.getParcelableArrayListExtra(i, Intent.EXTRA_STREAM, Uri::class.java).orEmpty().filterNotNull()
         }.getOrDefault(emptyList())
         // content:// seulement, et jamais nos propres fichiers : une autre application ne peut pas
-        // faire lire à VELOX un fichier de son stockage privé.
+        // faire lire à Zouplin un fichier de son stockage privé.
         val safe = list.filter { it.scheme == "content" && it.authority?.substringAfter('@')?.startsWith(ctx.packageName) == false }.distinct().take(MAX_FILES)
         val text = runCatching { i.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString() }.getOrNull().orEmpty().trim().take(4000)
         i.action = Intent.ACTION_MAIN
@@ -77,7 +77,7 @@ object ShareInbox {
         if (b == null || parts.size != 2 || parts[0] != b.id || uri == null) return notFound()
         return runCatching {
             val type = mime(ctx, uri)
-            // Une page ou un SVG reçu ne doit jamais s'exécuter sur l'adresse de VELOX.
+            // Une page ou un SVG reçu ne doit jamais s'exécuter sur l'adresse de Zouplin.
             val safe = if (Regex("(image/(png|jpe?g|gif|webp|avif|bmp|heic|heif))|((video|audio)/.+)").matches(type)) type else "application/octet-stream"
             WebResourceResponse(safe, null, ctx.contentResolver.openInputStream(uri) ?: return notFound()).apply {
                 responseHeaders = mapOf("Cache-Control" to "no-store", "X-Content-Type-Options" to "nosniff")

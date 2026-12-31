@@ -1157,7 +1157,7 @@ pub async fn attach_report(st: &AppState, report_id: i64, reporter: i64, target_
     }
 }
 
-/// Dossier d'un signalement : Owner de VELOX, ou modération (gérer les messages) du serveur concerné.
+/// Dossier d'un signalement : Owner de Zouplin, ou modération (gérer les messages) du serveur concerné.
 async fn report_evidence(State(st): State<AppState>, u: AuthUser, Path(rid): Path<i64>) -> ApiResult<Json<Value>> {
     let row: Option<(Option<i64>, Value)> = sqlx::query_scalar::<_, Value>(
         "SELECT jsonb_build_object('id', r.id, 'reason', r.reason, 'details', r.details, 'status', r.status, 'created_at', r.created_at,

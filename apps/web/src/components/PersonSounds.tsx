@@ -54,7 +54,7 @@ export function PersonSoundsModal({ userId }: { userId: number }) {
         {row('call', 'phone', `Quand ${name} appelle`, 'Remplace votre sonnerie')}
         {row('msg', 'message', `Quand ${name} écrit`, 'Remplace votre son de notification')}
         <input ref={file} type="file" accept="audio/*" hidden onChange={(e) => { void upload(e.target.files?.[0]); e.target.value = ''; }} />
-        <small className="muted">Vous seul entendez ces sons, quand VELOX est ouvert. Ne pas déranger les coupe tous ; une conversation muette coupe le son des messages.</small>
+        <small className="muted">Vous seul entendez ces sons, quand Zouplin est ouvert. Ne pas déranger les coupe tous ; une conversation muette coupe le son des messages.</small>
       </div>
     </Modal>
   );

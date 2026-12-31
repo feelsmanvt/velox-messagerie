@@ -1,4 +1,4 @@
-// Dépenses partagées d'une conversation privée. VELOX fait seulement le calcul.
+// Dépenses partagées d'une conversation privée. Zouplin fait seulement le calcul.
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '../lib/api';
 import { decryptPayload, encryptPayload } from '../lib/crypto';
@@ -71,7 +71,7 @@ export function ExpensesView({ channelId, onClose }: { channelId: number; onClos
           <div><b>{mine ? `${mine > 0 ? '+' : '−'} ${euros(Math.abs(mine))}` : euros(0)}</b><small>{mine > 0 ? 'on vous doit' : mine < 0 ? 'vous devez' : 'vous êtes quitte'}</small></div>
         </div>
         <div className="row money-head"><h4>Dépenses</h4><button className="primary" onClick={() => openModal('expenseNew', { channelId })}><Ic n="plus" /> Ajouter</button></div>
-        {!rows.length && <p className="hint">Aucune dépense. Ajoutez ce que chaque personne a payé, VELOX calcule qui doit combien.</p>}
+        {!rows.length && <p className="hint">Aucune dépense. Ajoutez ce que chaque personne a payé, Zouplin calcule qui doit combien.</p>}
         {rows.map((r) => (
           <div key={r.id} className="vx-line">
             <Ic n={r.v.t === 'paid' ? 'check' : 'coins'} />
@@ -91,7 +91,7 @@ export function ExpensesView({ channelId, onClose }: { channelId: number; onClos
             {p.to === me.id ? <button onClick={() => void paid(p)}><Ic n="check" /> C'est réglé</button> : <span className="vx-tag">En attente</span>}
           </div>
         ))}
-        <small className="hint">VELOX fait seulement le calcul. Aucun argent ne passe par l'application.</small>
+        <small className="hint">Zouplin fait seulement le calcul. Aucun argent ne passe par l'application.</small>
       </>}
     </div>
   );

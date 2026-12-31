@@ -67,13 +67,13 @@ pub const FRAMES: &[(&str, &str, i32)] = &[
     ("decor-phare", "Phare dans la tempête", 1),
     ("decor-dragon", "Dragon de jade", 1),
     ("decor-geode", "Géode", 1),
-    // VELOX+ (niveau 0 = réservé aux abonnés)
+    // Zouplin+ (niveau 0 = réservé aux abonnés)
     ("prisme", "Prisme", 0),
     ("obsidienne", "Obsidienne", 0),
     ("eclipse", "Éclipse", 0),
     ("cristal", "Cristal", 0),
     ("nebuleuse", "Nébuleuse", 0),
-    // Boutique (niveau -1 = objet possédé, offert par l'équipe VELOX)
+    // Boutique (niveau -1 = objet possédé, offert par l'équipe Zouplin)
     ("citrouille", "Citrouille", -1),
     ("flocon", "Flocon", -1),
     ("coeur", "Cœur", -1),
@@ -86,7 +86,7 @@ pub const EFFECTS: &[(&str, &str, i32)] = &[
     ("lueur", "Lueur", 15),
     ("particules", "Particules", 25),
     ("aurore_boreale", "Aurore boréale", 40),
-    // VELOX+
+    // Zouplin+
     ("pluie_etoiles", "Pluie d'étoiles", 0),
     ("braises_plus", "Braises", 0),
     ("neige", "Neige", 0),
@@ -99,16 +99,16 @@ pub const EFFECTS: &[(&str, &str, i32)] = &[
     ("bulles", "Bulles", -1),
 ];
 
-/// Profils multiples : 3 sans VELOX+, 10 avec.
+/// Profils multiples : 3 sans Zouplin+, 10 avec.
 pub const PROFILES_FREE: i64 = 3;
 pub const PROFILES_PLUS: i64 = 10;
 pub const TITLES: &[(i32, &str)] =
     &[(1, "Nouveau"), (5, "Habitué"), (10, "Pilier"), (20, "Vétéran"), (35, "Légende"), (50, "Mythique")];
 
 pub const ACHIEVEMENTS: &[(&str, &str, &str, &str)] = &[
-    ("first_message", "Premier message", "Envoyer son premier message sur VELOX.", "💬"),
+    ("first_message", "Premier message", "Envoyer son premier message sur Zouplin.", "💬"),
     ("messages_1000", "Bavard invétéré", "1 000 messages envoyés.", "📨"),
-    ("days_100", "Fidèle", "100 jours sur VELOX.", "📅"),
+    ("days_100", "Fidèle", "100 jours sur Zouplin.", "📅"),
     ("flames_30", "Feu sacré", "30 jours de flammes consécutifs.", "🔥"),
     ("first_flame", "Première étincelle", "Valider sa première journée de flamme.", "✨"),
     ("first_server", "Bâtisseur", "Créer son premier serveur, ou en importer un de Discord.", "🏰"),
@@ -122,7 +122,7 @@ pub const ACHIEVEMENTS: &[(&str, &str, &str, &str)] = &[
     ("messages_10000", "Intarissable", "10 000 messages envoyés.", "chat"),
     ("level_25", "Confirmé", "Atteindre le niveau 25.", "star"),
     ("level_50", "Mythique", "Atteindre le niveau 50.", "star"),
-    ("first_friend", "Premier ami", "Avoir un premier ami sur VELOX.", "friend"),
+    ("first_friend", "Premier ami", "Avoir un premier ami sur Zouplin.", "friend"),
     ("friends_10", "Populaire", "Avoir 10 amis.", "friend"),
     ("first_reaction", "Réactif", "Réagir à un message pour la première fois.", "smile"),
     ("first_voice", "Première voix", "Rejoindre un appel vocal.", "mic"),
@@ -130,7 +130,7 @@ pub const ACHIEVEMENTS: &[(&str, &str, &str, &str)] = &[
     ("avatar", "Visage connu", "Mettre une photo de profil.", "camera"),
     ("bio", "Raconteur", "Écrire une bio sur son profil.", "pen"),
     ("night_owl", "Lapin de nuit", "Envoyer un message entre 2 h et 5 h du matin (heure de Paris).", "moon"),
-    ("days_365", "Ancien", "Un an sur VELOX.", "calendar"),
+    ("days_365", "Ancien", "Un an sur Zouplin.", "calendar"),
     ("pioneer", "Pionnier", "S'être inscrit avant le 1er juillet 2027.", "rocket"),
 ];
 
@@ -152,7 +152,7 @@ fn reward_allowed(list: &[(&str, &str, i32)], code: &str, level: i32, is_owner: 
     })
 }
 
-/// Niveau et abonnement VELOX+ actif.
+/// Niveau et abonnement Zouplin+ actif.
 async fn level_plus(st: &AppState, id: i64) -> ApiResult<(i32, bool)> {
     Ok(sqlx::query_as("SELECT level, coalesce(plus_until > now(), false) FROM users WHERE id = $1").bind(id).fetch_one(&st.db).await?)
 }
@@ -925,7 +925,7 @@ async fn create_profile(State(st): State<AppState>, u: AuthUser, Json(r): Json<P
     let max = if plus || u.is_owner() { PROFILES_PLUS } else { PROFILES_FREE };
     if count >= max {
         return Err(AppError::bad_request(if max == PROFILES_FREE {
-            "3 profils maximum (10 avec VELOX+)"
+            "3 profils maximum (10 avec Zouplin+)"
         } else {
             "10 profils maximum"
         }));
@@ -1013,7 +1013,7 @@ async fn activate_profile(State(st): State<AppState>, u: AuthUser, Path(id): Pat
     Ok(Json(load_me(&st, u.id).await?))
 }
 
-/// Cadre et effet revérifiés : un cosmétique retiré (boutique, VELOX+, niveau) ne revient pas.
+/// Cadre et effet revérifiés : un cosmétique retiré (boutique, Zouplin+, niveau) ne revient pas.
 async fn recheck_cosmetics(st: &AppState, u: &AuthUser, id: i64) -> ApiResult<()> {
     let (frame, effect): (Option<String>, Option<String>) =
         sqlx::query_as("SELECT frame, profile_effect FROM user_profiles WHERE id = $1 AND user_id = $2").bind(id).bind(u.id).fetch_one(&st.db).await?;

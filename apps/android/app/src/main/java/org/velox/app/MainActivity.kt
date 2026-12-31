@@ -28,9 +28,9 @@ import androidx.webkit.WebViewFeature
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 
 /**
- * VELOX pour Android : le client Web dans une WebView durcie.
- * - Seule l'origine VELOX est chargée dans l'application ; les autres liens s'ouvrent dans le navigateur.
- * - Caméra / micro accordés uniquement à l'origine VELOX, après autorisation Android.
+ * Zouplin pour Android : le client Web dans une WebView durcie.
+ * - Seule l'origine Zouplin est chargée dans l'application ; les autres liens s'ouvrent dans le navigateur.
+ * - Caméra / micro accordés uniquement à l'origine Zouplin, après autorisation Android.
  * - Pont `VeloxAndroid` : notifications natives et session du service d'arrière-plan
  *   (aucun accès aux fichiers ni aux données de l'appareil).
  */
@@ -118,7 +118,7 @@ open class MainActivity : AppCompatActivity() {
             // égale à son contenu et l'interface (height: 100 %) s'écrase → écran noir.
             addView(web, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
             setOnRefreshListener { web.reload() }
-            // VELOX fait défiler ses propres listes (messages, salons) : le « tirer pour
+            // Zouplin fait défiler ses propres listes (messages, salons) : le « tirer pour
             // rafraîchir » se déclencherait à chaque remontée dans une discussion.
             isEnabled = false
         }
@@ -231,7 +231,7 @@ open class MainActivity : AppCompatActivity() {
                     view.loadDataWithBaseURL(
                         null,
                         "<html><body style='background:#000;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:90vh;text-align:center;padding:24px'>" +
-                            "<div><h2>VELOX</h2><p>${getString(R.string.offline)}</p></div></body></html>",
+                            "<div><h2>Zouplin</h2><p>${getString(R.string.offline)}</p></div></body></html>",
                         "text/html", "utf-8", null,
                     )
                 }
@@ -265,7 +265,7 @@ open class MainActivity : AppCompatActivity() {
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                // Verrouillé : « Retour » quitte VELOX. Pendant le choix d'un code : il annule.
+                // Verrouillé : « Retour » quitte Zouplin. Pendant le choix d'un code : il annule.
                 if (lockView.visibility == View.VISIBLE) { if (lockView.isUnlock) moveTaskToBack(true) else closeLock(); return }
                 if (web.canGoBack()) web.goBack() else moveTaskToBack(true)
             }
@@ -405,7 +405,7 @@ open class MainActivity : AppCompatActivity() {
         biometricCancel?.cancel()
         val cancel = android.os.CancellationSignal().also { biometricCancel = it }
         runCatching {
-            val b = android.hardware.biometrics.BiometricPrompt.Builder(this).setTitle("VELOX est verrouillé")
+            val b = android.hardware.biometrics.BiometricPrompt.Builder(this).setTitle("Zouplin est verrouillé")
                 .setNegativeButton("Utiliser le code", mainExecutor) { _, _ -> }
             if (Build.VERSION.SDK_INT >= 30) b.setAllowedAuthenticators(android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_WEAK)
             b.build().authenticate(cancel, mainExecutor, object : android.hardware.biometrics.BiometricPrompt.AuthenticationCallback() {
@@ -451,7 +451,7 @@ open class MainActivity : AppCompatActivity() {
         if (action != null) {
             i?.removeExtra(IconShortcuts.EXTRA_ACTION)
             i?.removeExtra(Notifications.EXTRA_CHANNEL)
-            // La page vient peut-être de s'ouvrir : on attend que VELOX soit prêt (15 s au plus).
+            // La page vient peut-être de s'ouvrir : on attend que Zouplin soit prêt (15 s au plus).
             return web.evaluateJavascript("(function f(n){window.__veloxAction?window.__veloxAction('$action',$channel,${i?.getLongExtra(Notifications.EXTRA_SERVER, 0L) ?: 0L}):n&&setTimeout(f,300,n-1)})(50)", null)
         }
         if (channel == 0L) return

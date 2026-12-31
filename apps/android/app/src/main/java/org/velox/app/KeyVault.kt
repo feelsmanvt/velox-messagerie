@@ -48,7 +48,7 @@ object KeyVault {
         if (Build.VERSION.SDK_INT < 29 || (ownLock && !AppLock.biometric(a))) return code()
         runCatching {
             val b = BiometricPrompt.Builder(a).setTitle("Connecter un ordinateur").setSubtitle("Confirmez que c'est bien vous")
-            // Avec un code VELOX, seule l'empreinte ou ce code comptent. Sinon : la sécurité du téléphone.
+            // Avec un code Zouplin, seule l'empreinte ou ce code comptent. Sinon : la sécurité du téléphone.
             if (ownLock) b.setNegativeButton("Utiliser le code", a.mainExecutor) { _, _ -> code() }
             else if (Build.VERSION.SDK_INT >= 30) b.setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK or BiometricManager.Authenticators.DEVICE_CREDENTIAL)
             else @Suppress("DEPRECATION") b.setDeviceCredentialAllowed(true)

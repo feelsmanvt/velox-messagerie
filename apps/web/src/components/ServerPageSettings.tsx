@@ -29,7 +29,7 @@ export function PageTab({ serverId }: { serverId: number }) {
   const removed = d.removed as string | null;
   return (
     <div className="col page-set">
-      {removed && <div className="vx-note"><Ic n="eyeOff" /><div><b>Retiré de la vitrine et de Découvrir</b><small>Raison donnée par l'équipe VELOX : {removed}</small><small>La page, les liens et les membres ne changent pas. Corrigez le problème, puis prévenez l'équipe VELOX.</small></div></div>}
+      {removed && <div className="vx-note"><Ic n="eyeOff" /><div><b>Retiré de la vitrine et de Découvrir</b><small>Raison donnée par l'équipe Zouplin : {removed}</small><small>La page, les liens et les membres ne changent pas. Corrigez le problème, puis prévenez l'équipe Zouplin.</small></div></div>}
       <Toggle checked={d.enabled} onChange={(v) => set({ enabled: v })} label="Activer la page publique" hint="Toute personne qui a le lien peut la lire, même sans compte." />
       <label>Adresse
         <span className="page-slug"><span>{base}/server/</span><input value={d.slug} maxLength={32} spellCheck={false} onChange={(e) => set({ slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]+/g, '-') })} />

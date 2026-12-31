@@ -227,7 +227,7 @@ async fn fetch(client: &reqwest::Client, url: &str, max: u64) -> Result<Vec<u8>,
 /// Télécharge l'interface en ligne si elle est plus récente que `built`. Vrai si elle est prête.
 async fn stage(site: &str, dir: &Path, built: i64) -> Result<bool, String> {
     let client = reqwest::Client::builder()
-        .user_agent(concat!("VELOX-Desktop/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("Zouplin-Desktop/", env!("CARGO_PKG_VERSION")))
         .redirect(reqwest::redirect::Policy::none())
         .timeout(Duration::from_secs(120))
         .build()
@@ -268,7 +268,7 @@ fn activate(dir: &Path) -> Result<(), String> {
 
 #[tauri::command]
 pub async fn ui_update_check(built: i64) -> Result<bool, String> {
-    // VELOX Beta garde son interface : celle du site officiel ne correspond pas à son serveur.
+    // Zouplin Beta garde son interface : celle du site officiel ne correspond pas à son serveur.
     if cfg!(feature = "beta") {
         return Ok(false);
     }
@@ -295,7 +295,7 @@ pub fn ui_update_ok() {
 #[tauri::command]
 pub async fn native_update(app: tauri::AppHandle) -> Result<(), String> {
     if cfg!(feature = "beta") {
-        return Err("VELOX Beta ne se met pas à jour toute seule".into());
+        return Err("Zouplin Beta ne se met pas à jour toute seule".into());
     }
     if cfg!(target_os = "linux") && std::env::var_os("APPIMAGE").is_none() {
         return Err("mise à jour automatique réservée à la version AppImage".into());
@@ -307,7 +307,7 @@ pub async fn native_update(app: tauri::AppHandle) -> Result<(), String> {
         .await
         .map_err(|e| e.to_string())?
         .ok_or("aucune mise à jour publiée")?;
-    // Sous Windows, l'installateur ferme VELOX et le relance lui-même.
+    // Sous Windows, l'installateur ferme Zouplin et le relance lui-même.
     update.download_and_install(|_, _| {}, || {}).await.map_err(|e| e.to_string())?;
     app.restart()
 }

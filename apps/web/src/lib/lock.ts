@@ -22,9 +22,9 @@ export const lock = {
   noEmergency: () => bridge()?.emergencyRemove?.(),
   erase: (on: boolean) => bridge()?.setEmergencyErase?.(on),
 };
-/** Ce code est-il déjà celui qui ouvre VELOX sur ce téléphone ? */
+/** Ce code est-il déjà celui qui ouvre Zouplin sur ce téléphone ? */
 export const isLockCode = (code: string) => { try { return bridge()?.isLockCode?.(code) === true; } catch { return false; } };
 
-// Rappels de l'application : réglage changé, et VELOX qui vient de se verrouiller.
+// Rappels de l'application : réglage changé, et Zouplin qui vient de se verrouiller.
 (window as any).__veloxLock = () => window.dispatchEvent(new CustomEvent('velox:lock'));
 (window as any).__veloxLocked = () => window.dispatchEvent(new CustomEvent('velox:locked'));

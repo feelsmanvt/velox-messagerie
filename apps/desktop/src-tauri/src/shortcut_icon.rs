@@ -1,6 +1,6 @@
 //! Icône des raccourcis Windows après un changement de logo.
 //! Windows garde en cache l'icône d'un programme tant que son chemin ne change pas : après une mise
-//! à jour, le bureau et la barre des tâches montrent encore l'ancienne. VELOX écrit donc son icône
+//! à jour, le bureau et la barre des tâches montrent encore l'ancienne. Zouplin écrit donc son icône
 //! dans un fichier nommé d'après son contenu et y fait pointer ses propres raccourcis : un nouveau
 //! logo donne un nouveau nom, que Windows est obligé de lire.
 
@@ -38,7 +38,7 @@ pub fn refresh(data_dir: PathBuf) {
     });
 }
 
-/// `velox-<empreinte>.ico` dans les données locales de VELOX, écrit une seule fois.
+/// `velox-<empreinte>.ico` dans les données locales de Zouplin, écrit une seule fois.
 fn write_icon(dir: &Path) -> std::io::Result<PathBuf> {
     let hash: String = Sha256::digest(ICON).iter().take(6).map(|b| format!("{b:02x}")).collect();
     let path = dir.join(format!("velox-{hash}.ico"));
@@ -59,11 +59,11 @@ unsafe fn shortcuts() -> Vec<PathBuf> {
     };
     let mut out = Vec::new();
     for dir in [folder(&FOLDERID_Desktop), folder(&FOLDERID_Programs)].into_iter().flatten() {
-        out.push(dir.join("VELOX.lnk"));
-        out.push(dir.join("VELOX").join("VELOX.lnk"));
+        out.push(dir.join("Zouplin.lnk"));
+        out.push(dir.join("Zouplin").join("Zouplin.lnk"));
     }
     if let Some(d) = folder(&FOLDERID_RoamingAppData) {
-        out.push(d.join(r"Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar\VELOX.lnk"));
+        out.push(d.join(r"Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar\Zouplin.lnk"));
     }
     out.retain(|p| p.is_file());
     out
@@ -102,7 +102,7 @@ mod tests {
         let exe = std::env::current_exe().unwrap();
         let ico = write_icon(&dir).unwrap();
         assert_eq!(std::fs::read(&ico).unwrap(), ICON);
-        let lnk = dir.join("VELOX.lnk");
+        let lnk = dir.join("Zouplin.lnk");
         unsafe {
             CoInitializeEx(None, COINIT_APARTMENTTHREADED).unwrap();
             {

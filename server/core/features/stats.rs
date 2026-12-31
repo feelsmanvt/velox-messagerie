@@ -1,6 +1,6 @@
 //! Statistiques d'un serveur : membres, actifs, messages par jour, arrivées et départs (gratuit).
 //! Statistiques avancées (rétention, heures d'activité, sources d'invitation) : si le propriétaire a
-//! VELOX+ ou si le serveur est au niveau 3.
+//! Zouplin+ ou si le serveur est au niveau 3.
 
 use axum::{
     extract::{Path, State},

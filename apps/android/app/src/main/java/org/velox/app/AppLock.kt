@@ -12,11 +12,11 @@ import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
 
 /**
- * Verrouillage de VELOX sur ce téléphone : code à 6 chiffres, empreinte ou visage, et écran protégé.
+ * Verrouillage de Zouplin sur ce téléphone : code à 6 chiffres, empreinte ou visage, et écran protégé.
  * Le code n'est jamais envoyé ni donné à l'interface Web : seule son empreinte est gardée, dans le stockage
  * privé de l'application. Les essais ratés font attendre de plus en plus longtemps.
  *
- * Code d'urgence : un second code qui ouvre VELOX sans la partie privée (voir decoy.ts). Seul le vrai code,
+ * Code d'urgence : un second code qui ouvre Zouplin sans la partie privée (voir decoy.ts). Seul le vrai code,
  * ou l'empreinte, remet tout.
  */
 object AppLock {
@@ -27,7 +27,7 @@ object AppLock {
 
     /** Le bon code a été donné depuis le démarrage de l'application. Faux au départ : verrouillé. */
     @Volatile private var unlocked = false
-    /** Moment où VELOX est passé en arrière-plan (horloge du téléphone allumé, non modifiable), 0 si visible. */
+    /** Moment où Zouplin est passé en arrière-plan (horloge du téléphone allumé, non modifiable), 0 si visible. */
     @Volatile private var awaySince = 0L
     @Volatile private var checks = 0
 
@@ -60,7 +60,7 @@ object AppLock {
     fun setErases(ctx: Context, on: Boolean) { if (!decoy(ctx)) prefs(ctx).edit().putBoolean("erase2", on).apply() }
     fun removeEmergency(ctx: Context) = prefs(ctx).edit().remove("hash2").remove("salt2").remove("erase2").apply()
 
-    /** VELOX a été ouvert avec le code d'urgence : vrai jusqu'au vrai code, même après un redémarrage. */
+    /** Zouplin a été ouvert avec le code d'urgence : vrai jusqu'au vrai code, même après un redémarrage. */
     fun decoy(ctx: Context) = prefs(ctx).getBoolean("decoy", false)
 
     fun locked(ctx: Context): Boolean {
@@ -80,7 +80,7 @@ object AppLock {
     private fun hash(code: String, salt: ByteArray): ByteArray =
         SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(PBEKeySpec(code.toCharArray(), salt, ROUNDS, 256)).encoded
 
-    /** Dans VELOX ouvert avec le code d'urgence, « changer le code » change le code d'urgence. */
+    /** Dans Zouplin ouvert avec le code d'urgence, « changer le code » change le code d'urgence. */
     fun set(ctx: Context, code: String, emergency: Boolean = decoy(ctx)) {
         val n = if (emergency) "2" else ""
         val salt = ByteArray(16).also { SecureRandom().nextBytes(it) }
@@ -111,7 +111,7 @@ object AppLock {
         return ((from + total - now).coerceAtLeast(0L) + 999).div(1000).toInt()
     }
 
-    /** Le nouveau code est-il déjà pris par l'autre rôle ? Jamais dit quand VELOX est ouvert avec le code d'urgence. */
+    /** Le nouveau code est-il déjà pris par l'autre rôle ? Jamais dit quand Zouplin est ouvert avec le code d'urgence. */
     fun taken(ctx: Context, code: String, emergency: Boolean): Boolean = !decoy(ctx) && matches(ctx, code, if (emergency) "" else "2")
 
     fun check(ctx: Context, code: String): Result {

@@ -63,7 +63,7 @@ function Unreachable() {
   return (
     <div className="splash">
       <img src="/logo.svg" width={64} height={64} alt="" />
-      <h1>VELOX est injoignable</h1>
+      <h1>Zouplin est injoignable</h1>
       <p>Vérifiez votre connexion. Vous restez connecté à votre compte.</p>
       <button className="primary" onClick={() => void boot()}>Réessayer</button>
     </div>
@@ -85,7 +85,7 @@ function Maintenance({ message }: { message: string }) {
     <div className="splash maintenance">
       <div className="maint-icon">🛠️</div>
       <h1>Maintenance en cours</h1>
-      <p>{message || 'VELOX revient très vite. Merci de votre patience !'}</p>
+      <p>{message || 'Zouplin revient très vite. Merci de votre patience !'}</p>
       <Spinner />
     </div>
   );

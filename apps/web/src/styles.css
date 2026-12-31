@@ -1,4 +1,4 @@
-/* VELOX — feuille de style principale. Les couleurs viennent des variables de thème (settings.ts). */
+/* Zouplin — feuille de style principale. Les couleurs viennent des variables de thème (settings.ts). */
 :root {
   --bg: #1a1a1d;
   --bg2: #212125;
@@ -1202,7 +1202,7 @@ body.has-wallpaper .link-embed { background: color-mix(in srgb, var(--bg2) 85%, 
 .rep-msg.reported { outline: 1px solid var(--vx-white, #fff); }
 .rep-msg a { display: inline-flex; gap: 4px; align-items: center; margin-right: 8px; font-size: 13px; }
 
-/* Fenêtre de confirmation / saisie VELOX (remplace confirm() et prompt() du navigateur) */
+/* Fenêtre de confirmation / saisie Zouplin (remplace confirm() et prompt() du navigateur) */
 .ui-dialog-backdrop { z-index: 10000; animation: ui-fade .12s ease-out; }
 .ui-dialog { width: min(400px, calc(100vw - 32px)); padding: 22px 22px 18px; display: flex; flex-direction: column; gap: 14px; animation: ui-pop .16s cubic-bezier(.2,.9,.3,1.2); }
 .ui-dialog h2 { margin: 0; font-size: 18px; }
@@ -1732,7 +1732,7 @@ body.focus-ring :focus-visible, body.focus-ring button:focus, body.focus-ring in
 .a11y-preview p { margin: 4px 0 0; }
 .lang-select { max-width: 320px; }
 
-/* Badges dessinés (succès, VELOX+, grades) */
+/* Badges dessinés (succès, Zouplin+, grades) */
 .medal { position: relative; display: inline-grid; place-items: center; vertical-align: middle; flex-shrink: 0; }
 .medal > svg { position: absolute; inset: 0; }
 /* Couleurs des badges, modifiables par un thème */
@@ -1749,7 +1749,7 @@ body.focus-ring :focus-visible, body.focus-ring button:focus, body.focus-ring in
 .staff-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 0.7em; font-weight: 700; padding: 1px 6px 1px 3px; border-radius: var(--vx-radius-s, 6px); border: 1px solid var(--border); color: var(--text); vertical-align: middle; white-space: nowrap; margin-left: 2px; }
 .member-name .medal, .msg-head .medal, h2 .medal, h3 .medal, b .medal { margin-left: 3px; }
 
-/* VELOX+ */
+/* Zouplin+ */
 .plus-hero { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: var(--vx-radius-l, 12px); border: 1px solid var(--border); background: linear-gradient(135deg, color-mix(in srgb, var(--vx-purple, #a855f7) 18%, transparent), transparent 70%), var(--bg3); }
 .plus-hero h3 { margin: 0; }
 .plus-hero p { margin: 4px 0 0; }
@@ -1759,7 +1759,7 @@ body.focus-ring :focus-visible, body.focus-ring button:focus, body.focus-ring in
 .plus-frame { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 76px; text-align: center; }
 .plus-effect { position: relative; width: 120px; height: 72px; border-radius: var(--vx-radius-l, 10px); border: 1px solid var(--border); background-color: var(--bg2); display: flex; align-items: flex-end; padding: 6px 8px; overflow: hidden; }
 
-/* Cadres VELOX+ */
+/* Cadres Zouplin+ */
 .avatar.frame-prisme::after { background: conic-gradient(#f43f5e, #f59e0b, #84cc16, #06b6d4, #8b5cf6, #f43f5e) border-box; -webkit-mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0); animation: spin 4s linear infinite; }
 .avatar.frame-obsidienne::after { border: 3px solid #18181b; box-shadow: 0 0 0 1px #a1a1aa, 0 0 10px #7c3aed99; }
 .avatar.frame-eclipse::after { border: 3px solid #0a0a0a; box-shadow: 0 0 10px 2px #fbbf24, inset 0 0 4px #fbbf24; }
@@ -2249,7 +2249,7 @@ a.be-title { color: var(--accent); text-decoration: none; font-weight: 700; } a.
 @keyframes pfx-flash { 0%, 100% { opacity: 0; } 2% { opacity: 1; } 4% { opacity: 0; } 6% { opacity: .9; } 8% { opacity: 0; } }
 .pfx-bulles > i { bottom: -12px; top: auto; width: calc(12px * var(--s)); height: calc(12px * var(--s)); border-radius: 50%; border: 1.5px solid #bae6fdcc; background: radial-gradient(circle at 30% 30%, #ffffffaa 0 12%, transparent 40%); animation: pfx-float calc(7s * var(--t)) ease-in var(--d) infinite; }
 
-/* VELOX+ : comparatif gratuit / VELOX+ */
+/* Zouplin+ : comparatif gratuit / Zouplin+ */
 .plus-compare { width: 100%; border-collapse: collapse; font-size: 13px; }
 .plus-compare th, .plus-compare td { padding: 7px 10px; border-bottom: 1px solid var(--border); text-align: left; }
 .plus-compare th:not(:first-child), .plus-compare td:not(:first-child) { text-align: center; white-space: nowrap; }
@@ -2696,7 +2696,7 @@ input.note-desc:focus { outline: none; color: var(--text); }
   .disc-bar { padding: 8px 12px; gap: 8px; }
 }
 
-/* VELOX Connect : page d'accord, sites connectés, espace développeur */
+/* Zouplin Connect : page d'accord, sites connectés, espace développeur */
 .vi-page { min-height: 100%; height: 100%; overflow: auto; display: flex; padding: 20px; }
 .vi-card { margin: auto; width: 100%; max-width: 900px; background: var(--bg2); border: 1px solid var(--border); border-radius: var(--vx-radius-xl, 16px); box-shadow: var(--shadow); padding: 28px 30px; display: flex; flex-direction: column; gap: 16px; }
 .vi-card.vi-narrow { max-width: 520px; }
@@ -2787,7 +2787,7 @@ button.vi-danger { background: color-mix(in srgb, var(--danger) 16%, transparent
   .vi-check, .vi-tabs button, .vi-item button { min-height: 44px; }
 }
 
-/* ------------------------------------------------------------------ VELOX Identity (carte de profil)
+/* ------------------------------------------------------------------ Zouplin Identity (carte de profil)
    Tailles en em : la carte entière suit --idc-size. Couleurs choisies par la personne : --idc-c-bg, --idc-c-text, --idc-c-accent. */
 .idc-fit { container-type: inline-size; width: 100%; display: flex; justify-content: center; }
 .idc {
@@ -3018,7 +3018,7 @@ button.vi-danger { background: color-mix(in srgb, var(--danger) 16%, transparent
 .queued-note svg { width: 14px; height: 14px; }
 @media (max-width: 560px) { .passkey-row { flex-wrap: wrap; } .passkey-row > span { flex-basis: calc(100% - 40px); } }
 
-/* ------------------------------------------------------------------ Partage vers VELOX (Android) */
+/* ------------------------------------------------------------------ Partage vers Zouplin (Android) */
 .share-sheet { position: fixed; inset: 0; z-index: 600; display: flex; flex-direction: column; background: var(--vx-share-bg, var(--bg)); }
 .share-top { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 8px; border-bottom: 1px solid var(--border); font-size: 1.1em; }
 .share-preview { display: flex; gap: 12px; padding: 14px 16px; }

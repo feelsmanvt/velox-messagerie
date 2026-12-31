@@ -3,7 +3,7 @@ import { Ic, type IconName } from './Icon';
 import { Avatar } from './ui';
 import { loc } from '../lib/i18n';
 
-// Éléments communs à VELOX Connect : page d'accord, sites connectés, espace développeur, panel.
+// Éléments communs à Zouplin Connect : page d'accord, sites connectés, espace développeur, panel.
 
 export const SCOPES: Record<string, [IconName, string]> = {
   username: ['at', 'Pseudo unique'],

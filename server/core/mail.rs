@@ -50,23 +50,23 @@ pub async fn send(st: &AppState, to: &str, subject: &str, html: String, text: St
 fn code_mail(code: &str, purpose: &str, site: &str) -> (String, String, String) {
     let site_label = site.trim_start_matches("https://").trim_start_matches("http://").trim_end_matches('/');
     let (subject, intro) = match purpose {
-        "login" => ("Votre code de connexion VELOX", "Voici votre code pour vous connecter à VELOX :"),
-        _ => ("Vérifiez votre adresse e-mail VELOX", "Voici votre code pour vérifier votre adresse e-mail sur VELOX :"),
+        "login" => ("Votre code de connexion Zouplin", "Voici votre code pour vous connecter à Zouplin :"),
+        _ => ("Vérifiez votre adresse e-mail Zouplin", "Voici votre code pour vérifier votre adresse e-mail sur Zouplin :"),
     };
     let html = format!(
         r#"<div style="font-family:Inter,Segoe UI,Arial,sans-serif;background:#000;color:#ededed;padding:32px">
 <div style="max-width:440px;margin:0 auto;background:#0a0a0a;border:1px solid #262626;border-radius:12px;padding:28px">
-<div style="font-weight:800;letter-spacing:.2em;font-size:14px;margin-bottom:20px">VELOX</div>
+<div style="font-weight:800;letter-spacing:.2em;font-size:14px;margin-bottom:20px">Zouplin</div>
 <p style="margin:0 0 16px;font-size:15px">{intro}</p>
 <div style="font-size:32px;font-weight:700;letter-spacing:.35em;background:#161616;border-radius:8px;padding:16px;text-align:center">{code}</div>
 <p style="margin:16px 0 0;color:#8f8f8f;font-size:13px">Ce code expire dans {CODE_TTL_MIN} minutes. Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail : personne ne pourra l'utiliser sans votre mot de passe.</p>
 <div style="border-top:1px solid #262626;margin-top:24px;padding-top:20px;text-align:center">
-<a href="{site}" style="display:inline-block;background:#fafafa;color:#000;text-decoration:none;font-weight:600;font-size:14px;padding:10px 22px;border-radius:8px">Ouvrir VELOX</a>
+<a href="{site}" style="display:inline-block;background:#fafafa;color:#000;text-decoration:none;font-weight:600;font-size:14px;padding:10px 22px;border-radius:8px">Ouvrir Zouplin</a>
 <p style="margin:12px 0 0;font-size:12px;color:#8f8f8f"><a href="{site}" style="color:#8f8f8f">{site_label}</a></p>
 </div>
 </div></div>"#
     );
-    let text = format!("{intro}\n\n{code}\n\nCe code expire dans {CODE_TTL_MIN} minutes. Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail.\n\nOuvrir VELOX : {site}");
+    let text = format!("{intro}\n\n{code}\n\nCe code expire dans {CODE_TTL_MIN} minutes. Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail.\n\nOuvrir Zouplin : {site}");
     (subject.to_string(), html, text)
 }
 
@@ -159,7 +159,7 @@ struct NewsReq {
     enabled: bool,
 }
 
-/// Accepte ou refuse les e-mails d'information de VELOX.
+/// Accepte ou refuse les e-mails d'information de Zouplin.
 async fn set_news(State(st): State<AppState>, u: AuthUser, Json(r): Json<NewsReq>) -> ApiResult<Json<Value>> {
     if r.enabled {
         let (verified,): (bool,) =
@@ -195,23 +195,23 @@ async fn unsubscribe(State(st): State<AppState>, Query(q): Query<UnsubQuery>) ->
     let ok = unsub_token(&st, q.u) == q.t
         && sqlx::query("UPDATE users SET email_news = FALSE WHERE id = $1").bind(q.u).execute(&st.db).await.is_ok();
     let msg = if ok {
-        "Vous ne recevrez plus les e-mails d'information de VELOX. Vous pouvez les réactiver dans Paramètres, Compte."
+        "Vous ne recevrez plus les e-mails d'information de Zouplin. Vous pouvez les réactiver dans Paramètres, Compte."
     } else {
         "Ce lien de désinscription n'est pas valide."
     };
     Html(format!(
-        r#"<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VELOX</title>
+        r#"<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zouplin</title>
 <body style="margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:#000;color:#ededed;display:grid;place-items:center;min-height:100vh">
 <div style="max-width:420px;padding:28px;background:#0a0a0a;border:1px solid #262626;border-radius:12px;text-align:center">
-<div style="font-weight:800;letter-spacing:.2em;margin-bottom:16px">VELOX</div><p>{msg}</p>
-<a href="{site}" style="color:#ededed">Ouvrir VELOX</a></div></body></html>"#,
+<div style="font-weight:800;letter-spacing:.2em;margin-bottom:16px">Zouplin</div><p>{msg}</p>
+<a href="{site}" style="color:#ededed">Ouvrir Zouplin</a></div></body></html>"#,
         site = st.cfg.public_url
     ))
 }
 
 fn owner(u: &AuthUser) -> ApiResult<()> {
     if !u.is_owner() {
-        return Err(AppError::forbidden("Réservé au fondateur de VELOX"));
+        return Err(AppError::forbidden("Réservé au fondateur de Zouplin"));
     }
     Ok(())
 }
@@ -224,7 +224,7 @@ async fn audience(State(st): State<AppState>, u: AuthUser) -> ApiResult<Json<Val
 
 /// Ne garde que la mise en forme produite par l'éditeur : gras, italique, souligné, tailles,
 /// alignement, listes, liens et images (https). Tout le reste (scripts, styles libres…) est retiré.
-/// Les images envoyées sur VELOX (« /media/… ») reçoivent l'adresse complète du site.
+/// Les images envoyées sur Zouplin (« /media/… ») reçoivent l'adresse complète du site.
 pub fn sanitize_body(html: &str, site: &str) -> String {
     let html = html.replace("src=\"/media/", &format!("src=\"{}/media/", site.trim_end_matches('/')));
     use std::collections::{HashMap, HashSet};
@@ -256,11 +256,11 @@ fn news_mail(st: &AppState, body: &str, unsub: &str) -> String {
     format!(
         r#"<div style="font-family:Inter,Segoe UI,Arial,sans-serif;background:#000;color:#ededed;padding:32px">
 <div style="max-width:560px;margin:0 auto;background:#0a0a0a;border:1px solid #262626;border-radius:12px;padding:28px">
-<div style="font-weight:800;letter-spacing:.2em;font-size:14px;margin-bottom:20px">VELOX</div>
+<div style="font-weight:800;letter-spacing:.2em;font-size:14px;margin-bottom:20px">Zouplin</div>
 <div style="font-size:15px;line-height:1.6;color:#ededed">{body}</div>
 <div style="border-top:1px solid #262626;margin-top:24px;padding-top:20px;text-align:center">
-<a href="{site}" style="display:inline-block;background:#fafafa;color:#000;text-decoration:none;font-weight:600;font-size:14px;padding:10px 22px;border-radius:8px">Ouvrir VELOX</a>
-<p style="margin:14px 0 0;font-size:12px;color:#8f8f8f">Vous recevez cet e-mail car vous avez accepté les e-mails d'information de VELOX.
+<a href="{site}" style="display:inline-block;background:#fafafa;color:#000;text-decoration:none;font-weight:600;font-size:14px;padding:10px 22px;border-radius:8px">Ouvrir Zouplin</a>
+<p style="margin:14px 0 0;font-size:12px;color:#8f8f8f">Vous recevez cet e-mail car vous avez accepté les e-mails d'information de Zouplin.
 <a href="{unsub}" style="color:#8f8f8f">Se désinscrire</a></p>
 </div></div></div>"#,
         site = st.cfg.public_url
@@ -328,7 +328,7 @@ async fn broadcast(State(st): State<AppState>, u: AuthUser, Json(r): Json<Broadc
                     "to": [email],
                     "subject": subject,
                     "html": news_mail(&st, &body, &unsub),
-                    "text": format!("{text_body}\n\nOuvrir VELOX : {}\nSe désinscrire : {unsub}", st.cfg.public_url),
+                    "text": format!("{text_body}\n\nOuvrir Zouplin : {}\nSe désinscrire : {unsub}", st.cfg.public_url),
                     "headers": { "List-Unsubscribe": format!("<{unsub}>") },
                 })
             })

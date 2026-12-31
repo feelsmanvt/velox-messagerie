@@ -79,7 +79,7 @@ object Notifications {
             .setPublicVersion(
                 NotificationCompat.Builder(ctx, channel)
                     .setSmallIcon(R.drawable.ic_notification)
-                    .setContentTitle("VELOX")
+                    .setContentTitle("Zouplin")
                     .setContentText("Nouveau message")
                     .build(),
             )
@@ -116,13 +116,13 @@ object Notifications {
         val i = Intent(ctx, ReplyReceiver::class.java).setAction(name)
             .putExtra(EXTRA_CHANNEL, channelId).putExtra(EXTRA_SERVER, serverId)
             .putExtra(ReplyReceiver.EXTRA_USER, me).putExtra(ReplyReceiver.EXTRA_MESSAGE, messageId)
-        // Le texte tapé est ajouté par Android : l'intention doit rester modifiable, mais ne vise que VELOX.
+        // Le texte tapé est ajouté par Android : l'intention doit rester modifiable, mais ne vise que Zouplin.
         val mutable = if (name == ReplyReceiver.ACTION_REPLY && Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE
         else if (name == ReplyReceiver.ACTION_REPLY) 0 else PendingIntent.FLAG_IMMUTABLE
         return PendingIntent.getBroadcast(ctx, channelId.toInt(), i, PendingIntent.FLAG_UPDATE_CURRENT or mutable)
     }
 
-    /** Nouvelle connexion au compte : « Ce n'est pas moi » ouvre la page de confirmation dans VELOX. */
+    /** Nouvelle connexion au compte : « Ce n'est pas moi » ouvre la page de confirmation dans Zouplin. */
     fun showLogin(ctx: Context, alert: Long, title: String, body: String) {
         if (!canPost(ctx) || alert <= 0L) return
         val open = PendingIntent.getActivity(
@@ -164,7 +164,7 @@ object Notifications {
         old.messages.takeLast(6).forEach { style.addMessage(it) }
         val line = if (error == null) text else "$text\n${ctx.getString(R.string.reply_failed, error)}"
         style.addMessage(line, System.currentTimeMillis(), null as Person?)
-        val title = n.extras.getCharSequence(NotificationCompat.EXTRA_TITLE)?.toString() ?: "VELOX"
+        val title = n.extras.getCharSequence(NotificationCompat.EXTRA_TITLE)?.toString() ?: "Zouplin"
         @Suppress("DEPRECATION")
         val avatar = n.extras.getParcelable<android.os.Parcelable>(NotificationCompat.EXTRA_LARGE_ICON) as? Bitmap
         post(ctx, title, if (error == null) ctx.getString(R.string.reply_sent) else line, channelId, n.extras.getLong(EXTRA_SERVER), avatar, true, style,
@@ -188,7 +188,7 @@ object Notifications {
         post(ctx, author, body, channelId, serverId, avatar, silent, style, me, messageId)
     }
 
-    /** VELOX vient d'être ouvert : les messages s'y lisent, leurs notifications n'ont plus d'utilité. */
+    /** Zouplin vient d'être ouvert : les messages s'y lisent, leurs notifications n'ont plus d'utilité. */
     fun clearMessages(ctx: Context) {
         val nm = ctx.getSystemService(NotificationManager::class.java)
         runCatching {

@@ -18,7 +18,7 @@ pub async fn reply_show(app: AppHandle, state: serde_json::Value) -> Result<(), 
     }
     let (width, height) = (420.0, 190.0);
     let w = WebviewWindowBuilder::new(&app, LABEL, WebviewUrl::App("reply.html".into()))
-        .title("VELOX, répondre")
+        .title("Zouplin, répondre")
         .inner_size(width, height)
         .initialization_script(format!("window.__veloxState = {data};"))
         .transparent(true)

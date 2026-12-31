@@ -1,4 +1,4 @@
-//! VELOX Beta : démarre le serveur d'essai placé à côté du programme (dossier `serveur`), l'attend,
+//! Zouplin Beta : démarre le serveur d'essai placé à côté du programme (dossier `serveur`), l'attend,
 //! et l'arrête à la fermeture. Le serveur n'écoute que sur ce PC (127.0.0.1) et a sa propre base.
 
 use std::net::{SocketAddr, TcpStream};
@@ -49,7 +49,7 @@ pub fn start(app: &tauri::AppHandle) {
         }
         Err(e) => format!("Serveur d'essai introuvable : gardez velox-beta.exe à côté du dossier « serveur » ({e})."),
     };
-    let _ = app.notification().builder().title("VELOX Beta").body(error).show();
+    let _ = app.notification().builder().title("Zouplin Beta").body(error).show();
 }
 
 pub fn stop() {

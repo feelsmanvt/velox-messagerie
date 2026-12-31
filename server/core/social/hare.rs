@@ -24,7 +24,7 @@ const FREE: [(&str, &[&str]); 4] = [
     ("neck", &["noeud", "echarpe", "cravate"]),
     ("face", &["joues", "moustache"]),
 ];
-/// À gagner ou de la collection VELOX+ (code, emplacement).
+/// À gagner ou de la collection Zouplin+ (code, emplacement).
 const LOCKED: [(&str, &str); 11] = [
     ("coeurs", "eyes"), ("fete", "head"), ("noel", "head"), ("sorcier", "head"), ("paille", "head"), ("couronne", "head"), ("medaille", "neck"),
     ("aureole", "head"), ("astronaute", "head"), ("visiere", "eyes"), ("diademe", "head"),
@@ -103,7 +103,7 @@ async fn stickers(State(st): State<AppState>, u: AuthUser) -> ApiResult<Json<Val
         .bind(u.id)
         .fetch_one(&st.db)
         .await?;
-    // Packs animés VELOX : le lapin pour tous, ceux de saison une fois récupérés.
+    // Packs animés Zouplin : le lapin pour tous, ceux de saison une fois récupérés.
     let packs: Value = sqlx::query_scalar(
         "SELECT coalesce(jsonb_agg(p ORDER BY p->>'id' <> 'lievre'), '[]') FROM (
             SELECT jsonb_build_object('id', e.pack, 'stickers', jsonb_agg(jsonb_build_object('id', e.id, 'name', e.name, 'url', e.url) ORDER BY e.id)) p

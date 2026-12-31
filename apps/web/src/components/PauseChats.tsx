@@ -1,4 +1,4 @@
-// Discussion entre un compte en pause et l'équipe VELOX : page de la personne, et côté équipe une conversation
+// Discussion entre un compte en pause et l'équipe Zouplin : page de la personne, et côté équipe une conversation
 // « Pause : pseudo » qu'une seule personne prend en charge.
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../lib/api';
@@ -24,7 +24,7 @@ function Thread({ list, mine, empty }: { list: Msg[]; mine: (m: Msg) => boolean;
       {!list.length && <p className="hint">{empty}</p>}
       {list.map((m) => (
         <div key={m.id} className={`pause-msg ${mine(m) ? 'own' : ''}`}>
-          <small>{mine(m) ? 'Vous' : m.team ? `${typeof m.author === 'string' ? m.author : displayName(m.author)}, équipe VELOX` : displayName(m.author)} · {fmtTime(m.at)}</small>
+          <small>{mine(m) ? 'Vous' : m.team ? `${typeof m.author === 'string' ? m.author : displayName(m.author)}, équipe Zouplin` : displayName(m.author)} · {fmtTime(m.at)}</small>
           <p translate="no">{m.content}</p>
         </div>
       ))}
@@ -113,7 +113,7 @@ export function PauseChatView({ id }: { id: number }) {
         : mineNow ? <Writer placeholder={`Répondre à ${name}`} onSend={(content) => act('messages', { content }).then(() => {})} />
         : d.taken_by ? <p className="pause-state"><Ic n="lock" /> Pris en charge par {displayName(d.taken_by)}</p>
         : <p className="pause-state"><span>Personne ne s'en occupe pour le moment.</span><button className="primary" onClick={() => run('take')}><Ic n="check" /> Prendre en charge</button></p>}
-      <small className="hint pause-note">Cette discussion n'est pas chiffrée de bout en bout : toute l'équipe VELOX peut la lire.</small>
+      <small className="hint pause-note">Cette discussion n'est pas chiffrée de bout en bout : toute l'équipe Zouplin peut la lire.</small>
     </div>
   );
 }

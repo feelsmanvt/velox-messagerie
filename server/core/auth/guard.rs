@@ -117,7 +117,7 @@ async fn new_login(st: &AppState, user_id: i64, session_token: &str, device: &st
     let st = st.clone();
     // L'envoi ne retarde pas la connexion.
     tokio::spawn(async move {
-        let _ = crate::mail::send(&st, &email, "Nouvelle connexion à votre compte VELOX", html, text).await;
+        let _ = crate::mail::send(&st, &email, "Nouvelle connexion à votre compte Zouplin", html, text).await;
     });
     Ok(())
 }
@@ -128,19 +128,19 @@ fn alert_mail(name: &str, device: &str, place: &str, at: &str, link: &str) -> (S
     let html = format!(
         r#"<div style="font-family:Inter,Segoe UI,Arial,sans-serif;background:#000;color:#ededed;padding:32px">
 <div style="max-width:440px;margin:0 auto;background:#0a0a0a;border:1px solid #262626;border-radius:12px;padding:28px">
-<div style="font-weight:800;letter-spacing:.2em;font-size:14px;margin-bottom:20px">VELOX</div>
+<div style="font-weight:800;letter-spacing:.2em;font-size:14px;margin-bottom:20px">Zouplin</div>
 <p style="margin:0 0 16px;font-size:15px">Bonjour {},<br>votre compte vient d'être ouvert sur un appareil que nous ne connaissons pas.</p>
 <table style="font-size:14px;background:#161616;border-radius:8px;padding:10px 16px;width:100%">{}{}{}</table>
 <p style="margin:18px 0;font-size:14px"><b>C'était vous ?</b> Vous n'avez rien à faire.</p>
 <a href="{link}" style="display:inline-block;background:#fafafa;color:#000;text-decoration:none;font-weight:600;font-size:14px;padding:10px 22px;border-radius:8px">Ce n'est pas moi</a>
-<p style="margin:18px 0 0;color:#8f8f8f;font-size:12px">Ce bouton ouvre une page de confirmation sur VELOX. Il marche pendant 7 jours. VELOX ne demande jamais votre mot de passe par mail.</p>
+<p style="margin:18px 0 0;color:#8f8f8f;font-size:12px">Ce bouton ouvre une page de confirmation sur Zouplin. Il marche pendant 7 jours. Zouplin ne demande jamais votre mot de passe par mail.</p>
 </div></div>"#,
         esc(name),
         row("Appareil", device),
         row("Lieu", &format!("{place} (approximatif)")),
         row("Heure", at),
     );
-    let text = format!("Bonjour {name},\n\nVotre compte VELOX vient d'être ouvert sur un appareil que nous ne connaissons pas.\n\nAppareil : {device}\nLieu : {place} (approximatif)\nHeure : {at}\n\nC'était vous ? Vous n'avez rien à faire.\n\nCe n'est pas moi : {link}\n\nCe lien marche pendant 7 jours. VELOX ne demande jamais votre mot de passe par mail.");
+    let text = format!("Bonjour {name},\n\nVotre compte Zouplin vient d'être ouvert sur un appareil que nous ne connaissons pas.\n\nAppareil : {device}\nLieu : {place} (approximatif)\nHeure : {at}\n\nC'était vous ? Vous n'avez rien à faire.\n\nCe n'est pas moi : {link}\n\nCe lien marche pendant 7 jours. Zouplin ne demande jamais votre mot de passe par mail.");
     (html, text)
 }
 
@@ -246,7 +246,7 @@ pub(super) async fn check_paused(st: &AppState, user_id: i64) -> ApiResult<()> {
     }
 }
 
-/// Owner, ou membre de l'équipe VELOX (grade d'équipe).
+/// Owner, ou membre de l'équipe Zouplin (grade d'équipe).
 pub(crate) async fn team(st: &AppState, u: &AuthUser) -> ApiResult<()> {
     if u.is_owner() {
         return Ok(());
@@ -255,7 +255,7 @@ pub(crate) async fn team(st: &AppState, u: &AuthUser) -> ApiResult<()> {
     if ok {
         return Ok(());
     }
-    Err(AppError::forbidden("Réservé à l'équipe VELOX"))
+    Err(AppError::forbidden("Réservé à l'équipe Zouplin"))
 }
 
 const PAUSE_SQL: &str = "jsonb_build_object('id', u.id, 'username', u.username, 'display_name', u.display_name, 'avatar_url', u.avatar_url, 'staff', u.staff_role,
@@ -442,7 +442,7 @@ async fn masked_remove(State(st): State<AppState>, u: AuthUser, Path(channel): P
     Ok(Json(json!({ "channels": ids })))
 }
 
-/// Code oublié : le mot de passe VELOX permet d'en choisir un autre.
+/// Code oublié : le mot de passe Zouplin permet d'en choisir un autre.
 async fn masked_new_code(State(st): State<AppState>, u: AuthUser, Json(r): Json<CodeReq>) -> ApiResult<Json<Value>> {
     six(&r.code)?;
     let pw: String = sqlx::query_scalar("SELECT password_hash FROM users WHERE id = $1").bind(u.id).fetch_one(&st.db).await?;
@@ -458,7 +458,7 @@ static PWNED_URL: Lazy<String> = Lazy::new(|| std::env::var("PWNED_API_URL").ok(
 static PWNED_CACHE: Lazy<DashMap<String, (Instant, String)>> = Lazy::new(DashMap::new);
 
 /// Empreintes volées commençant par ces 5 caractères (Have I Been Pwned, gratuit et sans clé). La suite de
-/// l'empreinte n'est jamais envoyée : l'appareil cherche lui-même dans la liste. Passer par VELOX évite
+/// l'empreinte n'est jamais envoyée : l'appareil cherche lui-même dans la liste. Passer par Zouplin évite
 /// aussi de montrer l'adresse IP de la personne à ce service.
 async fn pwned(State(st): State<AppState>, Path(prefix): Path<String>) -> ApiResult<String> {
     if prefix.len() != 5 || !prefix.bytes().all(|b| b.is_ascii_hexdigit()) {

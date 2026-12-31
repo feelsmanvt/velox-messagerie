@@ -392,7 +392,7 @@ export function StickerPicker({ onPick, onClose, serverId }: { onPick: (s: any) 
     ...own.packs.map((p: any) => ({ name: PACKS[p.id] ?? p.id, list: p.stickers })),
     ...packs.map((p) => ({ name: '🎁 ' + p.name, list: p.stickers })),
     ...Object.values(servers)
-      .filter((sp) => sp.server.name !== 'VELOX Boutique')
+      .filter((sp) => sp.server.name !== 'Zouplin Boutique')
       .map((sp) => ({ name: sp.server.name, list: sp.emojis.filter((e: any) => e.kind === 'sticker') })),
   ].filter((g) => g.list.length) as { name: string; mine?: boolean; list: any[] }[];
   return (

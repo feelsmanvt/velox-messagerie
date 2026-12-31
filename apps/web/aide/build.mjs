@@ -1,4 +1,4 @@
-// Générateur du centre d'aide VELOX : produit des pages statiques dans public/aide/
+// Générateur du centre d'aide Zouplin : produit des pages statiques dans public/aide/
 // à partir de content.mjs. Lancé avant chaque build (npm run aide / npm run build).
 // Les pages sont servies telles quelles par le serveur (comme /docs/css.html), sans connexion.
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
@@ -56,13 +56,13 @@ async function page({ title, description, body, search = true }) {
 <body>
 <header class="top">
   <div class="wrap top-in">
-    <a class="brand" href="/aide/"><img class="logo" src="/favicon.svg" width="30" height="30" alt=""><span>VELOX <b>Centre d'aide</b></span></a>
+    <a class="brand" href="/aide/"><img class="logo" src="/favicon.svg" width="30" height="30" alt=""><span>Zouplin <b>Centre d'aide</b></span></a>
     ${search ? await searchBox('small') : ''}
     <nav class="top-nav">
       <a class="m-only" href="/aide/recherche.html" aria-label="Rechercher">${await icon('search')}</a>
       <a href="/aide/annonces.html">${await icon('megaphone')}<span>Annonces</span></a>
       <a href="/docs/css.html">${await icon('book-open')}<span>Documentation</span></a>
-      <a class="btn" href="/">${await icon('message-square')}<span>Ouvrir VELOX</span></a>
+      <a class="btn" href="/">${await icon('message-square')}<span>Ouvrir Zouplin</span></a>
     </nav>
   </div>
 </header>
@@ -71,8 +71,8 @@ ${body}
 </main>
 <footer class="foot">
   <div class="wrap foot-in">
-    <span>VELOX — messagerie libre, rapide et confidentielle.</span>
-    <nav><a href="/aide/">Accueil de l'aide</a><a href="/aide/annonces.html">Notes de version</a><a href="/docs/css.html">Guide CSS</a><a href="/uptime/">État des services</a><a href="/">Ouvrir VELOX</a></nav>
+    <span>Zouplin — messagerie libre, rapide et confidentielle.</span>
+    <nav><a href="/aide/">Accueil de l'aide</a><a href="/aide/annonces.html">Notes de version</a><a href="/docs/css.html">Guide CSS</a><a href="/uptime/">État des services</a><a href="/">Ouvrir Zouplin</a></nav>
   </div>
 </footer>
 <script src="/aide/assets/search-index.js"></script>
@@ -115,13 +115,13 @@ async function homePage() {
   const docs = [];
   for (const d of DOCS) docs.push(`<a class="card doc" href="${d.href}">${await icon(d.icon, 'ico big')}<b>${esc(d.title)}</b><small>${esc(d.desc)}</small></a>`);
   return page({
-    title: "Centre d'aide VELOX",
-    description: "Tutoriels, documentation et annonces de VELOX : serveurs, rôles, bots, appels, flammes, sécurité, thèmes et applications.",
+    title: "Centre d'aide Zouplin",
+    description: "Tutoriels, documentation et annonces de Zouplin : serveurs, rôles, bots, appels, flammes, sécurité, thèmes et applications.",
     search: false,
     body: `<section class="hero">
   <div class="wrap">
     <h1>Comment pouvons-nous vous aider ?</h1>
-    <p>Tutoriels pas à pas, documentation et nouveautés de VELOX.</p>
+    <p>Tutoriels pas à pas, documentation et nouveautés de Zouplin.</p>
     ${await searchBox('big')}
   </div>
 </section>
@@ -137,8 +137,8 @@ async function homePage() {
   <div class="grid docs">${docs.join('')}</div>
   <section class="contact card">
     ${await icon('life-buoy', 'ico big')}
-    <div><b>Vous ne trouvez pas votre réponse ?</b><small>Posez votre question dans le salon d'entraide du serveur officiel VELOX : l'équipe et la communauté vous répondent.</small></div>
-    <a class="btn" href="/">Ouvrir VELOX</a>
+    <div><b>Vous ne trouvez pas votre réponse ?</b><small>Posez votre question dans le salon d'entraide du serveur officiel Zouplin : l'équipe et la communauté vous répondent.</small></div>
+    <a class="btn" href="/">Ouvrir Zouplin</a>
   </section>
 </div>`,
   });
@@ -147,7 +147,7 @@ async function homePage() {
 async function categoryPage(c) {
   const list = ARTICLES.filter((a) => a.cat === c.id);
   return page({
-    title: `${c.title} — Centre d'aide VELOX`,
+    title: `${c.title} — Centre d'aide Zouplin`,
     description: c.desc,
     body: `<div class="wrap narrow">
   ${await crumbs([["Centre d'aide", '/aide/'], [c.title]])}
@@ -166,7 +166,7 @@ async function articlePage(a) {
   const prev = siblings[idx - 1];
   const next = siblings[idx + 1];
   return page({
-    title: `${a.title} — Centre d'aide VELOX`,
+    title: `${a.title} — Centre d'aide Zouplin`,
     description: a.summary,
     body: `<div class="wrap">
   ${await crumbs([["Centre d'aide", '/aide/'], [c.title, catUrl(c)], [a.title]])}
@@ -197,11 +197,11 @@ async function annoncesPage() {
 </article>`);
   }
   return page({
-    title: "Annonces et notes de version — Centre d'aide VELOX",
-    description: 'Toutes les nouveautés, corrections et mises à jour de VELOX (site, application PC, application Android).',
+    title: "Annonces et notes de version — Centre d'aide Zouplin",
+    description: 'Toutes les nouveautés, corrections et mises à jour de Zouplin (site, application PC, application Android).',
     body: `<div class="wrap narrow">
   ${await crumbs([["Centre d'aide", '/aide/'], ['Annonces']])}
-  <header class="cat-head">${await icon('megaphone', 'ico big')}<div><h1>Annonces et notes de version</h1><p class="lead">Les nouveautés et correctifs de VELOX, du plus récent au plus ancien. Le site et les applications se mettent à jour d’un clic, sans réinstaller.</p></div></header>
+  <header class="cat-head">${await icon('megaphone', 'ico big')}<div><h1>Annonces et notes de version</h1><p class="lead">Les nouveautés et correctifs de Zouplin, du plus récent au plus ancien. Le site et les applications se mettent à jour d’un clic, sans réinstaller.</p></div></header>
   <div class="releases">${items.join('')}</div>
 </div>`,
   });
@@ -209,8 +209,8 @@ async function annoncesPage() {
 
 async function searchPage() {
   return page({
-    title: "Recherche — Centre d'aide VELOX",
-    description: "Résultats de recherche dans le centre d'aide VELOX.",
+    title: "Recherche — Centre d'aide Zouplin",
+    description: "Résultats de recherche dans le centre d'aide Zouplin.",
     search: false,
     body: `<div class="wrap narrow">
   ${await crumbs([["Centre d'aide", '/aide/'], ['Recherche']])}

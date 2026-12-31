@@ -53,7 +53,7 @@ export function PasskeySection() {
   return (
     <>
       <h4 id="passkeys">Clés d'accès</h4>
-      <small className="hint">Connectez-vous avec l'empreinte, le visage ou le code de votre appareil, sans taper votre mot de passe. VELOX ne reçoit jamais votre empreinte ni votre visage.</small>
+      <small className="hint">Connectez-vous avec l'empreinte, le visage ou le code de votre appareil, sans taper votre mot de passe. Zouplin ne reçoit jamais votre empreinte ni votre visage.</small>
       <div className="card passkeys">
         <div className="passkeys-head">
           <span><b>Vos clés</b><small className="muted">{!keys ? 'Chargement…' : n ? `${n} clé${n > 1 ? 's' : ''} enregistrée${n > 1 ? 's' : ''}` : 'Aucune clé pour le moment'}</small></span>
@@ -83,7 +83,7 @@ export function PasskeySection() {
           </div>
         ))}
       </div>
-      <div className="info-box"><Ic n="key" /><span><b>Votre mot de passe reste utile</b><small className="muted">Il protège vos messages privés. VELOX le demande une seule fois sur un nouvel appareil, et il permet toujours de se connecter si vous perdez une clé.</small></span></div>
+      <div className="info-box"><Ic n="key" /><span><b>Votre mot de passe reste utile</b><small className="muted">Il protège vos messages privés. Zouplin le demande une seule fois sur un nouvel appareil, et il permet toujours de se connecter si vous perdez une clé.</small></span></div>
     </>
   );
 }

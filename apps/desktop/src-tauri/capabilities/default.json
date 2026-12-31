@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Permissions de la fenêtre principale VELOX : le strict nécessaire. Ouverture de liens limitée aux pages web (https/http) ; jamais de fichier, de programme ou de protocole système (file:, ms-*, search-ms:…).",
+  "description": "Permissions de la fenêtre principale Zouplin : le strict nécessaire. Ouverture de liens limitée aux pages web (https/http) ; jamais de fichier, de programme ou de protocole système (file:, ms-*, search-ms:…).",
   "windows": ["main"],
   "permissions": [
     "core:default",

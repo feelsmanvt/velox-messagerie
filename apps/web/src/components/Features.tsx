@@ -58,7 +58,7 @@ export function ReminderModal({ message }: { message: any }) {
       </div>
       <label>Autre moment<input type="datetime-local" value={custom} min={localInput(new Date())} onChange={(e) => setCustom(e.target.value)} /></label>
       <button className="primary full" onClick={() => void save(new Date(custom))}>Programmer le rappel</button>
-      <small className="hint">Vous recevrez une notification. 10 rappels en attente au maximum, illimité avec VELOX+.</small>
+      <small className="hint">Vous recevrez une notification. 10 rappels en attente au maximum, illimité avec Zouplin+.</small>
     </Modal>
   );
 }
@@ -197,7 +197,7 @@ export function StatsTab({ serverId }: { serverId: number }) {
       {d.top_channels.map((c: any) => <div key={c.id} className="row-between"><span translate="no">#{c.name}</span><b>{c.messages}</b></div>)}
       {!d.top_channels.length && <small className="hint">Aucun message ces 30 derniers jours.</small>}
       <h4><Ic n="stats" /> Statistiques avancées</h4>
-      {!d.advanced && <p className="hint">Heures d'activité, provenance des membres et rétention : disponibles si le propriétaire a VELOX+ ou si le serveur est au niveau 3 de boost.</p>}
+      {!d.advanced && <p className="hint">Heures d'activité, provenance des membres et rétention : disponibles si le propriétaire a Zouplin+ ou si le serveur est au niveau 3 de boost.</p>}
       {d.advanced && (
         <>
           <h5>Heures les plus actives (heure de Paris)</h5>
@@ -358,19 +358,19 @@ export function ShopModal() {
   for (const it of d.items) (groups[it.kind] ??= []).push(it);
   const plus = !!(me.plus || me.is_owner);
   const level = me.level ?? 1;
-  // Catalogue complet : cadres et effets VELOX+ et ceux gagnés par niveau (hors objets de boutique).
+  // Catalogue complet : cadres et effets Zouplin+ et ceux gagnés par niveau (hors objets de boutique).
   const catalog = (list: any[] | undefined, isPlus: boolean) =>
     (list ?? []).filter((r) => r.code !== 'none' && !r.shop && !!r.plus === isPlus).sort((a, b) => a.level - b.level);
   return (
-    <Modal title="Boutique VELOX" wide>
+    <Modal title="Boutique Zouplin" wide>
       <p className="hint">
-        {d.payment_available ? '' : "Le paiement n'est pas encore ouvert : pour l'instant, les objets sont offerts par l'équipe VELOX (événements, concours, remerciements). "}
+        {d.payment_available ? '' : "Le paiement n'est pas encore ouvert : pour l'instant, les objets sont offerts par l'équipe Zouplin (événements, concours, remerciements). "}
         Les objets obtenus se choisissent dans Paramètres → Mon profil.
       </p>
       {shields && (
         <div className="shop-shields">
           <Ic n="shieldCheck" /> Boucliers de flamme : <b>{shields.extra}</b> en réserve
-          {shields.plus && <> · bouclier VELOX+ du mois : <b>{shields.monthly ? 'disponible' : 'déjà utilisé'}</b></>}
+          {shields.plus && <> · bouclier Zouplin+ du mois : <b>{shields.monthly ? 'disponible' : 'déjà utilisé'}</b></>}
         </div>
       )}
       {Object.entries(groups).map(([kind, items]) => (
@@ -410,12 +410,12 @@ export function ShopModal() {
             const list = kind === 'frame' ? rewards.frames : rewards.effects;
             return (
               <section key={'plus-' + kind}>
-                <h4>{kind === 'frame' ? 'Cadres VELOX+' : 'Effets VELOX+'}</h4>
+                <h4>{kind === 'frame' ? 'Cadres Zouplin+' : 'Effets Zouplin+'}</h4>
                 <div className="shop-grid">
                   {catalog(list, true).map((r) => (
                     <Card key={r.code} kind={kind} code={r.code} name={r.name} owned={plus}>
                       <div className="row-between">
-                        <span className="chip" title="Inclus avec VELOX+"><Ic n="gem" /> VELOX+</span>
+                        <span className="chip" title="Inclus avec Zouplin+"><Ic n="gem" /> Zouplin+</span>
                         {plus && <span className="ok-text"><Ic n="check" /> Obtenu</span>}
                       </div>
                     </Card>
@@ -618,7 +618,7 @@ function ThemeEditor({ theme, onDone }: { theme: any; onDone: () => void }) {
         </label>
         {/--wallpaper:/.test(d.css) && <button onClick={() => setD({ ...d, css: d.css.replace(WP_LINE, '') })}><Ic n="x" /> Retirer le fond</button>}
       </div>
-      <small className="hint">Le fond est envoyé sur VELOX et partagé avec le thème. Interdits : @import, @font-face, javascript:, fichiers hébergés ailleurs. Autorisés : fichiers envoyés sur VELOX et images intégrées (data:image).</small>
+      <small className="hint">Le fond est envoyé sur Zouplin et partagé avec le thème. Interdits : @import, @font-face, javascript:, fichiers hébergés ailleurs. Autorisés : fichiers envoyés sur Zouplin et images intégrées (data:image).</small>
       <div className="row">
         <button className="primary" disabled={!d.name.trim() || !d.css.trim()} onClick={() => void save()}>{theme.id ? 'Enregistrer' : 'Publier'}</button>
         <button onClick={onDone}>Annuler</button>
@@ -648,7 +648,7 @@ export function DevPortal() {
   return (
     <div className="dev-portal">
       <p className="hint">
-        Créez vos propres bots : ils utilisent l'API VELOX avec leur jeton (<code>Authorization: Bot …</code>), reçoivent les événements par la passerelle
+        Créez vos propres bots : ils utilisent l'API Zouplin avec leur jeton (<code>Authorization: Bot …</code>), reçoivent les événements par la passerelle
         et peuvent déclarer des commandes /slash, des boutons et des menus. Documentation : <a href="/docs/bots.html" target="_blank" rel="noreferrer">/docs/bots.html</a>.
       </p>
       <div className="row">
@@ -733,7 +733,7 @@ function BotCard({ bot, onChange, onToken }: { bot: any; onChange: () => void; o
       {d.interactions_url && (
         <details>
           <summary>Événements envoyés à cette adresse ({d.event_types.length})</summary>
-          <small className="hint">Pour un bot sans connexion permanente : VELOX envoie ces événements en POST signé, comme les interactions.</small>
+          <small className="hint">Pour un bot sans connexion permanente : Zouplin envoie ces événements en POST signé, comme les interactions.</small>
           <div className="row wrap">
             {BOT_EVENTS.map((t) => (
               <label key={t} className="row" style={{ gap: 4 }}>
@@ -824,7 +824,7 @@ function icsDate(d: Date) {
 const icsText = (s: string) => (s ?? '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
 
 export function downloadIcs(serverName: string, events: any[]) {
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//VELOX//Calendrier//FR', 'CALSCALE:GREGORIAN', `X-WR-CALNAME:${icsText(serverName)}`];
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Zouplin//Calendrier//FR', 'CALSCALE:GREGORIAN', `X-WR-CALNAME:${icsText(serverName)}`];
   for (const e of events) {
     const start = new Date(e.starts_at);
     const end = e.ends_at ? new Date(e.ends_at) : new Date(start.getTime() + 3600_000);
@@ -881,7 +881,7 @@ export function MonthCalendar({ events, onPick }: { events: any[]; onPick?: (e: 
   );
 }
 
-// ------------------------------------------------------------------ Profil par serveur (VELOX+)
+// ------------------------------------------------------------------ Profil par serveur (Zouplin+)
 
 export function ServerProfileModal({ serverId }: { serverId: number }) {
   const sp = useStore((s) => s.servers[serverId]);
@@ -910,7 +910,7 @@ export function ServerProfileModal({ serverId }: { serverId: number }) {
   if (!sp) return null;
   return (
     <Modal title={`Mon profil sur ${sp.server.name}`}>
-      {!plus && <p className="notice"><Ic n="gem" /> Un avatar, une bannière et une bio différents par serveur : avantage VELOX+.</p>}
+      {!plus && <p className="notice"><Ic n="gem" /> Un avatar, une bannière et une bio différents par serveur : avantage Zouplin+.</p>}
       <div className="row">
         {d.avatar_url ? <img className="avatar-preview" src={mediaUrl(d.avatar_url)} alt="" /> : <Avatar user={me} size={64} />}
         <label className="button">Avatar du serveur<input type="file" accept="image/*" hidden disabled={!plus} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; void pick('avatar_url', f); }} /></label>

@@ -1,4 +1,4 @@
-// Galerie d'automatisations : modèles à installer, proposition de la sienne, relecture par l'équipe VELOX.
+// Galerie d'automatisations : modèles à installer, proposition de la sienne, relecture par l'équipe Zouplin.
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../lib/api';
 import { t } from '../lib/i18n';
@@ -9,8 +9,8 @@ import { Empty, Modal, Spinner } from './ui';
 const fail = (e: any) => toast(e.message, 'error');
 export type Template = { id: number; name: string; description: string; trigger: any; conditions: any[]; actions: any[]; state: string; reason: string; official: boolean; mine: boolean; author: string | null; servers: number };
 const ICONS: Record<string, IconName> = { join: 'userPlus', leave: 'logout', message: 'message', reaction: 'smile', voice_join: 'volume' };
-const by = (x: Template) => (x.official ? 'VELOX' : x.author ?? t('Compte supprimé'));
-/** Les modèles de VELOX sont dans la langue de l'interface, ceux des membres restent comme ils les ont écrits. */
+const by = (x: Template) => (x.official ? 'Zouplin' : x.author ?? t('Compte supprimé'));
+/** Les modèles de Zouplin sont dans la langue de l'interface, ceux des membres restent comme ils les ont écrits. */
 const cls = (x: Template) => (x.official ? undefined : 'no-i18n');
 
 export function AutoGallery({ onInstall }: { onInstall: (x: Template) => void }) {
@@ -31,7 +31,7 @@ export function AutoGallery({ onInstall }: { onInstall: (x: Template) => void })
           {x.mine && <button className="icon-btn" aria-label={`Retirer ${x.name} de la galerie`} onClick={() => void api(`/automation-templates/${x.id}`, { method: 'DELETE' }).then(load, fail)}><Ic n="trash" /></button>}
           {x.state === 'shown' && <button className="primary" onClick={() => onInstall(x)}>Installer</button>}</div>
       ))}
-      <small className="hint">Chaque modèle est relu par l'équipe VELOX avant d'apparaître. À l'installation, vous choisissez vos salons et vos rôles, et il reste éteint tant que vous ne l'activez pas.</small>
+      <small className="hint">Chaque modèle est relu par l'équipe Zouplin avant d'apparaître. À l'installation, vous choisissez vos salons et vos rôles, et il reste éteint tant que vous ne l'activez pas.</small>
     </div>
   );
 }
@@ -54,7 +54,7 @@ export function ShareAutomation({ serverId, rules }: { serverId: number; rules: 
   );
 }
 
-/** Équipe VELOX : modèles à relire. */
+/** Équipe Zouplin : modèles à relire. */
 export function TemplatesTeam() {
   const [list, setList] = useState<Template[] | null>(null);
   const [reason, setReason] = useState<Record<number, string>>({});

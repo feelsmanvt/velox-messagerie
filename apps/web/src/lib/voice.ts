@@ -466,7 +466,7 @@ let mic: Mic | null = null;
 // Micro muet (souvent un micro virtuel choisi « par défaut » par Windows) : on retient celui qui capte.
 onSilentMic((from, to, deviceId) => {
   if (deviceId) {
-    toast(`« ${from || 'Micro par défaut'} » ne capte aucun son : VELOX utilise « ${to} » pour cette session. Choisissez votre micro dans Paramètres → Voix & vidéo pour qu'il soit retenu.`, 'ok', { top: true, ms: 8000 });
+    toast(`« ${from || 'Micro par défaut'} » ne capte aucun son : Zouplin utilise « ${to} » pour cette session. Choisissez votre micro dans Paramètres → Voix & vidéo pour qu'il soit retenu.`, 'ok', { top: true, ms: 8000 });
     // Bascule en direct, pour cette session seulement : le réglage enregistré n'est jamais modifié ici.
     setSessionMic(deviceId);
     void reloadMic();
@@ -858,7 +858,7 @@ export type ScreenOptions = {
   audio: boolean;
 };
 
-/** Qualités autorisées : VELOX+ jusqu'à 1440p (ou la source) en 60 i/s ; gratuit : 720p 30 i/s. */
+/** Qualités autorisées : Zouplin+ jusqu'à 1440p (ou la source) en 60 i/s ; gratuit : 720p 30 i/s. */
 export function screenLimits() {
   const plus = !!(S().me as any)?.plus || !!S().me?.is_owner;
   return { plus, maxHeight: plus ? 0 : 720, maxFps: plus ? 60 : 30 };
@@ -894,7 +894,7 @@ export async function startScreen(o: ScreenOptions): Promise<boolean> {
   const opts: any = {
     video: screenVideo(o),
     audio,
-    // Son du système proposé (écran entier) ; fenêtre de VELOX elle-même exclue de la liste.
+    // Son du système proposé (écran entier) ; fenêtre de Zouplin elle-même exclue de la liste.
     systemAudio: o.audio ? 'include' : 'exclude',
     windowAudio: o.audio ? 'window' : 'exclude',
     selfBrowserSurface: 'exclude',

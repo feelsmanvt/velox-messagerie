@@ -42,7 +42,7 @@ export function ShortcutsTab() {
       {shown.map((s) => {
         const k = keysOf(s.id);
         const twin = SHORTCUTS.find((x) => x.id !== s.id && k && keysOf(x.id) === k);
-        const note = rec === s.id ? error || 'Appuyez sur les touches voulues' : twin ? `Déjà utilisé par « ${t(twin.label)} »` : taken.includes(s.id) ? 'Pris par un autre programme' : s.global && isDesktopApp() ? 'Marche aussi quand VELOX est réduit, pendant un appel' : '';
+        const note = rec === s.id ? error || 'Appuyez sur les touches voulues' : twin ? `Déjà utilisé par « ${t(twin.label)} »` : taken.includes(s.id) ? 'Pris par un autre programme' : s.global && isDesktopApp() ? 'Marche aussi quand Zouplin est réduit, pendant un appel' : '';
         return (
           <div key={s.id} className="vx-line shortcut" data-state={rec === s.id ? 'rec' : twin || taken.includes(s.id) ? 'warn' : undefined}><Ic n="keyboard" /><span><b>{s.label}</b>{note && <small role={rec === s.id ? 'status' : undefined}>{note}</small>}</span>
             {rec === s.id ? <><span className="vx-tag">En attente…</span><button className="small" onClick={() => setRec(null)}>Annuler</button></>
@@ -73,8 +73,8 @@ export async function askAutostart() {
 export function AutostartAsk() {
   const [small, setSmall] = useState(true);
   return (
-    <Modal title="Ouvrir VELOX au démarrage ?" footer={<><button onClick={closeModal}>Non merci</button><button className="primary" onClick={() => void invoke('autostart_set', { on: true, small }).then(() => { toast('VELOX démarrera avec Windows'); closeModal(); }, (e) => toast(String(e), 'error'))}>Activer</button></>}>
-      <p>VELOX peut démarrer avec Windows, réduit près de l'horloge. Vous recevez vos messages et vos appels sans ouvrir la fenêtre.</p>
+    <Modal title="Ouvrir Zouplin au démarrage ?" footer={<><button onClick={closeModal}>Non merci</button><button className="primary" onClick={() => void invoke('autostart_set', { on: true, small }).then(() => { toast('Zouplin démarrera avec Windows'); closeModal(); }, (e) => toast(String(e), 'error'))}>Activer</button></>}>
+      <p>Zouplin peut démarrer avec Windows, réduit près de l'horloge. Vous recevez vos messages et vos appels sans ouvrir la fenêtre.</p>
       <Toggle checked={small} onChange={setSmall} label="Démarrer réduit" hint="Aucune fenêtre ne s'ouvre." />
       <small className="hint">La question n'est posée qu'une fois. Le choix se change dans Paramètres, Application PC.</small>
     </Modal>
@@ -88,7 +88,7 @@ export function PcTab() {
   return (
     <div className="col"><h3>Application PC</h3>
       {st === null ? <p className="hint">Mettez l'application à jour pour choisir son démarrage.</p> : st && <>
-        <Toggle checked={st.on} onChange={(on) => set({ on })} label="Lancer VELOX avec Windows" hint="VELOX reste près de l'horloge, prêt à recevoir messages et appels." />
+        <Toggle checked={st.on} onChange={(on) => set({ on })} label="Lancer Zouplin avec Windows" hint="Zouplin reste près de l'horloge, prêt à recevoir messages et appels." />
         {st.on && <Toggle checked={st.small} onChange={(small) => set({ small })} label="Démarrer réduit" hint="Aucune fenêtre ne s'ouvre." />}</>}
       <button onClick={() => openModal('settings', { tab: 'shortcuts' })}><Ic n="keyboard" /> Raccourcis clavier</button>
     </div>

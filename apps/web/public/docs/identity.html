@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VELOX Connect — Se connecter avec VELOX</title>
+<title>Zouplin Connect — Se connecter avec Zouplin</title>
 <style>
   :root { --bg: #000; --bg2: #0a0a0a; --bg3: #161616; --text: #ededed; --muted: #8f8f8f; --border: #222; }
   * { box-sizing: border-box; }
@@ -30,19 +30,19 @@
 </head>
 <body>
 <main>
-  <a class="back" href="/">← Retour à VELOX</a> <a class="back" href="/aide/" style="margin-left:14px">Centre d'aide</a>
-  <h1>VELOX Connect</h1>
-  <p class="lead">Ajoutez « Se connecter avec VELOX » à votre site. La personne choisit ce qu'elle partage ; votre site ne voit jamais son mot de passe.</p>
+  <a class="back" href="/">← Retour à Zouplin</a> <a class="back" href="/aide/" style="margin-left:14px">Centre d'aide</a>
+  <h1>Zouplin Connect</h1>
+  <p class="lead">Ajoutez « Se connecter avec Zouplin » à votre site. La personne choisit ce qu'elle partage ; votre site ne voit jamais son mot de passe.</p>
   <p class="note">Bêta privée : la création d'applications et la connexion sont réservées aux comptes invités.</p>
   <nav class="toc"><a href="#debut">Démarrer</a><a href="#connexion">Connexion</a><a href="#infos">Informations</a><a href="#jetons">Jetons</a><a href="#fermeture">Accès retiré</a><a href="#suppression">Suppression</a><a href="#test">Mode test</a><a href="#regles">Règles</a></nav>
 
   <h2 id="debut">Démarrer</h2>
   <ol>
-    <li>Dans VELOX, ouvrez <b>Paramètres → VELOX Connect</b> et créez une application.</li>
+    <li>Dans Zouplin, ouvrez <b>Paramètres → Zouplin Connect</b> et créez une application.</li>
     <li>Copiez son identifiant et son secret. Le secret n'est affiché qu'une fois et reste sur votre serveur.</li>
     <li>Ajoutez l'adresse de retour exacte de votre site.</li>
   </ol>
-  <p>VELOX suit la norme <b>OpenID Connect</b>. Utilisez une bibliothèque reconnue : elle lit seule toutes les adresses ici :</p>
+  <p>Zouplin suit la norme <b>OpenID Connect</b>. Utilisez une bibliothèque reconnue : elle lit seule toutes les adresses ici :</p>
   <pre><code>https://chat.velox-panel.org/.well-known/openid-configuration</code></pre>
   <p class="note">Pendant la bêta, votre site doit avoir un serveur. Une application qui tourne uniquement dans le navigateur ne peut pas garder de secret.</p>
 
@@ -81,9 +81,9 @@ const sub = tokens.claims().sub;
 const user = await client.fetchUserInfo(config, tokens.access_token, sub);</code></pre>
   <p>Reconnaissez toujours la personne avec <code>sub</code>, jamais avec son nom ou son e-mail. Cet identifiant reste le même pour votre application, même après un retrait d'accès. Il est différent sur chaque application.</p>
   <h3>Le bouton</h3>
-  <p><a class="vx-btn" href="#connexion"><img src="/favicon.svg" width="22" height="22" alt=""> Se connecter avec VELOX</a></p>
+  <p><a class="vx-btn" href="#connexion"><img src="/favicon.svg" width="22" height="22" alt=""> Se connecter avec Zouplin</a></p>
   <h3>Redemander une vérification</h3>
-  <p>Ajoutez <code>prompt=login</code>, ou <code>max_age</code> en secondes, pour que VELOX redemande le mot de passe. <code>prompt=none</code> connecte sans écran si l'accord existe déjà ; sinon vous recevez <code>login_required</code>, <code>consent_required</code> ou <code>interaction_required</code>.</p>
+  <p>Ajoutez <code>prompt=login</code>, ou <code>max_age</code> en secondes, pour que Zouplin redemande le mot de passe. <code>prompt=none</code> connecte sans écran si l'accord existe déjà ; sinon vous recevez <code>login_required</code>, <code>consent_required</code> ou <code>interaction_required</code>.</p>
 
   <h2 id="infos">Informations disponibles</h2>
   <table>
@@ -104,7 +104,7 @@ const user = await client.fetchUserInfo(config, tokens.access_token, sub);</code
   </ul>
 
   <h2 id="fermeture">Quand une personne retire son accès</h2>
-  <p>VELOX envoie un message signé à l'adresse « Fermeture de session » : <code>POST</code> avec le champ <code>logout_token</code>. Vérifiez-le, fermez les sessions de ce <code>sub</code>, puis répondez 200.</p>
+  <p>Zouplin envoie un message signé à l'adresse « Fermeture de session » : <code>POST</code> avec le champ <code>logout_token</code>. Vérifiez-le, fermez les sessions de ce <code>sub</code>, puis répondez 200.</p>
   <pre><code>import * as jose from 'jose';
 const ISSUER = 'https://chat.velox-panel.org';
 const keys = jose.createRemoteJWKSet(new URL(ISSUER + '/api/oauth/jwks'));
@@ -126,10 +126,10 @@ app.post('/velox/fermeture', express.urlencoded({ extended: false }), async (req
     res.sendStatus(400);
   }
 });</code></pre>
-  <p>Le bouton « Tester » envoie un vrai message, un faux et une répétition. L'adresse n'est activée que si votre site accepte le premier et refuse les autres. Sans réponse, VELOX réessaie après 1 minute, 10 minutes, 1 heure, 6 heures et 24 heures. Un nouvel essai a un nouveau <code>jti</code>, mais le même <code>velox_event</code>.</p>
+  <p>Le bouton « Tester » envoie un vrai message, un faux et une répétition. L'adresse n'est activée que si votre site accepte le premier et refuse les autres. Sans réponse, Zouplin réessaie après 1 minute, 10 minutes, 1 heure, 6 heures et 24 heures. Un nouvel essai a un nouveau <code>jti</code>, mais le même <code>velox_event</code>.</p>
 
   <h2 id="suppression">Quand une personne demande la suppression</h2>
-  <p>C'est une demande séparée : retirer l'accès n'efface rien, et demander la suppression ne retire pas l'accès. VELOX envoie <code>erasure_token</code> à l'adresse « Suppression des données ». Vérifiez-le comme ci-dessus, avec <code>typ: 'erasure+jwt'</code>. La référence se trouve ici :</p>
+  <p>C'est une demande séparée : retirer l'accès n'efface rien, et demander la suppression ne retire pas l'accès. Zouplin envoie <code>erasure_token</code> à l'adresse « Suppression des données ». Vérifiez-le comme ci-dessus, avec <code>typ: 'erasure+jwt'</code>. La référence se trouve ici :</p>
   <pre><code>const ref = payload.events['urn:velox:identity:event:erasure-request'].request; // VX-…</code></pre>
   <p>Répondre 200 veut dire « demande reçue ». Quand le travail est fait, confirmez-le dans les 30 jours :</p>
   <pre><code>curl -u "$VELOX_CLIENT_ID:$VELOX_CLIENT_SECRET" \
@@ -142,7 +142,7 @@ app.post('/velox/fermeture', express.urlencoded({ extended: false }), async (req
     <tr><td><code>partial</code></td><td>Une partie est gardée ; <code>reason</code> obligatoire (définitif)</td></tr>
     <tr><td><code>refused</code></td><td>Refus ; <code>reason</code> obligatoire (définitif)</td></tr>
   </table>
-  <p>La personne lit votre réponse et votre motif dans VELOX.</p>
+  <p>La personne lit votre réponse et votre motif dans Zouplin.</p>
 
   <h2 id="test">Mode test</h2>
   <p>Une nouvelle application commence en mode test. <code>http://localhost</code> est accepté et vous vous connectez avec des comptes fictifs : votre propre compte n'est jamais transmis. Un des comptes est bloqué, pour vérifier que votre site gère l'échec. Pour accueillir de vraies personnes, ajoutez une adresse HTTPS puis coupez le mode test.</p>
@@ -151,7 +151,7 @@ app.post('/velox/fermeture', express.urlencoded({ extended: false }), async (req
   <ul>
     <li>Le secret ne va jamais dans une page web, une application mobile ou un dépôt public. En cas de doute, renouvelez-le.</li>
     <li>Demandez seulement les informations utiles, et expliquez-les dans votre page de confidentialité.</li>
-    <li>Ne demandez jamais le mot de passe VELOX sur votre site.</li>
+    <li>Ne demandez jamais le mot de passe Zouplin sur votre site.</li>
     <li>Un changement de nom, d'adresse ou de logo retire le badge « Vérifié ».</li>
     <li>Une application trompeuse est suspendue et ses accès sont coupés.</li>
   </ul>

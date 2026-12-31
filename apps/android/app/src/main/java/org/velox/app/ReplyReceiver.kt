@@ -14,7 +14,7 @@ import java.util.UUID
 import java.util.concurrent.TimeUnit
 
 /**
- * « Répondre » et « Marquer comme lu » depuis une notification, sans ouvrir VELOX.
+ * « Répondre » et « Marquer comme lu » depuis une notification, sans ouvrir Zouplin.
  *
  * Un message privé est chiffré ici, sur le téléphone, avec les mêmes clés que l'interface. S'il manque
  * une clé, ou si celle d'un contact a changé, rien ne part : jamais de message privé envoyé en clair.
@@ -73,11 +73,11 @@ class ReplyReceiver : BroadcastReceiver() {
             // Membres et clés demandés maintenant : un groupe a pu changer depuis la dernière ouverture.
             val list = JSONArray(call(ctx, user, "/channels", null))
             val c = (0 until list.length()).map { list.getJSONObject(it) }.firstOrNull { it.optLong("id") == channel } ?: throw Refused("Conversation introuvable")
-            if (!c.optBoolean("e2ee")) throw Refused("Ouvrez VELOX pour répondre")
+            if (!c.optBoolean("e2ee")) throw Refused("Ouvrez Zouplin pour répondre")
             val members = c.getJSONArray("members")
             val ids = (0 until members.length()).map { members.getJSONObject(it).getLong("id") }.toSet() + user
             val keys = JSONObject(call(ctx, user, "/users/keys", JSONObject().put("ids", JSONArray(ids.toList()))))
-            val content = MessageKeys.seal(ctx, user, channel, ids, keys, text) ?: throw Refused("Ouvrez VELOX pour répondre")
+            val content = MessageKeys.seal(ctx, user, channel, ids, keys, text) ?: throw Refused("Ouvrez Zouplin pour répondre")
             body.put("content", content).put("encrypted", true)
         }
         call(ctx, user, "/channels/$channel/messages", body)
@@ -85,7 +85,7 @@ class ReplyReceiver : BroadcastReceiver() {
 
     /** `body` nul : lecture. Le jeton ne sert que pour le compte à qui la notification était adressée. */
     private fun call(ctx: Context, user: Long, path: String, body: JSONObject?): String {
-        val token = PushService.tokenFor(ctx, user) ?: throw Refused("Ouvrez VELOX pour répondre")
+        val token = PushService.tokenFor(ctx, user) ?: throw Refused("Ouvrez Zouplin pour répondre")
         val req = Request.Builder().url(BuildConfig.VELOX_URL.trimEnd('/') + "/api" + path)
             .header("Authorization", "Bearer $token").header("X-Velox-Client", "android")
         if (body != null) req.post(body.toString().toRequestBody(JSON))

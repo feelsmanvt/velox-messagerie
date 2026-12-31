@@ -15,7 +15,7 @@ pub async fn overlay_show(app: AppHandle, corner: String, width: f64, height: f6
         Some(w) => w,
         None => {
             let w = WebviewWindowBuilder::new(&app, LABEL, WebviewUrl::App("overlay.html".into()))
-                .title("VELOX en jeu")
+                .title("Zouplin en jeu")
                 .inner_size(260.0, 200.0)
                 .transparent(true)
                 .decorations(false)

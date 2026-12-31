@@ -91,5 +91,5 @@ export function installConsoleCapture() {
   console.error = (...a: unknown[]) => { logDiag('error', fmt(a)); origErr(...a); };
   window.addEventListener('error', (e) => logDiag('error', `${e.message} (${e.filename}:${e.lineno})`));
   window.addEventListener('unhandledrejection', (e) => logDiag('error', `Promesse rejetée : ${String((e as PromiseRejectionEvent).reason)}`));
-  logDiag('info', 'Console de diagnostic VELOX initialisée');
+  logDiag('info', 'Console de diagnostic Zouplin initialisée');
 }

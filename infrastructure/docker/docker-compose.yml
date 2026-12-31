@@ -1,4 +1,4 @@
-# VELOX — déploiement de production (serveur + SFU vocal, PostgreSQL, Caddy HTTPS, TURN, sauvegardes).
+# Zouplin — déploiement de production (serveur + SFU vocal, PostgreSQL, Caddy HTTPS, TURN, sauvegardes).
 # Utilisation :  cd infrastructure/docker && cp .env.example .env  (puis compléter)  &&  docker compose up -d --build
 name: velox
 
@@ -38,7 +38,7 @@ services:
     networks: [internal]
 
   # Relais TURN (coturn) pour les réseaux stricts (4G, entreprises). Identifiants temporaires
-  # générés par le serveur VELOX avec le secret partagé TURN_SECRET (aucun mot de passe fixe).
+  # générés par le serveur Zouplin avec le secret partagé TURN_SECRET (aucun mot de passe fixe).
   # Réseau de l'hôte : évite de publier des milliers de ports relais un par un.
   turn:
     image: coturn/coturn:4.6

@@ -1,6 +1,6 @@
-//! Boutique : cadres et effets exclusifs ou saisonniers, packs d'autocollants VELOX, boucliers de
-//! flamme, VELOX+ et boosts. Pas de paiement dans l'application pour l'instant : les prix sont
-//! affichés, et c'est l'équipe VELOX qui offre les objets depuis l'administration (cadeaux).
+//! Boutique : cadres et effets exclusifs ou saisonniers, packs d'autocollants Zouplin, boucliers de
+//! flamme, Zouplin+ et boosts. Pas de paiement dans l'application pour l'instant : les prix sont
+//! affichés, et c'est l'équipe Zouplin qui offre les objets depuis l'administration (cadeaux).
 
 use axum::{
     extract::{Path, State},
@@ -27,7 +27,7 @@ pub const ITEMS: &[(&str, &str, &str, &str, f32, &str)] = &[
     ("effect", "petales", "Pétales", "Des pétales de cerisier qui tombent.", 2.49, "Printemps"),
     ("effect", "eclairs", "Éclairs", "Des éclairs bleus autour du profil.", 2.49, ""),
     ("effect", "bulles", "Bulles", "Des bulles qui montent lentement.", 2.49, ""),
-    ("sticker_pack", "classiques", "Pack VELOX Classiques", "6 autocollants VELOX utilisables partout.", 0.99, ""),
+    ("sticker_pack", "classiques", "Pack Zouplin Classiques", "6 autocollants Zouplin utilisables partout.", 0.99, ""),
     ("sticker_pack", "fetes", "Pack Fêtes", "6 autocollants pour les fêtes, utilisables partout.", 0.99, "Saisonnier"),
     ("flame_shield", "bouclier", "Bouclier de flamme", "Sauve une flamme (conversation privée ou groupe) le jour où des photos sont oubliées. Un seul suffit pour tous les membres.", 0.49, ""),
 ];
@@ -45,7 +45,7 @@ pub fn routes() -> Router<AppState> {
         .route("/admin/servers/{id}/slots", axum::routing::put(set_slots))
 }
 
-/// Dessins au feutre (le lapin VELOX) des autocollants vendus : copie les images livrées dans
+/// Dessins au feutre (le lapin Zouplin) des autocollants vendus : copie les images livrées dans
 /// server/assets/packs, puis remplace l'adresse des anciennes. Relancé sans effet une fois fait.
 pub async fn refresh_pack_images(st: &AppState) {
     const FILES: &[&str] = &[
@@ -62,7 +62,7 @@ pub async fn refresh_pack_images(st: &AppState) {
         }
         let done = sqlx::query(
             "UPDATE emojis e SET url = $1 FROM servers s
-             WHERE s.id = e.server_id AND s.name = 'VELOX Boutique' AND s.owner_id = 1 AND e.kind = 'sticker' AND e.url = ANY($2)",
+             WHERE s.id = e.server_id AND s.name = 'Zouplin Boutique' AND s.owner_id = 1 AND e.kind = 'sticker' AND e.url = ANY($2)",
         )
         .bind(format!("/media/packs/{file}"))
         .bind(vec![format!("/media/packs/{f}.png"), format!("/media/packs/{f}_lievre.png")])
@@ -102,7 +102,7 @@ async fn catalog(State(st): State<AppState>, u: AuthUser) -> ApiResult<Json<Valu
         "plus": {"price_month": 4.99, "boosts": 2},
         "boost": {"price_month": 2.0},
         "payment_available": false,
-        "notice": "Le paiement en ligne n'est pas encore disponible : les objets sont offerts par l'équipe VELOX.",
+        "notice": "Le paiement en ligne n'est pas encore disponible : les objets sont offerts par l'équipe Zouplin.",
     })))
 }
 
@@ -126,7 +126,7 @@ async fn my_packs(State(st): State<AppState>, u: AuthUser) -> ApiResult<Json<Val
         let name = ITEMS.iter().find(|i| i.0 == "sticker_pack" && i.1 == p).map(|i| i.2).unwrap_or("Pack");
         let stickers: Value = sqlx::query_scalar(
             "SELECT coalesce(jsonb_agg(to_jsonb(e) ORDER BY e.id), '[]') FROM emojis e JOIN servers s ON s.id = e.server_id
-             WHERE s.name = 'VELOX Boutique' AND s.owner_id = 1 AND e.kind = 'sticker' AND e.name LIKE $1",
+             WHERE s.name = 'Zouplin Boutique' AND s.owner_id = 1 AND e.kind = 'sticker' AND e.name LIKE $1",
         )
         .bind(format!("{STICKER_PREFIX}{p}_%"))
         .fetch_one(&st.db)
@@ -139,7 +139,7 @@ async fn my_packs(State(st): State<AppState>, u: AuthUser) -> ApiResult<Json<Val
 /// Un autocollant de pack est utilisable par ceux qui possèdent le pack.
 pub async fn can_use_pack_sticker(st: &AppState, user_id: i64, sticker_id: i64) -> bool {
     let name: Option<String> = sqlx::query_scalar(
-        "SELECT e.name FROM emojis e JOIN servers s ON s.id = e.server_id WHERE e.id = $1 AND e.kind = 'sticker' AND s.name = 'VELOX Boutique' AND s.owner_id = 1",
+        "SELECT e.name FROM emojis e JOIN servers s ON s.id = e.server_id WHERE e.id = $1 AND e.kind = 'sticker' AND s.name = 'Zouplin Boutique' AND s.owner_id = 1",
     )
     .bind(sticker_id)
     .fetch_optional(&st.db)
@@ -173,7 +173,7 @@ fn one() -> i32 {
 
 async fn grant(State(st): State<AppState>, u: AuthUser, Json(r): Json<GrantReq>) -> ApiResult<Json<Value>> {
     if !u.is_owner() {
-        return Err(AppError::forbidden("Seul l'Owner de VELOX peut offrir des objets"));
+        return Err(AppError::forbidden("Seul l'Owner de Zouplin peut offrir des objets"));
     }
     if !is_shop_item(&r.kind, &r.item) {
         return Err(AppError::bad_request("Objet inconnu"));

@@ -100,7 +100,7 @@ export async function api<T = any>(path: string, opts: Opts = {}): Promise<T> {
     logNet({ kind: 'http', method, url: path, status: 0, ms: performance.now() - t0, body: opts.body });
     // Pour un envoi de fichier, la cause précise aide à comprendre (fichier illisible, connexion coupée…).
     const why = opts.form && e instanceof Error && e.message ? ` (${e.message})` : '';
-    throw new ApiError(0, 'network', 'Impossible de joindre le serveur VELOX' + why);
+    throw new ApiError(0, 'network', 'Impossible de joindre le serveur Zouplin' + why);
   }
   if (opts.raw) {
     logNet({ kind: 'http', method, url: path, status: res.status, ms: performance.now() - t0 });
@@ -160,7 +160,7 @@ export async function uploadFile(file: Blob, name = 'fichier', onProgress?: Uplo
   return r;
 }
 
-/** Envoi en morceaux de 16 Mo : 50 Mo par fichier pour tous, 500 Mo avec VELOX+. */
+/** Envoi en morceaux de 16 Mo : 50 Mo par fichier pour tous, 500 Mo avec Zouplin+. */
 async function uploadChunked(file: Blob, name: string, onProgress?: UploadProgress) {
   const mime = file.type || 'application/octet-stream';
   const start = await api<{ id: string; chunk_size: number; chunks: number }>('/media/uploads', { body: { name, size: file.size, mime } });

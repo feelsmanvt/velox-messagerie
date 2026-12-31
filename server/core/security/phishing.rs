@@ -16,6 +16,7 @@ const BLOCKLIST: &str = include_str!("phishing_blocklist.txt");
 
 /// Marques souvent imitées et leurs domaines officiels.
 const BRANDS: &[(&str, &[&str])] = &[
+    ("zouplin", &["velox-panel.org"]),
     ("velox", &["velox-panel.org"]),
     ("discord", &["discord.com", "discord.gg", "discordapp.com", "discord.media", "discordapp.net"]),
     ("steam", &["steampowered.com", "steamcommunity.com", "steamstatic.com"]),
@@ -108,7 +109,7 @@ pub fn analyze(raw: &str) -> LinkVerdict {
     for line in BLOCKLIST.lines().map(str::trim).filter(|l| !l.is_empty() && !l.starts_with('#')) {
         if ends_with_domain(&host, &line.to_lowercase()) {
             score += 10;
-            reasons.push("Domaine présent dans la liste noire VELOX".into());
+            reasons.push("Domaine présent dans la liste noire Zouplin".into());
         }
     }
 

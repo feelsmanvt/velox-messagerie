@@ -22,7 +22,7 @@ export function MaskModal({ channelId, name }: { channelId: number; name: string
   const [busy, setBusy] = useState(false);
   const save = async () => {
     setError('');
-    if ((forgot || !has) && isLockCode(code)) return setError('Choisissez un code différent de celui qui ouvre VELOX.');
+    if ((forgot || !has) && isLockCode(code)) return setError('Choisissez un code différent de celui qui ouvre Zouplin.');
     setBusy(true);
     try {
       if (forgot) {
@@ -39,13 +39,13 @@ export function MaskModal({ channelId, name }: { channelId: number; name: string
       <form className="mask" onSubmit={(e) => { e.preventDefault(); void save(); }}>
         <p><b translate="no">{name}</b><br /><span className="hint">Disparaîtra de la liste et de la recherche</span></p>
         <CodeInput value={code} onChange={setCode} label={forgot ? 'Nouveau code des discussions masquées' : 'Code des discussions masquées'} />
-        <small className="hint">6 chiffres, différents du code qui ouvre VELOX. Le même code sert pour toutes vos conversations masquées.</small>
-        {forgot && <label>Mot de passe VELOX<PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" /></label>}
+        <small className="hint">6 chiffres, différents du code qui ouvre Zouplin. Le même code sert pour toutes vos conversations masquées.</small>
+        {forgot && <label>Mot de passe Zouplin<PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" /></label>}
         <ul className="mask-info">
           <li><Ic n="search" /> Pour la retrouver, ouvrez « Discussions masquées », en bas de vos messages privés, et tapez ce code.</li>
           <li><Ic n="bell" /> Les notifications disent seulement « Nouveau message », sans nom.</li>
         </ul>
-        {has && !forgot && <p className="hint">Code oublié ? <button type="button" className="link" onClick={() => { setForgot(true); setCode(''); setError(''); }}>Votre mot de passe VELOX permet d'en choisir un autre.</button></p>}
+        {has && !forgot && <p className="hint">Code oublié ? <button type="button" className="link" onClick={() => { setForgot(true); setCode(''); setError(''); }}>Votre mot de passe Zouplin permet d'en choisir un autre.</button></p>}
         {error && <div className="form-error" role="alert">{error}</div>}
         <div className="vf-foot"><button type="button" onClick={closeModal}>Annuler</button><button className="primary" disabled={busy || code.length !== 6 || (forgot && !password)}>Masquer</button></div>
       </form>
@@ -63,7 +63,7 @@ export function MaskedOpenModal() {
   const open = async (typed: string) => {
     if (busy) return;
     setError('');
-    if (forgot && isLockCode(typed)) return setError('Choisissez un code différent de celui qui ouvre VELOX.');
+    if (forgot && isLockCode(typed)) return setError('Choisissez un code différent de celui qui ouvre Zouplin.');
     setBusy(true);
     try {
       if (forgot) await api('/me/masked/code', { method: 'PUT', body: { code: typed, password } });
@@ -76,8 +76,8 @@ export function MaskedOpenModal() {
     <Modal title="Discussions masquées">
       <form className="mask" onSubmit={(e) => { e.preventDefault(); void open(code); }}>
         <CodeInput key={String(forgot)} value={code} onChange={(v) => { setCode(v); if (!forgot && v.length === 6) void open(v); }} label={forgot ? 'Nouveau code' : 'Votre code à 6 chiffres'} />
-        {forgot ? <label>Mot de passe VELOX<PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" /></label>
-          : <p className="hint">Code oublié ? <button type="button" className="link" onClick={() => { setForgot(true); setCode(''); setError(''); }}>Votre mot de passe VELOX permet d'en choisir un autre.</button></p>}
+        {forgot ? <label>Mot de passe Zouplin<PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" /></label>
+          : <p className="hint">Code oublié ? <button type="button" className="link" onClick={() => { setForgot(true); setCode(''); setError(''); }}>Votre mot de passe Zouplin permet d'en choisir un autre.</button></p>}
         {error && <div className="form-error" role="alert">{error}</div>}
         <div className="vf-foot"><button type="button" onClick={closeModal}>Annuler</button><button className="primary" disabled={busy || code.length !== 6 || (forgot && !password)}>Ouvrir</button></div>
       </form>

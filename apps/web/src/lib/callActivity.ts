@@ -415,7 +415,7 @@ export function initCallActivity() {
     if (me && v.speaking[me] && !old.speaking[me]) alive();
   });
   startOverlay();
-  // Application PC : jouer compte aussi, sans parler ni toucher VELOX. Rien n'est envoyé d'autre que « actif ».
+  // Application PC : jouer compte aussi, sans parler ni toucher Zouplin. Rien n'est envoyé d'autre que « actif ».
   if (isDesktopApp()) {
     window.setInterval(async () => {
       if (!useVoice.getState().channelId) return;

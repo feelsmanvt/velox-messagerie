@@ -76,7 +76,7 @@ export function DiscordImportModal({ serverId, guildId }: { serverId?: number; g
   useEffect(() => {
     if (!waiting || chk?.verified) return;
     let n = 0;
-    // L'attente n'interroge que VELOX ; Discord n'est relu qu'une fois l'autorisation reçue.
+    // L'attente n'interroge que Zouplin ; Discord n'est relu qu'une fois l'autorisation reçue.
     const t = window.setInterval(async () => {
       if (++n > 100) { setWaiting(false); return; }
       try {
@@ -155,7 +155,7 @@ export function DiscordImportModal({ serverId, guildId }: { serverId?: number; g
     setBusy(true);
     setErr('');
     setStep(0);
-    // Progression affichée pendant que le serveur VELOX recopie tout en une seule transaction.
+    // Progression affichée pendant que le serveur Zouplin recopie tout en une seule transaction.
     const timer = window.setInterval(() => setStep((s) => Math.min(s + 1, STEPS.length - 1)), 450);
     try {
       if (serverId) {
@@ -184,7 +184,7 @@ export function DiscordImportModal({ serverId, guildId }: { serverId?: number; g
   if (enabled === false) {
     return (
       <Modal title={title}>
-        <div className="form-error">L'import depuis Discord n'est pas encore activé sur ce serveur VELOX.</div>
+        <div className="form-error">L'import depuis Discord n'est pas encore activé sur ce serveur Zouplin.</div>
       </Modal>
     );
   }
@@ -200,7 +200,7 @@ export function DiscordImportModal({ serverId, guildId }: { serverId?: number; g
             <ul className="dimport-notes">{report.notes.map((n, i) => <li key={i}><Ic n="info" /> {n}</li>)}</ul>
           </>
         )}
-        <p className="hint">Vous pouvez maintenant retirer le bot VELOX de Discord si vous le souhaitez, ainsi que le rôle « {chk?.code} » si vous l'avez créé pour la vérification.</p>
+        <p className="hint">Vous pouvez maintenant retirer le bot Zouplin de Discord si vous le souhaitez, ainsi que le rôle « {chk?.code} » si vous l'avez créé pour la vérification.</p>
         <button className="primary full" onClick={closeModal}>Terminer</button>
       </Modal>
     );
@@ -208,7 +208,7 @@ export function DiscordImportModal({ serverId, guildId }: { serverId?: number; g
 
   return (
     <Modal title={title} wide>
-      <p className="hint">VELOX recopie la structure de votre serveur Discord : rôles dans l'ordre (couleurs, permissions), catégories, salons et leurs permissions. Les forums deviennent des salons avec le bot de fils automatiques ; les emojis, stickers, sons de la soundboard, l'icône et la bannière sont copiés aussi. Les messages et les membres ne sont pas copiés.</p>
+      <p className="hint">Zouplin recopie la structure de votre serveur Discord : rôles dans l'ordre (couleurs, permissions), catégories, salons et leurs permissions. Les forums deviennent des salons avec le bot de fils automatiques ; les emojis, stickers, sons de la soundboard, l'icône et la bannière sont copiés aussi. Les messages et les membres ne sont pas copiés.</p>
       {err && <div className="form-error">{err}</div>}
 
       <div className="bot-sub">1. Serveur Discord</div>
@@ -220,8 +220,8 @@ export function DiscordImportModal({ serverId, guildId }: { serverId?: number; g
 
       {chk && !chk.bot_present && (
         <div className="dimport-box">
-          <div className="bot-sub">2. Ajouter le bot VELOX</div>
-          <p>Le bot VELOX n'est pas sur ce serveur Discord. Ajoutez-le (il faut la permission « Gérer le serveur » sur Discord) : il demande la permission Administrateur, la seule que Discord accepte pour voir aussi les salons masqués. VELOX ne s'en sert que pour lire : il ne crée, ne modifie et ne supprime rien sur votre serveur Discord. Vous pouvez retirer le bot une fois l'import terminé.</p>
+          <div className="bot-sub">2. Ajouter le bot Zouplin</div>
+          <p>Le bot Zouplin n'est pas sur ce serveur Discord. Ajoutez-le (il faut la permission « Gérer le serveur » sur Discord) : il demande la permission Administrateur, la seule que Discord accepte pour voir aussi les salons masqués. Zouplin ne s'en sert que pour lire : il ne crée, ne modifie et ne supprime rien sur votre serveur Discord. Vous pouvez retirer le bot une fois l'import terminé.</p>
           {oauth && <p className="hint">Le plus simple : « Se connecter avec Discord » ajoute le bot et prouve en même temps que le serveur est à vous.</p>}
           <div className="row">
             {oauth && oauthButton('Se connecter avec Discord')}
@@ -235,7 +235,7 @@ export function DiscordImportModal({ serverId, guildId }: { serverId?: number; g
       {chk?.bot_present && chk.bot_admin === false && (
         <div className="dimport-box">
           <div className="bot-sub"><Ic n="eyeOff" /> Les salons masqués ne seront pas importés</div>
-          <p>Le bot a été ajouté avec l'ancienne permission « Voir les salons » : Discord lui cache les salons réservés à certains rôles. Ajoutez-le à nouveau pour lui donner la permission Administrateur (lecture seule côté VELOX : il ne modifie rien), puis vérifiez.</p>
+          <p>Le bot a été ajouté avec l'ancienne permission « Voir les salons » : Discord lui cache les salons réservés à certains rôles. Ajoutez-le à nouveau pour lui donner la permission Administrateur (lecture seule côté Zouplin : il ne modifie rien), puis vérifiez.</p>
           <div className="row">
             <button className="primary" onClick={() => openExternal(chk.invite_url)}><Ic n="bot" /> Mettre à jour les permissions du bot</button>
             <button onClick={() => void verify()} disabled={busy}><Ic n="retry" /> C'est fait, vérifier</button>
@@ -260,7 +260,7 @@ export function DiscordImportModal({ serverId, guildId }: { serverId?: number; g
             <input readOnly className="mono" value={chk.code} onFocus={(e) => e.target.select()} />
             <button onClick={() => void copy(chk.code)}><Ic n="copy" /> Copier</button>
           </div>
-          <small className="hint">Paramètres du serveur → Rôles → Créer un rôle. Ce code est propre à votre compte VELOX : personne d'autre ne peut copier votre serveur. Le rôle est ignoré à l'import et peut être supprimé ensuite.</small>
+          <small className="hint">Paramètres du serveur → Rôles → Créer un rôle. Ce code est propre à votre compte Zouplin : personne d'autre ne peut copier votre serveur. Le rôle est ignoré à l'import et peut être supprimé ensuite.</small>
           <button onClick={() => void verify()} disabled={busy}><Ic n="retry" /> C'est fait, vérifier</button>
           </>}
         </div>
@@ -295,10 +295,10 @@ export function DiscordImportModal({ serverId, guildId }: { serverId?: number; g
           {chk.plan.notes.length > 0 && <ul className="dimport-notes">{chk.plan.notes.map((n, i) => <li key={i}><Ic n="info" /> {n}</li>)}</ul>}
 
           {serverId ? (
-            isOwner && <Toggle checked={replace} onChange={setReplace} label="Remplacer la structure actuelle" hint="Supprime d'abord les salons (et leurs messages), catégories et rôles du serveur VELOX. Sinon, tout est ajouté à la suite." />
+            isOwner && <Toggle checked={replace} onChange={setReplace} label="Remplacer la structure actuelle" hint="Supprime d'abord les salons (et leurs messages), catégories et rôles du serveur Zouplin. Sinon, tout est ajouté à la suite." />
           ) : (
             <>
-              <label>Nom du serveur VELOX<input value={name} maxLength={64} onChange={(e) => setName(e.target.value)} /></label>
+              <label>Nom du serveur Zouplin<input value={name} maxLength={64} onChange={(e) => setName(e.target.value)} /></label>
               <Toggle checked={isPublic} onChange={setPublic} label="Serveur public" hint="Apparaît dans « Découvrir »." />
             </>
           )}

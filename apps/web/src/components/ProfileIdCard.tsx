@@ -1,4 +1,4 @@
-// VELOX Identity : la carte de profil elle-même. Le même affichage sert dans l'application, dans les messages,
+// Zouplin Identity : la carte de profil elle-même. Le même affichage sert dans l'application, dans les messages,
 // sur la page publique et pour l'image enregistrée. Tailles en em : tout suit la taille du texte de la carte.
 import { forwardRef } from 'react';
 import { cardMedia, cardShape, cardVars, type CardData, type Qr } from '../lib/card';
@@ -51,7 +51,7 @@ export const ProfileIdCard = forwardRef<HTMLDivElement, { card: CardData; qr: Qr
     <div className="idc-badges">
       {b?.is_owner && <span className="idc-badge"><Medal art="owner" />Fondateur</span>}
       {b?.staff && <span className="idc-badge"><Medal art={staffArt(b.staff)} />Équipe</span>}
-      {b?.plus && <span className="idc-badge"><Medal art="plus" />VELOX+</span>}
+      {b?.plus && <span className="idc-badge"><Medal art="plus" />Zouplin+</span>}
       {c.level != null && shape !== 'horizontal' && shape !== 'collection' && <span className="idc-badge">Niveau {c.level}</span>}
     </div>
   );
@@ -59,7 +59,7 @@ export const ProfileIdCard = forwardRef<HTMLDivElement, { card: CardData; qr: Qr
   const meta = (c.since || server) && <div className="idc-meta">{c.since && <span>Depuis {month(c.since)}</span>}{server}</div>;
   const icons = !!c.achievements?.length && <div className="idc-icons">{c.achievements.map((a) => <span key={a.code} className="idc-ach-ico"><AchievementBadge code={a.code} size={26} title={a.name} /></span>)}</div>;
   const bio = c.bio && <p translate="no" className="idc-bio">{c.bio}</p>;
-  const foot = <div className="idc-foot"><span className="idc-logo"><VeloxMark />VELOX Identity</span><span className="idc-number">{c.number}</span></div>;
+  const foot = <div className="idc-foot"><span className="idc-logo"><VeloxMark />Zouplin Identity</span><span className="idc-number">{c.number}</span></div>;
   const code = <div className="idc-code"><QrCode qr={qr} /><small>Scannez pour m'ajouter</small></div>;
   const level = c.level != null && <span className="idc-level">Niveau <b>{c.level}</b></span>;
 

@@ -1,5 +1,5 @@
 // Raccourcis clavier au choix. Réglage propre à cet appareil. Micro, son et affichage en jeu marchent aussi
-// quand VELOX est réduit, dans l'application PC et seulement pendant un appel : le reste du temps, les
+// quand Zouplin est réduit, dans l'application PC et seulement pendant un appel : le reste du temps, les
 // touches restent libres pour les autres programmes.
 import { create } from 'zustand';
 import { closeModal, navigate, openModal, S, toast } from './store';
@@ -90,7 +90,7 @@ export function startShortcuts() {
   if (!isDesktopApp()) return;
   (window as any).__veloxHotkey = (id: string) => {
     const s = SHORTCUTS.find((x) => x.global && x.id === id);
-    // VELOX au premier plan : la touche est déjà traitée par la page.
+    // Zouplin au premier plan : la touche est déjà traitée par la page.
     if (s) s.run();
   };
   let was = false;
@@ -100,7 +100,7 @@ export function startShortcuts() {
   window.addEventListener('blur', syncHotkeys);
 }
 
-/** Touches réservées auprès de Windows : pendant un appel, quand VELOX n'est pas au premier plan. */
+/** Touches réservées auprès de Windows : pendant un appel, quand Zouplin n'est pas au premier plan. */
 function syncHotkeys() {
   const w = window as any;
   if (!isDesktopApp() || !w.__TAURI_INTERNALS__?.invoke) return;

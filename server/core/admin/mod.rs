@@ -47,7 +47,7 @@ pub fn routes() -> Router<AppState> {
 
 fn owner(u: &AuthUser) -> ApiResult<()> {
     if !u.is_owner() {
-        return Err(AppError::forbidden("Réservé à l'Owner de VELOX"));
+        return Err(AppError::forbidden("Réservé à l'Owner de Zouplin"));
     }
     Ok(())
 }
@@ -102,7 +102,7 @@ async fn search_users(State(st): State<AppState>, u: AuthUser, Query(q): Query<S
             'level', level, 'messages_sent', messages_sent, 'totp_enabled', totp_enabled, 'banned_until', banned_until, 'ban_reason', ban_reason,
             'boosts_used', boosts_used, 'boosts_total', boosts_total) ORDER BY id), '[]')
          FROM (SELECT u.*,
-            -- Boosts actifs : placés sur un serveur / possédés (offerts, achetés, et ceux inclus avec VELOX+ même pas encore créés).
+            -- Boosts actifs : placés sur un serveur / possédés (offerts, achetés, et ceux inclus avec Zouplin+ même pas encore créés).
             (SELECT count(*) FROM user_boosts b WHERE b.user_id = u.id AND b.server_id IS NOT NULL
                 AND (b.expires_at IS NULL OR b.expires_at > now())) AS boosts_used,
             (SELECT count(*) FROM user_boosts b WHERE b.user_id = u.id AND b.source <> 'plus'
@@ -133,7 +133,7 @@ async fn user_detail(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64
     let v: Option<Value> = sqlx::query_scalar(&sql).bind(id).fetch_optional(&st.db).await?;
     let mut v = v.ok_or_else(|| AppError::not_found("Utilisateur introuvable"))?;
     v["presence"] = json!(st.hub.presence_of(id));
-    // Boosts de l'utilisateur : ceux de VELOX+ sont créés ou retirés selon l'abonnement avant d'être listés.
+    // Boosts de l'utilisateur : ceux de Zouplin+ sont créés ou retirés selon l'abonnement avant d'être listés.
     crate::community::sync_plus_boost(&st, id).await?;
     v["boosts"] = crate::community::boost_list(&st, id).await?;
     Ok(Json(v))
@@ -434,7 +434,7 @@ async fn security_events(State(st): State<AppState>, u: AuthUser) -> ApiResult<J
     Ok(Json(v))
 }
 
-// ------------------------------------------------------------------ Grades d'équipe et VELOX+
+// ------------------------------------------------------------------ Grades d'équipe et Zouplin+
 
 #[derive(Deserialize)]
 struct StaffReq {

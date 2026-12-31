@@ -73,10 +73,10 @@ export function SecurityPage() {
   return (
     <div className="auth-page"><div className="auth-glow" />
       <main className="auth-card sec-card">
-        <div className="sec-brand"><img src="/logo.svg" alt="" width={28} height={28} /> VELOX</div>
-        {error ? <><h1>Lien non valable</h1><p role="alert">{error}</p><button className="primary big" onClick={home}>Ouvrir VELOX</button></>
+        <div className="sec-brand"><img src="/logo.svg" alt="" width={28} height={28} /> Zouplin</div>
+        {error ? <><h1>Lien non valable</h1><p role="alert">{error}</p><button className="primary big" onClick={home}>Ouvrir Zouplin</button></>
           : !info ? <Spinner />
-          : me ? <><h1>Merci</h1><p>Rien n'a été changé sur votre compte.</p><button className="primary big" onClick={home}>Ouvrir VELOX</button></>
+          : me ? <><h1>Merci</h1><p>Rien n'a été changé sur votre compte.</p><button className="primary big" onClick={home}>Ouvrir Zouplin</button></>
           : info.refused_at ? <Protected info={info} onChange={() => { sessionStorage.setItem(OPEN, '1'); home(); }} onLater={home} />
           : <Ask info={info} busy={busy} onRefuse={() => void refuse()} onMe={() => setMe(true)} />}
       </main>
@@ -129,7 +129,7 @@ export function PausedPage() {
       <main className="auth-card sec-card">
         <span className="sec-icon"><Ic n="lock" /></span>
         <h1>Votre compte est en pause</h1>
-        <p>L'équipe VELOX a mis ce compte en pause. Vos messages, vos amis et vos serveurs sont gardés.</p>
+        <p>L'équipe Zouplin a mis ce compte en pause. Vos messages, vos amis et vos serveurs sont gardés.</p>
         <dl className="sec-list">
           {p.reason && <><dt>Raison</dt><dd translate="no">{p.reason}</dd></>}
           <dt>Retour automatique</dt><dd>{p.until ? fmt(p.until) : 'Sans date pour le moment'}</dd>
@@ -143,7 +143,7 @@ export function PausedPage() {
 
 const DAYS: [number | null, string][] = [[7, '7 jours'], [14, '14 jours'], [30, '30 jours'], [null, 'Sans date']];
 
-/** Owner et équipe VELOX : mettre un compte en pause, voir et lever les pauses. */
+/** Owner et équipe Zouplin : mettre un compte en pause, voir et lever les pauses. */
 export function PauseAdmin({ user: fixed }: { user?: any }) {
   const [q, setQ] = useState('');
   const [list, setList] = useState<any[] | null>(null);
@@ -207,7 +207,7 @@ export function LockTab() {
   return (
     <div className="col">
       <h3>Verrouillage et écran</h3>
-      <Toggle checked={s.enabled} onChange={(v) => (v ? lock.setup() : lock.disable())} label="Verrouiller VELOX" hint="Un code est demandé à l'ouverture." />
+      <Toggle checked={s.enabled} onChange={(v) => (v ? lock.setup() : lock.disable())} label="Verrouiller Zouplin" hint="Un code est demandé à l'ouverture." />
       {s.enabled && (
         <>
           {s.canBiometric && <Toggle checked={s.biometric} onChange={lock.biometric} label="Empreinte ou visage" hint="Plus rapide que le code, qui reste utilisable." />}
@@ -218,7 +218,7 @@ export function LockTab() {
           {s.emergency !== undefined && (
             <>
               <h3>Code d'urgence</h3>
-              <p className="hint">Un second code, à donner si quelqu'un vous oblige à ouvrir VELOX.</p>
+              <p className="hint">Un second code, à donner si quelqu'un vous oblige à ouvrir Zouplin.</p>
               <Toggle checked={s.emergency} onChange={(v) => (v ? lock.emergency() : lock.noEmergency())} label="Utiliser un code d'urgence" hint="Différent de votre vrai code." />
               {s.emergency && (
                 <>
@@ -226,15 +226,15 @@ export function LockTab() {
                   <b>Quand ce code est tapé</b>
                   <label className={`vx-line radio ${s.emergencyErase ? '' : 'on'}`}><input type="radio" name="urgence" checked={!s.emergencyErase} onChange={() => lock.erase(false)} /><span><b>Cacher le privé</b><small>Conversations privées, groupes et amis paraissent vides. Votre vrai code remet tout.</small></span></label>
                   <label className={`vx-line radio ${s.emergencyErase ? 'on' : ''}`}><input type="radio" name="urgence" checked={!!s.emergencyErase} onChange={() => lock.erase(true)} /><span><b>Cacher et effacer</b><small>Supprime aussi les messages gardés sur ce téléphone.</small></span></label>
-                  <div className="vx-note"><div><b>À savoir</b><small>L'empreinte ouvre toujours le vrai VELOX. Vous pouvez la couper plus haut.</small></div></div>
+                  <div className="vx-note"><div><b>À savoir</b><small>L'empreinte ouvre toujours le vrai Zouplin. Vous pouvez la couper plus haut.</small></div></div>
                 </>
               )}
             </>
           )}
         </>
       )}
-      <Toggle checked={s.secure} onChange={lock.secure} label="Écran protégé" hint="Masque VELOX dans les applications récentes et bloque les captures d'écran." />
-      <small className="hint">Ces réglages valent pour ce téléphone. Les notifications n'affichent pas le texte des messages quand VELOX est verrouillé.</small>
+      <Toggle checked={s.secure} onChange={lock.secure} label="Écran protégé" hint="Masque Zouplin dans les applications récentes et bloque les captures d'écran." />
+      <small className="hint">Ces réglages valent pour ce téléphone. Les notifications n'affichent pas le texte des messages quand Zouplin est verrouillé.</small>
     </div>
   );
 }

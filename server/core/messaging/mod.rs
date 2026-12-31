@@ -1265,7 +1265,7 @@ async fn send_message(State(st): State<AppState>, u: AuthUser, Path(id): Path<i6
     if let Some(sid) = r.sticker_id {
         let ok: Option<i64> = sqlx::query_scalar(
             "SELECT e.id FROM emojis e JOIN server_members m ON m.server_id = e.server_id AND m.user_id = $2 JOIN servers s ON s.id = e.server_id
-             WHERE e.id = $1 AND e.kind = 'sticker' AND NOT (s.name = 'VELOX Boutique' AND s.owner_id = 1)",
+             WHERE e.id = $1 AND e.kind = 'sticker' AND NOT (s.name = 'Zouplin Boutique' AND s.owner_id = 1)",
         )
         .bind(sid)
         .bind(u.id)
@@ -1850,11 +1850,11 @@ async fn schedule_message(State(st): State<AppState>, u: AuthUser, Path(id): Pat
     check_send_at(r.send_at)?;
     validate_attachments(&r.attachments)?;
     let (count,): (i64,) = sqlx::query_as("SELECT count(*) FROM scheduled_messages WHERE author_id = $1").bind(u.id).fetch_one(&st.db).await?;
-    // Gratuit : 10 messages programmés en attente ; VELOX+ : illimité (garde-fou à 1 000).
+    // Gratuit : 10 messages programmés en attente ; Zouplin+ : illimité (garde-fou à 1 000).
     let plus = crate::features::is_plus(&st, u.id).await;
     if !plus && count >= crate::features::reminders::FREE_PENDING {
         return Err(AppError::forbidden(format!(
-            "{} messages programmés en attente au maximum (illimité avec VELOX+)",
+            "{} messages programmés en attente au maximum (illimité avec Zouplin+)",
             crate::features::reminders::FREE_PENDING
         )));
     }
@@ -2077,7 +2077,7 @@ async fn create_poll(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64
         let content = r
             .encrypted_content
             .filter(|c| !c.trim().is_empty())
-            .ok_or_else(|| AppError::bad_request("Cette conversation est chiffrée : mettez VELOX à jour pour y créer un sondage"))?;
+            .ok_or_else(|| AppError::bad_request("Cette conversation est chiffrée : mettez Zouplin à jour pour y créer un sondage"))?;
         let n = r.option_count.filter(|n| (2..=10).contains(n)).ok_or_else(invalid)?;
         (String::new(), vec![String::new(); n], content)
     } else {

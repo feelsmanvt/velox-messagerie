@@ -1,5 +1,5 @@
-//! Avantages liés au membre : profil par serveur (VELOX+), niveau de vérification à l'entrée d'un
-//! serveur, boucliers de flamme personnels (1 par mois avec VELOX+, plus ceux offerts par l'administration).
+//! Avantages liés au membre : profil par serveur (Zouplin+), niveau de vérification à l'entrée d'un
+//! serveur, boucliers de flamme personnels (1 par mois avec Zouplin+, plus ceux offerts par l'administration).
 
 use axum::{
     extract::{Path, State},
@@ -46,9 +46,9 @@ async fn update_server_profile(State(st): State<AppState>, u: AuthUser, Path(id)
     let avatar = media_or_none(&r.avatar_url)?;
     let banner = media_or_none(&r.banner_url)?;
     let bio: Option<String> = r.bio.as_deref().map(|b| b.trim().chars().take(190).collect::<String>()).filter(|b| !b.is_empty());
-    // Tout retirer reste possible sans VELOX+ ; personnaliser le demande.
+    // Tout retirer reste possible sans Zouplin+ ; personnaliser le demande.
     if (avatar.is_some() || banner.is_some() || bio.is_some()) && !super::is_plus(&st, u.id).await {
-        return Err(AppError::forbidden("Le profil par serveur est un avantage VELOX+"));
+        return Err(AppError::forbidden("Le profil par serveur est un avantage Zouplin+"));
     }
     sqlx::query("UPDATE server_members SET avatar_url = $3, banner_url = $4, bio = $5 WHERE server_id = $1 AND user_id = $2")
         .bind(id)
@@ -115,7 +115,7 @@ pub async fn check_verification(st: &AppState, server_id: i64, user_id: i64) -> 
 
 // ------------------------------------------------------------------ Boucliers de flamme personnels
 
-/// Bouclier disponible : mensuel VELOX+ ou offert (objet « flame_shield »).
+/// Bouclier disponible : mensuel Zouplin+ ou offert (objet « flame_shield »).
 async fn shield_source(st: &AppState, user_id: i64) -> Option<&'static str> {
     let month = Utc::now().format("%Y-%m").to_string();
     let (plus, used): (bool, Option<String>) = sqlx::query_as("SELECT coalesce(plus_until > now(), false) OR id = 1, plus_shield_month FROM users WHERE id = $1")

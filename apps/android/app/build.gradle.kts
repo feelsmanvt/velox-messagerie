@@ -15,11 +15,11 @@ android {
         targetSdk = 35
         versionCode = 17
         versionName = "0.1.16"
-        // Adresse du client Web VELOX servi par le serveur (WEB_DIST).
+        // Adresse du client Web Zouplin servi par le serveur (WEB_DIST).
         buildConfigField("String", "VELOX_URL", "\"https://chat.velox-panel.org\"")
         // true : l'interface Web vient des fichiers de l'APK (build « preview » de test), l'API reste celle du serveur.
         buildConfigField("boolean", "BUNDLED_WEB", "false")
-        // VELOX Beta : reliée au serveur d'essai d'un PC (voir BetaLink.kt).
+        // Zouplin Beta : reliée au serveur d'essai d'un PC (voir BetaLink.kt).
         buildConfigField("boolean", "BETA", "false")
         buildConfigField("String", "BETA_HOST", "\"\"")
     }
@@ -48,7 +48,7 @@ android {
             if (keystoreFile.exists()) signingConfig = signingConfigs.getByName("release")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
-        // APK de test : s'installe à côté de VELOX (« VELOX Test ») avec une interface Web embarquée
+        // APK de test : s'installe à côté de Zouplin (« Zouplin Test ») avec une interface Web embarquée
         // (recopiée à chaque compilation depuis apps/web/dist, voir previewWeb), pour essayer une nouvelle version sans toucher au site.
         create("preview") {
             initWith(getByName("release"))
@@ -57,7 +57,7 @@ android {
             matchingFallbacks += listOf("release")
             buildConfigField("boolean", "BUNDLED_WEB", "true")
         }
-        // VELOX Beta : à côté de la vraie application. gradlew assembleBeta -PbetaHost=<adresse du PC>
+        // Zouplin Beta : à côté de la vraie application. gradlew assembleBeta -PbetaHost=<adresse du PC>
         create("beta") {
             initWith(getByName("release"))
             applicationIdSuffix = ".beta"

@@ -1,12 +1,12 @@
-<p align="center"><img src="apps/web/public/logo.svg" width="120" height="120" alt="Le lapin vert citron, logo de VELOX"></p>
+<p align="center"><img src="apps/web/public/logo.svg" width="120" height="120" alt="Le lapin vert citron, logo de Zouplin"></p>
 
-# VELOX
+# Zouplin
 
 <p align="center">
   <a href="https://chat.velox-panel.org/download"><img src="https://img.shields.io/badge/INSTALLER%20SUR-WINDOWS-0078D4?style=for-the-badge" alt="Installer sur Windows"></a>
   <a href="https://chat.velox-panel.org/download"><img src="https://img.shields.io/badge/INSTALLER%20SUR-LINUX-B7500A?style=for-the-badge" alt="Installer sur Linux"></a>
   <a href="https://chat.velox-panel.org/download"><img src="https://img.shields.io/badge/INSTALLER%20SUR-ANDROID-2E7D32?style=for-the-badge" alt="Installer sur Android"></a>
-  <a href="https://discord.gg/VTQ4HBtXJc"><img src="https://img.shields.io/badge/DISCORD-REJOINDRE-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Rejoindre le Discord de VELOX"></a>
+  <a href="https://discord.gg/VTQ4HBtXJc"><img src="https://img.shields.io/badge/DISCORD-REJOINDRE-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Rejoindre le Discord de Zouplin"></a>
 </p>
 
 <p align="center">
@@ -35,13 +35,13 @@ Clients **Web**, **Windows** et **Linux** (Tauri 2), et **Android**.
 | `server/migrations/` | Schéma PostgreSQL (appliqué automatiquement au démarrage) |
 | `apps/web/` | Client Web React 19 + TypeScript + Vite (français, anglais, espagnol, japonais, allemand, portugais) |
 | `apps/web/aide/` | Source du centre d'aide et des notes de version (`npm run aide` génère les pages) |
-| `apps/web/public/docs/` | Documentation publique : bots, webhooks, VELOX Connect, thèmes CSS |
+| `apps/web/public/docs/` | Documentation publique : bots, webhooks, Zouplin Connect, thèmes CSS |
 | `apps/desktop/` | Application Windows et Linux Tauri 2 (présence native, zone de notification, mise à jour signée) |
 | `apps/android/` | Application Android Kotlin (WebView durcie, notifications natives) |
 | `infrastructure/` | Docker, Caddy (HTTPS), sauvegardes, script de création de la base locale |
 | `shared/protocol/` | Documentation du protocole temps réel et du chiffrement |
 | `documentation/` | Cahier des charges, mises à jour, traduction et transcription, maquettes |
-| `.claude/skills/velox-theme/` | Skill pour créer un thème CSS VELOX avec une IA |
+| `.claude/skills/velox-theme/` | Skill pour créer un thème CSS Zouplin avec une IA |
 
 ## Démarrage en développement (Windows)
 
@@ -87,25 +87,25 @@ Caddy obtient automatiquement le certificat HTTPS. Ports à ouvrir : 80/443 (tcp
 ## Fonctionnalités principales
 
 * **Comptes** : inscription avec **vérification de l'adresse e-mail par code** + Turnstile (les comptes créés avant restent utilisables et vérifient leur adresse dans Paramètres → Compte & sécurité), Argon2id, 2FA TOTP gratuite avec codes de secours, **code de connexion par e-mail** activable, sessions/appareils révocables, historique de connexion.
-* **E-mails** (envoi par Resend depuis `noreply@velox-panel.org`) : codes de vérification et de connexion (valables 15 min, 5 essais), e-mails d'information de VELOX activés par défaut mais envoyés seulement aux adresses vérifiées, option « Recevoir les e-mails de VELOX » dans les paramètres et lien de désinscription dans chaque e-mail.
+* **E-mails** (envoi par Resend depuis `noreply@velox-panel.org`) : codes de vérification et de connexion (valables 15 min, 5 essais), e-mails d'information de Zouplin activés par défaut mais envoyés seulement aux adresses vérifiées, option « Recevoir les e-mails de Zouplin » dans les paramètres et lien de désinscription dans chaque e-mail.
 * **Messagerie** : serveurs, catégories, salons texte / vocaux / annonces, DM et groupes **chiffrés de bout en bout** (ECDH P-256 + AES-256-GCM), fils, réponses, réactions, mentions `@pseudo` / `<@ID>` / `@everyone`, Markdown (gras, italique, souligné, barré, spoilers, code, citations, titres, listes), épinglés, signets, recherche, messages programmés, suppression programmée, **sondages** (vote public ou anonyme, date de fermeture, fermeture anticipée, résultats cachés jusqu'au vote, résultat publié automatiquement, contenu chiffré en message privé), messages vocaux (vitesse ×1 / ×1,5 / ×2, transcription), GIFs (GIPHY et KLIPY au choix), emojis et autocollants personnalisés, accusés de lecture.
 * **Vocal / vidéo** : WebRTC (micro, caméra, partage d'écran), appels privés avec sonnerie, **bouton pour retourner la caméra** (avant ↔ arrière, sans couper l'appel) sur les appareils qui en ont deux. Salons vocaux de serveurs via le **SFU intégré** (Rust, webrtc-rs, un seul port UDP) : pas de limite pratique de participants. DM et groupes en pair-à-pair, le média ne passe jamais par le serveur. Relais **TURN** (coturn) avec identifiants temporaires pour les réseaux stricts.
-* **Notifications hors application** : **Web Push** chiffré (VAPID, sans service tiers à configurer) quand aucun onglet n'est ouvert ; **Android** : service d'arrière-plan connecté au seul serveur VELOX (messages privés, mentions, appels entrants, sans Firebase) ; **Windows** : l'application reste dans la zone de notification. Le contenu chiffré n'apparaît jamais dans une notification envoyée par le serveur. Les messages chiffrés s'affichent en clair dans la notification Android (0.1.15+) : le téléphone les déchiffre lui-même, avec des clés de lecture par contact rangées dans le coffre Android ; le serveur n'en voit jamais le contenu.
+* **Notifications hors application** : **Web Push** chiffré (VAPID, sans service tiers à configurer) quand aucun onglet n'est ouvert ; **Android** : service d'arrière-plan connecté au seul serveur Zouplin (messages privés, mentions, appels entrants, sans Firebase) ; **Windows** : l'application reste dans la zone de notification. Le contenu chiffré n'apparaît jamais dans une notification envoyée par le serveur. Les messages chiffrés s'affichent en clair dans la notification Android (0.1.15+) : le téléphone les déchiffre lui-même, avec des clés de lecture par contact rangées dans le coffre Android ; le serveur n'en voit jamais le contenu.
 * **Flammes** 🔥 : défi quotidien photo (caméra intégrée uniquement, horodatage serveur, jeton à usage unique), échéance 23h59 dans le fuseau choisi, perte = conversation gelée 24 h (l'Owner en est immunisé).
 * **Boosts de serveur** : niveaux 1 à 3 (2, 7 et 14 boosts) attribués par l'Owner depuis le menu du serveur ; ils débloquent la **flamme du serveur** (série de jours où assez de membres différents postent, boucliers mensuels, onglet « Communautés actives » de Découvrir), les effets animés sur l'icône et la bannière, les rôles en dégradé ou à icône animée et le **lien court** `chat.velox-panel.org/<identifiant>`.
 * **Salons de projet** : tableau Kanban par salon (colonnes modifiables, tâches à déplacer, description, sous-tâches, responsables, priorité, date limite), notification à l'attribution et rappel la veille, trois permissions (créer, modifier, gérer). Module : `server/core/features/projects.rs`.
 * **Salons de notes** : documents Markdown à plusieurs, façon Obsidian (dossiers, tags, liens entre notes, commentaires, historique), avec leurs propres permissions. Module : `server/core/features/notebook.rs`.
 * **Bots** : bots intégrés à activer par serveur (niveaux, tickets, giveaways, fils automatiques, menus de rôles, échelle de grades, rôle d'arrivée, AutoMod, alerte anti-raid, tableau d'honneur) et **API publique** pour créer les siens : commandes `/slash`, boutons, menus et son en vocal. Bibliothèques JavaScript et Python dans `apps/web/public/sdk`, documentation : `/docs/bots.html`.
-* **Import Discord** : recrée un serveur sur VELOX (rôles, catégories, salons, permissions, emojis, autocollants, soundboard, icône et bannière). Aucun message ni membre n'est copié, et la personne doit prouver qu'elle gère le serveur.
+* **Import Discord** : recrée un serveur sur Zouplin (rôles, catégories, salons, permissions, emojis, autocollants, soundboard, icône et bannière). Aucun message ni membre n'est copié, et la personne doit prouver qu'elle gère le serveur.
 * **Intégrations** : webhooks entrants (URL secrète par salon, JSON générique ou GitHub), webhooks sortants signés HMAC-SHA256 et flux RSS / Atom suivis dans un salon. Documentation : `/docs/webhooks.html`.
 * **Social** : amis, blocage, profils (bannière, bio, cadres d'avatar, effets de profil animés posés au-dessus de la carte), profils multiples, statuts personnalisés, rich presence, niveaux, XP et succès. Six décors illustrés et animés (lapin, loir, poulpe, phare, dragon, géode) sont ouverts à tout le monde. Cadres et effets se choisissent dans une grille d'aperçus (seulement ceux que l'on possède) ; pour rester fluides, ils ne s'animent que sur la carte de profil, l'élément choisi et au survol dans les listes.
-* **VELOX Identity** (carte de profil) : une carte par profil avec photo, décoration, bannière et QR code pour s'ajouter en ami. Deux styles, trois formats, couleurs libres, informations masquables, couleurs du CSS personnalisé en option, image PNG ou GIF animé fabriquée sur l'appareil, aperçu de la carte dans les liens (Discord…), lien public `/c/<code>` hors des moteurs de recherche, scanner (caméra ou image), code « en personne » de 5 minutes à usage unique. Module : `server/core/cards`.
-* **VELOX Connect** (bêta privée) : « Se connecter avec VELOX » sur d'autres sites, avec OpenID Connect. Éteint tant que `IDENTITY_KEY_FILE` n'est pas défini. Module : `server/core/identity`, documentation : `/docs/identity.html`.
+* **Zouplin Identity** (carte de profil) : une carte par profil avec photo, décoration, bannière et QR code pour s'ajouter en ami. Deux styles, trois formats, couleurs libres, informations masquables, couleurs du CSS personnalisé en option, image PNG ou GIF animé fabriquée sur l'appareil, aperçu de la carte dans les liens (Discord…), lien public `/c/<code>` hors des moteurs de recherche, scanner (caméra ou image), code « en personne » de 5 minutes à usage unique. Module : `server/core/cards`.
+* **Zouplin Connect** (bêta privée) : « Se connecter avec Zouplin » sur d'autres sites, avec OpenID Connect. Éteint tant que `IDENTITY_KEY_FILE` n'est pas défini. Module : `server/core/identity`, documentation : `/docs/identity.html`.
 * **Serveurs** : rôles et 30 permissions, modèles prêts à l'emploi, salons scène, salons vocaux temporaires, étiquettes de forum, soundboard, statistiques, casier de modération, bienvenue, règles à accepter, invitations, bannissements, événements avec rappels, journal d'audit **infalsifiable** (chaîne de hachage + trigger PostgreSQL), découverte des serveurs publics. Serveur officiel rejoint automatiquement à l'inscription.
 * **Sécurité** : **limite de requêtes par adresse IP** (connexion, temps réel, envois de fichiers, API, fichiers du site) avec **bannissement de 15 min** en cas d'inondation (300 refus en une minute), **verrou par compte** contre le brute force réparti (30 erreurs), verrous sur le mot de passe et la 2FA une fois connecté, anti-spam, détection d'hameçonnage des liens, validation stricte des fichiers (type + signature binaire), signalements, RGPD (export / suppression du compte).
 * **Owner** : statistiques, utilisateurs, bannissements, serveurs, performances (CPU, RAM, PostgreSQL), signalements, maintenance, annonces globales, **envoi groupé d'e-mails** (éditeur : gras, italique, taille, alignement, listes, liens, images avec lien facultatif), versions des clients (version proposée et version minimale : en dessous, la mise à jour est obligatoire), journal de sécurité.
-* **Mises à jour sans réinstaller** : « Mise à jour prête » recharge l'interface en quelques secondes et ramène au salon ouvert. Sur PC, l'interface téléchargée est vérifiée (SHA-256) et l'application s'installe seule, signée ; un seul clic suffit pour les deux. Sur Android, VELOX télécharge l'APK et Android demande de confirmer. Le paquet `.deb` se télécharge à la main.
-* **Boutique et VELOX+** : cadres, effets, packs d'autocollants, boucliers de flamme et boosts. Aucun paiement dans l'application : les objets sont offerts par l'équipe.
+* **Mises à jour sans réinstaller** : « Mise à jour prête » recharge l'interface en quelques secondes et ramène au salon ouvert. Sur PC, l'interface téléchargée est vérifiée (SHA-256) et l'application s'installe seule, signée ; un seul clic suffit pour les deux. Sur Android, Zouplin télécharge l'APK et Android demande de confirmer. Le paquet `.deb` se télécharge à la main.
+* **Boutique et Zouplin+** : cadres, effets, packs d'autocollants, boucliers de flamme et boosts. Aucun paiement dans l'application : les objets sont offerts par l'équipe.
 * **Personnalisation** : 7 thèmes + thème personnalisé, galerie de thèmes CSS de la communauté, polices, taille du texte, mode compact, sons (dont sons importés), mode confidentialité (Ctrl+Maj+P), **Mode Développeur** (console réseau/WebSocket, inspection JSON, overlay de performances, CSS personnalisé, documenté dans `/docs/css.html`) — les secrets n'y apparaissent jamais.
 * **Boîte de réception** : mentions, réponses, invitations de serveur, demandes d'ami et autres notifications au même endroit, avec filtres, réponse directe (Accepter / Refuser) et lecture une par une.
 * **Messages programmés** : texte et date modifiables jusqu'à l'envoi, ou « Envoyer maintenant ». En conversation privée, le message reste chiffré.
@@ -127,7 +127,7 @@ Caddy obtient automatiquement le certificat HTTPS. Ports à ouvrir : 80/443 (tcp
 * **Écran partagé annoté** : la personne qui partage choisit qui peut dessiner ; traits signés, effacés après 8 secondes.
 * **Salon d'absence** : déplace les personnes inactives en vocal après 5 à 60 minutes, micro coupé.
 * **Sons par personne** : sonnerie et son de message au choix pour chaque contact.
-* **Affichage en jeu** (Windows, avec la prochaine version PC) : qui parle, dans une fenêtre transparente au-dessus du jeu, sans rien modifier dans le jeu. Activé de base, masqué quand VELOX est au premier plan.
+* **Affichage en jeu** (Windows, avec la prochaine version PC) : qui parle, dans une fenêtre transparente au-dessus du jeu, sans rien modifier dans le jeu. Activé de base, masqué quand Zouplin est au premier plan.
 * **Pages publiques de serveur** : `/server/<nom>` lisible sans compte et vitrine `/server`, serveurs boostés en avant. Au choix de chaque serveur. Module : `server/core/servers/pages.rs`.
 * **Candidatures** : formulaires pour entrer dans un serveur ou obtenir un rôle, traités par l'équipe. Module : `server/core/servers/applications.rs`.
 * **Rôles pour une durée et rôles automatiques** : retrait à la date choisie ; ancienneté ou jours actifs (seules les dates sont gardées, 90 jours). Module : `server/core/servers/timed_roles.rs`.
@@ -140,7 +140,7 @@ Caddy obtient automatiquement le certificat HTTPS. Ports à ouvrir : 80/443 (tcp
 * **Salons saisonniers** : ouverts entre deux dates, cachés le reste du temps avec leurs messages. Module : `server/core/servers/seasons.rs`.
 * **Voir comme un membre** : aperçu du serveur avec un seul rôle, sans perdre ses droits. Code : `apps/web/src/lib/preview.ts`.
 * **Statistiques des invitations** : qui a invité qui, et qui est resté. Module : `server/core/servers/invite_stats.rs`.
-* **Signalements par serveur** : à l'équipe du serveur ou à VELOX, réunis par cas, sans montrer qui signale ; planning de garde et statistiques d'équipe. Modules : `server/core/moderation/reports.rs`, `duty.rs`.
+* **Signalements par serveur** : à l'équipe du serveur ou à Zouplin, réunis par cas, sans montrer qui signale ; planning de garde et statistiques d'équipe. Modules : `server/core/moderation/reports.rs`, `duty.rs`.
 * **Sanctions progressives**, bots **Quarantaine** et **Contestation** : éteints au départ, jamais de bannissement automatique. Modules : `server/core/moderation/sanctions.rs`, `server/core/bots/quarantine.rs`, `appeals.rs`.
 * **Stories, listes d'amis, surnoms, anniversaires, quêtes, parrainage, recherche de joueurs et de dates**. Module : `server/core/social/`.
 * **Lapin à habiller**, lapin des flammes, saisons et autocollants personnels découpés sur l'appareil. Code : `apps/web/src/components/Hare.tsx`.
@@ -151,17 +151,17 @@ Caddy obtient automatiquement le certificat HTTPS. Ports à ouvrir : 80/443 (tcp
 * **Boîte à idées et feuille de route** (`/idees`, lisible sans compte), signalement d'un bug et visite guidée. Module : `server/core/help/`.
 * **Connexion par QR code** (la clé des conversations privées est chiffrée pour l'ordinateur seulement), **ordinateur prêté** d'une heure, **appareil effacé à distance** et **code d'urgence** sur Android.
 * **Capsules temporelles**, messages répétés, relances sans réponse, brouillons partagés entre appareils, sélection de plusieurs messages, comparaison avant et après, **Mes fichiers** et **Mon espace**.
-* **Appels organisés** : tours de parole, petits groupes, voix prioritaire, salle d'attente, changement d'appareil, flou de l'arrière-plan calculé sur l'appareil (MediaPipe, servi par VELOX). Modules : `server/core/voice/floor.rs`, `apps/web/src/lib/blur.ts`.
+* **Appels organisés** : tours de parole, petits groupes, voix prioritaire, salle d'attente, changement d'appareil, flou de l'arrière-plan calculé sur l'appareil (MediaPipe, servi par Zouplin). Modules : `server/core/voice/floor.rs`, `apps/web/src/lib/blur.ts`.
 * **Jeux en appel** : échecs, bataille navale, petit bac et loup-garou, arbitrés par le serveur. Module : `server/core/voice/games.rs`.
 * **Tournois, défis entre serveurs alliés, formulaires, mode calme, agenda (`.ics`) et affiches avec QR code**. Modules : `server/core/servers/tournaments.rs`, `duels.rs`, `forms.rs`, `calm.rs`, `agenda.rs`.
 * **Outils de modération** : raisons préparées, essai d'une phrase dans AutoMod, blocage d'une image déjà supprimée grâce à son empreinte. Modules : `server/core/moderation/reasons.rs`, `images.rs`.
 * **Entre amis** : dépenses partagées chiffrées, prêts, question du jour, heure chez l'autre et statuts à heure fixe. **Temps de jeu** éteint au départ, effacé après 12 mois ; planning de révision avant un examen.
 * **Galerie d'automatisations** relue par l'équipe, **GitLab et Codeberg** en plus de GitHub, propositions de traduction, couleurs adaptées et signal visuel.
-* **Accessibilité** : navigation complète au clavier, lecture à voix haute avec la voix de l'appareil, dictée transcrite par le serveur VELOX (si `TRANSCRIBE_URL` est défini), police OpenDyslexic.
+* **Accessibilité** : navigation complète au clavier, lecture à voix haute avec la voix de l'appareil, dictée transcrite par le serveur Zouplin (si `TRANSCRIBE_URL` est défini), police OpenDyslexic.
 * **Langues** : français, anglais, espagnol, japonais, allemand et portugais (traductions pas encore relues par des natifs ; les messages du serveur restent en français).
 * **Android** : verrouillage par code, empreinte ou visage, et écran protégé (à partir de la 0.1.17).
 * **Discussions** ouvertes depuis un message : à droite du salon sur PC, fermeture automatique après 1 h, 1 jour, 3 jours ou 1 semaine sans message ; une discussion fermée reste lisible et peut être rouverte.
-* **Traduction et texte des messages vocaux** (facultatif, gratuit, sans service extérieur) : LibreTranslate et whisper.cpp installés à côté de VELOX, via `TRANSLATE_URL` / `TRANSCRIBE_URL`. Installation : `documentation/traduction-et-transcription.md`. Dans une conversation chiffrée, l'accord est demandé avant d'envoyer le contenu au serveur.
+* **Traduction et texte des messages vocaux** (facultatif, gratuit, sans service extérieur) : LibreTranslate et whisper.cpp installés à côté de Zouplin, via `TRANSLATE_URL` / `TRANSCRIBE_URL`. Installation : `documentation/traduction-et-transcription.md`. Dans une conversation chiffrée, l'accord est demandé avant d'envoyer le contenu au serveur.
 
 ## Limites connues / évolutions prévues
 
@@ -172,4 +172,4 @@ Caddy obtient automatiquement le certificat HTTPS. Ports à ouvrir : 80/443 (tcp
 
 ## Licence
 
-VELOX est distribué sous licence [GNU AGPL-3.0](LICENSE). Toute version modifiée, même seulement proposée en ligne, doit être partagée avec son code source sous la même licence.
+Zouplin est distribué sous licence [GNU AGPL-3.0](LICENSE). Toute version modifiée, même seulement proposée en ligne, doit être partagée avec son code source sous la même licence.

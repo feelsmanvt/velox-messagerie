@@ -1,20 +1,20 @@
 # Traduction et texte des messages vocaux
 
-VELOX utilise deux logiciels libres, installés sur la machine Linux à côté de VELOX. **Gratuit, sans compte, sans clé.** Rien ne part vers un service extérieur.
+Zouplin utilise deux logiciels libres, installés sur la machine Linux à côté de Zouplin. **Gratuit, sans compte, sans clé.** Rien ne part vers un service extérieur.
 
 | Fonction | Logiciel | Mémoire à prévoir (ordre de grandeur) |
 |---|---|---|
 | Traduire un message | [LibreTranslate](https://github.com/LibreTranslate/LibreTranslate) | 2 à 4 Go pour 8 langues |
 | Lire un message vocal | [whisper.cpp](https://github.com/ggml-org/whisper.cpp) | environ 1 Go avec le modèle `small` |
 
-Tant qu'ils ne sont pas installés, les boutons correspondants restent cachés et le reste de VELOX fonctionne.
+Tant qu'ils ne sont pas installés, les boutons correspondants restent cachés et le reste de Zouplin fonctionne.
 
 ## 1. Lancer les deux services
 
-Si VELOX tourne dans un conteneur Docker, les services rejoignent le même réseau Docker, `velox_nw`. Aucun port n'est ouvert sur Internet (pas d'option `-p`). `127.0.0.1` ne marcherait pas : dans un conteneur, cette adresse désigne le conteneur lui-même.
+Si Zouplin tourne dans un conteneur Docker, les services rejoignent le même réseau Docker, `velox_nw`. Aucun port n'est ouvert sur Internet (pas d'option `-p`). `127.0.0.1` ne marcherait pas : dans un conteneur, cette adresse désigne le conteneur lui-même.
 
 ```bash
-# Le réseau Docker de VELOX doit apparaître dans la liste
+# Le réseau Docker de Zouplin doit apparaître dans la liste
 docker network ls
 
 # Traduction (le premier démarrage télécharge les langues, plusieurs minutes)
@@ -38,9 +38,9 @@ docker run -d --name velox-whisper --restart unless-stopped --network velox_nw \
 
 `--convert` est obligatoire : les messages vocaux sont au format WebM ou MP4.
 
-## 2. Le dire à VELOX
+## 2. Le dire à Zouplin
 
-Dans le fichier `.env` du serveur VELOX, puis redémarrer VELOX :
+Dans le fichier `.env` du serveur Zouplin, puis redémarrer Zouplin :
 
 ```
 TRANSLATE_URL=http://velox-translate:5000
@@ -59,5 +59,5 @@ Machine modeste : remplacer `small` par `base` (plus rapide, moins précis) et r
 
 ## Vie privée
 
-- VELOX ne garde ni la traduction ni le texte d'un vocal.
-- Dans une conversation chiffrée, l'appareil doit envoyer le contenu déchiffré au serveur VELOX le temps du traitement. L'application demande l'accord avant la première fois.
+- Zouplin ne garde ni la traduction ni le texte d'un vocal.
+- Dans une conversation chiffrée, l'appareil doit envoyer le contenu déchiffré au serveur Zouplin le temps du traitement. L'application demande l'accord avant la première fois.

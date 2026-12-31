@@ -15,7 +15,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 
-/** Clavier du code, posé par-dessus VELOX : écran verrouillé, choix et changement du code. */
+/** Clavier du code, posé par-dessus Zouplin : écran verrouillé, choix et changement du code. */
 @SuppressLint("ViewConstructor", "SetTextI18n")
 class LockView(private val activity: MainActivity) : LinearLayout(activity) {
     enum class Mode { UNLOCK, VERIFY, CREATE, CONFIRM }
@@ -86,14 +86,14 @@ class LockView(private val activity: MainActivity) : LinearLayout(activity) {
         bringToFront()
         requestFocus()
         title.text = when (m) {
-            Mode.UNLOCK -> "VELOX est verrouillé"
+            Mode.UNLOCK -> "Zouplin est verrouillé"
             Mode.VERIFY -> "Votre code actuel"
             Mode.CREATE -> if (second) "Choisissez le code d'urgence" else "Choisissez un code"
             Mode.CONFIRM -> "Tapez-le une seconde fois"
         }
         hint.text = when (m) {
             Mode.UNLOCK -> "Entrez votre code"
-            Mode.CREATE -> if (second) "6 chiffres, différents de votre vrai code" else "6 chiffres, demandés à l'ouverture de VELOX"
+            Mode.CREATE -> if (second) "6 chiffres, différents de votre vrai code" else "6 chiffres, demandés à l'ouverture de Zouplin"
             else -> ""
         }
         finger.visibility = if (m == Mode.UNLOCK && AppLock.biometric(context)) VISIBLE else INVISIBLE
@@ -141,7 +141,7 @@ class LockView(private val activity: MainActivity) : LinearLayout(activity) {
             Mode.CONFIRM -> if (code == first) run2({ AppLock.set(context, code, second || AppLock.decoy(context)) }) { done() }
             else { show(Mode.CREATE, second, after); hint.text = "Les deux codes sont différents. Recommencez." }
             else -> run2({ AppLock.check(context, code) }) { r ->
-                // Pour un réglage, seul compte le code qui a ouvert VELOX cette fois.
+                // Pour un réglage, seul compte le code qui a ouvert Zouplin cette fois.
                 val wanted = if (AppLock.decoy(context)) AppLock.Result.EMERGENCY else AppLock.Result.OPEN
                 emergency = r == AppLock.Result.EMERGENCY
                 if (if (mode == Mode.UNLOCK) r != AppLock.Result.WRONG else r == wanted) done() else { typed = ""; draw(); performHapticFeedback(HapticFeedbackConstants.LONG_PRESS); hint.text = "Code incorrect"; tick() }
@@ -160,7 +160,7 @@ class LockView(private val activity: MainActivity) : LinearLayout(activity) {
     private fun forgot() {
         AlertDialog.Builder(activity)
             .setTitle("Code oublié ?")
-            .setMessage("VELOX sera déconnecté et ses données effacées de ce téléphone. Reconnectez-vous ensuite avec votre mot de passe. Vos messages restent sur votre compte.")
+            .setMessage("Zouplin sera déconnecté et ses données effacées de ce téléphone. Reconnectez-vous ensuite avec votre mot de passe. Vos messages restent sur votre compte.")
             .setNegativeButton("Annuler", null)
             .setPositiveButton("Déconnecter et effacer") { _, _ -> activity.wipe() }
             .show()

@@ -93,7 +93,7 @@ async fn settings(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>, 
         return Err(AppError::forbidden("Il faut la permission « Gérer les salons »"));
     }
     if let Some(n) = r.note_id {
-        // On ne fait pas écrire VELOX dans une note que l'on ne pourrait pas modifier soi-même.
+        // On ne fait pas écrire Zouplin dans une note que l'on ne pourrait pas modifier soi-même.
         let note = messaging::channel_ctx(&st, u.id, n).await.ok().filter(|c| c.server_id == Some(sid) && c.kind == "note" && (c.can(perm::EDIT_NOTES) || c.can(perm::MANAGE_NOTES)));
         if note.is_none() {
             return Err(AppError::bad_request("Choisissez une note de ce serveur que vous pouvez modifier"));

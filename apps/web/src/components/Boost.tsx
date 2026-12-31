@@ -1,4 +1,4 @@
-// Boosts de serveur : niveaux donnés par l'Owner de VELOX, flamme du serveur, effets animés
+// Boosts de serveur : niveaux donnés par l'Owner de Zouplin, flamme du serveur, effets animés
 // de l'icône et de la bannière, lien court, et intégrations (webhooks entrants et sortants, flux RSS).
 import { cropImage } from '../lib/crop';
 import { useEffect, useState } from 'react';
@@ -66,12 +66,12 @@ export function ServerIcon({ sv, size = 48 }: { sv: any; size?: number }) {
 
 // ------------------------------------------------------------------ Booster un serveur
 
-const SOURCE_LABEL: Record<string, string> = { plus: 'Inclus avec VELOX+', gift: "Offert par l'équipe VELOX", purchase: 'Acheté' };
+const SOURCE_LABEL: Record<string, string> = { plus: 'Inclus avec Zouplin+', gift: "Offert par l'équipe Zouplin", purchase: 'Acheté' };
 
 type MyBoost = { id: number; source: string; expires_at: string | null; server_id: number | null; server_name: string | null };
 
-/** Fenêtre « Booster le serveur » : chacun place ses boosts (VELOX+, offerts, achetés) ; le niveau suit
- *  le nombre total de boosts. L'Owner de VELOX peut en plus fixer directement un niveau. */
+/** Fenêtre « Booster le serveur » : chacun place ses boosts (Zouplin+, offerts, achetés) ; le niveau suit
+ *  le nombre total de boosts. L'Owner de Zouplin peut en plus fixer directement un niveau. */
 export function BoostModal({ serverId }: { serverId: number }) {
   const sp = useStore((s) => s.servers[serverId]);
   const isOwner = !!useStore((s) => s.me?.is_owner);
@@ -142,7 +142,7 @@ export function BoostModal({ serverId }: { serverId: number }) {
 
       <h4><Ic n="rocket" /> Vos boosts</h4>
       {!mine ? <p className="hint">Chargement…</p> : !mine.boosts.length ? (
-        <p className="hint">Vous n'avez aucun boost. VELOX+ en inclut deux, et l'équipe VELOX peut vous en offrir.</p>
+        <p className="hint">Vous n'avez aucun boost. Zouplin+ en inclut deux, et l'équipe Zouplin peut vous en offrir.</p>
       ) : (
         <div className="col">
           {here.map((b) => row(b, <button disabled={busy} onClick={() => void place(b, null)}>Retirer</button>))}
@@ -154,14 +154,14 @@ export function BoostModal({ serverId }: { serverId: number }) {
 
       <h4><Ic n="gem" /> Obtenir des boosts</h4>
       <div className="boost-buy">
-        <div><b>{mine?.price_eur ?? 2} € par boost et par mois</b><small>VELOX+ inclut 2 boosts tant que l'abonnement court.</small></div>
+        <div><b>{mine?.price_eur ?? 2} € par boost et par mois</b><small>Zouplin+ inclut 2 boosts tant que l'abonnement court.</small></div>
         <button disabled title="Le paiement n'est pas encore en place">Acheter — bientôt disponible</button>
       </div>
 
       {isOwner && (
         <>
           <h4><Ic n="crown" /> Niveau donné par l'Owner</h4>
-          <p className="hint">Réservé à l'Owner de VELOX : fixe directement un niveau minimum. Les boosts des membres s'y ajoutent ; le niveau 0 retire ce niveau donné.</p>
+          <p className="hint">Réservé à l'Owner de Zouplin : fixe directement un niveau minimum. Les boosts des membres s'y ajoutent ; le niveau 0 retire ce niveau donné.</p>
           <div className="boost-tiers">
             <button type="button" className={`boost-tier ${level === 0 ? 'on' : ''}`} onClick={() => setLevel(0)} aria-pressed={level === 0}>
               <b>Niveau 0</b><small>Aucun niveau donné</small>
@@ -376,7 +376,7 @@ export function IntegrationsTab({ serverId }: { serverId: number }) {
       </form>
 
       <h4><Ic n="plug" /> Webhooks sortants</h4>
-      <p className="hint">VELOX envoie les événements choisis à votre URL (HTTPS), signés avec HMAC-SHA256 (en-tête <code>X-Velox-Signature</code>).</p>
+      <p className="hint">Zouplin envoie les événements choisis à votre URL (HTTPS), signés avec HMAC-SHA256 (en-tête <code>X-Velox-Signature</code>).</p>
       {hooksOut.map((h) => (
         <div key={h.id} className="integ-item">
           <span className="integ-avatar"><Ic n="plug" /></span>
@@ -406,7 +406,7 @@ export function IntegrationsTab({ serverId }: { serverId: number }) {
         setSecret({ label: 'Secret de signature', value: r.secret });
         setNewOut({ ...newOut, url: '' });
       }); }}>
-        <input type="url" value={newOut.url} placeholder="https://exemple.org/velox" onChange={(e) => setNewOut({ ...newOut, url: e.target.value })} />
+        <input type="url" value={newOut.url} placeholder="https://exemple.org/zouplin" onChange={(e) => setNewOut({ ...newOut, url: e.target.value })} />
         <div className="event-checks">
           {events.map((ev) => (
             <label key={ev} className="check">

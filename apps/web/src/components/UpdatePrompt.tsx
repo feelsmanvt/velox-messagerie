@@ -106,14 +106,14 @@ export default function UpdatePrompt() {
     return () => clearTimeout(t);
   }, []);
 
-  // Nouvelle interface : vérifiée toutes les 15 minutes, au retour sur VELOX et après une reconnexion.
+  // Nouvelle interface : vérifiée toutes les 15 minutes, au retour sur Zouplin et après une reconnexion.
   useEffect(() => {
     let last = 0;
     let found = false;
     const check = () => {
       if (found || Date.now() - last < 60_000) return;
       last = Date.now();
-      // Nouvelle application publiée pendant que VELOX est ouvert : même barre, sans attendre une relance.
+      // Nouvelle application publiée pendant que Zouplin est ouvert : même barre, sans attendre une relance.
       if (kind === 'desktop') void newerDesktopApp().catch(() => {});
       void interfaceReady().then((ok) => { if (ok) { found = true; setUi(true); } }).catch(() => {});
     };
@@ -212,7 +212,7 @@ export default function UpdatePrompt() {
           <h2 id="update-title">{app.forced ? 'Mise à jour requise' : 'Nouvelle version Android'}</h2>
           {kind === 'android'
             ? <p>Cette mise à jour touche l'application elle-même. Android vous demandera de confirmer l'installation. Vous restez connecté.</p>
-            : <p>Cette version n'est plus prise en charge. VELOX se met à jour et se relance tout seul. Vous restez connecté.</p>}
+            : <p>Cette version n'est plus prise en charge. Zouplin se met à jour et se relance tout seul. Vous restez connecté.</p>}
           <div className="update-actions">
             {!app.forced && <button onClick={later}>Plus tard</button>}
             <button className="primary" autoFocus disabled={!app.url} onClick={() => { void updateApp(app.url); if (kind === 'android' && !app.forced) setApp(null); }}>Mettre à jour</button>
@@ -227,7 +227,7 @@ export default function UpdatePrompt() {
     return (
       <div className="update-bar" role="status">
         <Ic n="check" />
-        <div><b>VELOX est à jour</b><small>Vous êtes revenu là où vous étiez.</small></div>
+        <div><b>Zouplin est à jour</b><small>Vous êtes revenu là où vous étiez.</small></div>
         <button onClick={() => { openExternal(newsUrl()); setDone(false); }}>Voir les nouveautés</button>
       </div>
     );
@@ -238,7 +238,7 @@ export default function UpdatePrompt() {
       <Ic n="retry" />
       <div>
         <b>Mise à jour prête</b>
-        <small>{inCall ? 'Elle se fera à la fin de votre appel.' : narrow ? 'Quelques secondes suffisent.' : 'VELOX se recharge en quelques secondes.'}</small>
+        <small>{inCall ? 'Elle se fera à la fin de votre appel.' : narrow ? 'Quelques secondes suffisent.' : 'Zouplin se recharge en quelques secondes.'}</small>
       </div>
       <button className={inCall ? '' : 'primary'} onClick={() => void start()}>{inCall ? 'Maintenant' : 'Mettre à jour'}</button>
       <button className="icon-btn" aria-label="Plus tard" title="Plus tard" onClick={() => setHidden(true)}><Ic n="x" /></button>
@@ -252,7 +252,7 @@ function UpdateScreen() {
     <div className="update-screen" role="alertdialog" aria-modal="true" aria-labelledby="update-screen-title">
       <img src="/logo.svg" width={72} height={72} alt="" />
       <h1 id="update-screen-title">Mise à jour en cours</h1>
-      <p>{clientKind() === 'desktop' ? 'VELOX se recharge tout seul dans un instant. Rien à installer.' : 'VELOX se recharge tout seul dans un instant.'}</p>
+      <p>{clientKind() === 'desktop' ? 'Zouplin se recharge tout seul dans un instant. Rien à installer.' : 'Zouplin se recharge tout seul dans un instant.'}</p>
       <div className="update-track" aria-hidden="true"><i /></div>
     </div>
   );
@@ -316,7 +316,7 @@ export function UpdateCheck() {
               <p>La version <b>{res.latest}</b> est disponible (vous avez la {res.installed}).</p>
               <button className="primary" disabled={!res.url} onClick={() => res.url && void updateApp(res.url)}><Ic n="download" /> Mettre à jour</button>
               {kind === 'android' && <small className="muted">Android vous demandera de confirmer l'installation. Vous restez connecté.</small>}
-              {kind === 'desktop' && <small className="muted">VELOX s'installe et se relance tout seul. Vous restez connecté.</small>}
+              {kind === 'desktop' && <small className="muted">Zouplin s'installe et se relance tout seul. Vous restez connecté.</small>}
             </>
           ) : res.ui ? (
             <>

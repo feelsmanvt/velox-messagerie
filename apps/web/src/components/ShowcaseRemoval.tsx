@@ -1,4 +1,4 @@
-// Owner de VELOX : retirer un serveur de la vitrine et de Découvrir, avec une raison.
+// Owner de Zouplin : retirer un serveur de la vitrine et de Découvrir, avec une raison.
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
 import { Ic } from './Icon';

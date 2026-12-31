@@ -130,7 +130,7 @@ export default function ChatView({ channelId, side }: { channelId: number; /** D
             {side && <button className="icon-btn" title="Masquer la discussion" aria-label="Masquer la discussion" onClick={() => setS({ threadId: null })}><Ic n="x" /></button>}
           </div>
         ) : <div className="chat-tools">
-          {bubbleId > 0 && <button className="icon-btn" title="Ouvrir dans VELOX" aria-label="Ouvrir dans VELOX" onClick={() => openFull(channelId)}><Ic n="expand" /></button>}
+          {bubbleId > 0 && <button className="icon-btn" title="Ouvrir dans Zouplin" aria-label="Ouvrir dans Zouplin" onClick={() => openFull(channelId)}><Ic n="expand" /></button>}
           {inThisCall && !!pc && (
             <button className="icon-btn ok" title="Revenir à l'appel" onClick={(e) => (e.currentTarget.closest('.call-wrap') as HTMLElement | null)?.scrollTo({ top: 0, behavior: 'smooth' })}>
               <Ic n="phone" />
@@ -383,7 +383,7 @@ function MessageList({ channelId, serverId, isPrivate, contact, onReply, onEdit 
       {messages && !hasMore && !offline && (
         <div className="chat-start">
           <h2>Début de la conversation</h2>
-          <p>{isPrivate ? 'Les messages et fichiers de cette conversation sont chiffrés de bout en bout. Personne d\'autre, pas même VELOX, ne peut les lire.' : S().threadId === channelId ? 'Répondez ici sans encombrer le salon.' : 'Bienvenue dans ce salon !'}</p>
+          <p>{isPrivate ? 'Les messages et fichiers de cette conversation sont chiffrés de bout en bout. Personne d\'autre, pas même Zouplin, ne peut les lire.' : S().threadId === channelId ? 'Répondez ici sans encombrer le salon.' : 'Bienvenue dans ce salon !'}</p>
         </div>
       )}
       {messages?.map((m, i) => {
@@ -529,7 +529,7 @@ function Composer({ channelId, serverId, replyTo, clearReply, editing, clearEdit
     }).catch(() => {});
   }, [serverId]);
   const emojis = useStore(useShallow((s) => Object.values(s.servers).flatMap((sp) => sp.emojis.filter((e: any) => e.kind === 'emoji'))));
-  // 50 Mo par fichier pour tous, 500 Mo avec VELOX+ (envoi en morceaux au-delà de 45 Mo).
+  // 50 Mo par fichier pour tous, 500 Mo avec Zouplin+ (envoi en morceaux au-delà de 45 Mo).
   const maxMb = useStore((s) => (s.me?.plus || s.me?.is_owner ? 500 : (s.config?.max_upload_mb ?? 50)));
   const canAttach = hasPerm(serverId, PERMS.ATTACH_FILES, channelId);
 
@@ -713,7 +713,7 @@ function Composer({ channelId, serverId, replyTo, clearReply, editing, clearEdit
     const out: OutFile[] = [];
     for (const f of Array.from(list)) {
       if (f.size > maxMb * 1024 * 1024) {
-        toast(`« ${f.name} » dépasse ${maxMb} Mo${maxMb < 500 ? ' (500 Mo avec VELOX+)' : ''}`, 'error');
+        toast(`« ${f.name} » dépasse ${maxMb} Mo${maxMb < 500 ? ' (500 Mo avec Zouplin+)' : ''}`, 'error');
         continue;
       }
       let width: number | undefined, height: number | undefined;
@@ -995,7 +995,7 @@ function Composer({ channelId, serverId, replyTo, clearReply, editing, clearEdit
       toast('Micro inaccessible', 'error');
     }
   };
-  // Dictée : le son part sur le serveur VELOX, qui renvoie le texte et ne garde rien.
+  // Dictée : le son part sur le serveur Zouplin, qui renvoie le texte et ne garde rien.
   const canDictate = useStore((s) => !!s.config?.features?.transcribe) && useSettings().dictation !== false;
   const [dictation, setDictation] = useState<null | { rec?: MediaRecorder; start: number; busy: boolean }>(null);
   const dictKeep = useRef(false);
@@ -1270,5 +1270,5 @@ function DictationBar({ start, busy, onEnd }: { start: number; busy: boolean; on
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 250); return () => clearInterval(t); }, []);
   // Deux minutes au plus : au-delà, la transcription serait trop longue.
   useEffect(() => { if (s >= 120 && !busy) onEnd(true); }, [s >= 120]);
-  return <div className="vx-line on dictation" role="status"><Ic n="mic" /><span><b>{busy ? 'Transcription…' : 'Dictée en cours'}</b><small>{fmtDuration(Math.min(s, 120))} · transcrite sur le serveur VELOX, puis effacée</small></span>{!busy && <><button onClick={() => onEnd(false)}>Annuler</button><button className="primary" onClick={() => onEnd(true)}>Terminer</button></>}</div>;
+  return <div className="vx-line on dictation" role="status"><Ic n="mic" /><span><b>{busy ? 'Transcription…' : 'Dictée en cours'}</b><small>{fmtDuration(Math.min(s, 120))} · transcrite sur le serveur Zouplin, puis effacée</small></span>{!busy && <><button onClick={() => onEnd(false)}>Annuler</button><button className="primary" onClick={() => onEnd(true)}>Terminer</button></>}</div>;
 }

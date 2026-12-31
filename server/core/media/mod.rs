@@ -55,7 +55,7 @@ pub(crate) fn extension_for(mime: &str) -> Option<&'static str> {
     })
 }
 
-/// Fichier hébergé sur VELOX : chemin simple sous /media/. Les autres caractères sont refusés, car
+/// Fichier hébergé sur Zouplin : chemin simple sous /media/. Les autres caractères sont refusés, car
 /// une parenthèse ou un guillemet ajouterait une image externe là où l'adresse sert de fond CSS.
 pub(crate) fn is_own(u: &str) -> bool {
     u.len() < 300
@@ -64,13 +64,13 @@ pub(crate) fn is_own(u: &str) -> bool {
         })
 }
 
-/// Image de profil, de serveur ou de groupe : toujours envoyée sur VELOX. Une adresse externe
+/// Image de profil, de serveur ou de groupe : toujours envoyée sur Zouplin. Une adresse externe
 /// montrerait à son hôte l'adresse IP de chaque personne qui l'affiche. Vide = image retirée.
 /// `current` : valeur déjà enregistrée, acceptée telle quelle (sinon une ancienne adresse externe
 /// empêcherait d'enregistrer le reste du profil).
 pub(crate) fn check_own(u: &Option<String>, current: Option<&str>) -> ApiResult<()> {
     match u.as_deref() {
-        Some(u) if !u.is_empty() && Some(u) != current && !is_own(u) => Err(AppError::bad_request("Image invalide : envoyez le fichier sur VELOX, les adresses externes ne sont plus acceptées")),
+        Some(u) if !u.is_empty() && Some(u) != current && !is_own(u) => Err(AppError::bad_request("Image invalide : envoyez le fichier sur Zouplin, les adresses externes ne sont plus acceptées")),
         _ => Ok(()),
     }
 }

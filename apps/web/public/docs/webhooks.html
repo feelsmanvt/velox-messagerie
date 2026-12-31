@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VELOX — Webhooks et intégrations</title>
+<title>Zouplin — Webhooks et intégrations</title>
 <style>
   :root { --bg: #000; --bg2: #0a0a0a; --bg3: #161616; --text: #ededed; --muted: #8f8f8f; --border: #222; }
   * { box-sizing: border-box; }
@@ -39,7 +39,7 @@
 <main>
   <a class="back" href="/aide/a/webhooks-integrations.html">← Centre d'aide : webhooks et intégrations</a> <a class="back" href="/aide/" style="margin-left:14px">Centre d'aide</a>
   <h1>Webhooks et intégrations</h1>
-  <p class="lead">Faites parler vos outils dans VELOX : publier dans un salon depuis GitHub ou un script, recevoir les événements d'un serveur sur votre propre application, suivre un flux RSS.</p>
+  <p class="lead">Faites parler vos outils dans Zouplin : publier dans un salon depuis GitHub ou un script, recevoir les événements d'un serveur sur votre propre application, suivre un flux RSS.</p>
   <nav class="toc">
     <a href="#entrant">Webhook entrant</a><a href="#json">Format JSON</a><a href="#github">GitHub</a><a href="#exemples">Exemples</a>
     <a href="#sortant">Webhook sortant</a><a href="#evenements">Événements</a><a href="#signature">Vérifier la signature</a><a href="#rss">Flux RSS</a><a href="#limites">Limites et sécurité</a>
@@ -49,7 +49,7 @@
   <h2 id="entrant">1. Webhook entrant : poster dans un salon</h2>
   <ol>
     <li>Dans <b>Webhooks entrants</b>, donnez un nom (affiché comme auteur des messages), choisissez un salon texte ou d'annonces, puis <b>Créer</b>.</li>
-    <li>Copiez l'URL affichée. Elle a la forme <code>https://chat.velox-panel.org/api/webhooks/&lt;id&gt;/&lt;jeton&gt;</code> et <b>n'est montrée qu'une fois</b> : VELOX n'en garde qu'une empreinte.</li>
+    <li>Copiez l'URL affichée. Elle a la forme <code>https://chat.velox-panel.org/api/webhooks/&lt;id&gt;/&lt;jeton&gt;</code> et <b>n'est montrée qu'une fois</b> : Zouplin n'en garde qu'une empreinte.</li>
     <li>Envoyez-y une requête <code>POST</code> avec un corps JSON. Le message apparaît dans le salon avec l'étiquette <b>WEBHOOK</b>.</li>
   </ol>
   <p>L'URL est un secret : quiconque la connaît peut écrire dans le salon. En cas de fuite, utilisez <b>Nouvelle URL</b> (l'ancienne cesse aussitôt de fonctionner) ou supprimez le webhook. Le bouton image permet de choisir un avatar.</p>
@@ -57,9 +57,9 @@
   <h2 id="json">2. Format JSON générique</h2>
   <table>
     <tr><th>Champ</th><th>Type</th><th>Description</th></tr>
-    <tr><td><code>content</code></td><td>texte</td><td>Le message (Markdown VELOX : <code>**gras**</code>, <code>*italique*</code>, <code>`code`</code>, listes, citations, liens). <code>text</code> est accepté à la place.</td></tr>
+    <tr><td><code>content</code></td><td>texte</td><td>Le message (Markdown Zouplin : <code>**gras**</code>, <code>*italique*</code>, <code>`code`</code>, listes, citations, liens). <code>text</code> est accepté à la place.</td></tr>
     <tr><td><code>username</code></td><td>texte, facultatif</td><td>Remplace le nom du webhook pour ce message (32 caractères max.).</td></tr>
-    <tr><td><code>avatar_url</code></td><td>texte, facultatif</td><td>Image déjà envoyée sur VELOX (<code>/media/…</code>). Les images externes sont ignorées pour protéger l'adresse IP des membres.</td></tr>
+    <tr><td><code>avatar_url</code></td><td>texte, facultatif</td><td>Image déjà envoyée sur Zouplin (<code>/media/…</code>). Les images externes sont ignorées pour protéger l'adresse IP des membres.</td></tr>
     <tr><td><code>embeds</code></td><td>liste, facultatif</td><td>Jusqu'à 5 blocs <code>{"title", "description", "url"}</code>, ajoutés au message.</td></tr>
   </table>
   <p>Il faut au moins <code>content</code> ou un <code>embeds</code> non vide. Le message est limité à 4 000 caractères ; les mentions <code>@everyone</code> et <code>&lt;@id&gt;</code> d'un webhook ne déclenchent aucune notification.</p>
@@ -69,10 +69,10 @@
   <p>Le plus simple : le <a href="/aide/a/bot-github.html">bot GitHub</a> (Paramètres du serveur → Bots) publie des cartes et permet de choisir les nouvelles. Un webhook entrant reste possible pour un message texte :</p>
   <ol>
     <li>Sur GitHub : <b>Settings → Webhooks → Add webhook</b> du dépôt (ou de l'organisation).</li>
-    <li><b>Payload URL</b> : l'URL du webhook VELOX. <b>Content type</b> : <code>application/json</code> (obligatoire). Laissez <b>Secret</b> vide : le jeton de l'URL fait office de secret.</li>
-    <li>Choisissez les événements, puis <b>Add webhook</b>. GitHub envoie un <code>ping</code> : VELOX répond « Webhook GitHub connecté ».</li>
+    <li><b>Payload URL</b> : l'URL du webhook Zouplin. <b>Content type</b> : <code>application/json</code> (obligatoire). Laissez <b>Secret</b> vide : le jeton de l'URL fait office de secret.</li>
+    <li>Choisissez les événements, puis <b>Add webhook</b>. GitHub envoie un <code>ping</code> : Zouplin répond « Webhook GitHub connecté ».</li>
   </ol>
-  <p>VELOX reconnaît l'en-tête <code>X-GitHub-Event</code> et met en forme : <code>push</code> (5 commits au plus), <code>pull_request</code> (ouverte, fermée, fusionnée, rouverte, prête pour relecture), <code>issues</code>, <code>issue_comment</code>, <code>release</code> (publiée), <code>star</code>, <code>fork</code>, <code>create</code>/<code>delete</code> (branches et étiquettes), <code>workflow_run</code> (terminé). Les autres actions sont ignorées sans erreur ; les autres événements donnent un message court.</p>
+  <p>Zouplin reconnaît l'en-tête <code>X-GitHub-Event</code> et met en forme : <code>push</code> (5 commits au plus), <code>pull_request</code> (ouverte, fermée, fusionnée, rouverte, prête pour relecture), <code>issues</code>, <code>issue_comment</code>, <code>release</code> (publiée), <code>star</code>, <code>fork</code>, <code>create</code>/<code>delete</code> (branches et étiquettes), <code>workflow_run</code> (terminé). Les autres actions sont ignorées sans erreur ; les autres événements donnent un message court.</p>
 
   <h2 id="exemples">4. Exemples</h2>
   <h3>curl</h3>
@@ -102,14 +102,14 @@ requests.post("https://chat.velox-panel.org/api/webhooks/12/VOTRE_JETON",
   <p>Chaque événement est un <code>POST</code> JSON :</p>
 <pre><code>POST /votre-url HTTP/1.1
 Content-Type: application/json
-User-Agent: VELOX-Webhooks/1.0
+User-Agent: Zouplin-Webhooks/1.0
 X-Velox-Event: message_create
 X-Velox-Timestamp: 1765400000
 X-Velox-Signature: sha256=5f0c…
 
 {"event":"message_create","server_id":42,"timestamp":1765400000,
  "data":{"id":9001,"channel_id":7,"content":"Salut !","attachments":[],"author":{"id":3,"username":"alice",…},"created_at":"…"}}</code></pre>
-  <p>Répondez par un code <code>2xx</code> en moins de 10 secondes. VELOX ne suit pas les redirections. Après 20 échecs consécutifs, le webhook est désactivé ; réactivez-le avec l'interrupteur une fois le problème réglé. Le dernier statut et la dernière erreur restent visibles dans la liste.</p>
+  <p>Répondez par un code <code>2xx</code> en moins de 10 secondes. Zouplin ne suit pas les redirections. Après 20 échecs consécutifs, le webhook est désactivé ; réactivez-le avec l'interrupteur une fois le problème réglé. Le dernier statut et la dernière erreur restent visibles dans la liste.</p>
 
   <h2 id="evenements">6. Événements</h2>
   <table>
@@ -167,7 +167,7 @@ def velox():
   <h2 id="rss">8. Flux RSS et Atom</h2>
   <ol>
     <li>Dans <b>Flux RSS</b>, collez l'adresse du flux (<b>https://</b>) et choisissez le salon, puis <b>Suivre</b>.</li>
-    <li>VELOX vérifie que l'adresse est bien un flux RSS 2.0, RSS 1.0 ou Atom, et publie le dernier article pour confirmer.</li>
+    <li>Zouplin vérifie que l'adresse est bien un flux RSS 2.0, RSS 1.0 ou Atom, et publie le dernier article pour confirmer.</li>
     <li>Le flux est relevé environ toutes les 10 minutes ; au plus 5 nouveaux articles sont publiés par relevé, du plus ancien au plus récent.</li>
   </ol>
   <p>Chaque article apparaît avec le nom du flux et l'étiquette <b>RSS</b> : titre en gras et lien. Une erreur (flux injoignable, format invalide) est affichée sous le flux dans la liste.</p>

@@ -448,7 +448,7 @@ async fn groups(st: &AppState, uid: i64, ch: i64, ctx: &ChannelCtx, d: &Value) {
 
 // ------------------------------------------------------------------ Passer l'appel sur un autre appareil
 
-/// Autres appareils du compte ; « en ligne » : VELOX y est ouvert en ce moment.
+/// Autres appareils du compte ; « en ligne » : Zouplin y est ouvert en ce moment.
 async fn devices(State(st): State<AppState>, u: AuthUser) -> ApiResult<Json<Value>> {
     let rows: Vec<(Uuid, Option<String>, Option<String>, chrono::DateTime<chrono::Utc>, bool)> = sqlx::query_as(
         "SELECT s.id, s.client, s.device, s.last_seen, s.ip IS NOT DISTINCT FROM (SELECT ip FROM sessions WHERE id = $2) FROM sessions s
@@ -470,7 +470,7 @@ async fn hand_off(State(st): State<AppState>, u: AuthUser, Path(session): Path<U
     let ev = event("VOICE_HANDOFF", json!({"channel_id": ch, "muted": d["muted"] == true, "video": d["video"] == true, "users": room_members(&st, ch)}));
     // Seulement un appareil de ce compte : la recherche se fait dans ses propres connexions.
     if session == u.session_id || !st.hub.send_session(u.id, session, &ev) {
-        return Err(AppError::conflict("VELOX n'est pas ouvert sur cet appareil"));
+        return Err(AppError::conflict("Zouplin n'est pas ouvert sur cet appareil"));
     }
     Ok(Json(json!({ "ok": true })))
 }

@@ -1,4 +1,4 @@
-// Boîte à idées et feuille de route : page /idees, lisible sans compte. Relecture par l'équipe VELOX.
+// Boîte à idées et feuille de route : page /idees, lisible sans compte. Relecture par l'équipe Zouplin.
 import { useCallback, useEffect, useState } from 'react';
 import { api, API_BASE, getToken } from '../lib/api';
 import { openExternal } from '../lib/external';
@@ -32,7 +32,7 @@ export default function IdeasPage() {
   const logged = !!getToken();
   const mineLoad = useCallback(() => { if (getToken()) api<Mine>('/me/ideas').then(setMe, () => {}); }, []);
   useEffect(mineLoad, [mineLoad]);
-  useEffect(() => { document.title = t('Boîte à idées · VELOX'); }, []);
+  useEffect(() => { document.title = t('Boîte à idées · Zouplin'); }, []);
   const load = useCallback((from = 0) => api<Idea[]>(`/ideas?${new URLSearchParams({ sort: tab, q, before: String(from) })}`).then((l) => { setList((o) => (from ? [...(o ?? []), ...l] : l)); setMore(l.length === 50); setError(''); }, (e) => { setList((o) => o ?? []); setError(e.message); }), [tab, q]);
   useEffect(() => { const t = setTimeout(() => void load(), q ? 250 : 0); return () => clearTimeout(t); }, [load]);
   const needAccount = () => { location.href = '/?inscription'; };
@@ -59,7 +59,7 @@ export default function IdeasPage() {
   );
   return (
     <div className="sp-page">
-      <header className="sp-top"><a className="sp-logo" href="/"><VeloxMark />VELOX</a><a className="sp-link" href="/server">Serveurs</a><span className="grow" /><button className={logged ? '' : 'primary'} onClick={() => (logged ? (location.href = '/') : needAccount())}>{logged ? 'Ouvrir VELOX' : 'Créer un compte'}</button></header>
+      <header className="sp-top"><a className="sp-logo" href="/"><VeloxMark />Zouplin</a><a className="sp-link" href="/server">Serveurs</a><span className="grow" /><button className={logged ? '' : 'primary'} onClick={() => (logged ? (location.href = '/') : needAccount())}>{logged ? 'Ouvrir Zouplin' : 'Créer un compte'}</button></header>
       <main className="sp-main ideas">
         <div className="row"><h1 className="grow">{tab === 'roadmap' ? 'Feuille de route' : 'Boîte à idées'}</h1><button className="primary" onClick={() => (logged ? setForm(!form) : needAccount())}><Ic n="plus" /> Proposer une idée</button></div>
         {form && <Propose onDone={() => { setForm(false); mineLoad(); }} />}
@@ -70,8 +70,8 @@ export default function IdeasPage() {
           <div className="roadmap">{['planned', 'doing', 'done'].map((s) => { const l = list.filter((i) => i.state === s).sort((a, b) => (b.done_at ?? '').localeCompare(a.done_at ?? '')); return <section key={s}><h2>{IDEA_STATES[s]}</h2>{l.map((i) => <div key={i.id} className="road-item"><b translate="no">{i.title}</b><small>{i.done_at ? new Date(i.done_at).toLocaleDateString(loc(), { month: 'long', year: 'numeric' }) : plural(i.votes, 'vote')}</small></div>)}{!l.length && <small className="hint">Rien pour le moment</small>}</section>; })}</div>
         ) : list.length ? list.map(row) : <Empty icon={<Ic n="bulb" />} title={q ? 'Aucune idée trouvée' : 'Aucune idée pour le moment'} />}
         {more && <button onClick={() => void load(list!.length)}>Voir plus</button>}
-        {!!me?.mine.some((i) => i.state === 'pending' || i.state === 'refused') && tab !== 'roadmap' && <section className="col"><h2>Mes idées en attente</h2>{me.mine.filter((i) => i.state === 'pending' || i.state === 'refused').map((i) => <div key={i.id} className="vx-line"><span><b translate="no">{i.title}</b><small>{i.state === 'refused' ? `Refusée${i.reason ? ` : ${i.reason}` : ''}` : "L'équipe VELOX la relit avant de l'afficher"}</small></span><button className="small" onClick={() => void api(`/ideas/${i.id}`, { method: 'DELETE' }).then(mineLoad, (e) => setError(e.message))}>Retirer</button></div>)}</section>}
-        <small className="hint">{tab === 'roadmap' ? "Aucune date promise. Seul le propriétaire de VELOX change l'état d'une idée." : "Tout le monde peut lire. Il faut un compte pour proposer et voter. L'équipe VELOX relit chaque idée avant de l'afficher."}</small>
+        {!!me?.mine.some((i) => i.state === 'pending' || i.state === 'refused') && tab !== 'roadmap' && <section className="col"><h2>Mes idées en attente</h2>{me.mine.filter((i) => i.state === 'pending' || i.state === 'refused').map((i) => <div key={i.id} className="vx-line"><span><b translate="no">{i.title}</b><small>{i.state === 'refused' ? `Refusée${i.reason ? ` : ${i.reason}` : ''}` : "L'équipe Zouplin la relit avant de l'afficher"}</small></span><button className="small" onClick={() => void api(`/ideas/${i.id}`, { method: 'DELETE' }).then(mineLoad, (e) => setError(e.message))}>Retirer</button></div>)}</section>}
+        <small className="hint">{tab === 'roadmap' ? "Aucune date promise. Seul le propriétaire de Zouplin change l'état d'une idée." : "Tout le monde peut lire. Il faut un compte pour proposer et voter. L'équipe Zouplin relit chaque idée avant de l'afficher."}</small>
       </main>
     </div>
   );
@@ -100,14 +100,14 @@ function Comments({ idea, logged, team }: { idea: number; logged: boolean; team:
   useEffect(load, [load]);
   return (
     <div className="idea-comments">
-      {list?.map((c) => <div key={c.id}><b translate="no">{c.author}</b>{c.team && <span className="vx-tag">Équipe VELOX</span>} <small>{fmtDate(c.created_at)}</small>{team && <button className="icon-btn" aria-label="Supprimer ce commentaire" onClick={() => void api(`/idea-comments/${c.id}`, { method: 'DELETE' }).then(load, (e) => setMsg(e.message))}><Ic n="trash" /></button>}<p translate="no">{c.content}</p></div>)}
+      {list?.map((c) => <div key={c.id}><b translate="no">{c.author}</b>{c.team && <span className="vx-tag">Équipe Zouplin</span>} <small>{fmtDate(c.created_at)}</small>{team && <button className="icon-btn" aria-label="Supprimer ce commentaire" onClick={() => void api(`/idea-comments/${c.id}`, { method: 'DELETE' }).then(load, (e) => setMsg(e.message))}><Ic n="trash" /></button>}<p translate="no">{c.content}</p></div>)}
       {msg && <p className="error" role="alert">{msg}</p>}
       {logged && <form className="row" onSubmit={(e) => { e.preventDefault(); void api(`/ideas/${idea}/comments`, { body: { content: text } }).then(() => { setText(''); setMsg(''); load(); }, (x) => setMsg(x.message)); }}><input className="grow" value={text} maxLength={500} placeholder="Ajouter un commentaire" aria-label="Ajouter un commentaire" onChange={(e) => setText(e.target.value)} /><button disabled={!text.trim()}>Publier</button></form>}
     </div>
   );
 }
 
-/** Équipe VELOX : idées à relire et bugs signalés. */
+/** Équipe Zouplin : idées à relire et bugs signalés. */
 export function HelpTeam() {
   const [tab, setTab] = useState<'ideas' | 'open' | 'closed' | 'templates' | 'translations'>('ideas');
   const [list, setList] = useState<any[] | null>(null);

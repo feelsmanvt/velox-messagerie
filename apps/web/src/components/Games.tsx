@@ -273,7 +273,7 @@ export function Wolf({ people, head }: P) {
       {inside && <div className="vx-chips" role="group" aria-label="Rôles">{EXTRAS.map((r) => { const on = d.extra.includes(r); return <button key={r} className={on ? 'on' : ''} aria-pressed={on} title={t(ROLES[r].text)} onClick={() => act('setup', { extra: on ? d.extra.filter((x) => x !== r) : [...d.extra, r] })}>{ROLES[r].name}</button>; })}</div>}
       <div className="row center">{inside ? <button onClick={() => act('leave')}>Ne plus jouer</button> : <button className="primary" disabled={d.players.length >= 16} onClick={() => act('join')}>Jouer</button>}
         {inside && <button className="primary" disabled={d.players.length < 6} onClick={() => act('begin')}>{d.phase === 'end' ? 'Rejouer' : 'Commencer'}</button>}</div>
-      <small className="muted">6 à 16 personnes. VELOX anime la partie : pas besoin de narrateur. Rôles au choix : voyante, sorcière, chasseur, petite fille.</small>
+      <small className="muted">6 à 16 personnes. Zouplin anime la partie : pas besoin de narrateur. Rôles au choix : voyante, sorcière, chasseur, petite fille.</small>
     </Shell>
   );
   const role = d.me?.role, alive = !!d.me?.alive, dark = ['seer', 'wolves', 'witch'].includes(d.phase);

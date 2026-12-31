@@ -463,7 +463,7 @@ fn card(ev: &str, v: &Value) -> Option<(&'static str, Value)> {
     };
     c["repo"] = json!(text(&repo["name"], 100));
     c["who"] = json!(cut(v["sender"]["login"].as_str().unwrap_or("GitHub"), 40));
-    // Photo relayée par VELOX à l'affichage : GitHub ne voit pas qui lit le salon.
+    // Photo relayée par Zouplin à l'affichage : GitHub ne voit pas qui lit le salon.
     c["avatar"] = json!(v["sender"]["avatar_url"].as_str().filter(|u| PHOTOS.iter().any(|s| u.starts_with(s)) && u.len() <= 300));
     Some((kind, c))
 }

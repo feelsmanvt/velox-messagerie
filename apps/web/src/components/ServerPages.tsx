@@ -27,10 +27,10 @@ function Top({ slug, me }: { slug?: string; me?: any }) {
   const enter = (path: string) => { if (slug) rememberServer(slug); go(path); };
   return (
     <header className="sp-top">
-      <a className="sp-logo" href="/"><VeloxMark />VELOX</a>
+      <a className="sp-logo" href="/"><VeloxMark />Zouplin</a>
       <a className="sp-link" href="/server">Serveurs</a>
       <span className="grow" />
-      {logged ? <>{me && <span className="sp-me"><Avatar user={me} size={28} /><b translate="no">{displayName(me)}</b>{me.is_owner && <span className="vx-tag">OWNER</span>}</span>}<button onClick={() => go('/')}>Ouvrir VELOX</button></> : (
+      {logged ? <>{me && <span className="sp-me"><Avatar user={me} size={28} /><b translate="no">{displayName(me)}</b>{me.is_owner && <span className="vx-tag">OWNER</span>}</span>}<button onClick={() => go('/')}>Ouvrir Zouplin</button></> : (
         <>
           <button onClick={() => enter('/')}>Se connecter</button>
           <button className="primary" onClick={() => enter('/?inscription')}>Créer un compte</button>
@@ -58,7 +58,7 @@ function Page({ slug }: { slug: string }) {
   const me = useMe();
   const [tab, setTab] = useState(location.hash === '#avis' ? 'avis' : '');
   useEffect(() => void api(`/server-pages/${encodeURIComponent(slug)}`).then(setD, (e) => setError(e.message)), [slug]);
-  useEffect(() => { if (d) document.title = `${d.name} · VELOX`; }, [d]);
+  useEffect(() => { if (d) document.title = `${d.name} · Zouplin`; }, [d]);
   if (error) return <><Top /><main className="sp-main"><Empty icon={<Ic n="compass" />} title={error}><button onClick={() => go('/server')}>Voir les serveurs</button></Empty></main></>;
   if (!d) return <><Top slug={slug} /><main className="sp-main center"><Spinner /></main></>;
   const join = () => { rememberServer(slug); go(getToken() ? '/' : '/?inscription'); };
@@ -103,7 +103,7 @@ function Page({ slug }: { slug: string }) {
             </div>
             <button className="sp-rating" onClick={() => setTab('avis')}><RatingTag rating={d.rating} /> <small>{d.rating.count ? `${d.rating.count} avis` : 'Aucun avis'}</small></button>
             <div className="sp-join"><button className="primary big" onClick={join}>Rejoindre le serveur</button></div>
-            {!getToken() && <small className="hint">Il faut un compte VELOX. La création est gratuite.</small>}
+            {!getToken() && <small className="hint">Il faut un compte Zouplin. La création est gratuite.</small>}
           </section>
           {d.channels?.length > 0 && (
             <section className="sp-card">
@@ -129,7 +129,7 @@ function Showcase() {
   const [turn, setTurn] = useState(0);
   const [menu, setMenu] = useState<{ x: number; y: number; slug: string } | null>(null);
   const [take, setTake] = useState<string | null>(null);
-  useEffect(() => { document.title = t('Trouver un serveur · VELOX'); }, []);
+  useEffect(() => { document.title = t('Trouver un serveur · Zouplin'); }, []);
   useEffect(() => {
     let on = true;
     const t = setTimeout(() => {

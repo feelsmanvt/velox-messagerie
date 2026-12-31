@@ -23,7 +23,7 @@
       row.append(a, n);
       return row;
     }));
-    // Plus de nouvelles de VELOX : rien ne reste affiché par-dessus le jeu.
+    // Plus de nouvelles de Zouplin : rien ne reste affiché par-dessus le jeu.
     clearTimeout(timer);
     timer = setTimeout(function () { list.replaceChildren(); }, 8000);
   };

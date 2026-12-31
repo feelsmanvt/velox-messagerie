@@ -2,7 +2,7 @@
   "name": "velox-web",
   "private": true,
   "version": "0.1.0",
-  "description": "VELOX — client Web (React + TypeScript)",
+  "description": "Zouplin — client Web (React + TypeScript)",
   "type": "module",
   "scripts": {
     "dev": "vite",

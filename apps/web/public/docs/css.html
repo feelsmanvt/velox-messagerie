@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VELOX — Créer un thème CSS personnalisé</title>
+<title>Zouplin — Créer un thème CSS personnalisé</title>
 <style>
   :root { --bg: #000; --bg2: #0a0a0a; --bg3: #161616; --text: #ededed; --muted: #8f8f8f; --border: #222; }
   * { box-sizing: border-box; }
@@ -29,9 +29,9 @@
 </head>
 <body>
 <main>
-  <a class="back" href="/">← Retour à VELOX</a> <a class="back" href="/aide/" style="margin-left:14px">Centre d'aide</a>
+  <a class="back" href="/">← Retour à Zouplin</a> <a class="back" href="/aide/" style="margin-left:14px">Centre d'aide</a>
   <h1>Thèmes CSS personnalisés</h1>
-  <p class="lead">Changez l'apparence de VELOX avec quelques lignes de CSS : couleurs, arrondis, police, taille des messages… Tout reste sur votre compte et s'applique sur tous vos appareils.</p>
+  <p class="lead">Changez l'apparence de Zouplin avec quelques lignes de CSS : couleurs, arrondis, police, taille des messages… Tout reste sur votre compte et s'applique sur tous vos appareils.</p>
   <nav class="toc">
     <a href="#activer">Activer</a><a href="#variables">Variables</a><a href="#tout">Tout modifier</a><a href="#fond">Fond d'écran</a><a href="#classes">Classes utiles</a><a href="#reperes">Repères</a>
     <a href="#exemples">Exemples</a><a href="#regles">Règles et limites</a><a href="#ia">Créer un thème avec une IA</a>
@@ -46,7 +46,7 @@
   <p class="note">Le CSS personnalisé n'est actif que lorsque le Mode Développeur est activé : le désactiver suffit pour retrouver l'apparence d'origine.</p>
 
   <h2 id="variables">2. Les variables (le plus simple)</h2>
-  <p>VELOX tire presque toutes ses couleurs de quelques variables. Les redéfinir dans <code>:root</code> change toute l'application d'un coup.</p>
+  <p>Zouplin tire presque toutes ses couleurs de quelques variables. Les redéfinir dans <code>:root</code> change toute l'application d'un coup.</p>
   <table>
     <tr><th>Variable</th><th>Rôle</th><th>Valeur de base</th></tr>
     <tr><td><code>--bg</code></td><td>Fond principal (zone des messages)</td><td><code>#1a1a1d</code></td></tr>
@@ -68,7 +68,7 @@
   </table>
 
   <h3 id="studio">Identité « Studio » : coins coupés, onglets, bulles</h3>
-  <p>Depuis la version de décembre 2026, VELOX a sa propre identité : serveurs en onglets en haut (sur PC), sommaire des salons numéroté (A · 01, 02…), salon ouvert en bande claire, messages en bulles (les vôtres à droite), coins coupés et grille de points en fond. Tout se règle avec ces variables :</p>
+  <p>Depuis la version de décembre 2026, Zouplin a sa propre identité : serveurs en onglets en haut (sur PC), sommaire des salons numéroté (A · 01, 02…), salon ouvert en bande claire, messages en bulles (les vôtres à droite), coins coupés et grille de points en fond. Tout se règle avec ces variables :</p>
   <table>
     <tr><th>Variable</th><th>Rôle</th><th>Valeur de base</th></tr>
     <tr><td><code>--chamfer</code></td><td>Taille du coin coupé (onglets, salon ouvert, bulles). <code>0px</code> = coins droits</td><td><code>10px</code></td></tr>
@@ -114,11 +114,11 @@
     <tr><td><code>--vx-card-bg</code> / <code>--vx-card-radius</code> / <code>--vx-poll-option-bg</code></td><td>Sondage : carte, réponse</td><td><code>--bg2</code> / <code>--bg</code></td></tr>
     <tr><td><code>--vx-project-col-bg</code> / <code>--vx-project-col-radius</code></td><td>Projet : colonne</td><td>—</td></tr>
     <tr><td><code>--vx-project-card-bg</code> / <code>--vx-project-card-radius</code></td><td>Projet : tâche</td><td><code>--bg3</code></td></tr>
-    <tr><td><code>--vx-identity-box-bg</code> / <code>--vx-identity-box-radius</code></td><td>Sites connectés et VELOX Connect : encadrés</td><td><code>--bg3</code></td></tr>
-    <tr><td><code>--vx-idcard-bg</code> / <code>--vx-idcard-text</code></td><td>VELOX Identity (carte de profil) : fond et texte. Remplacent les couleurs choisies par chaque personne. Avec « Utiliser mon CSS » (Paramètres → VELOX Identity), votre carte prend ces couleurs partout, sinon <code>--bg</code>, <code>--text</code> et <code>--accent</code></td><td>couleurs de la carte</td></tr>
+    <tr><td><code>--vx-identity-box-bg</code> / <code>--vx-identity-box-radius</code></td><td>Sites connectés et Zouplin Connect : encadrés</td><td><code>--bg3</code></td></tr>
+    <tr><td><code>--vx-idcard-bg</code> / <code>--vx-idcard-text</code></td><td>Zouplin Identity (carte de profil) : fond et texte. Remplacent les couleurs choisies par chaque personne. Avec « Utiliser mon CSS » (Paramètres → Zouplin Identity), votre carte prend ces couleurs partout, sinon <code>--bg</code>, <code>--text</code> et <code>--accent</code></td><td>couleurs de la carte</td></tr>
     <tr><td><code>--vx-idcard-accent</code> / <code>--vx-idcard-muted</code></td><td>Carte de profil : accent et texte secondaire</td><td>couleurs de la carte</td></tr>
     <tr><td><code>--vx-idcard-radius</code></td><td>Carte de profil : arrondi</td><td><code>1.1em</code></td></tr>
-    <tr><td><code>--vx-badge-green</code> / <code>--vx-badge-gold</code> / <code>--vx-badge-plus</code> / <code>--vx-badge-red</code></td><td>Badges de profil (<code>.medal</code>) : succès, succès difficiles, VELOX+, accent rouge. Un seul badge : <code>.medal-owner</code>, <code>.medal-plus</code>…</td><td><code>#C6F432</code> / <code>#FFC533</code> / <code>#A98BFF</code> / <code>#FF5A36</code></td></tr>
+    <tr><td><code>--vx-badge-green</code> / <code>--vx-badge-gold</code> / <code>--vx-badge-plus</code> / <code>--vx-badge-red</code></td><td>Badges de profil (<code>.medal</code>) : succès, succès difficiles, Zouplin+, accent rouge. Un seul badge : <code>.medal-owner</code>, <code>.medal-plus</code>…</td><td><code>#C6F432</code> / <code>#FFC533</code> / <code>#A98BFF</code> / <code>#FF5A36</code></td></tr>
     <tr><td><code>--vx-badge-white</code> / <code>--vx-badge-line</code></td><td>Badges de profil : parties blanches, contour noir</td><td><code>#FFFFFF</code> / <code>#0D0D0F</code></td></tr>
     <tr><td><code>.idc</code>, <code>.idc-horizontal</code>, <code>.idc-vertical</code>, <code>.idc-square</code>, <code>.idc-collection</code></td><td>Carte entière et ses formes. Parties : <code>.idc-banner</code>, <code>.idc-avatar</code>, <code>.idc-name</code>, <code>.idc-user</code>, <code>.idc-bio</code>, <code>.idc-badge</code>, <code>.idc-qr</code>, <code>.idc-foot</code>. Gardez le QR code noir sur blanc pour qu'il reste lisible. Le CSS n'est jamais appliqué sur la page publique d'une carte ; il entre dans l'image enregistrée seulement avec l'option « Mon CSS dans l'image ».</td><td>—</td></tr>
     <tr><td><code>--vx-inbox-row-bg</code> / <code>--vx-inbox-dot</code></td><td>Boîte de réception : ligne, point « non lu »</td><td>transparent / <code>--accent</code></td></tr>
@@ -216,7 +216,7 @@
   <ol>
     <li>Activez le <b>Mode Développeur</b> (Paramètres → Mode Développeur).</li>
     <li>Dans <b>Fond d'écran</b>, cliquez sur <b>Choisir un fichier</b> et prenez une image (PNG, JPG, WebP), un GIF ou une vidéo (MP4, WebM), jusqu'à <b>50 Mo</b>.</li>
-    <li>C'est tout : le fichier est envoyé sur VELOX et la ligne <code>--wallpaper</code> est ajoutée en tête de votre CSS personnalisé. Le fond s'affiche tout de suite, sur tous vos appareils.</li>
+    <li>C'est tout : le fichier est envoyé sur Zouplin et la ligne <code>--wallpaper</code> est ajoutée en tête de votre CSS personnalisé. Le fond s'affiche tout de suite, sur tous vos appareils.</li>
   </ol>
   <p><b>Depuis une adresse</b> colle un lien <code>https://…</code> vers une image ou une vidéo déjà en ligne. <b>Retirer</b> enlève le fond sans toucher au reste de votre thème.</p>
 
@@ -265,7 +265,7 @@
   <ul>
     <li><b>Qualité</b> : prenez une image au moins aussi grande que votre écran (1920 × 1080 sur PC). Une miniature (par exemple un lien <code>encrypted-tbn…</code> de Google Images) sera floue.</li>
     <li><b>Vidéo</b> : MP4 ou WebM, idéalement moins de 20 Mo. Elle est jouée sans le son et consomme un peu plus de batterie sur téléphone et portable. Les fichiers <code>.mov</code> ne sont pas lus partout : préférez le MP4.</li>
-    <li><b>Confidentialité</b> : avec une adresse externe, le site qui héberge l'image voit votre adresse IP. Avec <b>Choisir un fichier</b>, le fond est hébergé sur VELOX (toute personne ayant le lien du fichier peut l'ouvrir).</li>
+    <li><b>Confidentialité</b> : avec une adresse externe, le site qui héberge l'image voit votre adresse IP. Avec <b>Choisir un fichier</b>, le fond est hébergé sur Zouplin (toute personne ayant le lien du fichier peut l'ouvrir).</li>
     <li><b>Désactiver</b> : bouton <b>Retirer</b>, <b>Réinitialiser</b> le CSS, ou désactivez le Mode Développeur pour tout retrouver comme avant.</li>
     <li><b>Aller plus loin</b> : le fond est dans <code>#velox-wallpaper</code> (avec un <code>img</code> ou un <code>video</code> dedans) et la page porte la classe <code>body.has-wallpaper</code> tant qu'un fond est actif.</li>
   </ul>
@@ -288,7 +288,7 @@
     <tr><td><code>.folder-drop</code>, <code>.folder-drop-title</code>, <code>.folder-item</code></td><td>Liste déroulante d'un dossier ouvert, son titre, un serveur dedans (<code>.folder-item.active</code> = serveur ouvert)</td></tr>
     <tr><td><code>.sort-dragging</code></td><td>Élément en train d'être déplacé (appui long sur un serveur, un salon ou un rôle)</td></tr>
     <tr><td><code>.sort-over-before</code> / <code>.sort-over-after</code> / <code>.sort-over-into</code></td><td>Repère de dépôt : avant, après, ou dans l'élément (ranger un serveur dans un dossier)</td></tr>
-    <tr><td><code>.rail-brand</code>, <code>.rail-go</code></td><td>Logo VELOX en haut à gauche, bouton « Aller à… » (Ctrl K)</td></tr>
+    <tr><td><code>.rail-brand</code>, <code>.rail-go</code></td><td>Logo Zouplin en haut à gauche, bouton « Aller à… » (Ctrl K)</td></tr>
     <tr><td><code>.chan-category</code>, <code>.cat-name</code></td><td>Une catégorie de salons, son titre (« A · BIENVENUE »)</td></tr>
     <tr><td><code>.sidebar</code></td><td>Colonne des salons ou des conversations</td></tr>
     <tr><td><code>.server-head</code>, <code>.server-head-banner</code></td><td>En-tête du serveur et sa bannière</td></tr>
@@ -330,7 +330,7 @@
     <tr><td><code>.more-menu</code>, <code>.picker</code></td><td>Menu « … » et fenêtre des emojis</td></tr>
     <tr><td><code>.poll</code>, <code>.poll-opt</code></td><td>Sondage, une réponse</td></tr>
     <tr><td><code>.project-col</code>, <code>.project-card</code></td><td>Projet : une colonne, une tâche</td></tr>
-    <tr><td><code>.vi-item</code>, <code>.vi-box</code>, <code>.vi-steps</code></td><td>Sites connectés : un site, un encadré, le suivi d'une demande. La page « Se connecter avec VELOX » n'applique aucun thème, pour qu'elle reste toujours reconnaissable.</td></tr>
+    <tr><td><code>.vi-item</code>, <code>.vi-box</code>, <code>.vi-steps</code></td><td>Sites connectés : un site, un encadré, le suivi d'une demande. La page « Se connecter avec Zouplin » n'applique aucun thème, pour qu'elle reste toujours reconnaissable.</td></tr>
     <tr><td><code>.inbox-row</code>, <code>.inbox-dot</code>, <code>.inbox-filters</code></td><td>Boîte de réception : une ligne (<code>.unread</code> = non lue ; <code>[data-kind="mention"]</code>, <code>reply</code>, <code>server_invite</code>, <code>friend_request</code>…), son point, les filtres</td></tr>
     <tr><td><code>.sched-card</code></td><td>Message programmé (<code>.editing</code> = en cours de modification). Suit aussi <code>--vx-card-bg</code> et <code>--vx-card-radius</code></td></tr>
     <tr><td><code>.translation</code>, <code>.translation-text</code></td><td>Traduction sous un message, son texte</td></tr>
@@ -446,7 +446,7 @@
   <h2 id="regles">5. Règles et limites</h2>
   <ul>
     <li>Le CSS ne change que <b>votre</b> affichage : les autres ne le voient pas.</li>
-    <li>Les images externes (<code>url(https://…)</code>, <code>--wallpaper</code>) fonctionnent, mais le site qui les héberge voit votre adresse IP : pour un fond, préférez <b>Choisir un fichier</b>, qui l'héberge sur VELOX. Une vidéo en fond consomme un peu plus de batterie.</li>
+    <li>Les images externes (<code>url(https://…)</code>, <code>--wallpaper</code>) fonctionnent, mais le site qui les héberge voit votre adresse IP : pour un fond, préférez <b>Choisir un fichier</b>, qui l'héberge sur Zouplin. Une vidéo en fond consomme un peu plus de batterie.</li>
     <li>Gardez un contraste suffisant entre <code>--text</code> et <code>--bg</code> pour rester lisible.</li>
     <li>Évitez <code>display: none</code> sur les boutons de réglage : si vous vous bloquez, désactivez le Mode Développeur pour tout retrouver.</li>
     <li>Les noms de classes peuvent évoluer entre deux versions ; les variables, elles, restent stables.</li>
@@ -454,7 +454,7 @@
 
   <h2 id="ia">6. Créer un thème avec une IA</h2>
   <p>Vous pouvez demander à Claude (ou à un autre assistant IA) de vous écrire un thème. Copiez ce message et complétez la dernière ligne :</p>
-<pre><code>Écris un thème CSS pour la messagerie VELOX.
+<pre><code>Écris un thème CSS pour la messagerie Zouplin.
 Règles : redéfinis d'abord les variables dans :root (--bg, --bg2, --bg3, --text, --muted,
 --accent, --accent-fg, --danger, --ok, --warn, --radius, --font, --sidebar-w, et pour la forme :
 --chamfer, --pattern, --active-bg, --active-fg, --bubble-bg, --bubble-own-bg, --bubble-own-fg,

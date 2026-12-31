@@ -1,4 +1,4 @@
-// Signal visuel : une lueur autour de VELOX pour les appels et les messages, et la lampe du téléphone.
+// Signal visuel : une lueur autour de Zouplin pour les appels et les messages, et la lampe du téléphone.
 // Jamais plus d'un signal par seconde ; sans mouvement si les animations sont réduites.
 import { create } from 'zustand';
 import { settings } from './settings';

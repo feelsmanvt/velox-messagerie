@@ -1,6 +1,6 @@
 //! Signalements traités par l'équipe d'un serveur. Tous les signalements d'une même cible sont réunis dans
 //! un « cas ». Le nom des personnes qui signalent n'est jamais montré au serveur ; les cas graves vont
-//! toujours aussi à l'équipe VELOX.
+//! toujours aussi à l'équipe Zouplin.
 
 use axum::{
     extract::{Path, Query, State},
@@ -29,7 +29,7 @@ pub fn routes() -> Router<AppState> {
         .route("/servers/{id}/team", get(team_list))
 }
 
-/// Motifs graves : l'équipe VELOX les reçoit toujours.
+/// Motifs graves : l'équipe Zouplin les reçoit toujours.
 pub fn serious(reason: &str) -> bool {
     let r = reason.to_lowercase();
     r.contains("menace") || r.contains("illégal")
@@ -261,11 +261,11 @@ async fn act(State(st): State<AppState>, u: AuthUser, Path((id, gid)): Path<(i64
         }
         "velox" => {
             if c["velox"] == true {
-                return Err(AppError::conflict("L'équipe VELOX a déjà ce signalement"));
+                return Err(AppError::conflict("L'équipe Zouplin a déjà ce signalement"));
             }
             sqlx::query("WITH g AS (UPDATE report_groups SET velox = TRUE WHERE id = $1) UPDATE reports SET velox = TRUE, status = 'open' WHERE group_id = $1").bind(gid).execute(&st.db).await?;
             st.hub.send_user(crate::auth::OWNER_ID, &event("ADMIN_REPORT", json!({ "id": c["report_id"] })));
-            log = Some(("action", "a transmis le cas à l'équipe VELOX".into()));
+            log = Some(("action", "a transmis le cas à l'équipe Zouplin".into()));
         }
         "close" => {
             let n = sqlx::query("UPDATE report_groups SET status = 'closed', closed_at = now(), first_at = coalesce(first_at, now()), outcome = $2, assignee_id = coalesce(assignee_id, $3) WHERE id = $1 AND status <> 'closed'")
@@ -273,7 +273,7 @@ async fn act(State(st): State<AppState>, u: AuthUser, Path((id, gid)): Path<(i64
             if n == 0 {
                 return Err(AppError::conflict("Ce cas est déjà fermé"));
             }
-            // L'équipe VELOX garde la main sur les signalements qu'elle a reçus.
+            // L'équipe Zouplin garde la main sur les signalements qu'elle a reçus.
             sqlx::query("UPDATE reports SET status = $2, handled_by = $3 WHERE group_id = $1 AND NOT velox").bind(gid).bind(if r.handled { "resolved" } else { "rejected" }).bind(u.id).execute(&st.db).await?;
             log = Some(("action", if r.handled { "a fermé le cas" } else { "a fermé le cas sans suite" }.into()));
             let (name, who): (String, Vec<i64>) = sqlx::query_as(

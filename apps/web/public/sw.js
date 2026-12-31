@@ -1,4 +1,4 @@
-// Service worker VELOX : notifications Web Push quand aucun onglet n'est ouvert.
+// Service worker Zouplin : notifications Web Push quand aucun onglet n'est ouvert.
 // Le serveur n'envoie jamais le contenu chiffré : seulement un titre et un aperçu
 // (uniquement si l'utilisateur a activé les aperçus).
 
@@ -82,11 +82,11 @@ self.addEventListener('push', (event) => {
   try {
     d = event.data ? event.data.json() : {};
   } catch {
-    d = { title: 'VELOX', body: event.data ? event.data.text() : '' };
+    d = { title: 'Zouplin', body: event.data ? event.data.text() : '' };
   }
   event.waitUntil(
     (async () => {
-      // Un onglet VELOX visible gère déjà ses propres notifications.
+      // Un onglet Zouplin visible gère déjà ses propres notifications.
       const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
       if (!d.force && wins.some((w) => w.visibilityState === 'visible' && w.focused)) return;
       let body = d.body || '';
@@ -97,7 +97,7 @@ self.addEventListener('push', (event) => {
           /* clé absente ou verrouillée : on garde « Nouveau message privé » */
         }
       }
-      await self.registration.showNotification(d.title || 'VELOX', {
+      await self.registration.showNotification(d.title || 'Zouplin', {
         body,
         tag: d.tag || undefined,
         renotify: !!d.tag,

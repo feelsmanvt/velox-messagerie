@@ -37,7 +37,7 @@ function notifText(n: any): [ReactNode, string] {
     case 'flame_lost': return [<Ic n="frozen" />, `Flamme perdue après ${d.count} jour(s) — conversation gelée 24 h`];
     case 'event_reminder': return [<Ic n="calendar" />, `« ${d.title} » commence bientôt`];
     case 'achievement': return [<AchievementBadge code={d.code} size={22} />, `Succès débloqué : ${t(d.name ?? d.code)}`];
-    case 'plus_granted': return [<PlusBadge size={22} />, `VELOX+ vous a été offert jusqu'au ${fmtDate(d.until)}`];
+    case 'plus_granted': return [<PlusBadge size={22} />, `Zouplin+ vous a été offert jusqu'au ${fmtDate(d.until)}`];
     case 'boosts_granted': return [<Ic n="rocket" />, `${d.count} boost${d.count > 1 ? 's' : ''} d'un mois vous ${d.count > 1 ? 'ont' : 'a'} été offert${d.count > 1 ? 's' : ''} : placez-les sur le serveur de votre choix`];
     case 'level_up': return [<Ic n="sparkles" />, `Niveau ${d.level} atteint !`];
     case 'server_invite': return [<Ic n="userPlus" />, `${who} vous invite sur « ${d.server_name} »`];
@@ -48,7 +48,7 @@ function notifText(n: any): [ReactNode, string] {
     case 'reminder': return [<Ic n="alarm" />, `Rappel : ${d.note || d.preview || 'un message'}`];
     case 'server_notice': return [<Ic n={d.tab === 'allies' ? 'handshake' : 'users'} />, String(d.text ?? '')];
     case 'pause_chat': return [<Ic n="lock" />, String(d.text ?? '')];
-    case 'identity': return [<Ic n="key" />, String(d.text ?? 'VELOX Connect')];
+    case 'identity': return [<Ic n="key" />, String(d.text ?? 'Zouplin Connect')];
     case 'task_assigned': return [<Ic n="kanban" />, `${who} vous a confié « ${d.title} »`];
     case 'reviewed': return [<Ic n={d.accepted ? 'check' : 'x'} />, `${d.what === 'translation' ? (d.accepted ? 'Traduction acceptée' : 'Traduction refusée') : d.accepted ? 'Modèle accepté' : 'Modèle refusé'} : « ${d.title} »${d.reason ? ` · ${d.reason}` : ''}`];
     case 'loan': return [<Ic n="handshake" />, d.what === 'new' ? `${who} vous a prêté « ${d.item} »` : d.what === 'ping' ? `${who} vous rappelle de rendre « ${d.item} »` : d.what === 'due_mine' ? `« ${d.item} » doit vous être rendu bientôt` : `« ${d.item} » est à rendre bientôt à ${who}`];
@@ -56,13 +56,13 @@ function notifText(n: any): [ReactNode, string] {
     case 'quest': return [<Ic n="target" />, `Quête terminée : ${d.title} (+${d.xp} XP)`];
     case 'idea': return [<Ic n="bulb" />, `« ${d.title} » : ${d.state === 'refused' ? `idée refusée${d.reason ? ` (${d.reason})` : ''}` : d.state === 'open' ? 'votre idée est en ligne' : d.state === 'planned' ? 'votre idée est prévue' : d.state === 'doing' ? 'votre idée est en cours' : 'votre idée est faite'}`];
     case 'bug_closed': return [<Ic n="bug" />, 'Le bug que vous avez signalé est traité. Merci !'];
-    case 'referral': return [<Ic n="userPlus" />, `${who} a rejoint VELOX grâce à vous`];
+    case 'referral': return [<Ic n="userPlus" />, `${who} a rejoint Zouplin grâce à vous`];
     case 'players_soon': return [<Ic n="game" />, `« ${d.title} » commence dans 10 minutes`];
     case 'task_due': return [<Ic n="alarm" />, `« ${d.title} » est à terminer ${d.today ? "aujourd'hui" : 'demain'}`];
     case 'banned': return [<Ic n="ban" />, `Vous avez été banni de ${d.server_name}${d.reason ? ` : ${d.reason}` : ''}`];
     case 'warn': return [<Ic n="alert" />, `Avertissement sur ${d.server_name} : ${d.reason}`];
     case 'new_login': return [<Ic n="shield" />, 'Nouvelle connexion à votre compte'];
-    case 'gift': return [<Ic n="gift" />, `L'équipe VELOX vous offre : ${d.name}${d.quantity > 1 ? ` × ${d.quantity}` : ''}${d.note ? ` — « ${d.note} »` : ''}`];
+    case 'gift': return [<Ic n="gift" />, `L'équipe Zouplin vous offre : ${d.name}${d.quantity > 1 ? ` × ${d.quantity}` : ''}${d.note ? ` — « ${d.note} »` : ''}`];
     default: return [<Ic n="bell" />, n.kind];
   }
 }
@@ -73,7 +73,7 @@ function where(n: any): string {
   if (n.kind === 'friend_request' || n.kind === 'friend_accepted') return 'Demande de contact';
   if (n.kind === 'server_invite') return 'Invitation';
   if (n.kind === 'new_login') return 'Sécurité';
-  if (n.kind === 'pause_chat') return 'Équipe VELOX';
+  if (n.kind === 'pause_chat') return 'Équipe Zouplin';
   if (n.kind === 'server_notice') return d.server_name ?? 'Serveur';
   const c: any = d.channel_id ? findChannel(d.channel_id) : null;
   if (d.server_id) {
@@ -83,7 +83,7 @@ function where(n: any): string {
   if (c?.kind === 'self') return 'Mon espace';
   if (c?.kind === 'group') return c.name || 'Groupe';
   if (d.channel_id) return 'Message privé';
-  return 'VELOX';
+  return 'Zouplin';
 }
 
 function detail(n: any): string {

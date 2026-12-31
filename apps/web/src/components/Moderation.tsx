@@ -72,12 +72,12 @@ export function ReportModal({ targetType, targetId, message }: { targetType: str
           <div className="field">Qui doit regarder ?
             <Choice label="Qui doit regarder ?" value={to} onChange={setTo} options={[
               ['server', `L'équipe de ${server.name}`, 'Elle peut supprimer le message et sanctionner dans ce serveur.'],
-              ['velox', "L'équipe VELOX", 'Pour un compte ou un serveur entier.'],
+              ['velox', "L'équipe Zouplin", 'Pour un compte ou un serveur entier.'],
             ]} />
           </div>
         )}
         <small className="hint">{local ? "Votre nom n'est pas montré au serveur. " : 'Votre signalement est confidentiel. '}
-          {serious && to === 'server' ? <b>Ce signalement sera aussi envoyé à l'équipe VELOX.</b> : "Les menaces et les contenus illégaux sont toujours envoyés aussi à l'équipe VELOX."}</small>
+          {serious && to === 'server' ? <b>Ce signalement sera aussi envoyé à l'équipe Zouplin.</b> : "Les menaces et les contenus illégaux sont toujours envoyés aussi à l'équipe Zouplin."}</small>
       </div>
     </Modal>
   );
@@ -226,11 +226,11 @@ export function ReportCaseModal({ serverId, id }: { serverId: number; id: number
   const goPass = () => { setAsk(ask === 'pass' ? null : 'pass'); if (!team.length) void api(`/servers/${serverId}/team`).then((r: any) => setTeam(r), fail); };
   return (
     <Modal title={`Cas ${c.id} : ${tl(c.reason)}`} onClose={back} footer={closed ? <button onClick={back}>Retour</button> : <>
-      {!c.velox && <button className="foot-left" disabled={busy} onClick={async () => { if (await uiConfirm("Envoyer ce cas à l'équipe VELOX ? Elle verra le message et le dossier.", { ok: 'Transmettre' })) void send({ action: 'velox' }); }}>Transmettre à VELOX</button>}
+      {!c.velox && <button className="foot-left" disabled={busy} onClick={async () => { if (await uiConfirm("Envoyer ce cas à l'équipe Zouplin ? Elle verra le message et le dossier.", { ok: 'Transmettre' })) void send({ action: 'velox' }); }}>Transmettre à Zouplin</button>}
       <button disabled={busy} onClick={() => void close(false)}>Fermer sans suite</button><button className="primary" disabled={busy} onClick={() => void close(true)}>Fermer le cas</button></>}>
       <div className="col mod-case-view">
         <div className="row">
-          <span className="grow hint">{closed ? `${t(OUTCOME[c.outcome] ?? 'Fermé')}, ${ago(c.closed_at)}` : c.assignee ? `Pris en charge par ${displayName(c.assignee)}, ${ago(c.assigned_at)}` : 'Personne ne s\'en occupe encore'}{c.velox ? " · l'équipe VELOX l'a aussi" : ''}</span>
+          <span className="grow hint">{closed ? `${t(OUTCOME[c.outcome] ?? 'Fermé')}, ${ago(c.closed_at)}` : c.assignee ? `Pris en charge par ${displayName(c.assignee)}, ${ago(c.assigned_at)}` : 'Personne ne s\'en occupe encore'}{c.velox ? " · l'équipe Zouplin l'a aussi" : ''}</span>
           {!closed && !c.assignee && <button disabled={busy} onClick={() => void send({ action: 'take' })}>Prendre</button>}
           {!closed && <button disabled={busy} aria-expanded={ask === 'pass'} onClick={goPass}>Passer à quelqu'un</button>}
         </div>

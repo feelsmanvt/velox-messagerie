@@ -1,4 +1,4 @@
-// Améliorer une traduction (tout le monde) et relecture des propositions (équipe VELOX).
+// Améliorer une traduction (tout le monde) et relecture des propositions (équipe Zouplin).
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '../lib/api';
 import { currentLang, LANGUAGES, loadDict, shownPhrases } from '../lib/i18n';
@@ -34,7 +34,7 @@ export function TranslateFix() {
   };
   const send = async () => {
     setBusy(true);
-    await api('/translations', { body: { lang, source: key, before: dict![key!], proposal: text, reason: why } }).then(() => { toast('Merci ! L’équipe VELOX va relire votre proposition.'); closeModal(); }, fail);
+    await api('/translations', { body: { lang, source: key, before: dict![key!], proposal: text, reason: why } }).then(() => { toast('Merci ! L’équipe Zouplin va relire votre proposition.'); closeModal(); }, fail);
     setBusy(false);
   };
   const vote = (r: Row) => void api<{ votes: number }>(`/translations/${r.id}/vote`, { method: r.voted ? 'DELETE' : 'PUT' }).then((v) => setOthers((l) => l.map((x) => (x.id === r.id ? { ...x, votes: v.votes, voted: !r.voted } : x))), fail);
@@ -55,14 +55,14 @@ export function TranslateFix() {
           <label>Votre proposition<textarea autoFocus rows={2} maxLength={1500} lang={lang} value={text} onChange={(e) => setText(e.target.value)} /></label>
           <label>Pourquoi ? (facultatif)<input maxLength={300} value={why} onChange={(e) => setWhy(e.target.value)} /></label>
           {others.length > 0 && <><b>Déjà proposé</b>{others.map((r) => <div key={r.id} className="vx-line"><span><b className="no-i18n" lang={lang}>{r.proposal}</b>{r.reason && <small className="no-i18n">{r.reason}</small>}</span><button className={r.voted ? 'primary' : ''} aria-pressed={r.voted} aria-label={`Voter pour « ${r.proposal} »`} onClick={() => vote(r)}><Ic n="up" /> {r.votes}</button></div>)}</>}
-          <small className="hint">{"L'équipe VELOX relit avant de changer. Les mots entre accolades, comme {0}, doivent rester."}</small>
+          <small className="hint">{"L'équipe Zouplin relit avant de changer. Les mots entre accolades, comme {0}, doivent rester."}</small>
         </>}
       </div>
     </Modal>
   );
 }
 
-/** Équipe VELOX : propositions à relire. */
+/** Équipe Zouplin : propositions à relire. */
 export function TranslationsTeam() {
   const [state, setState] = useState('pending');
   const [lang, setLang] = useState('');

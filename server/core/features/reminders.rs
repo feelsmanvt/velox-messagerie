@@ -1,5 +1,5 @@
 //! Rappels : « Me le rappeler » sur un message (dans 1 h, ce soir, demain…). À l'échéance, une
-//! notification (et un Web Push) renvoie vers le message. Gratuit : 10 rappels en attente ; VELOX+ : illimité.
+//! notification (et un Web Push) renvoie vers le message. Gratuit : 10 rappels en attente ; Zouplin+ : illimité.
 
 use axum::{
     extract::{Path, State},
@@ -17,7 +17,7 @@ use crate::{
     state::AppState,
 };
 
-/// Rappels et messages programmés en attente pour un compte gratuit (VELOX+ : sans limite).
+/// Rappels et messages programmés en attente pour un compte gratuit (Zouplin+ : sans limite).
 pub const FREE_PENDING: i64 = 10;
 
 pub fn routes() -> Router<AppState> {
@@ -46,7 +46,7 @@ async fn create(State(st): State<AppState>, u: AuthUser, Json(r): Json<ReminderR
     if !super::is_plus(&st, u.id).await {
         let (n,): (i64,) = sqlx::query_as("SELECT count(*) FROM reminders WHERE user_id = $1").bind(u.id).fetch_one(&st.db).await?;
         if n >= FREE_PENDING {
-            return Err(AppError::forbidden(format!("{FREE_PENDING} rappels en attente au maximum (illimité avec VELOX+)")));
+            return Err(AppError::forbidden(format!("{FREE_PENDING} rappels en attente au maximum (illimité avec Zouplin+)")));
         }
     }
     let note: String = r.note.trim().chars().take(300).collect();

@@ -1,4 +1,4 @@
-/* Centre d'aide VELOX : noir pur + blanc, icônes Lucide au trait, arrondis 6 px, police Inter. */
+/* Centre d'aide Zouplin : noir pur + blanc, icônes Lucide au trait, arrondis 6 px, police Inter. */
 :root { --bg: #000; --bg2: #0a0a0a; --bg3: #161616; --text: #ededed; --muted: #8f8f8f; --border: #222; --hover: #141414; --radius: 6px; }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 90px; }

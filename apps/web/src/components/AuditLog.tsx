@@ -146,7 +146,7 @@ export function AuditLog({ serverId }: { serverId: number }) {
       case 'member_unquarantine': return { text: <>a fait sortir {ctx.user(t)} de quarantaine</>, chips };
       case 'appeal_refuse': return { text: <>a refusé la demande de retour de {ctx.user(t)}</>, chips };
       case 'sanctions_update': return { text: d.enabled ? <>a réglé les sanctions progressives</> : <>a coupé les sanctions progressives</>, chips };
-      case 'report_update': return { text: <>{({ take: 'a pris en charge', pass: "a passé à quelqu'un", delete: 'a supprimé le message signalé dans', velox: "a transmis à l'équipe VELOX", done: 'a donné une sanction depuis', close: d.handled ? 'a fermé' : 'a fermé sans suite' } as Record<string, string>)[d.action] ?? 'a modifié'} le cas <b>{t}</b></>, chips };
+      case 'report_update': return { text: <>{({ take: 'a pris en charge', pass: "a passé à quelqu'un", delete: 'a supprimé le message signalé dans', velox: "a transmis à l'équipe Zouplin", done: 'a donné une sanction depuis', close: d.handled ? 'a fermé' : 'a fermé sans suite' } as Record<string, string>)[d.action] ?? 'a modifié'} le cas <b>{t}</b></>, chips };
       case 'member_untimeout': return { text: <>a levé l'exclusion de {ctx.user(t)}</>, chips };
       case 'member_roles_update': {
         const added: number[] = d.added ?? [];
@@ -274,7 +274,7 @@ export function AuditLog({ serverId }: { serverId: number }) {
         <div className="audit-search"><Ic n="search" /><input placeholder="Rechercher (membre, rôle, salon, raison…)" value={q} onChange={(e) => setQ(e.target.value)} /></div>
         <select value={actor} onChange={(e) => setActor(e.target.value)} title="Filtrer par auteur">
           <option value="">Tous les auteurs</option>
-          {[...actors.entries()].map(([id, u]) => <option key={id} value={id}>{u ? displayName(u) : 'VELOX (automatique)'}</option>)}
+          {[...actors.entries()].map(([id, u]) => <option key={id} value={id}>{u ? displayName(u) : 'Zouplin (automatique)'}</option>)}
         </select>
       </div>
       <div className="audit-cats">
@@ -298,7 +298,7 @@ export function AuditLog({ serverId }: { serverId: number }) {
                 <span className="audit-ico" style={{ ['--cc' as any]: meta.color }} title={meta.label}><Ic n={meta.icon} /></span>
                 <div className="audit-main">
                   <div className="audit-text">
-                    {e.actor ? <span className="au-actor"><Avatar user={e.actor} size={18} /><b translate="no">{displayName(e.actor)}</b></span> : <span className="au-actor"><Ic n="bot" /><b>VELOX</b></span>}{' '}
+                    {e.actor ? <span className="au-actor"><Avatar user={e.actor} size={18} /><b translate="no">{displayName(e.actor)}</b></span> : <span className="au-actor"><Ic n="bot" /><b>Zouplin</b></span>}{' '}
                     {text}
                   </div>
                   {chips.length > 0 && <div className="audit-chips">{chips}</div>}

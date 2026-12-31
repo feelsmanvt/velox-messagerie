@@ -119,10 +119,10 @@ export function Badge({ children, color }: { children: ReactNode; color?: string
 }
 
 export function OwnerBadge() {
-  return <span className="owner-badge" title="Fondateur de VELOX"><Medal art="owner" size={16} />Owner</span>;
+  return <span className="owner-badge" title="Fondateur de Zouplin"><Medal art="owner" size={16} />Owner</span>;
 }
 
-/** Badges d'identité à côté du nom : Owner, grade de l'équipe, VELOX+. */
+/** Badges d'identité à côté du nom : Owner, grade de l'équipe, Zouplin+. */
 export function UserBadges({ user }: { user: any }) {
   if (!user) return null;
   return (

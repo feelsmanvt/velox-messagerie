@@ -252,7 +252,7 @@ pub(super) async fn create_erasure(st: &AppState, app: i64, user: Option<i64>, t
     .await?;
     let (sub, ok) = row.ok_or_else(|| AppError::not_found("Vous ne vous êtes jamais connecté à ce site"))?;
     if !ok {
-        return Err(AppError::bad_request("Ce site ne reçoit pas les demandes de VELOX : écrivez-lui depuis sa page de confidentialité"));
+        return Err(AppError::bad_request("Ce site ne reçoit pas les demandes de Zouplin : écrivez-lui depuis sa page de confidentialité"));
     }
     let id: Option<i64> = sqlx::query_scalar("INSERT INTO identity_erasures (app_id, user_id, sub) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING RETURNING id").bind(app).bind(user).bind(&sub).fetch_optional(&mut *tx).await?;
     let id = id.ok_or_else(|| AppError::conflict("Une demande est déjà en cours pour ce site"))?;

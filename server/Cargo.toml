@@ -2,7 +2,7 @@
 name = "velox-server"
 version = "0.1.0"
 edition = "2021"
-description = "VELOX — serveur de messagerie (API REST + passerelle WebSocket)"
+description = "Zouplin — serveur de messagerie (API REST + passerelle WebSocket)"
 publish = false
 
 [[bin]]
@@ -49,7 +49,7 @@ webrtc = "0.14"
 async-trait = "0.1"
 bytes = "1"
 ammonia = "4.2.6"
-# Signature RS256 de VELOX Connect (déjà présent par rustls)
+# Signature RS256 de Zouplin Connect (déjà présent par rustls)
 ring = "0.17"
 # Empreinte des images déjà supprimées (PNG et JPEG seulement)
 image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }

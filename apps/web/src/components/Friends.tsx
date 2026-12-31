@@ -213,7 +213,7 @@ function AddFriend({ onDone }: { onDone: () => void }) {
   return (
     <div className="add-friend">
       <h3>Ajouter un ami</h3>
-      <p className="hint">Saisissez le pseudo VELOX de la personne.</p>
+      <p className="hint">Saisissez le pseudo Zouplin de la personne.</p>
       <form className="row" onSubmit={(e) => { e.preventDefault(); if (name.trim()) void send(name.trim()); }}>
         <input autoFocus placeholder="pseudo" value={name} onChange={(e) => setName(e.target.value)} />
         <button className="primary" disabled={!name.trim()}>Envoyer la demande</button>

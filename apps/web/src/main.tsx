@@ -47,7 +47,7 @@ class AppCrash extends Component<{ children: ReactNode }, { error: Error | null 
     if (!this.state.error) return this.props.children;
     return (
       <div className="app-crash" role="alert">
-        <b>VELOX a rencontré une erreur d'affichage.</b>
+        <b>Zouplin a rencontré une erreur d'affichage.</b>
         <small>{this.state.error.message}</small>
         <div className="row">
           <button onClick={() => this.setState({ error: null })}>Réessayer</button>

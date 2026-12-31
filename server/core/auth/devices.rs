@@ -238,7 +238,7 @@ pub async fn tick(st: &AppState) {
 
 // ------------------------------------------------------------------ Appareil perdu
 
-/// Déconnecte l'appareil tout de suite. Il efface ce qu'il garde dès qu'il joint de nouveau VELOX.
+/// Déconnecte l'appareil tout de suite. Il efface ce qu'il garde dès qu'il joint de nouveau Zouplin.
 async fn wipe(State(st): State<AppState>, u: AuthUser, Path(id): Path<Uuid>) -> ApiResult<Json<Value>> {
     if id == u.session_id {
         return Err(AppError::bad_request("C'est l'appareil que vous utilisez en ce moment"));

@@ -155,7 +155,7 @@ export function AutoModTab({ serverId }: { serverId: number }) {
           <label>Garder la liste<select value={img.keep_days} onChange={(e) => guard({ keep_days: Number(e.target.value) })}><option value={30}>30 jours</option><option value={90}>90 jours</option><option value={365}>1 an</option></select></label></div>}
         {img.total > 0 && <b>{img.total} image{img.total > 1 ? 's' : ''} dans la liste</b>}
         {img.items.map((x: any) => <div key={x.id} className="vx-line"><Ic n="eyeOff" /><span><b>Ajoutée {x.by ? `par ${displayName(x.by)} ` : ''}le {fmtDate(x.created_at)}</b><small>{x.hits ? `Bloquée ${x.hits} fois` : 'Jamais revenue'}</small></span><button onClick={() => void api(`/servers/${serverId}/blocked-images/${x.id}`, { method: 'DELETE' }).then(setImg, fail)}>Retirer</button></div>)}
-        <small className="hint">VELOX garde seulement une empreinte de l'image, pas l'image. Les conversations privées, chiffrées, ne sont jamais concernées.</small>
+        <small className="hint">Zouplin garde seulement une empreinte de l'image, pas l'image. Les conversations privées, chiffrées, ne sont jamais concernées.</small>
       </>}
     </div>
   );
@@ -239,9 +239,9 @@ async function draw(cv: HTMLCanvasElement, o: { name: string; text: string; link
   g.fillStyle = soft; g.font = `400 ${small ? 32 : 40}px ${font}`;
   g.fillText(t('Scannez pour nous rejoindre'), W / 2, H - foot + (small ? 40 : 60));
   g.fillStyle = ink; g.font = `700 44px ${font}`;
-  const wide = g.measureText('VELOX').width, left = (W - wide - (logo ? 72 : 0)) / 2;
+  const wide = g.measureText('Zouplin').width, left = (W - wide - (logo ? 72 : 0)) / 2;
   if (logo) g.drawImage(logo, left, H - 122, 56, 56);
-  g.textAlign = 'left'; g.fillText('VELOX', left + (logo ? 72 : 0), H - 78);
+  g.textAlign = 'left'; g.fillText('Zouplin', left + (logo ? 72 : 0), H - 78);
 }
 
 export function PosterModal({ serverId }: { serverId: number }) {

@@ -1,4 +1,4 @@
-// Contenu du centre d'aide VELOX. Chaque article : slug, cat, title, summary, keywords, body (HTML), related.
+// Contenu du centre d'aide Zouplin. Chaque article : slug, cat, title, summary, keywords, body (HTML), related.
 // {{i:nom-lucide}} insère une icône Lucide. Les captures viennent d'une instance locale de démonstration
 // (comptes fictifs « testeur », « camille », « noah ») : aucune donnée d'utilisateur réel.
 const fig = (file, caption, phone = false) =>
@@ -15,14 +15,14 @@ export const CATEGORIES = [
   { id: 'mp-flammes', icon: 'flame', title: 'Messages privés et flammes', desc: 'Conversations chiffrées de bout en bout, groupes et défis photo quotidiens.' },
   { id: 'securite', icon: 'lock', title: 'Sécurité et compte', desc: 'Double authentification, appareils connectés, confidentialité et données personnelles.' },
   { id: 'personnalisation', icon: 'palette', title: 'Apparence et thèmes', desc: "Thèmes, police, notifications, sons et CSS personnalisé." },
-  { id: 'applications', icon: 'monitor-smartphone', title: 'Applications PC et Android', desc: "Installer VELOX sur Windows ou Android et le garder à jour." },
+  { id: 'applications', icon: 'monitor-smartphone', title: 'Applications PC et Android', desc: "Installer Zouplin sur Windows ou Android et le garder à jour." },
 ];
 
 export const DOCS = [
   { icon: 'code', title: 'Guide CSS : créer un thème personnalisé', desc: 'Variables, classes utiles, fond d’écran, exemples complets et règles du CSS personnalisé.', href: '/docs/css.html', keywords: 'css thème variables classes fond écran wallpaper documentation' },
   { icon: 'webhook', title: 'Webhooks et intégrations', desc: 'Poster dans un salon depuis GitHub ou un script, recevoir les événements d’un serveur (signés HMAC), suivre des flux RSS.', href: '/docs/webhooks.html', keywords: 'webhook webhooks github rss atom hmac signature api intégration json documentation' },
   { icon: 'bot', title: 'API des bots', desc: 'Créer un bot : jeton, passerelle temps réel, commandes /slash, boutons et menus, interactions signées.', href: '/docs/bots.html', keywords: 'bot bots api développeur jeton token slash commande bouton menu interaction websocket documentation' },
-  { icon: 'wand-sparkles', title: 'Créer un thème avec une IA', desc: 'Faire écrire un thème VELOX par Claude, ChatGPT ou Gemini, avec les fichiers d’instructions prêts à l’emploi.', href: '/docs/ia.html', keywords: 'ia claude chatgpt gemini skill thème documentation' },
+  { icon: 'wand-sparkles', title: 'Créer un thème avec une IA', desc: 'Faire écrire un thème Zouplin par Claude, ChatGPT ou Gemini, avec les fichiers d’instructions prêts à l’emploi.', href: '/docs/ia.html', keywords: 'ia claude chatgpt gemini skill thème documentation' },
 ];
 
 export const POPULAR = ['creer-un-serveur', 'creer-des-roles', 'double-authentification', 'salons-vocaux', 'flammes', 'themes-css', 'application-pc', 'bot-niveaux'];
@@ -38,7 +38,7 @@ export const ARTICLES = [
 <h2>S'inscrire</h2>
 ${steps(
   'Ouvrez <a href="/">chat.velox-panel.org</a> (ou l’application PC / Android) et choisissez l’onglet <b>Inscription</b>.',
-  'Choisissez un <b>pseudo</b> : 3 à 32 caractères, lettres et chiffres uniquement (pas d’espace, d’accent ni de caractère spécial). C’est votre @, unique sur VELOX.',
+  'Choisissez un <b>pseudo</b> : 3 à 32 caractères, lettres et chiffres uniquement (pas d’espace, d’accent ni de caractère spécial). C’est votre @, unique sur Zouplin.',
   'Indiquez une <b>adresse e-mail</b> et un <b>mot de passe</b> (8 caractères minimum, avec des lettres et des chiffres ou symboles), puis confirmez-le.',
   'Validez la vérification anti-robot si elle s’affiche, puis cliquez sur <b>Créer mon compte</b>.',
 )}
@@ -46,10 +46,10 @@ ${steps(
 ${note('Choisissez un mot de passe que vous n’utilisez nulle part ailleurs. Il protège à la fois votre compte et votre clé de chiffrement.')}
 
 <h2>Se connecter</h2>
-<p>Dans l’onglet <b>Connexion</b>, saisissez votre pseudo <b>ou</b> votre adresse e-mail, puis votre mot de passe. Si la double authentification est active, VELOX vous demande ensuite le code à 6 chiffres de votre application d’authentification (ou un code de secours).</p>
+<p>Dans l’onglet <b>Connexion</b>, saisissez votre pseudo <b>ou</b> votre adresse e-mail, puis votre mot de passe. Si la double authentification est active, Zouplin vous demande ensuite le code à 6 chiffres de votre application d’authentification (ou un code de secours).</p>
 
 <h2>Déverrouiller vos conversations sur un nouvel appareil</h2>
-<p>La première fois que vous vous connectez sur un nouvel appareil, VELOX peut afficher <b>Déverrouiller vos conversations</b> : votre clé de chiffrement n’est pas encore sur cet appareil. Saisissez votre mot de passe : la clé est déchiffrée <b>localement</b>, sans jamais quitter votre appareil en clair.</p>
+<p>La première fois que vous vous connectez sur un nouvel appareil, Zouplin peut afficher <b>Déverrouiller vos conversations</b> : votre clé de chiffrement n’est pas encore sur cet appareil. Saisissez votre mot de passe : la clé est déchiffrée <b>localement</b>, sans jamais quitter votre appareil en clair.</p>
 ${fig('mobile-deverrouiller', 'La fenêtre « Déverrouiller vos conversations » sur un nouvel appareil.', true)}
 <p><b>Plus tard</b> ferme la fenêtre : vous pouvez utiliser les serveurs, mais vos messages privés restent illisibles tant que la clé n’est pas déverrouillée.</p>`,
   },
@@ -59,11 +59,11 @@ ${fig('mobile-deverrouiller', 'La fenêtre « Déverrouiller vos conversations �
     keywords: ['interface', 'barre', 'menu', 'navigation', 'accueil', 'panneau'],
     related: ['creer-un-serveur', 'dossiers-serveurs', 'ecrire-des-messages', 'profil-et-statut'],
     body: `
-${fig('serveur-salons', "L'interface de VELOX sur ordinateur, ici dans un serveur.")}
+${fig('serveur-salons', "L'interface de Zouplin sur ordinateur, ici dans un serveur.")}
 <h2>Les zones de l'écran</h2>
 <table>
   <tr><th>Zone</th><th>À quoi elle sert</th></tr>
-  <tr><td>Colonne de gauche</td><td>Le logo VELOX (le lapin) ramène à l’accueil (amis et messages privés). En dessous : vos serveurs, puis {{i:plus}} <b>Créer un serveur</b> et {{i:compass}} <b>Découvrir des serveurs</b>.</td></tr>
+  <tr><td>Colonne de gauche</td><td>Le logo Zouplin (le lapin) ramène à l’accueil (amis et messages privés). En dessous : vos serveurs, puis {{i:plus}} <b>Créer un serveur</b> et {{i:compass}} <b>Découvrir des serveurs</b>.</td></tr>
   <tr><td>Liste des salons</td><td>Dans un serveur : le nom du serveur (cliquez dessus pour ouvrir son menu), puis les catégories et leurs salons textuels {{i:hash}} et vocaux {{i:volume-2}}. À l’accueil : Amis, Messages enregistrés, Mes flammes, Messages programmés et vos conversations privées.</td></tr>
   <tr><td>Zone centrale</td><td>Les messages du salon ouvert et la barre de saisie. En haut à droite : fils de discussion, messages épinglés, recherche, événements et liste des membres.</td></tr>
   <tr><td>Panneau de droite</td><td>Membres du serveur, profil de votre correspondant, flamme, fils… selon le bouton choisi.</td></tr>
@@ -136,7 +136,7 @@ ${fig('profil-membre', 'La carte de profil d’un membre.')}`,
     related: ['mp-chiffres', 'profil-et-statut', 'signaler'],
     body: `
 ${steps(
-  'Cliquez sur le logo VELOX (le lapin) en haut à gauche pour revenir à l’accueil, puis sur <b>Amis</b>.',
+  'Cliquez sur le logo Zouplin (le lapin) en haut à gauche pour revenir à l’accueil, puis sur <b>Amis</b>.',
   'Cliquez sur <b>Ajouter un ami</b> et saisissez le @ de la personne. Vous pouvez aussi ouvrir son profil depuis un serveur.',
   'La demande apparaît chez elle dans l’onglet <b>En attente</b>. Quand elle l’accepte, vous voyez son statut dans <b>En ligne</b> et <b>Tous</b>.',
 )}
@@ -144,19 +144,19 @@ ${fig('amis', 'Onglet « En attente » : accepter, refuser ou bloquer une demand
 <p>Pour une demande reçue, les boutons à droite permettent d’<b>accepter</b>, de <b>refuser</b> ou de <b>bloquer</b>. L’onglet <b>Bloqués</b> liste les personnes bloquées : elles ne peuvent plus vous écrire ni vous appeler.</p>`,
   },
   {
-    slug: 'carte-de-profil', cat: 'premiers-pas', title: 'VELOX Identity : votre carte de profil',
+    slug: 'carte-de-profil', cat: 'premiers-pas', title: 'Zouplin Identity : votre carte de profil',
     summary: 'Créer sa carte, enregistrer l’image, partager le lien et ajouter des amis avec un QR code.',
     keywords: ['carte', 'identity', 'gif', 'png', 'css', 'discord', 'qr code', 'scanner', 'profil', 'ami', 'partager'],
     related: ['amis', 'profil-et-statut', 'profils-multiples'],
     body: `
 <h2>Créer sa carte</h2>
-<p>Dans <b>Paramètres → VELOX Identity</b>, choisissez le style (Membre ou Collection), le format, les couleurs et les informations à montrer. Votre photo, votre nom, votre bannière et le QR code sont toujours affichés. Chaque profil a sa propre carte.</p>
+<p>Dans <b>Paramètres → Zouplin Identity</b>, choisissez le style (Membre ou Collection), le format, les couleurs et les informations à montrer. Votre photo, votre nom, votre bannière et le QR code sont toujours affichés. Chaque profil a sa propre carte.</p>
 <p>Cochez <b>Utiliser mon CSS</b> pour que la carte prenne toute seule les couleurs de votre <b>CSS personnalisé</b>. Elles suivent votre CSS quand vous le changez et rouvrez cette page, et les autres les voient aussi.</p>
 <h2>PNG ou GIF</h2>
 <p>Le <b>PNG</b> est une image fixe. Avec le <b>GIF</b>, votre photo et votre bannière animées tournent en boucle, 5 secondes au plus. Si aucune des deux n’est animée, le GIF reste fixe. La copie d’image se fait toujours en PNG.</p>
 <h2>La partager</h2>
-<p>Enregistrez ou copiez l’image, envoyez la carte dans une conversation VELOX ou copiez son lien. Toute personne qui a l’image ou le lien peut voir la carte, même sans compte. Une image déjà enregistrée ne change plus, mais son QR code ouvre toujours votre carte à jour.</p>
-<p>Collé sur <b>Discord</b> ou une autre messagerie, votre lien affiche l’image de votre carte, dans le style choisi. VELOX prépare cet aperçu quand vous ouvrez <b>Paramètres → VELOX Identity</b> : passez-y une fois après avoir changé de photo ou de bannière. Un aperçu déjà affiché par une autre application peut y rester quelque temps.</p>
+<p>Enregistrez ou copiez l’image, envoyez la carte dans une conversation Zouplin ou copiez son lien. Toute personne qui a l’image ou le lien peut voir la carte, même sans compte. Une image déjà enregistrée ne change plus, mais son QR code ouvre toujours votre carte à jour.</p>
+<p>Collé sur <b>Discord</b> ou une autre messagerie, votre lien affiche l’image de votre carte, dans le style choisi. Zouplin prépare cet aperçu quand vous ouvrez <b>Paramètres → Zouplin Identity</b> : passez-y une fois après avoir changé de photo ou de bannière. Un aperçu déjà affiché par une autre application peut y rester quelque temps.</p>
 <h2>Ajouter quelqu’un</h2>
 <p>Dans <b>Amis → Scanner</b>, montrez le QR code à la caméra ou choisissez une image. La personne reçoit une demande à accepter. Pour s’ajouter sans demande, utilisez <b>Ajouter en personne</b> : le code dure 5 minutes et ne sert qu’une fois.</p>
 <h2>Garder le contrôle</h2>
@@ -164,7 +164,7 @@ ${fig('amis', 'Onglet « En attente » : accepter, refuser ou bloquer une demand
   },
   {
     slug: 'profils-multiples', cat: 'premiers-pas', title: 'Profils multiples et changement de compte',
-    summary: 'Préparer plusieurs identités visuelles, ou passer d’un compte VELOX à un autre en un clic.',
+    summary: 'Préparer plusieurs identités visuelles, ou passer d’un compte Zouplin à un autre en un clic.',
     keywords: ['profils', 'compte', 'plusieurs comptes', 'basculer', 'changer de compte', 'ajouter un compte'],
     related: ['profil-et-statut', 'creer-un-compte'],
     body: `
@@ -191,7 +191,7 @@ ${steps(
   'Cliquez sur <b>Créer</b>. Le serveur s’ouvre avec un salon textuel <b>#général</b> et un salon vocal <b>Général</b>.',
 )}
 ${fig('creer-serveur', 'La fenêtre « Créer un serveur ». En bas, vous pouvez aussi rejoindre un serveur avec un code d’invitation.')}
-${note('Vous avez déjà un serveur Discord ? Dans la même fenêtre, {{i:download}} <b>Importer depuis Discord</b> crée un serveur VELOX avec les mêmes rôles, catégories et salons : voir <a href="/aide/a/import-discord.html">Importer un serveur Discord</a>.')}
+${note('Vous avez déjà un serveur Discord ? Dans la même fenêtre, {{i:download}} <b>Importer depuis Discord</b> crée un serveur Zouplin avec les mêmes rôles, catégories et salons : voir <a href="/aide/a/import-discord.html">Importer un serveur Discord</a>.')}
 <h2>Et ensuite ?</h2>
 <ul>
   <li>Ouvrez le menu du serveur (cliquez sur son nom en haut de la liste des salons) pour <a href="/aide/a/creer-des-salons.html">créer des salons</a> et des catégories ;</li>
@@ -210,8 +210,8 @@ ${note('Vous avez déjà un serveur Discord ? Dans la même fenêtre, {{i:downlo
 <h2>Inviter quelqu'un</h2>
 ${steps(
   'Ouvrez le menu du serveur (son nom, en haut de la liste des salons).',
-  'Cliquez sur {{i:user-plus}} <b>Inviter des membres</b>. VELOX génère un code et un lien à copier.',
-  'Envoyez le lien. En collant un lien d’invitation dans une conversation VELOX, il s’affiche sous forme de carte avec un bouton pour rejoindre.',
+  'Cliquez sur {{i:user-plus}} <b>Inviter des membres</b>. Zouplin génère un code et un lien à copier.',
+  'Envoyez le lien. En collant un lien d’invitation dans une conversation Zouplin, il s’affiche sous forme de carte avec un bouton pour rejoindre.',
 )}
 ${fig('menu-serveur', 'Le menu du serveur : invitations, événements, paramètres, salons, tickets, niveaux, giveaway…')}
 <p>Les invitations existantes se gèrent dans <b>Paramètres du serveur → Invitations</b> (nombre d’utilisations, date d’expiration, suppression). Il faut la permission <b>Créer des invitations</b>.</p>
@@ -475,7 +475,7 @@ ${fig('journal-audit', 'Le journal d’audit : une phrase par action, avec les d
 <h2>Lire une entrée</h2>
 <ul>
   <li>L’<b>icône colorée</b> à gauche donne la catégorie : Membres, Modération, Grades, Rôles, Salons, Serveur, Bots et intégrations, Messages.</li>
-  <li>La <b>phrase</b> dit qui a fait quoi, et sur qui : <i>testeur a modifié les rôles de Tom</i>. Les actions automatiques (fin d’un grade temporaire…) sont signées <b>VELOX</b>.</li>
+  <li>La <b>phrase</b> dit qui a fait quoi, et sur qui : <i>testeur a modifié les rôles de Tom</i>. Les actions automatiques (fin d’un grade temporaire…) sont signées <b>Zouplin</b>.</li>
   <li>Les <b>pastilles</b> en dessous donnent le détail : <span style="color:#34d399"><b>+ rôle</b></span> ajouté, <span style="color:#f43f5e"><b>− rôle</b></span> retiré, ancien grade → nouveau grade, durée, raison, niveau de boost…</li>
   <li>Cliquez sur une entrée pour voir la date exacte, le nom technique de l’action et son <b>sceau</b>.</li>
 </ul>
@@ -487,7 +487,7 @@ ${fig('journal-audit', 'Le journal d’audit : une phrase par action, avec les d
 </ul>
 ${fig('journal-audit-grades', 'Filtre « Grades » et détail d’une entrée ouverte.')}
 <h2>Un journal infalsifiable</h2>
-<p>Chaque entrée est scellée avec la précédente (chaîne de hachage). Le bandeau vert <b>Journal intact</b> confirme qu’aucune entrée n’a été modifiée ni supprimée, même par l’équipe du serveur. S’il devient rouge, une entrée a été altérée : contactez l’équipe VELOX.</p>`,
+<p>Chaque entrée est scellée avec la précédente (chaîne de hachage). Le bandeau vert <b>Journal intact</b> confirme qu’aucune entrée n’a été modifiée ni supprimée, même par l’équipe du serveur. S’il devient rouge, une entrée a été altérée : contactez l’équipe Zouplin.</p>`,
   },
   {
     slug: 'moderation', cat: 'roles-permissions', title: 'Modérer votre serveur',
@@ -505,11 +505,11 @@ ${fig('journal-audit-grades', 'Filtre « Grades » et détail d’une entrée ou
   <li><b>Tickets</b> : pour échanger en privé avec un membre, activez le <a href="/aide/a/bot-tickets.html">bot Tickets</a> ; à la fermeture, une transcription est publiée dans le salon choisi.</li>
   <li><b>Mode lent</b> sur un salon agité : voir <a href="/aide/a/creer-des-salons.html">Créer et organiser les salons</a>.</li>
 </ul>
-${note('Les messages privés sont chiffrés de bout en bout : personne, pas même l’administration de VELOX, ne peut les lire. En cas de problème dans une conversation privée, utilisez <b>Signaler</b> et décrivez précisément la situation.')}`,
+${note('Les messages privés sont chiffrés de bout en bout : personne, pas même l’administration de Zouplin, ne peut les lire. En cas de problème dans une conversation privée, utilisez <b>Signaler</b> et décrivez précisément la situation.')}`,
   },
   {
     slug: 'signaler', cat: 'roles-permissions', title: 'Signaler un message, un membre ou un serveur',
-    summary: 'Prévenir l’équipe de modération de VELOX d’un contenu ou d’un comportement problématique.',
+    summary: 'Prévenir l’équipe de modération de Zouplin d’un contenu ou d’un comportement problématique.',
     keywords: ['signaler', 'signalement', 'abus', 'harcèlement', 'spam', 'bloquer'],
     related: ['moderation', 'amis'],
     body: `
@@ -524,7 +524,7 @@ ${steps(
   // ================================================================== Bots
   {
     slug: 'bots-presentation', cat: 'bots', title: 'Activer les bots intégrés',
-    summary: 'VELOX inclut des bots prêts à l’emploi : il suffit de les activer dans les paramètres du serveur.',
+    summary: 'Zouplin inclut des bots prêts à l’emploi : il suffit de les activer dans les paramètres du serveur.',
     keywords: ['bot', 'bots', 'activer', 'automatique'],
     related: ['bot-niveaux', 'bot-tickets', 'bot-giveaway', 'bot-menus-de-roles', 'fils-automatiques'],
     body: `
@@ -545,7 +545,7 @@ ${steps(
   <tr><td>{{i:triangle-alert}} <a href="/aide/a/bot-anti-raid.html">Anti-raid</a></td><td>Prévient l’équipe quand trop de comptes arrivent d’un coup. L’équipe décide quoi faire.</td></tr>
   <tr><td>{{i:star}} <a href="/aide/a/bot-tableau-honneur.html">Tableau d’honneur</a></td><td>Affiche les messages les plus aimés dans un salon à part.</td></tr>
   <tr><td>{{i:folder-git-2}} <a href="/aide/a/bot-github.html">GitHub</a></td><td>Annonce les nouvelles de vos dépôts dans un salon : commits, versions, pull requests, tickets.</td></tr>
-  <tr><td>{{i:download}} <a href="/aide/a/import-discord.html">Import depuis Discord</a></td><td>Le bot VELOX recopie un serveur Discord (rôles, salons, permissions, emojis et stickers).</td></tr>
+  <tr><td>{{i:download}} <a href="/aide/a/import-discord.html">Import depuis Discord</a></td><td>Le bot Zouplin recopie un serveur Discord (rôles, salons, permissions, emojis et stickers).</td></tr>
 </table>`,
   },
   {
@@ -666,7 +666,7 @@ ${fig('role-arrivee', 'Le rôle « Membre » est donné à chaque nouvel arrivan
 <h2>Avec un règlement</h2>
 <p>Si votre serveur a un <b>règlement</b> (Paramètres du serveur → Vue d’ensemble), le rôle n’est donné <b>qu’après l’acceptation du règlement</b> : le nouveau membre lit les règles, clique sur <b>Accepter</b>, puis reçoit le rôle. Le bouton <b>Donner aussi aux membres actuels</b> ne le donne de même qu’aux membres qui ont accepté le règlement.</p>
 ${note('Pratique pour réserver les salons de discussion aux membres qui ont lu les règles : donnez au rôle d’arrivée l’accès à ces salons, et retirez-le à @everyone.')}
-<p>Sur le serveur officiel VELOX, ce rôle est <b>Membre</b>, donné après l’acceptation du règlement.</p>`,
+<p>Sur le serveur officiel Zouplin, ce rôle est <b>Membre</b>, donné après l’acceptation du règlement.</p>`,
   },
   {
     slug: 'bot-remerciements-boost', cat: 'bots', title: 'Remerciements de boost',
@@ -679,7 +679,7 @@ ${steps(
   'Choisissez le <b>salon des remerciements</b> (un salon texte ou d’annonces).',
   'Personnalisez le <b>message</b> si vous le souhaitez : il est enregistré dès que vous quittez le champ.',
 )}
-<p>Variables du message : <code>{user}</code> mentionne le membre, <code>{server}</code> donne le nom du serveur, <code>{boosts}</code> le nombre de boosts et <code>{level}</code> le niveau atteint. Sans message personnalisé, VELOX publie : « 🚀 Merci @membre d’avoir boosté <b>le serveur</b> ! Le serveur compte maintenant <b>N boosts</b> (niveau X). »</p>
+<p>Variables du message : <code>{user}</code> mentionne le membre, <code>{server}</code> donne le nom du serveur, <code>{boosts}</code> le nombre de boosts et <code>{level}</code> le niveau atteint. Sans message personnalisé, Zouplin publie : « 🚀 Merci @membre d’avoir boosté <b>le serveur</b> ! Le serveur compte maintenant <b>N boosts</b> (niveau X). »</p>
 <p>Un membre n’est remercié qu’une fois toutes les 10 minutes : retirer puis replacer un boost ne remplit pas le salon.</p>`,
   },
   {
@@ -730,14 +730,14 @@ ${note('Un salon que tout le monde ne peut pas lire n’est jamais recopié. S�
     keywords: ['github', 'gitlab', 'codeberg', 'forgejo', 'dépôt', 'repository', 'commit', 'branche', 'release', 'version', 'pull request', 'issue', 'webhook', 'bot'],
     related: ['bots-presentation'],
     body: `
-<p>Il faut la permission <b>Gérer le serveur</b> sur VELOX, et gérer le dépôt sur GitHub. Les dépôts publics et privés fonctionnent. Aucun compte GitHub n’est relié à VELOX. <b>GitLab</b> et <b>Codeberg</b> marchent aussi : choisissez le site au moment de relier, la fenêtre explique où coller l’adresse.</p>
+<p>Il faut la permission <b>Gérer le serveur</b> sur Zouplin, et gérer le dépôt sur GitHub. Les dépôts publics et privés fonctionnent. Aucun compte GitHub n’est relié à Zouplin. <b>GitLab</b> et <b>Codeberg</b> marchent aussi : choisissez le site au moment de relier, la fenêtre explique où coller l’adresse.</p>
 <h2>Relier un dépôt</h2>
 ${steps(
   'Paramètres du serveur → <b>Bots</b> → activez <b>GitHub</b>, puis <b>Gérer les dépôts</b> → <b>Relier un dépôt</b>.',
   'Écrivez le nom du dépôt (<code>compte/dépôt</code>) et choisissez le salon, puis <b>Continuer</b>.',
   'Copiez l’adresse affichée, puis cliquez sur <b>Ouvrir sur GitHub</b>.',
   'Sur GitHub, collez l’adresse dans <b>Payload URL</b>, choisissez <b>Send me everything</b>, puis <b>Add webhook</b>. Ne changez pas le reste.',
-  'La fenêtre de VELOX affiche <b>Relié</b> dès que GitHub répond.',
+  'La fenêtre de Zouplin affiche <b>Relié</b> dès que GitHub répond.',
 )}
 ${note('L’adresse est secrète : toute personne qui l’a peut écrire dans ce salon. Si elle a fuité, ouvrez le menu du dépôt → <b>Changer l’adresse</b>. L’ancienne cesse aussitôt de fonctionner.')}
 <h2>Choisir les nouvelles</h2>
@@ -745,7 +745,7 @@ ${note('L’adresse est secrète : toute personne qui l’a peut écrire dans ce
 <ul>
   <li>10 dépôts au plus par serveur.</li>
   <li>Une adresse sert à un seul dépôt : pour en suivre un autre, reliez-le aussi.</li>
-  <li>Si vous retirez un dépôt dans VELOX, retirez aussi le webhook dans ses réglages sur GitHub.</li>
+  <li>Si vous retirez un dépôt dans Zouplin, retirez aussi le webhook dans ses réglages sur GitHub.</li>
 </ul>`,
   },
   {
@@ -763,15 +763,15 @@ ${steps(
   },
   {
     slug: 'import-discord', cat: 'bots', title: 'Importer un serveur Discord',
-    summary: 'Le bot VELOX recopie votre serveur Discord : rôles, catégories, salons, permissions, emojis et stickers.',
+    summary: 'Le bot Zouplin recopie votre serveur Discord : rôles, catégories, salons, permissions, emojis et stickers.',
     keywords: ['discord', 'import', 'importer', 'migrer', 'migration', 'copier', 'recopier', 'bot', 'forum', 'transférer', 'emoji', 'sticker', 'oauth', 'connexion discord'],
     related: ['creer-un-serveur', 'fils-automatiques', 'permissions-par-salon', 'liste-des-permissions'],
     body: `
-<p>Vous quittez Discord ? VELOX recopie votre serveur en une minute : rôles, catégories, salons, permissions, emojis et stickers. <b>Aucun message ni aucun membre</b> n’est copié.</p>
+<p>Vous quittez Discord ? Zouplin recopie votre serveur en une minute : rôles, catégories, salons, permissions, emojis et stickers. <b>Aucun message ni aucun membre</b> n’est copié.</p>
 <h2>Avant de commencer</h2>
 <ul>
   <li>Sur Discord, il faut être <b>propriétaire</b> du serveur ou y avoir la permission <b>Administrateur</b> : l’import lit aussi les salons masqués.</li>
-  <li>Sur VELOX, il suffit d’un compte : l’import peut créer un nouveau serveur. Pour importer dans un serveur existant, il faut en être propriétaire ou administrateur.</li>
+  <li>Sur Zouplin, il suffit d’un compte : l’import peut créer un nouveau serveur. Pour importer dans un serveur existant, il faut en être propriétaire ou administrateur.</li>
   <li>Comptez une à deux minutes. Rien n’est modifié sur Discord : le bot lit seulement la structure.</li>
 </ul>
 <h2>1. Copier l’identifiant du serveur Discord</h2>
@@ -779,40 +779,40 @@ ${steps(
   'Dans Discord, ouvrez {{i:settings}} <b>Paramètres utilisateur → Avancés</b> et activez le <b>Mode développeur</b>.',
   'Faites un clic droit sur l’icône de votre serveur (dans la colonne de gauche) → <b>Copier l’identifiant du serveur</b>. C’est un nombre de 17 à 20 chiffres.',
 )}
-<h2>2. Ouvrir l’import dans VELOX</h2>
+<h2>2. Ouvrir l’import dans Zouplin</h2>
 <p>Deux façons de faire :</p>
 <ul>
-  <li><b>Nouveau serveur</b> : dans la colonne de gauche, {{i:plus}} <b>Créer un serveur</b> → {{i:download}} <b>Importer depuis Discord</b>. Le serveur VELOX sera créé directement avec la structure de Discord.</li>
+  <li><b>Nouveau serveur</b> : dans la colonne de gauche, {{i:plus}} <b>Créer un serveur</b> → {{i:download}} <b>Importer depuis Discord</b>. Le serveur Zouplin sera créé directement avec la structure de Discord.</li>
   <li><b>Serveur existant</b> (propriétaire ou administrateur) : Paramètres du serveur → <b>Bots</b> → <b>Import depuis Discord</b> → <b>Importer</b>, ou tapez <code>/importdiscord</code> suivi de l’identifiant dans un salon du serveur.</li>
 </ul>
 ${fig('import-discord-creer', 'La fenêtre « Créer un serveur » : le bouton « Importer depuis Discord » se trouve sous « Créer ».')}
 <p>Collez l’identifiant copié à l’étape 1, puis cliquez sur {{i:search}} <b>Vérifier</b>.</p>
-<h2>3. Ajouter le bot VELOX sur Discord</h2>
-<p>Si le bot n’est pas encore sur votre serveur Discord, VELOX vous le propose. Le plus simple est {{i:key-round}} <b>Se connecter avec Discord</b> : en une seule autorisation, le bot est ajouté <b>et</b> la propriété du serveur est vérifiée (il reste à recopier un code, étape 4). Sinon :</p>
-${fig('import-discord-bot', 'Le bot VELOX n’est pas encore sur le serveur Discord : cliquez sur « Ajouter le bot sur Discord ».')}
+<h2>3. Ajouter le bot Zouplin sur Discord</h2>
+<p>Si le bot n’est pas encore sur votre serveur Discord, Zouplin vous le propose. Le plus simple est {{i:key-round}} <b>Se connecter avec Discord</b> : en une seule autorisation, le bot est ajouté <b>et</b> la propriété du serveur est vérifiée (il reste à recopier un code, étape 4). Sinon :</p>
+${fig('import-discord-bot', 'Le bot Zouplin n’est pas encore sur le serveur Discord : cliquez sur « Ajouter le bot sur Discord ».')}
 ${steps(
   'Cliquez sur {{i:bot}} <b>Ajouter le bot sur Discord</b> : la page d’autorisation de Discord s’ouvre, avec votre serveur déjà choisi.',
   'Cliquez sur <b>Continuer</b> puis <b>Autoriser</b>. Le bot ne demande qu’une permission, <b>Voir les salons</b> : il n’écrit rien et ne lit aucun message.',
-  'Revenez dans VELOX et cliquez sur {{i:rotate-cw}} <b>C’est fait, vérifier</b>.',
+  'Revenez dans Zouplin et cliquez sur {{i:rotate-cw}} <b>C’est fait, vérifier</b>.',
 )}
 <h2>4. Prouver que le serveur Discord est à vous</h2>
-<p>Pour que personne ne puisse copier le serveur d’un autre, VELOX vous demande de vous connecter avec Discord, puis de recopier un code.</p>
+<p>Pour que personne ne puisse copier le serveur d’un autre, Zouplin vous demande de vous connecter avec Discord, puis de recopier un code.</p>
 ${steps(
   'Cliquez sur {{i:key-round}} <b>Se connecter avec Discord</b> : la page d’autorisation de Discord s’ouvre dans votre navigateur.',
-  'Vérifiez que c’est bien votre serveur, puis cliquez sur <b>Autoriser</b>. Discord confirme à VELOX que vous êtes propriétaire ou administrateur du serveur.',
-  'La page affiche un <b>code à 8 caractères</b> : recopiez-le dans VELOX et cliquez sur <b>Valider</b>. Ne donnez ce code à personne : il permet de copier la structure de votre serveur.',
+  'Vérifiez que c’est bien votre serveur, puis cliquez sur <b>Autoriser</b>. Discord confirme à Zouplin que vous êtes propriétaire ou administrateur du serveur.',
+  'La page affiche un <b>code à 8 caractères</b> : recopiez-le dans Zouplin et cliquez sur <b>Valider</b>. Ne donnez ce code à personne : il permet de copier la structure de votre serveur.',
 )}
-<p>VELOX ne lit que votre nom Discord et la liste de vos serveurs, une seule fois, pour cette vérification. Elle reste valable une heure.</p>
+<p>Zouplin ne lit que votre nom Discord et la liste de vos serveurs, une seule fois, pour cette vérification. Elle reste valable une heure.</p>
 <h3>Si la connexion Discord n’est pas proposée</h3>
-<p>Quand elle n’est pas activée sur votre serveur VELOX, VELOX affiche à la place un <b>code de vérification</b> propre à votre compte, par exemple <code>velox-1a2b3c4d</code> :</p>
+<p>Quand elle n’est pas activée sur votre serveur Zouplin, Zouplin affiche à la place un <b>code de vérification</b> propre à votre compte, par exemple <code>velox-1a2b3c4d</code> :</p>
 ${fig('import-discord-code', 'Le code de vérification à donner comme nom de rôle sur Discord.')}
 ${steps(
   'Cliquez sur {{i:copy}} <b>Copier</b>.',
   'Sur Discord : menu du serveur → <b>Paramètres du serveur → Rôles → Créer un rôle</b>. Collez le code comme <b>nom du rôle</b> et enregistrez. Inutile de donner ce rôle à qui que ce soit.',
-  'Revenez dans VELOX et cliquez sur {{i:rotate-cw}} <b>C’est fait, vérifier</b>.',
+  'Revenez dans Zouplin et cliquez sur {{i:rotate-cw}} <b>C’est fait, vérifier</b>.',
 )}
 <h2>5. Vérifier l’aperçu et lancer l’import</h2>
-<p>VELOX affiche ce qui va être recopié : nombre de rôles, catégories, salons, forums et permissions, ainsi que ce qui sera ignoré. <b>Voir les rôles et salons</b> déplie la liste complète.</p>
+<p>Zouplin affiche ce qui va être recopié : nombre de rôles, catégories, salons, forums et permissions, ainsi que ce qui sera ignoré. <b>Voir les rôles et salons</b> déplie la liste complète.</p>
 ${fig('import-discord-apercu', 'L’aperçu avant l’import : ici 48 rôles, 6 catégories et 27 salons.')}
 ${steps(
   'Pour un nouveau serveur : choisissez son <b>nom</b> (celui de Discord par défaut) et s’il est <b>public</b>, puis cliquez sur {{i:download}} <b>Créer le serveur</b>.',
@@ -823,34 +823,34 @@ ${fig('import-discord-rapport', 'Le rapport de fin d’import.')}
 ${fig('import-discord-resultat', 'Le résultat : catégories et salons dans le même ordre que sur Discord, salons privés compris.')}
 <h2>6. Après l’import</h2>
 <ul>
-  <li>Supprimez le rôle de vérification sur Discord si vous en avez créé un, et retirez le bot VELOX si vous n’en avez plus besoin.</li>
+  <li>Supprimez le rôle de vérification sur Discord si vous en avez créé un, et retirez le bot Zouplin si vous n’en avez plus besoin.</li>
   <li>Vérifiez les rôles et les permissions dans les paramètres du serveur, ajoutez une icône et une bannière. Vos emojis et stickers sont déjà dans <b>Emojis &amp; autocollants</b>.</li>
   <li>Les anciens forums utilisent le bot {{i:messages-square}} <b>Fils automatiques</b>, déjà activé : vous le retrouvez dans Paramètres du serveur → <b>Bots</b>.</li>
-  <li><a href="/aide/a/inviter-rejoindre.html">Invitez vos membres</a> : ils doivent créer un compte VELOX, les membres Discord ne sont pas transférés.</li>
+  <li><a href="/aide/a/inviter-rejoindre.html">Invitez vos membres</a> : ils doivent créer un compte Zouplin, les membres Discord ne sont pas transférés.</li>
 </ul>
 ${fig('import-discord-bots', 'Paramètres du serveur → Bots : l’import depuis Discord et les fils automatiques activés pour l’ancien forum.')}
 <h2>Ce qui est recopié</h2>
 <table>
-  <tr><th>Discord</th><th>Sur VELOX</th></tr>
+  <tr><th>Discord</th><th>Sur Zouplin</th></tr>
   <tr><td>Rôles</td><td>Même ordre, nom, couleur, affichage séparé et permissions (voir la correspondance ci-dessous). Le rôle <b>@everyone</b> reprend ses permissions.</td></tr>
   <tr><td>Catégories et salons</td><td>Même ordre ; salons textuels, d’annonces et vocaux, avec leur sujet et leur mode lent.</td></tr>
   <tr><td>Permissions des salons</td><td>Les autorisations et refus pour @everyone et pour chaque rôle (salons privés compris).</td></tr>
   <tr><td>Forums et salons média</td><td>Un salon textuel avec le bot {{i:messages-square}} <a href="/aide/a/fils-automatiques.html">Fils automatiques</a> activé : chaque message ouvre son fil, comme un post de forum.</td></tr>
   <tr><td>Salons de conférence (scène)</td><td>Un salon vocal.</td></tr>
-  <tr><td>Salon des messages système</td><td>Salon de bienvenue du serveur VELOX.</td></tr>
-  <tr><td>Emojis et stickers</td><td>Copiés avec leur nom et leur image (animés compris), dans la limite de 200 emojis et 200 stickers ; un nom déjà utilisé sur le serveur VELOX n’est pas recopié en double.</td></tr>
+  <tr><td>Salon des messages système</td><td>Salon de bienvenue du serveur Zouplin.</td></tr>
+  <tr><td>Emojis et stickers</td><td>Copiés avec leur nom et leur image (animés compris), dans la limite de 200 emojis et 200 stickers ; un nom déjà utilisé sur le serveur Zouplin n’est pas recopié en double.</td></tr>
 </table>
 <h2>Ce qui n’est pas recopié</h2>
 <ul>
   <li>Les messages, les membres, les invitations, les webhooks et les fils existants ;</li>
   <li>les rôles gérés par Discord ou par un bot (rôles de bots, rôle Booster) ;</li>
-  <li>les permissions propres à un membre (les comptes Discord ne sont pas des comptes VELOX) ;</li>
+  <li>les permissions propres à un membre (les comptes Discord ne sont pas des comptes Zouplin) ;</li>
   <li>les icônes de rôles et les stickers animés au format Lottie (à ajouter à la main dans les paramètres) ;</li>
-  <li>les salons que le bot VELOX ne peut pas voir sur Discord (par exemple le salon réservé à la modération des serveurs Communauté) : pour les inclure, donnez au rôle <b>VELOX</b> l’accès à ces salons, puis relancez l’import.</li>
+  <li>les salons que le bot Zouplin ne peut pas voir sur Discord (par exemple le salon réservé à la modération des serveurs Communauté) : pour les inclure, donnez au rôle <b>Zouplin</b> l’accès à ces salons, puis relancez l’import.</li>
 </ul>
 <h2>Correspondance des permissions</h2>
 <table>
-  <tr><th>Discord</th><th>VELOX</th></tr>
+  <tr><th>Discord</th><th>Zouplin</th></tr>
   <tr><td>Voir les salons</td><td>Voir les salons</td></tr>
   <tr><td>Envoyer des messages</td><td>Envoyer des messages</td></tr>
   <tr><td>Gérer les messages</td><td>Gérer les messages et Épingler</td></tr>
@@ -871,17 +871,17 @@ ${fig('import-discord-bots', 'Paramètres du serveur → Bots : l’import depui
 </table>
 <p>Les permissions Discord sans équivalent (messages TTS, liens intégrés, historique, emojis externes, applications…) sont ignorées. Une fois l’import fait, tout se règle comme d’habitude : voir <a href="/aide/a/liste-des-permissions.html">la liste des permissions</a> et <a href="/aide/a/permissions-par-salon.html">les permissions par salon</a>.</p>
 <h2>Importer dans un serveur existant</h2>
-<p>Par défaut, les rôles, catégories et salons importés sont <b>ajoutés à la suite</b> de l’existant. Le propriétaire peut cocher <b>Remplacer la structure actuelle</b> : les salons (avec leurs messages), catégories et rôles du serveur VELOX sont alors supprimés avant l’import. Un administrateur qui n’est pas propriétaire voit les rôles importés placés juste sous son rôle le plus haut.</p>
+<p>Par défaut, les rôles, catégories et salons importés sont <b>ajoutés à la suite</b> de l’existant. Le propriétaire peut cocher <b>Remplacer la structure actuelle</b> : les salons (avec leurs messages), catégories et rôles du serveur Zouplin sont alors supprimés avant l’import. Un administrateur qui n’est pas propriétaire voit les rôles importés placés juste sous son rôle le plus haut.</p>
 <h2>Problèmes fréquents</h2>
 <table>
   <tr><th>Message</th><th>Solution</th></tr>
-  <tr><td>« Le bot VELOX n’est pas sur ce serveur Discord »</td><td>Ajoutez le bot avec le bouton prévu, vérifiez sur Discord qu’il apparaît dans la liste des membres, puis cliquez sur <b>C’est fait, vérifier</b>. Vérifiez aussi l’identifiant : c’est celui du <b>serveur</b>, pas d’un salon ni d’un utilisateur.</td></tr>
-  <tr><td>« Vérification manquante »</td><td>Avec la méthode du rôle, le rôle doit porter <b>exactement</b> le code affiché (copiez-le avec le bouton) et être enregistré sur Discord. Avec la connexion Discord, cliquez sur <b>Autoriser</b> jusqu’au bout, puis recopiez dans VELOX le code affiché (valable 10 minutes).</td></tr>
+  <tr><td>« Le bot Zouplin n’est pas sur ce serveur Discord »</td><td>Ajoutez le bot avec le bouton prévu, vérifiez sur Discord qu’il apparaît dans la liste des membres, puis cliquez sur <b>C’est fait, vérifier</b>. Vérifiez aussi l’identifiant : c’est celui du <b>serveur</b>, pas d’un salon ni d’un utilisateur.</td></tr>
+  <tr><td>« Vérification manquante »</td><td>Avec la méthode du rôle, le rôle doit porter <b>exactement</b> le code affiché (copiez-le avec le bouton) et être enregistré sur Discord. Avec la connexion Discord, cliquez sur <b>Autoriser</b> jusqu’au bout, puis recopiez dans Zouplin le code affiché (valable 10 minutes).</td></tr>
   <tr><td>« Il faut être propriétaire… » après la connexion Discord</td><td>Votre compte Discord n’est pas <b>Administrateur</b> de ce serveur : demandez au propriétaire de faire l’import.</td></tr>
-  <tr><td>Un salon manque</td><td>Le bot ne voit pas ce salon (salon privé ou salon réservé à la modération). Sur Discord, donnez au rôle <b>VELOX</b> la permission <b>Voir le salon</b>, puis relancez l’import.</td></tr>
+  <tr><td>Un salon manque</td><td>Le bot ne voit pas ce salon (salon privé ou salon réservé à la modération). Sur Discord, donnez au rôle <b>Zouplin</b> la permission <b>Voir le salon</b>, puis relancez l’import.</td></tr>
   <tr><td>« Trop d’imports »</td><td>Pour éviter les abus, le nombre d’imports est limité : réessayez un peu plus tard.</td></tr>
 </table>
-${note('L’import n’est possible que si vous êtes propriétaire ou administrateur du serveur VELOX, et seulement pour un serveur Discord que vous gérez (propriétaire ou « Administrateur » sur Discord).')}`,
+${note('L’import n’est possible que si vous êtes propriétaire ou administrateur du serveur Zouplin, et seulement pour un serveur Discord que vous gérez (propriétaire ou « Administrateur » sur Discord).')}`,
   },
 
   // ================================================================== Appels
@@ -933,7 +933,7 @@ ${steps(
   'Cliquez sur <b>Choisir la source</b>, sélectionnez la fenêtre ou l’écran, puis validez.',
   'Cliquez de nouveau sur le bouton pour arrêter le partage.',
 )}
-<p>Le son se partage depuis l’écran entier ou un onglet. Le 1080p, le 1440p et les 60 images/s sont réservés à VELOX+. Les autres voient votre partage comme une vidéo ; un double-clic l’affiche en plein écran. Il faut la permission <b>Caméra et partage d’écran</b> dans un salon de serveur.</p>
+<p>Le son se partage depuis l’écran entier ou un onglet. Le 1080p, le 1440p et les 60 images/s sont réservés à Zouplin+. Les autres voient votre partage comme une vidéo ; un double-clic l’affiche en plein écran. Il faut la permission <b>Caméra et partage d’écran</b> dans un salon de serveur.</p>
 ${note('Sur Android, le partage d’écran dépend de la prise en charge par le téléphone ; sur ordinateur, préférez l’application PC ou un navigateur récent (Chrome, Edge, Firefox).')}`,
   },
   {
@@ -946,7 +946,7 @@ ${note('Sur Android, le partage d’écran dépend de la prise en charge par le 
 ${fig('voix-video', 'Paramètres → Voix & vidéo.')}
 <table>
   <tr><th>Réglage</th><th>Conseil</th></tr>
-  <tr><td>Micro</td><td>Choisissez votre micro. Il est mémorisé, même si son identifiant change (casque rebranché…), et VELOX ne le remplace plus de lui-même.</td></tr>
+  <tr><td>Micro</td><td>Choisissez votre micro. Il est mémorisé, même si son identifiant change (casque rebranché…), et Zouplin ne le remplace plus de lui-même.</td></tr>
   <tr><td>Suppression de bruit</td><td><b>Standard</b> (recommandé, aucun délai) ; <b>Porte de bruit</b> coupe aussi le micro quand vous ne parlez pas ; <b>Désactivée</b> pour la musique ou un micro de qualité.</td></tr>
   <tr><td>Annulation d’écho</td><td>À laisser activée : votre micro ne renvoie pas la voix des autres.</td></tr>
   <tr><td>Anti-écho renforcé</td><td>Pour les haut-parleurs : baisse votre micro quand l’autre parle.</td></tr>
@@ -955,7 +955,7 @@ ${fig('voix-video', 'Paramètres → Voix & vidéo.')}
 </table>
 <h2>On ne m'entend pas ?</h2>
 <ul>
-  <li>Vérifiez que {{i:mic}} n’est pas barré en bas à gauche, et que le navigateur ou Windows autorise le micro pour VELOX.</li>
+  <li>Vérifiez que {{i:mic}} n’est pas barré en bas à gauche, et que le navigateur ou Windows autorise le micro pour Zouplin.</li>
   <li>Choisissez explicitement le bon micro au lieu de « Par défaut », puis utilisez <b>Tester le micro</b>.</li>
   <li>Dans un serveur, vérifiez que votre rôle a la permission <b>Parler</b> et que vous n’êtes pas exclu temporairement.</li>
 </ul>`,
@@ -976,7 +976,7 @@ ${steps(
 ${fig('mp-chiffre', 'Une conversation privée : la mention « Chiffré de bout en bout » apparaît en haut.')}
 <h2>Comment fonctionne le chiffrement</h2>
 <ul>
-  <li>Les messages et fichiers des conversations privées et des groupes sont <b>chiffrés sur votre appareil</b> avant l’envoi. Personne d’autre, pas même VELOX, ne peut les lire.</li>
+  <li>Les messages et fichiers des conversations privées et des groupes sont <b>chiffrés sur votre appareil</b> avant l’envoi. Personne d’autre, pas même Zouplin, ne peut les lire.</li>
   <li>Votre clé privée est protégée par votre mot de passe. Changer de mot de passe la ré-chiffre automatiquement.</li>
   <li>Sur un nouvel appareil, saisissez votre mot de passe pour <a href="/aide/a/creer-un-compte.html">déverrouiller vos conversations</a>.</li>
   <li>Le petit cadenas {{i:lock}} à côté de l’heure d’un message indique qu’il est chiffré.</li>
@@ -985,7 +985,7 @@ ${fig('mp-chiffre', 'Une conversation privée : la mention « Chiffré de bout e
 <p>En haut d’une conversation à deux, cliquez sur <b>Chiffré de bout en bout</b>. Comparez le code de 60 chiffres avec celui affiché chez votre contact, en personne ou pendant un appel, puis choisissez <b>Les codes sont identiques</b>. Sur téléphone, scannez son QR code : la vérification est automatique. S’ils sont identiques, personne ne lit vos messages à votre place.</p>
 <p>Si le code d’un contact vérifié change, votre prochain message attend votre accord. C’est normal après une réinitialisation de son compte ; vérifiez-le de nouveau avant d’écrire quelque chose de sensible.</p>
 <h2>Masquer une conversation</h2>
-<p>Clic droit sur la conversation (ou appui long), puis <b>Masquer la conversation</b>. Choisissez un code de 6 chiffres : le même sert pour toutes. La conversation quitte la liste et la recherche, et ses notifications disent seulement « Nouveau message ». Pour la retrouver, cliquez sur <b>Discussions masquées</b>, en bas de vos messages privés, et tapez ce code. Elle se cache de nouveau quand vous cliquez sur <b>Fermer</b> ou quittez VELOX. Code oublié ? Votre mot de passe permet d’en choisir un autre.</p>
+<p>Clic droit sur la conversation (ou appui long), puis <b>Masquer la conversation</b>. Choisissez un code de 6 chiffres : le même sert pour toutes. La conversation quitte la liste et la recherche, et ses notifications disent seulement « Nouveau message ». Pour la retrouver, cliquez sur <b>Discussions masquées</b>, en bas de vos messages privés, et tapez ce code. Elle se cache de nouveau quand vous cliquez sur <b>Fermer</b> ou quittez Zouplin. Code oublié ? Votre mot de passe permet d’en choisir un autre.</p>
 <p>Masquer cache la conversation sur vos écrans, ce n’est pas un chiffrement de plus.</p>
 ${note('Conséquence du chiffrement : si vous perdez votre mot de passe, l’historique de vos messages privés ne peut pas être récupéré. La modération ne peut pas non plus lire un message privé signalé.', true)}`,
   },
@@ -1004,7 +1004,7 @@ ${steps(
   },
   {
     slug: 'flammes', cat: 'mp-flammes', title: 'Les flammes : un défi photo quotidien',
-    summary: 'Chaque jour, chaque membre envoie une photo prise avec la caméra VELOX avant 23 h 59 pour garder la flamme allumée.',
+    summary: 'Chaque jour, chaque membre envoie une photo prise avec la caméra Zouplin avant 23 h 59 pour garder la flamme allumée.',
     keywords: ['flamme', 'flammes', 'streak', 'série', 'photo du jour', 'défi', 'caméra', 'gelée'],
     related: ['mp-chiffres', 'groupes'],
     body: `
@@ -1033,7 +1033,7 @@ ${fig('flamme', 'Le panneau Flamme d’une conversation : compteur de jours, rec
     body: `
 <h2>Les niveaux</h2>
 <p>Chaque membre peut booster un serveur : ouvrez le menu du serveur puis {{i:rocket}} <b>Booster le serveur</b>, et placez-y un de vos boosts. Les boosts de tous les membres s’additionnent et le niveau monte tout seul à 2, 7 puis 14 boosts. Vous pouvez retirer ou déplacer un boost à tout moment.</p>
-<p>Où trouver des boosts : <b>VELOX+</b> en inclut 2 tant que l’abonnement court, et l’équipe VELOX peut en offrir (valables 1 mois, sur le serveur de votre choix). L’achat coûtera <b>2 € par boost et par mois</b> une fois le paiement en place. Le niveau apparaît à côté du nom du serveur ({{i:rocket}}) et dans <b>Paramètres du serveur → Boost</b>.</p>
+<p>Où trouver des boosts : <b>Zouplin+</b> en inclut 2 tant que l’abonnement court, et l’équipe Zouplin peut en offrir (valables 1 mois, sur le serveur de votre choix). L’achat coûtera <b>2 € par boost et par mois</b> une fois le paiement en place. Le niveau apparaît à côté du nom du serveur ({{i:rocket}}) et dans <b>Paramètres du serveur → Boost</b>.</p>
 <ul>
   <li><b>Niveau 1 · Étincelle (2 boosts)</b> : flamme du serveur avec 1 bouclier par mois, effet animé sur l’icône, lien court personnalisé.</li>
   <li><b>Niveau 2 · Brasier (7 boosts)</b> : 2 boucliers par mois, effet animé sur la bannière, rôles en dégradé et icônes de rôle animées.</li>
@@ -1088,14 +1088,14 @@ ${steps(
 <h2>Activer la 2FA</h2>
 ${steps(
   'Installez une application d’authentification : Google Authenticator, Aegis, Authy, 1Password…',
-  'Dans VELOX, ouvrez {{i:settings}} <b>Paramètres → Compte &amp; sécurité</b> et cliquez sur <b>Activer la 2FA (gratuite)</b>.',
+  'Dans Zouplin, ouvrez {{i:settings}} <b>Paramètres → Compte &amp; sécurité</b> et cliquez sur <b>Activer la 2FA (gratuite)</b>.',
   'Scannez le QR code avec l’application (ou ouvrez <b>Saisie manuelle</b> pour taper la clé).',
   'Entrez le code à 6 chiffres affiché par l’application et cliquez sur <b>Valider</b>.',
-  'VELOX affiche vos <b>codes de secours</b> : copiez-les et rangez-les en lieu sûr, ils ne seront plus affichés. Cliquez sur <b>J’ai noté mes codes</b>.',
+  'Zouplin affiche vos <b>codes de secours</b> : copiez-les et rangez-les en lieu sûr, ils ne seront plus affichés. Cliquez sur <b>J’ai noté mes codes</b>.',
 )}
 ${fig('2fa', 'Activation de la 2FA : QR code à scanner puis code à 6 chiffres (QR code flouté sur cette capture).')}
 <h2>Se connecter avec la 2FA</h2>
-<p>Après votre mot de passe, VELOX demande le code à 6 chiffres de l’application. Sans votre téléphone, utilisez un <b>code de secours</b> (chacun ne sert qu’une fois). Par sécurité, les essais de codes sont limités.</p>
+<p>Après votre mot de passe, Zouplin demande le code à 6 chiffres de l’application. Sans votre téléphone, utilisez un <b>code de secours</b> (chacun ne sert qu’une fois). Par sécurité, les essais de codes sont limités.</p>
 <h2>Gérer la 2FA</h2>
 <ul>
   <li><b>Régénérer les codes de secours</b> si vous les avez utilisés ou perdus.</li>
@@ -1117,11 +1117,11 @@ ${fig('2fa', 'Activation de la 2FA : QR code à scanner puis code à 6 chiffres 
 <h2>Alerte de nouvelle connexion</h2>
 <p>Quand votre compte s’ouvre sur un appareil inconnu, vous recevez une notification et un mail. Si c’était vous, vous n’avez rien à faire. Sinon, choisissez <b>Ce n’est pas moi</b> et confirmez : cet appareil est déconnecté, et chaque connexion demande un code reçu par mail jusqu’à ce que vous changiez de mot de passe.</p>
 <h2>Mot de passe déjà volé</h2>
-<p>À l’inscription et au changement de mot de passe, VELOX vous prévient si le mot de passe choisi figure dans une fuite connue d’un autre site (liste publique Have I Been Pwned). Votre mot de passe n’est jamais envoyé : seulement 5 caractères d’une empreinte. Vous pouvez continuer, mais un autre serait plus sûr.</p>
+<p>À l’inscription et au changement de mot de passe, Zouplin vous prévient si le mot de passe choisi figure dans une fuite connue d’un autre site (liste publique Have I Been Pwned). Votre mot de passe n’est jamais envoyé : seulement 5 caractères d’une empreinte. Vous pouvez continuer, mais un autre serait plus sûr.</p>
 <h2>Lier son compte Discord</h2>
-<p>Sur Discord, l’activité VELOX peut proposer <b>Se connecter au compte</b>. Vous pouvez aussi ouvrir <b>Paramètres → Confidentialité → Compte Discord → Lier</b>. VELOX garde seulement votre identifiant et votre pseudo Discord, et ne les affiche pas sur votre profil. <b>Délier</b> les efface.</p>
+<p>Sur Discord, l’activité Zouplin peut proposer <b>Se connecter au compte</b>. Vous pouvez aussi ouvrir <b>Paramètres → Confidentialité → Compte Discord → Lier</b>. Zouplin garde seulement votre identifiant et votre pseudo Discord, et ne les affiche pas sur votre profil. <b>Délier</b> les efface.</p>
 <h2>Compte en pause</h2>
-<p>L’équipe VELOX peut mettre un compte en pause. La page de connexion affiche alors la raison et la date de retour. Vos messages, vos amis et vos serveurs sont gardés.</p>
+<p>L’équipe Zouplin peut mettre un compte en pause. La page de connexion affiche alors la raison et la date de retour. Vos messages, vos amis et vos serveurs sont gardés.</p>
 <p>Vous pouvez écrire à l’équipe depuis cette même page. Une personne prend votre demande en charge et vous répond là. Cette discussion n’est pas chiffrée de bout en bout et elle est effacée 30 jours après sa fin.</p>
 ${note('Une connexion que vous ne reconnaissez pas ? Changez immédiatement votre mot de passe, déconnectez les autres appareils et activez la <a href="/aide/a/double-authentification.html">double authentification</a>.', true)}`,
   },
@@ -1137,11 +1137,11 @@ ${steps(
   'Donnez-lui un nom et saisissez votre mot de passe (et votre code si la 2FA est active).',
   'Votre appareil demande votre empreinte, votre visage ou son code.',
 )}
-<p>VELOX ne reçoit jamais votre empreinte ni votre visage : ils restent sur l’appareil. Vous pouvez renommer ou retirer chaque clé au même endroit.</p>
+<p>Zouplin ne reçoit jamais votre empreinte ni votre visage : ils restent sur l’appareil. Vous pouvez renommer ou retirer chaque clé au même endroit.</p>
 <h2>Se connecter</h2>
 <p>Sur la page de connexion, choisissez <b>Empreinte, visage ou code de l’appareil</b>. Aucun pseudo ni mot de passe n’est demandé.</p>
 <h2>Sur un nouvel appareil</h2>
-<p>Vos messages privés sont chiffrés avec votre mot de passe : VELOX le demande <b>une seule fois</b> sur chaque nouvel appareil pour lire les anciens. Ensuite, l’empreinte suffit sur cet appareil, même après une déconnexion. Vous pouvez aussi toujours vous connecter avec votre mot de passe.</p>
+<p>Vos messages privés sont chiffrés avec votre mot de passe : Zouplin le demande <b>une seule fois</b> sur chaque nouvel appareil pour lire les anciens. Ensuite, l’empreinte suffit sur cet appareil, même après une déconnexion. Vous pouvez aussi toujours vous connecter avec votre mot de passe.</p>
 <p>Avec une clé lue depuis un autre appareil (téléphone par QR code, clé USB), rien ne reste sur l’ordinateur utilisé après la déconnexion.</p>
 ${note('Les clés s’ajoutent et s’utilisent depuis le site, ou depuis l’application Android à partir de la version 0.1.17. L’application PC garde la connexion par mot de passe.')}`,
   },
@@ -1151,7 +1151,7 @@ ${note('Les clés s’ajoutent et s’utilisent depuis le site, ou depuis l’ap
     keywords: ['hors ligne', 'sans internet', 'sans connexion', 'réseau', 'avion', 'en attente'],
     related: ['application-android', 'confidentialite-donnees', 'mp-chiffres'],
     body: `
-<p>VELOX garde sur votre appareil les <b>100 derniers messages</b> de vos <b>30 conversations les plus récentes</b>. Sans connexion, un bandeau vous le signale et vous pouvez continuer à les lire.</p>
+<p>Zouplin garde sur votre appareil les <b>100 derniers messages</b> de vos <b>30 conversations les plus récentes</b>. Sans connexion, un bandeau vous le signale et vous pouvez continuer à les lire.</p>
 <p>Un message écrit hors ligne reste <b>en attente</b> et part tout seul au retour du réseau. Vous pouvez l’annuler avant. Les fichiers, eux, demandent une connexion.</p>
 <h2>Réglages</h2>
 <p><b>Paramètres → Mes données → Lecture hors ligne</b> : coupez l’option, voyez la place utilisée ou choisissez <b>Tout effacer</b>.</p>
@@ -1187,7 +1187,7 @@ ${note('Vos messages privés restent chiffrés sur l’appareil. Tout est effac�
 <table>
   <tr><th>Section</th><th>Options</th></tr>
   <tr><td>Langue</td><td>Français, English, Español, 日本語.</td></tr>
-  <tr><td>Thème</td><td>Plusieurs thèmes prêts à l’emploi : <b>Velox Sombre</b> (par défaut, un gris foncé), <b>Velox Nuit</b> (noir), <b>Clair</b>… Le choix est aussi proposé à la création du compte. Ou <b>Personnalisé</b> pour choisir vous-même le fond, l’accent, le texte…</td></tr>
+  <tr><td>Thème</td><td>Plusieurs thèmes prêts à l’emploi : <b>Zouplin Sombre</b> (par défaut, un gris foncé), <b>Zouplin Nuit</b> (noir), <b>Clair</b>… Le choix est aussi proposé à la création du compte. Ou <b>Personnalisé</b> pour choisir vous-même le fond, l’accent, le texte…</td></tr>
   <tr><td>Texte</td><td>Police et taille du texte (de 80 à 140 %).</td></tr>
   <tr><td>Disposition</td><td>Mode compact, liste des membres affichée par défaut, barre latérale masquée ou plus large, animations réduites.</td></tr>
 </table>
@@ -1217,11 +1217,11 @@ ${note('Le Mode Développeur ajoute aussi des identifiants copiables, l’inspec
   },
   {
     slug: 'theme-avec-ia', cat: 'personnalisation', title: 'Faire créer un thème par une IA',
-    summary: 'Décrire le thème voulu à Claude, ChatGPT ou Gemini, avec les instructions VELOX prêtes à l’emploi.',
+    summary: 'Décrire le thème voulu à Claude, ChatGPT ou Gemini, avec les instructions Zouplin prêtes à l’emploi.',
     keywords: ['ia', 'claude', 'chatgpt', 'gemini', 'skill', 'thème', 'générer'],
     related: ['themes-css', 'apparence'],
     body: `
-<p>Vous n’écrivez pas de CSS ? Une IA peut le faire pour vous, à condition de lui donner les règles de VELOX.</p>
+<p>Vous n’écrivez pas de CSS ? Une IA peut le faire pour vous, à condition de lui donner les règles de Zouplin.</p>
 ${steps(
   'Ouvrez la page <a href="/docs/ia.html">Créer un thème avec une IA</a> et récupérez le prompt rapide ou le fichier d’instructions adapté à votre outil (skill Claude, AGENTS.md, GEMINI.md…).',
   'Donnez-le à l’IA, puis décrivez le thème voulu : couleurs, ambiance, arrondis, police, fond d’écran.',
@@ -1237,7 +1237,7 @@ ${steps(
 <h2>Activer les notifications</h2>
 ${steps(
   'Ouvrez {{i:settings}} <b>Paramètres → Notifications</b> et cliquez sur <b>Autoriser les notifications</b> (le navigateur ou le téléphone demande votre accord).',
-  'Activez <b>Rester connecté en arrière-plan</b> pour être prévenu même quand aucun onglet VELOX n’est ouvert.',
+  'Activez <b>Rester connecté en arrière-plan</b> pour être prévenu même quand aucun onglet Zouplin n’est ouvert.',
   'Utilisez <b>Envoyer une notification de test</b> pour vérifier.',
 )}
 <p>La cloche {{i:bell}} en bas à gauche rassemble vos mentions, réponses et rappels.</p>
@@ -1262,24 +1262,24 @@ ${note('Sur Android, les réglages s’appliquent aussi application fermée à p
   // ================================================================== Applications
   {
     slug: 'application-pc', cat: 'applications', title: "L'application PC (Windows)",
-    summary: 'Installer VELOX sur Windows, profiter des notifications natives et des mises à jour proposées au lancement.',
+    summary: 'Installer Zouplin sur Windows, profiter des notifications natives et des mises à jour proposées au lancement.',
     keywords: ['pc', 'windows', 'application', 'installer', 'desktop', 'télécharger', 'exe'],
     related: ['application-android', 'mises-a-jour'],
     body: `
 <div class="dl"><a class="btn" href="https://chat.velox-panel.org/media/download/VELOX_0.1.47_x64-setup.exe">{{i:download}} Télécharger pour Windows (0.1.47)</a></div>
 ${steps(
-  'Téléchargez l’installateur ci-dessus (ou depuis <b>Paramètres → Mises à jour</b> dans VELOX).',
+  'Téléchargez l’installateur ci-dessus (ou depuis <b>Paramètres → Mises à jour</b> dans Zouplin).',
   'Lancez le fichier <code>.exe</code> et suivez l’installation. Si Windows SmartScreen affiche un avertissement, cliquez sur <b>Informations complémentaires</b> puis <b>Exécuter quand même</b>.',
-  'Ouvrez VELOX depuis le menu Démarrer et connectez-vous.',
+  'Ouvrez Zouplin depuis le menu Démarrer et connectez-vous.',
 )}
 <p>Toutes les applications et leurs versions précédentes sont aussi sur la page <a href="/download/">chat.velox-panel.org/download</a>.</p>
 <p>L’application offre les mêmes fonctionnalités que le site, avec en plus les notifications Windows, le partage d’écran natif et un micro mémorisé même si vous débranchez votre casque.</p>
 <h2>Mises à jour</h2>
-<p>VELOX se met à jour sans réinstallation : quand le message <b>Mise à jour prête</b> s’affiche, cliquez sur <b>Mettre à jour</b> et l’application se recharge. Vous restez connecté. Les versions 0.1.43 et antérieures demandent une dernière installation classique.</p>`,
+<p>Zouplin se met à jour sans réinstallation : quand le message <b>Mise à jour prête</b> s’affiche, cliquez sur <b>Mettre à jour</b> et l’application se recharge. Vous restez connecté. Les versions 0.1.43 et antérieures demandent une dernière installation classique.</p>`,
   },
   {
     slug: 'application-android', cat: 'applications', title: "L'application Android",
-    summary: 'Installer l’APK VELOX sur votre téléphone et utiliser les gestes mobiles.',
+    summary: 'Installer l’APK Zouplin sur votre téléphone et utiliser les gestes mobiles.',
     keywords: ['android', 'mobile', 'téléphone', 'apk', 'installer', 'smartphone', 'gestes', 'balayer', 'verrouiller', 'code', 'empreinte', 'capture d’écran'],
     related: ['application-pc', 'mises-a-jour', 'notifications-sons'],
     body: `
@@ -1287,21 +1287,21 @@ ${steps(
 ${steps(
   'Sur votre téléphone, téléchargez l’APK ci-dessus.',
   'Ouvrez le fichier. Si Android le demande, autorisez votre navigateur à <b>installer des applications inconnues</b>, puis revenez en arrière et touchez <b>Installer</b>.',
-  'Ouvrez VELOX et connectez-vous. Autorisez les notifications pour être prévenu des messages.',
+  'Ouvrez Zouplin et connectez-vous. Autorisez les notifications pour être prévenu des messages.',
 )}
 <p>Vous choisissez quels messages vous préviennent, avec ou sans son, pour chaque serveur, salon et conversation : voir <a href="/aide/a/notifications-sons.html">Notifications et sons</a>. Depuis la version 0.1.10, ces réglages s’appliquent aussi application fermée.</p>
-<p>Depuis la version 0.1.15, les notifications affichent le <b>texte des messages</b>, y compris dans les conversations chiffrées : votre téléphone les déchiffre lui-même. Après l’installation, ouvrez VELOX une fois quelques secondes pour l’activer. Les messages d’une même conversation se regroupent dans une seule notification. Pour cacher le texte : <b>Paramètres → Notifications → Masquer le contenu des notifications</b>.</p>
+<p>Depuis la version 0.1.15, les notifications affichent le <b>texte des messages</b>, y compris dans les conversations chiffrées : votre téléphone les déchiffre lui-même. Après l’installation, ouvrez Zouplin une fois quelques secondes pour l’activer. Les messages d’une même conversation se regroupent dans une seule notification. Pour cacher le texte : <b>Paramètres → Notifications → Masquer le contenu des notifications</b>.</p>
 <p>À partir de la version 0.1.17 :</p>
 <ul>
-  <li><b>Répondre</b> et <b>Marquer comme lu</b> se font directement depuis une notification, sans ouvrir VELOX ;</li>
-  <li><b>Partager vers VELOX</b> : dans une autre application, touchez <b>Partager</b>, puis VELOX, et choisissez une ou plusieurs conversations.</li>
-  <li><b>Verrouiller VELOX</b> : dans <b>Paramètres → Verrouillage et écran</b>, choisissez un code de 6 chiffres. L’empreinte ou le visage peut le remplacer, et les notifications n’affichent plus le texte des messages quand VELOX est verrouillé. Code oublié ? VELOX se déconnecte et efface ses données du téléphone ; vos messages restent sur votre compte ;</li>
-  <li><b>Écran protégé</b> : au même endroit, masque VELOX dans les applications récentes et bloque les captures d’écran.</li>
+  <li><b>Répondre</b> et <b>Marquer comme lu</b> se font directement depuis une notification, sans ouvrir Zouplin ;</li>
+  <li><b>Partager vers Zouplin</b> : dans une autre application, touchez <b>Partager</b>, puis Zouplin, et choisissez une ou plusieurs conversations.</li>
+  <li><b>Verrouiller Zouplin</b> : dans <b>Paramètres → Verrouillage et écran</b>, choisissez un code de 6 chiffres. L’empreinte ou le visage peut le remplacer, et les notifications n’affichent plus le texte des messages quand Zouplin est verrouillé. Code oublié ? Zouplin se déconnecte et efface ses données du téléphone ; vos messages restent sur votre compte ;</li>
+  <li><b>Écran protégé</b> : au même endroit, masque Zouplin dans les applications récentes et bloque les captures d’écran.</li>
 </ul>
-<p>Les mises à jour suivantes se téléchargent dans VELOX : touchez <b>Mettre à jour</b>, puis confirmez l’installation quand Android le demande.</p>
+<p>Les mises à jour suivantes se téléchargent dans Zouplin : touchez <b>Mettre à jour</b>, puis confirmez l’installation quand Android le demande.</p>
 <p>Depuis la version 0.1.11, un appel continue quand vous passez à une autre application : vous vous entendez toujours, et une notification « Appel en cours » permet d’y revenir ou de raccrocher. Le zoom à deux doigts est désactivé : la taille de l’interface et du texte se règle dans <b>Paramètres → Accessibilité</b>.</p>
 <h2>Widget d’écran d’accueil</h2>
-<p>Depuis la version 0.1.12, VELOX a un widget : le nombre de <b>messages privés non lus</b>, de <b>mentions</b> et de <b>flammes à entretenir aujourd’hui</b>. Pour l’ajouter, appuyez longuement sur un espace vide de l’écran d’accueil, touchez <b>Widgets</b>, puis faites glisser le widget VELOX. Touchez-le pour ouvrir l’application. Les chiffres sont mis à jour à chaque ouverture de VELOX (et toutes les 15 minutes tant qu’il reste ouvert) ; ils restent sur votre téléphone. Ils s’effacent à la déconnexion.</p>
+<p>Depuis la version 0.1.12, Zouplin a un widget : le nombre de <b>messages privés non lus</b>, de <b>mentions</b> et de <b>flammes à entretenir aujourd’hui</b>. Pour l’ajouter, appuyez longuement sur un espace vide de l’écran d’accueil, touchez <b>Widgets</b>, puis faites glisser le widget Zouplin. Touchez-le pour ouvrir l’application. Les chiffres sont mis à jour à chaque ouverture de Zouplin (et toutes les 15 minutes tant qu’il reste ouvert) ; ils restent sur votre téléphone. Ils s’effacent à la déconnexion.</p>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px">
 ${fig('mobile-menu', 'Le menu latéral : serveurs et salons.', true)}
 ${fig('mobile-salon', 'Un salon sur téléphone.', true)}
@@ -1316,14 +1316,14 @@ ${fig('mobile-salon', 'Un salon sur téléphone.', true)}
 <p>Vous préférez ne rien installer ? Ouvrez simplement <a href="/">chat.velox-panel.org</a> dans votre navigateur mobile.</p>`,
   },
   {
-    slug: 'mises-a-jour', cat: 'applications', title: 'Mettre à jour VELOX',
-    summary: 'VELOX se met à jour avec un simple rechargement, sur le site, sur PC et sur Android.',
+    slug: 'mises-a-jour', cat: 'applications', title: 'Mettre à jour Zouplin',
+    summary: 'Zouplin se met à jour avec un simple rechargement, sur le site, sur PC et sur Android.',
     keywords: ['mise à jour', 'version', 'update', 'nouvelle version', 'actualiser'],
     related: ['application-pc', 'application-android'],
     body: `
 ${fig('mises-a-jour', 'Paramètres → Mises à jour.')}
 <ul>
-  <li><b>Mise à jour prête</b> : ce message s’affiche en bas de l’écran quand une nouvelle version est en ligne. Cliquez sur <b>Mettre à jour</b> : VELOX se recharge et revient à la page où vous étiez. Le bouton <b>Plus tard</b> masque le message quelques heures.</li>
+  <li><b>Mise à jour prête</b> : ce message s’affiche en bas de l’écran quand une nouvelle version est en ligne. Cliquez sur <b>Mettre à jour</b> : Zouplin se recharge et revient à la page où vous étiez. Le bouton <b>Plus tard</b> masque le message quelques heures.</li>
   <li><b>Pendant un appel</b> : la mise à jour attend la fin de l’appel, sauf si vous cliquez sur <b>Maintenant</b>.</li>
   <li><b>Quand l’application elle-même change</b> (rare) : sur Windows, elle s’installe et se relance toute seule. Sur Android, le téléphone vous demande de confirmer. Sous Linux, seule la version AppImage le fait toute seule ; le paquet .deb se télécharge et s’installe à la main.</li>
   <li><b>Vérifier à la main</b> : <b>Paramètres → Mises à jour → Vérifier les mises à jour</b>. La version de l’application et la date de l’interface y sont indiquées.</li>
@@ -1341,9 +1341,9 @@ ${fig('mises-a-jour', 'Paramètres → Mises à jour.')}
 ${steps(
   'Faites un clic droit (ou un appui long) sur un message, puis <b>Me le rappeler</b>.',
   'Choisissez un délai (20 minutes, 1 heure, demain à 9 h…) ou une date précise, et ajoutez une note si vous le souhaitez.',
-  'Au moment voulu, VELOX vous envoie une notification. Un clic vous ramène au message.',
+  'Au moment voulu, Zouplin vous envoie une notification. Un clic vous ramène au message.',
 )}
-<p>Retrouvez et supprimez vos rappels dans <b>Mes rappels</b> (colonne de gauche des messages privés). Gratuit : 10 rappels en attente ; illimité avec VELOX+. La même limite s’applique aux messages programmés.</p>`,
+<p>Retrouvez et supprimez vos rappels dans <b>Mes rappels</b> (colonne de gauche des messages privés). Gratuit : 10 rappels en attente ; illimité avec Zouplin+. La même limite s’applique aux messages programmés.</p>`,
   },
   {
     slug: 'recherche-globale', cat: 'serveurs-salons', title: 'Rechercher dans tous ses messages',
@@ -1420,7 +1420,7 @@ ${steps(
   <li>Collez un lien YouTube ou envoyez un fichier (150 Mo au maximum en appel privé). La file est commune.</li>
   <li>Tout le monde peut mettre en pause, avancer et passer au titre suivant. Le volume, lui, ne change que pour vous.</li>
   <li>YouTube s’affiche avec son lecteur officiel : Google voit l’adresse IP des personnes qui regardent. Certaines vidéos n’autorisent pas la lecture ailleurs que sur YouTube.</li>
-  <li>Sur l’application Android, les vidéos YouTube s’ouvrent en dehors de VELOX.</li>
+  <li>Sur l’application Android, les vidéos YouTube s’ouvrent en dehors de Zouplin.</li>
 </ul>
 <h2>Tableau blanc</h2>
 <p>Crayon, formes, flèches, texte et notes. Le tableau est effacé quand tout le monde a quitté l’appel : enregistrez-le en image ou envoyez-le dans une discussion avant de partir.</p>
@@ -1430,7 +1430,7 @@ ${steps(
   <li><b>Dessin à deviner</b> : de 2 à 12 personnes, trois manches.</li>
   <li><b>Quiz</b> : utilisez un quiz fourni ou créez les vôtres et gardez-les.</li>
   <li><b>Échecs</b>, <b>Bataille navale</b> et <b>Petit bac</b> : avec pendule, flotte à placer ou catégories à choisir.</li>
-  <li><b>Loup-garou</b> : de 6 à 16 personnes. VELOX mène la partie et coupe les micros la nuit.</li>
+  <li><b>Loup-garou</b> : de 6 à 16 personnes. Zouplin mène la partie et coupe les micros la nuit.</li>
 </ul>
 <h2>Annoter un écran partagé</h2>
 <p>Au départ, personne ne peut dessiner sur votre écran. Pendant votre partage, choisissez <b>Tout le monde</b> ou <b>Personnes choisies</b>. Chaque trait porte le nom de la personne et s’efface après 8 secondes ; <b>Tout effacer</b> retire tout d’un coup.</p>
@@ -1509,7 +1509,7 @@ ${steps(
     body: `
 ${steps(
   'Créez ou modifiez un salon vocal et activez <b>« Créer un salon »</b>.',
-  'Quand quelqu’un le rejoint, VELOX crée « Salon de [pseudo] » juste à côté et l’y place.',
+  'Quand quelqu’un le rejoint, Zouplin crée « Salon de [pseudo] » juste à côté et l’y place.',
   'Le créateur peut le renommer (clic droit → <b>Renommer mon salon</b>). Le salon est supprimé dès qu’il est vide.',
 )}`,
   },
@@ -1530,7 +1530,7 @@ ${steps(
     body: `
 <p>Onglet <b>Statistiques</b> des paramètres du serveur (permission « Gérer le serveur » ou « Voir le journal d’audit ») : membres et membres en ligne, messages sur 30 jours, membres actifs sur 7 et 30 jours, arrivées et départs jour par jour, salons les plus actifs.</p>
 <h2>Statistiques avancées</h2>
-<p>Si le propriétaire a VELOX+ ou si le serveur est au niveau 3 de boost : heures les plus actives, provenance des membres (invitation par invitation, page Découvrir) et rétention des nouveaux membres semaine par semaine.</p>`,
+<p>Si le propriétaire a Zouplin+ ou si le serveur est au niveau 3 de boost : heures les plus actives, provenance des membres (invitation par invitation, page Découvrir) et rétention des nouveaux membres semaine par semaine.</p>`,
   },
   {
     slug: 'dossier-moderation', cat: 'roles-permissions', title: 'Dossier de modération et avertissements',
@@ -1567,7 +1567,7 @@ ${steps(
 ${steps(
   '<b>Paramètres → Mes bots (développeurs)</b> : donnez un nom et cliquez sur <b>Créer un bot</b>. Copiez le jeton affiché.',
   'Essayez-le tout de suite avec <b>Tester mon bot</b> (serveur privé de test créé pour vous), ou ajoutez-le à votre serveur : <b>Paramètres du serveur → Bots → Applications</b>, collez son ID.',
-  'Programmez-le avec l’API VELOX, ou avec les bibliothèques officielles <b>velox.js</b> et <b>velox.py</b> : commandes /slash et commandes de clic droit, boutons, menus, formulaires, cartes (embeds), réactions, son en vocal, fichiers, sondages et messages privés.',
+  'Programmez-le avec l’API Zouplin, ou avec les bibliothèques officielles <b>velox.js</b> et <b>velox.py</b> : commandes /slash et commandes de clic droit, boutons, menus, formulaires, cartes (embeds), réactions, son en vocal, fichiers, sondages et messages privés.',
 )}
 <h2>Ce que voient les membres</h2>
 <ul>
@@ -1588,47 +1588,47 @@ ${steps(
     related: ['themes-css', 'apparence'],
     body: `
 <p><b>Paramètres → Galerie de thèmes</b> : parcourez les thèmes populaires ou récents, puis <b>Appliquer</b>. Pas besoin du Mode Développeur. <b>Retirer</b> revient à l’apparence normale.</p>
-<p>Pour publier, cliquez sur <b>Publier un thème</b> : nom, description, couleurs d’aperçu et CSS. Chaque thème est vérifié à la publication : pas d’<code>@import</code>, de polices ou d’images externes, ni de code. Les images doivent être envoyées sur VELOX ou intégrées (<code>data:image</code>).</p>`,
+<p>Pour publier, cliquez sur <b>Publier un thème</b> : nom, description, couleurs d’aperçu et CSS. Chaque thème est vérifié à la publication : pas d’<code>@import</code>, de polices ou d’images externes, ni de code. Les images doivent être envoyées sur Zouplin ou intégrées (<code>data:image</code>).</p>`,
   },
   {
-    slug: 'profil-par-serveur', cat: 'premiers-pas', title: 'Un profil différent par serveur (VELOX+)',
+    slug: 'profil-par-serveur', cat: 'premiers-pas', title: 'Un profil différent par serveur (Zouplin+)',
     summary: 'Avatar, bannière et bio propres à chaque serveur.',
     keywords: ['profil serveur', 'avatar serveur', 'velox+', 'bio'],
     related: [],
-    body: `<p>Avec VELOX+, ouvrez votre profil depuis un serveur puis <b>Profil sur ce serveur</b>. Choisissez un avatar, une bannière et une bio qui ne s’afficheront que sur ce serveur. <b>Revenir au profil principal</b> efface ces réglages.</p>`,
+    body: `<p>Avec Zouplin+, ouvrez votre profil depuis un serveur puis <b>Profil sur ce serveur</b>. Choisissez un avatar, une bannière et une bio qui ne s’afficheront que sur ce serveur. <b>Revenir au profil principal</b> efface ces réglages.</p>`,
   },
   {
     slug: 'boutique', cat: 'premiers-pas', title: 'La boutique : cadres, effets, autocollants, boucliers',
-    summary: 'Des objets cosmétiques et des boucliers de flamme, offerts par l’équipe VELOX.',
+    summary: 'Des objets cosmétiques et des boucliers de flamme, offerts par l’équipe Zouplin.',
     keywords: ['boutique', 'shop', 'cadre', 'effet', 'autocollant', 'bouclier', 'cadeau'],
     related: ['profil-par-serveur'],
     body: `
-<p>Ouvrez <b>Boutique</b> dans la colonne de gauche. Le paiement n’est pas encore ouvert : pour l’instant, les objets sont <b>offerts par l’équipe VELOX</b> (événements, concours, remerciements). Vous recevez une notification 🎁 quand on vous en offre un.</p>
+<p>Ouvrez <b>Boutique</b> dans la colonne de gauche. Le paiement n’est pas encore ouvert : pour l’instant, les objets sont <b>offerts par l’équipe Zouplin</b> (événements, concours, remerciements). Vous recevez une notification 🎁 quand on vous en offre un.</p>
 <ul>
   <li><b>Cadres et effets</b> : apparaissent dans <b>Paramètres → Mon profil</b>.</li>
   <li><b>Packs d’autocollants</b> : utilisables partout, dans le sélecteur d’autocollants.</li>
-  <li><b>Boucliers de flamme</b> : sauvent automatiquement une flamme le jour où des photos sont oubliées. Un seul suffit, même si plusieurs membres ont oublié. VELOX+ inclut un bouclier par mois.</li>
+  <li><b>Boucliers de flamme</b> : sauvent automatiquement une flamme le jour où des photos sont oubliées. Un seul suffit, même si plusieurs membres ont oublié. Zouplin+ inclut un bouclier par mois.</li>
 </ul>
 <p>La sécurité et la confidentialité ne sont jamais payantes : chiffrement, double authentification et protections restent gratuits pour tous.</p>`,
   },
   {
     slug: 'fichiers-lourds', cat: 'serveurs-salons', title: 'Taille des fichiers',
-    summary: '50 Mo par fichier, 500 Mo avec VELOX+.',
+    summary: '50 Mo par fichier, 500 Mo avec Zouplin+.',
     keywords: ['fichier', 'taille', 'limite', 'mo', 'envoyer', 'vidéo', 'lourd'],
     related: [],
-    body: `<p>Chaque fichier peut faire jusqu’à <b>50 Mo</b>, et jusqu’à <b>500 Mo avec VELOX+</b>. Au-delà de 45 Mo, VELOX envoie le fichier en morceaux : une coupure réseau courte ne fait pas tout recommencer. Le partage d’écran passe aussi en 1080p 60 images/s avec VELOX+ (720p 30 sinon).</p>`,
+    body: `<p>Chaque fichier peut faire jusqu’à <b>50 Mo</b>, et jusqu’à <b>500 Mo avec Zouplin+</b>. Au-delà de 45 Mo, Zouplin envoie le fichier en morceaux : une coupure réseau courte ne fait pas tout recommencer. Le partage d’écran passe aussi en 1080p 60 images/s avec Zouplin+ (720p 30 sinon).</p>`,
   },
   {
     slug: 'application-linux', cat: 'applications', title: 'L’application Linux',
-    summary: 'Installer VELOX sur Linux (.deb ou AppImage).',
+    summary: 'Installer Zouplin sur Linux (.deb ou AppImage).',
     keywords: ['linux', 'ubuntu', 'debian', 'appimage', 'deb', 'application'],
     related: ['application-pc', 'mises-a-jour'],
     body: `
 <div class="dl"><a class="btn" href="https://chat.velox-panel.org/media/download/VELOX_0.1.47_amd64.deb">{{i:download}} Télécharger le .deb (0.1.47)</a> <a class="btn" href="https://chat.velox-panel.org/media/download/VELOX_0.1.47_amd64.AppImage">{{i:download}} Télécharger l’AppImage (0.1.47)</a></div>
 ${steps(
   'Téléchargez le paquet <code>.deb</code> (Debian, Ubuntu, Mint) ou l’<code>AppImage</code> (toutes les distributions) depuis <b>Paramètres → Mises à jour</b> ou cette page.',
-  'Paquet .deb : <code>sudo apt install ./VELOX_*.deb</code>. AppImage : rendez le fichier exécutable (<code>chmod +x</code>) puis lancez-le.',
-  'Ouvrez VELOX et connectez-vous. L’interface se met à jour toute seule, comme sur Windows.',
+  'Paquet .deb : <code>sudo apt install ./*_amd64.deb</code>. AppImage : rendez le fichier exécutable (<code>chmod +x</code>) puis lancez-le.',
+  'Ouvrez Zouplin et connectez-vous. L’interface se met à jour toute seule, comme sur Windows.',
 )}`,
   },
   // ================================================================== Version 0.1.43
@@ -1660,7 +1660,7 @@ ${steps(
 <p>Cliquez sur {{i:languages}} en haut du salon et activez <b>Traduire ce salon automatiquement</b>. Les messages déjà écrits dans votre langue ne sont pas traduits.</p>
 <h2>Lire un message vocal</h2>
 <p>Sous un message vocal, cliquez sur <b>Lire le texte</b>. Touchez une phrase pour l’écouter à cet endroit. Pour l’afficher à chaque fois, activez <b>Afficher le texte des messages vocaux sans demander</b> dans <b>Paramètres → Notifications</b>.</p>
-${note('Tout est traité sur le serveur VELOX, sans service extérieur, et rien n’est enregistré. Dans une conversation chiffrée, votre appareil doit envoyer le contenu au serveur le temps du traitement : VELOX vous demande votre accord la première fois.')}
+${note('Tout est traité sur le serveur Zouplin, sans service extérieur, et rien n’est enregistré. Dans une conversation chiffrée, votre appareil doit envoyer le contenu au serveur le temps du traitement : Zouplin vous demande votre accord la première fois.')}
 <p>Ces résultats sont automatiques et peuvent contenir des erreurs.</p>`,
   },
   {
@@ -1708,7 +1708,7 @@ ${note('Au départ, seuls les rôles qui gèrent les salons peuvent créer et mo
   <li><b>Historique</b> : consultez une ancienne version, puis restaurez-la si besoin.</li>
   <li><b>Importer et exporter</b> : fichiers Markdown, 200 Ko au maximum à l’import.</li>
 </ul>
-<p>Si quelqu’un modifie la note en même temps que vous, VELOX vous laisse choisir quelle version garder : rien n’est écrasé sans votre accord. Les permissions « Notes » se règlent par rôle ou par salon.</p>`,
+<p>Si quelqu’un modifie la note en même temps que vous, Zouplin vous laisse choisir quelle version garder : rien n’est écrasé sans votre accord. Les permissions « Notes » se règlent par rôle ou par salon.</p>`,
   },
   {
     slug: 'page-publique', cat: 'serveurs-salons', title: 'La page publique de votre serveur',
@@ -1726,7 +1726,7 @@ ${steps(
 <p>Seuls les noms des salons visibles par tout le monde apparaissent. Les messages ne sont jamais montrés, sauf la dernière annonce si vous l’avez cochée.</p>
 <h2>La vitrine</h2>
 <p>La page <a href="/server">Trouver un serveur</a> réunit les serveurs qui ont activé <b>Apparaître dans la vitrine</b>. Les serveurs boostés sont placés en haut, dans <b>En avant</b>.</p>
-<p>L’équipe VELOX peut retirer un serveur de la vitrine et de Découvrir. La raison est alors affichée dans <b>Paramètres du serveur → Page publique</b>. La page, les liens et les membres ne changent pas.</p>`,
+<p>L’équipe Zouplin peut retirer un serveur de la vitrine et de Découvrir. La raison est alors affichée dans <b>Paramètres du serveur → Page publique</b>. La page, les liens et les membres ne changent pas.</p>`,
   },
   {
     slug: 'avis-serveur', cat: 'serveurs-salons', title: 'Les avis sur un serveur',
@@ -1746,7 +1746,7 @@ ${steps(
   <li>La note apparaît à partir de 5 avis. Avant, le serveur porte la mention <b>Nouveau</b>.</li>
 </ul>
 <h2>Pour l’équipe du serveur</h2>
-<p>Dans <b>Paramètres du serveur → Avis</b>, vous pouvez <b>répondre</b> à un avis ou le <b>signaler</b>. Seule l’équipe VELOX peut en retirer un.</p>`,
+<p>Dans <b>Paramètres du serveur → Avis</b>, vous pouvez <b>répondre</b> à un avis ou le <b>signaler</b>. Seule l’équipe Zouplin peut en retirer un.</p>`,
   },
   {
     slug: 'sauvegarde-serveur', cat: 'serveurs-salons', title: 'Sauvegarder et restaurer un serveur',
@@ -1876,9 +1876,9 @@ ${steps(
     related: ['dossier-moderation', 'sanctions-progressives'],
     body: `
 <h2>Envoyer un signalement</h2>
-<p>Ouvrez le menu d’un message ou d’un membre, puis <b>Signaler</b>. Choisissez qui doit regarder : l’équipe du serveur ou l’équipe VELOX. Les cas graves vont toujours aussi à l’équipe VELOX. Le serveur ne voit jamais votre nom.</p>
+<p>Ouvrez le menu d’un message ou d’un membre, puis <b>Signaler</b>. Choisissez qui doit regarder : l’équipe du serveur ou l’équipe Zouplin. Les cas graves vont toujours aussi à l’équipe Zouplin. Le serveur ne voit jamais votre nom.</p>
 <h2>Traiter les cas</h2>
-<p>Dans <b>Paramètres du serveur → Signalements</b>, plusieurs signalements du même message sont réunis dans un seul cas. Prenez-le, passez-le à quelqu’un, ajoutez une note interne ou transmettez-le à VELOX. L’onglet Statistiques compte l’équipe ensemble, sans classement.</p>
+<p>Dans <b>Paramètres du serveur → Signalements</b>, plusieurs signalements du même message sont réunis dans un seul cas. Prenez-le, passez-le à quelqu’un, ajoutez une note interne ou transmettez-le à Zouplin. L’onglet Statistiques compte l’équipe ensemble, sans classement.</p>
 <h2>Planning</h2>
 <p>Dans <b>Paramètres du serveur → Équipe</b>, ajoutez des gardes. Pendant une garde, seules les personnes concernées sont prévenues. Sans personne de garde, ou sans réponse après 15 minutes, toute l’équipe est prévenue.</p>`,
   },
@@ -1897,7 +1897,7 @@ ${steps(
   },
   {
     slug: 'automatisations', cat: 'bots', title: 'Automatisations sans code',
-    summary: 'Quand quelque chose arrive, VELOX agit à votre place.',
+    summary: 'Quand quelque chose arrive, Zouplin agit à votre place.',
     keywords: ['automatisation', 'règle', 'déclencheur', 'condition', 'action', 'réponses', 'automatiques'],
     related: ['bot-niveaux', 'automod', 'sanctions-progressives'],
     body: `
@@ -1908,7 +1908,7 @@ ${steps(
   'Choisissez les actions, puis essayez-la. L’essai n’envoie rien et ne change rien.',
 )}
 <p>Un serveur peut en avoir 20. Toutes les actions sont possibles, y compris bannir : relisez bien vos règles. Une automatisation ne peut jamais faire plus que la personne qui l’a enregistrée, et elle s’arrête si cette personne perd ses droits.</p>
-<p>L’onglet <b>Galerie</b> propose des modèles prêts à installer. Vous choisissez vos salons et vos rôles, et l’automatisation reste éteinte jusqu’à ce que vous l’activiez. <b>Proposer la mienne</b> envoie un modèle à l’équipe VELOX, qui le relit avant de le montrer.</p>
+<p>L’onglet <b>Galerie</b> propose des modèles prêts à installer. Vous choisissez vos salons et vos rôles, et l’automatisation reste éteinte jusqu’à ce que vous l’activiez. <b>Proposer la mienne</b> envoie un modèle à l’équipe Zouplin, qui le relit avant de le montrer.</p>
 <p>Pour de simples réponses à certains mots, activez plutôt le bot <b>Réponses automatiques</b> dans <b>Paramètres du serveur → Bots</b>.</p>`,
   },
   {
@@ -1953,11 +1953,11 @@ ${steps(
   },
   {
     slug: 'mon-lapin', cat: 'personnalisation', title: 'Mon lapin et les autocollants',
-    summary: 'Habiller le lapin VELOX, l’utiliser comme photo et créer vos autocollants.',
+    summary: 'Habiller le lapin Zouplin, l’utiliser comme photo et créer vos autocollants.',
     keywords: ['lapin', 'avatar', 'accessoire', 'chapeau', 'lunettes', 'flamme', 'autocollant', 'sticker', 'saison', 'noël'],
     related: ['boutique', 'apparence'],
     body: `
-<p>Dans <b>Mon lapin</b>, choisissez sa couleur et ses accessoires, puis <b>Utiliser comme photo de profil</b>. Certains accessoires se gagnent avec les flammes, les quêtes et les saisons. Une petite collection est réservée à VELOX+.</p>
+<p>Dans <b>Mon lapin</b>, choisissez sa couleur et ses accessoires, puis <b>Utiliser comme photo de profil</b>. Certains accessoires se gagnent avec les flammes, les quêtes et les saisons. Une petite collection est réservée à Zouplin+.</p>
 <h2>Lapin des flammes</h2>
 <p>Il grandit avec votre série et s’endort quand elle risque de se perdre dans la journée.</p>
 <h2>Vos autocollants</h2>
@@ -1972,7 +1972,7 @@ ${steps(
     related: ['calendrier-evenements', 'creer-des-salons'],
     body: `
 <p>Dans un salon, ouvrez le menu « … » de la zone de saisie.</p>
-<ul><li><b>Trouver des joueurs</b> : indiquez le jeu, l’heure et le nombre de places. Les personnes inscrites sont prévenues 10 minutes avant.</li><li><b>Trouver une date</b> : proposez plusieurs créneaux. Chacun coche ceux qui lui vont, et VELOX montre le meilleur.</li></ul>`,
+<ul><li><b>Trouver des joueurs</b> : indiquez le jeu, l’heure et le nombre de places. Les personnes inscrites sont prévenues 10 minutes avant.</li><li><b>Trouver une date</b> : proposez plusieurs créneaux. Chacun coche ceux qui lui vont, et Zouplin montre le meilleur.</li></ul>`,
   },
   {
     slug: 'tableur-cartes', cat: 'serveurs-salons', title: 'Tableurs et cartes de révision',
@@ -2008,20 +2008,20 @@ ${steps(
   },
   {
     slug: 'accessibilite', cat: 'personnalisation', title: 'Lecture à voix haute, dictée et police pour la dyslexie',
-    summary: 'Lire et écrire autrement dans VELOX.',
+    summary: 'Lire et écrire autrement dans Zouplin.',
     keywords: ['accessibilité', 'lire', 'voix', 'haute', 'dictée', 'dyslexie', 'police', 'opendyslexic'],
     related: ['raccourcis-clavier', 'apparence'],
     body: `
 <p>Tout se trouve dans <b>Paramètres → Accessibilité</b>.</p>
-<ul><li><b>Lire les messages à voix haute</b> ajoute un bouton sur chaque message. VELOX utilise seulement une voix installée sur votre appareil : le texte n’est envoyé à personne.</li><li><b>Dicter un message</b> se trouve dans le menu « … » de la zone de saisie, si le serveur VELOX sait transcrire. Le son est transcrit puis effacé. Vous relisez le texte avant de l’envoyer.</li><li><b>Police pour la dyslexie</b> utilise OpenDyslexic dans toute l’interface.</li></ul>`,
+<ul><li><b>Lire les messages à voix haute</b> ajoute un bouton sur chaque message. Zouplin utilise seulement une voix installée sur votre appareil : le texte n’est envoyé à personne.</li><li><b>Dicter un message</b> se trouve dans le menu « … » de la zone de saisie, si le serveur Zouplin sait transcrire. Le son est transcrit puis effacé. Vous relisez le texte avant de l’envoyer.</li><li><b>Police pour la dyslexie</b> utilise OpenDyslexic dans toute l’interface.</li></ul>`,
   },
   {
     slug: 'idees-bugs', cat: 'premiers-pas', title: 'Proposer une idée ou signaler un bug',
-    summary: 'Participer à VELOX.',
+    summary: 'Participer à Zouplin.',
     keywords: ['idée', 'vote', 'feuille', 'de', 'route', 'bug', 'problème', 'erreur', 'suggestion', 'visite', 'guidée'],
     related: ['mises-a-jour'],
     body: `
-<p>La <a href="/idees">boîte à idées</a> se lit sans compte. Avec un compte, vous pouvez proposer, voter et commenter. L’équipe VELOX relit chaque idée avant de l’afficher. La feuille de route montre ce qui est prévu, en cours et fait, sans date promise.</p>
+<p>La <a href="/idees">boîte à idées</a> se lit sans compte. Avec un compte, vous pouvez proposer, voter et commenter. L’équipe Zouplin relit chaque idée avant de l’afficher. La feuille de route montre ce qui est prévu, en cours et fait, sans date promise.</p>
 <p>Pour un problème, choisissez <b>Signaler un bug</b> dans le menu de votre compte ou dans les paramètres. Les informations de l’appareil ne sont jointes que si vous l’acceptez. Regardez votre capture avant de l’envoyer.</p>
 <p><b>Refaire la visite guidée</b> se trouve dans les paramètres.</p>`,
   },
@@ -2036,26 +2036,26 @@ ${steps(
   },
   {
     slug: 'connexion-qr-code', cat: 'securite', title: 'Se connecter avec un QR code et ordinateur prêté',
-    summary: 'Ouvrir VELOX sur un ordinateur avec son téléphone, sans taper son mot de passe.',
+    summary: 'Ouvrir Zouplin sur un ordinateur avec son téléphone, sans taper son mot de passe.',
     keywords: ['qr code', 'scanner', 'connexion', 'ordinateur', 'prêté', 'emprunté', 'appareil', 'perdu', 'volé', 'effacer'],
     related: ['appareils-connexions', 'cles-d-acces'],
     body: `
 <h2>Connecter un ordinateur</h2>
 ${steps(
-  'Sur l’ordinateur, ouvrez la page de connexion de VELOX : un QR code s’affiche.',
+  'Sur l’ordinateur, ouvrez la page de connexion de Zouplin : un QR code s’affiche.',
   'Sur votre téléphone, allez dans <b>Paramètres → Appareils &amp; connexions → Scanner un code</b>.',
   'Vérifiez que c’est bien votre ordinateur et que le code affiché est le même, puis acceptez avec votre empreinte ou votre code.',
 )}
 <p>Vos conversations privées s’ouvrent aussi : le téléphone envoie leur clé, chiffrée pour cet ordinateur seulement. Le code dure 2 minutes et ne sert qu’une fois.</p>
 ${note('Quelqu’un vous envoie un QR code à scanner ? Refusez. Un vrai code se scanne toujours sur votre propre écran.')}
 <h2>Sur un ordinateur prêté</h2>
-<p>Cochez <b>Ordinateur prêté</b> avant de vous connecter. VELOX vous déconnecte après 1 heure et ne garde rien sur la machine. Les fichiers que vous avez enregistrés dans Téléchargements restent : pensez à les supprimer.</p>
+<p>Cochez <b>Ordinateur prêté</b> avant de vous connecter. Zouplin vous déconnecte après 1 heure et ne garde rien sur la machine. Les fichiers que vous avez enregistrés dans Téléchargements restent : pensez à les supprimer.</p>
 <h2>Téléphone perdu ou volé</h2>
-<p>Dans <b>Paramètres → Appareils &amp; connexions</b>, choisissez <b>Effacer cet appareil</b>. Il est déconnecté tout de suite, et ce que VELOX y garde est effacé dès qu’il retrouve du réseau. S’il ne se reconnecte jamais, utilisez aussi « Localiser mon appareil » de Google.</p>`,
+<p>Dans <b>Paramètres → Appareils &amp; connexions</b>, choisissez <b>Effacer cet appareil</b>. Il est déconnecté tout de suite, et ce que Zouplin y garde est effacé dès qu’il retrouve du réseau. S’il ne se reconnecte jamais, utilisez aussi « Localiser mon appareil » de Google.</p>`,
   },
   {
     slug: 'code-urgence', cat: 'securite', title: 'Code d’urgence (Android)',
-    summary: 'Un second code à donner si quelqu’un vous oblige à ouvrir VELOX.',
+    summary: 'Un second code à donner si quelqu’un vous oblige à ouvrir Zouplin.',
     keywords: ['code', 'urgence', 'verrouillage', 'cacher', 'contrainte', 'android'],
     related: ['connexion-qr-code', 'application-android'],
     body: `
@@ -2064,7 +2064,7 @@ ${note('Quelqu’un vous envoie un QR code à scanner ? Refusez. Un vrai code se
   <li><b>Cacher le privé</b> : les conversations privées, les groupes et les amis paraissent vides. Votre vrai code remet tout.</li>
   <li><b>Cacher et effacer</b> : supprime en plus les messages gardés sur ce téléphone.</li>
 </ul>
-${note('L’empreinte ouvre toujours le vrai VELOX. Désactivez-la si vous comptez sur le code d’urgence.')}`,
+${note('L’empreinte ouvre toujours le vrai Zouplin. Désactivez-la si vous comptez sur le code d’urgence.')}`,
   },
   {
     slug: 'capsule-repetition-relance', cat: 'serveurs-salons', title: 'Capsules, messages répétés et relances',
@@ -2094,7 +2094,7 @@ ${steps(
   'La liste <b>Pour être quittes</b> montre le moins de remboursements possible.',
 )}
 <p>Les parts peuvent être égales ou à choisir. Les montants sont chiffrés comme vos messages.</p>
-${note('VELOX fait seulement le calcul. Aucun argent ne passe par l’application.')}`,
+${note('Zouplin fait seulement le calcul. Aucun argent ne passe par l’application.')}`,
   },
   {
     slug: 'prets', cat: 'mp-flammes', title: 'Se souvenir de ce que l’on a prêté',
@@ -2103,7 +2103,7 @@ ${note('VELOX fait seulement le calcul. Aucun argent ne passe par l’applicatio
     related: ['depenses-partagees', 'rappels'],
     body: `
 <p>Ouvrez <b>Paramètres → Prêts</b>. Notez l’objet, la personne, la date du prêt et, si vous voulez, la date de retour.</p>
-<p>Si la personne est dans vos amis, elle voit aussi le prêt et reçoit un rappel la veille. <b>Rappeler</b> lui envoie un message gentil, une fois par jour au maximum. Pour quelqu’un qui n’a pas VELOX, écrivez simplement son nom.</p>`,
+<p>Si la personne est dans vos amis, elle voit aussi le prêt et reçoit un rappel la veille. <b>Rappeler</b> lui envoie un message gentil, une fois par jour au maximum. Pour quelqu’un qui n’a pas Zouplin, écrivez simplement son nom.</p>`,
   },
   {
     slug: 'question-du-jour', cat: 'mp-flammes', title: 'La question du jour',
@@ -2125,7 +2125,7 @@ ${note('VELOX fait seulement le calcul. Aucun argent ne passe par l’applicatio
   <li><b>Montrer l’heure qu’il est chez moi</b> : à vos amis, ou à tous ceux à qui vous écrivez. Seule l’heure est visible, jamais la ville.</li>
   <li><b>Statut selon l’heure</b> : par exemple « Au travail », du lundi au vendredi, de 9 h à 17 h. Un statut choisi à la main passe toujours avant.</li>
 </ul>
-<p>Avant d’écrire à quelqu’un la nuit ou en « Ne pas déranger », VELOX vous le signale.</p>`,
+<p>Avant d’écrire à quelqu’un la nuit ou en « Ne pas déranger », Zouplin vous le signale.</p>`,
   },
   {
     slug: 'temps-de-jeu', cat: 'personnalisation', title: 'Compter son temps de jeu et répondre depuis le jeu',
@@ -2197,12 +2197,12 @@ ${note('Dès qu’une personne a répondu, les questions et l’anonymat ne peuv
 <ul>
   <li><b>Raisons préparées</b> : le texte et la sanction se remplissent tout seuls. Tout reste modifiable.</li>
   <li><b>Essayer une phrase</b> : voir si AutoMod la bloquerait. Rien n’est envoyé et personne n’est sanctionné.</li>
-  <li><b>Images déjà supprimées</b> : une image retirée par l’équipe est bloquée si elle revient, même réduite. VELOX garde une empreinte, pas l’image. Les conversations privées ne sont pas concernées.</li>
+  <li><b>Images déjà supprimées</b> : une image retirée par l’équipe est bloquée si elle revient, même réduite. Zouplin garde une empreinte, pas l’image. Les conversations privées ne sont pas concernées.</li>
 </ul>`,
   },
   {
     slug: 'agenda-affiche', cat: 'serveurs-salons', title: 'Événements dans son agenda et affiche avec QR code',
-    summary: 'Suivre un serveur hors de VELOX et le faire connaître.',
+    summary: 'Suivre un serveur hors de Zouplin et le faire connaître.',
     keywords: ['agenda', 'calendrier', 'google', 'ics', 'affiche', 'qr code', 'imprimer', 'story'],
     related: ['calendrier-evenements', 'inviter-rejoindre'],
     body: `
@@ -2223,11 +2223,11 @@ ${note('Cette adresse est personnelle. Si vous l’avez partagée par erreur, ch
   },
   {
     slug: 'examen', cat: 'serveurs-salons', title: 'Préparer un examen avec les cartes de révision',
-    summary: 'VELOX répartit les cartes jusqu’à la date.',
+    summary: 'Zouplin répartit les cartes jusqu’à la date.',
     keywords: ['examen', 'révision', 'cartes', 'planning', 'école', 'étude'],
     related: ['tableur-cartes'],
     body: `
-<p>Dans un salon de cartes de révision, choisissez <b>Préparer un examen</b>. Donnez la date, les paquets à réviser et vos jours de repos. VELOX indique combien de cartes revoir chaque jour. Un jour raté ? Elles sont réparties sur les jours qui restent.</p>
+<p>Dans un salon de cartes de révision, choisissez <b>Préparer un examen</b>. Donnez la date, les paquets à réviser et vos jours de repos. Zouplin indique combien de cartes revoir chaque jour. Un jour raté ? Elles sont réparties sur les jours qui restent.</p>
 <p>Vous seul voyez ce planning.</p>`,
   },
   {
@@ -2240,8 +2240,8 @@ ${note('Cette adresse est personnelle. Si vous l’avez partagée par erreur, ch
 <ul>
   <li><b>Adapter les couleurs</b> : trois réglages selon les couleurs que vous confondez, avec une intensité.</li>
   <li><b>Ajouter des formes</b> : un signe en plus de la couleur pour les statuts et les messages d’erreur.</li>
-  <li><b>Signal visuel</b> : un cadre lumineux autour de VELOX pour les appels, les messages privés ou les mentions. Il ne clignote jamais plus d’une fois par seconde.</li>
-  <li><b>Lampe de l’appareil photo</b> : seulement quand VELOX est ouvert. Aucune image n’est gardée.</li>
+  <li><b>Signal visuel</b> : un cadre lumineux autour de Zouplin pour les appels, les messages privés ou les mentions. Il ne clignote jamais plus d’une fois par seconde.</li>
+  <li><b>Lampe de l’appareil photo</b> : seulement quand Zouplin est ouvert. Aucune image n’est gardée.</li>
 </ul>`,
   },
   {
@@ -2250,8 +2250,8 @@ ${note('Cette adresse est personnelle. Si vous l’avez partagée par erreur, ch
     keywords: ['traduction', 'langue', 'traduire', 'corriger', 'proposer'],
     related: ['idees-bugs'],
     body: `
-<p>Si VELOX n’est pas en français, ouvrez <b>Améliorer une traduction</b> sous le choix de la langue, dans les paramètres. Choisissez la phrase, écrivez la vôtre et envoyez. Vous pouvez aussi voter pour une proposition.</p>
-<p>L’équipe VELOX relit avant tout changement. Une proposition acceptée s’affiche pour tout le monde sans attendre une nouvelle version, et vous recevez un badge.</p>`,
+<p>Si Zouplin n’est pas en français, ouvrez <b>Améliorer une traduction</b> sous le choix de la langue, dans les paramètres. Choisissez la phrase, écrivez la vôtre et envoyez. Vous pouvez aussi voter pour une proposition.</p>
+<p>L’équipe Zouplin relit avant tout changement. Une proposition acceptée s’affiche pour tout le monde sans attendre une nouvelle version, et vous recevez un badge.</p>`,
   },
 ];
 
@@ -2324,9 +2324,9 @@ export const ANNONCES = [
   <li><b><a href="/aide/a/mp-chiffres.html">Vérifier un contact</a></b> : comparez un code ou scannez un QR code pour être sûr que personne ne lit vos messages à votre place.</li>
   <li><b>Discussions masquées</b> : une conversation peut disparaître de la liste et ne revenir qu’avec un code.</li>
   <li><b><a href="/aide/a/appareils-connexions.html">Alerte de nouvelle connexion</a></b> : un mail et une notification, avec un bouton « Ce n’est pas moi » qui déconnecte l’appareil inconnu.</li>
-  <li><b>Mot de passe déjà volé</b> : VELOX vous prévient si celui que vous choisissez figure dans une fuite.</li>
+  <li><b>Mot de passe déjà volé</b> : Zouplin vous prévient si celui que vous choisissez figure dans une fuite.</li>
   <li><b>Compte en pause</b> : l’équipe peut mettre un compte en pause sans rien supprimer, avec une raison et une date de retour visibles.</li>
-  <li><b><a href="/aide/a/application-android.html">Android</a></b>, à partir de la version 0.1.17 : verrouillage de VELOX par code, empreinte ou visage, et écran protégé contre les captures.</li>
+  <li><b><a href="/aide/a/application-android.html">Android</a></b>, à partir de la version 0.1.17 : verrouillage de Zouplin par code, empreinte ou visage, et écran protégé contre les captures.</li>
 </ul>`,
   },
   {
@@ -2356,16 +2356,16 @@ export const ANNONCES = [
   },
   {
     id: '2026-12-26-badges', date: '26 décembre 2026', tag: 'Web, PC et Android', title: 'De nouveaux badges aux couleurs du lapin',
-    summary: 'Les 30 badges de profil sont redessinés avec les formes du logo VELOX.',
+    summary: 'Les 30 badges de profil sont redessinés avec les formes du logo Zouplin.',
     body: `<ul>
-  <li><b>Succès, VELOX+ et équipe</b> : tous les badges ont un nouveau dessin, plus net à côté des noms. En vert, les succès ; en or, les plus difficiles ; en violet, VELOX+.</li>
+  <li><b>Succès, Zouplin+ et équipe</b> : tous les badges ont un nouveau dessin, plus net à côté des noms. En vert, les succès ; en or, les plus difficiles ; en violet, Zouplin+.</li>
   <li><b>Deux nouveaux noms</b> : « Vétéran » (niveau 25) devient <b>Confirmé</b>, et « Oiseau de nuit » devient <b>Lapin de nuit</b>. Les conditions ne changent pas et vous gardez tous vos badges.</li>
-  <li><b>Où les voir</b> : dans <b>Paramètres → Niveaux &amp; succès</b>, sur les profils et sur votre carte <a href="/aide/a/carte-de-profil.html">VELOX Identity</a>.</li>
+  <li><b>Où les voir</b> : dans <b>Paramètres → Niveaux &amp; succès</b>, sur les profils et sur votre carte <a href="/aide/a/carte-de-profil.html">Zouplin Identity</a>.</li>
   <li><b>Thèmes CSS</b> : les couleurs des badges se changent avec les variables <code>--vx-badge-…</code>, décrites dans le <a href="/docs/css.html">guide CSS</a>.</li>
 </ul>`,
   },
   {
-    id: '2026-12-25-etat-des-services', date: '25 décembre 2026', tag: 'Web', title: 'Une page pour savoir si VELOX fonctionne',
+    id: '2026-12-25-etat-des-services', date: '25 décembre 2026', tag: 'Web', title: 'Une page pour savoir si Zouplin fonctionne',
     summary: 'La page État des services montre en direct ce qui marche, et l’historique des pannes.',
     body: `<ul>
   <li><b><a href="/uptime/">chat.velox-panel.org/uptime</a></b> : le site, l’API, les messages en temps réel, la base de données, les fichiers et les appels vocaux sont contrôlés chaque minute.</li>
@@ -2374,25 +2374,25 @@ export const ANNONCES = [
   },
   {
     id: '2026-12-25-emojis-feutre', date: '25 décembre 2026', tag: 'Web et Android', title: 'Émojis dessinés au feutre et mot de passe visible',
-    summary: 'Les 21 émojis et autocollants VELOX sont redessinés au feutre, et un œil permet d’afficher le mot de passe.',
+    summary: 'Les 21 émojis et autocollants Zouplin sont redessinés au feutre, et un œil permet d’afficher le mot de passe.',
     body: `<ul>
-  <li><b>Émojis et autocollants</b> : ceux du serveur VELOX et des packs « VELOX Classiques » et « Fêtes » ont un nouveau dessin au feutre, plus lisible en petit. Si vous possédez déjà un pack, vous le gardez.</li>
+  <li><b>Émojis et autocollants</b> : ceux du serveur Zouplin et des packs « Zouplin Classiques » et « Fêtes » ont un nouveau dessin au feutre, plus lisible en petit. Si vous possédez déjà un pack, vous le gardez.</li>
   <li><b>Afficher le mot de passe</b> : un bouton en forme d’œil, à l’inscription, à la connexion et au déverrouillage, montre ou cache ce que vous tapez.</li>
   <li><b>Sur PC</b> : les nouveaux dessins apparaissent tout de suite. L’œil arrive quand vous cliquez sur « Mise à jour prête ».</li>
 </ul>`,
   },
   {
-    id: '2026-12-25-nouveau-logo', date: '25 décembre 2026', tag: 'PC 0.1.47 · Android 0.1.16', title: 'Nouveau logo : le lapin VELOX',
-    summary: 'VELOX change de visage : un lapin vert citron remplace le V, avec des émojis et autocollants redessinés.',
+    id: '2026-12-25-nouveau-logo', date: '25 décembre 2026', tag: 'PC 0.1.47 · Android 0.1.16', title: 'Nouveau logo : le lapin Zouplin',
+    summary: 'Zouplin change de visage : un lapin vert citron remplace le V, avec des émojis et autocollants redessinés.',
     body: `<ul>
-  <li><b>Un nouveau logo</b> : les oreilles du lapin forment le V de VELOX, et sa tête est une bulle de message. Il remplace le V sur le site et dans les applications PC et Android.</li>
-  <li><b>Émojis et autocollants</b> : ceux du serveur VELOX et des packs « VELOX Classiques » et « Fêtes » sont redessinés. Si vous possédez déjà un pack, vous le gardez, avec les nouveaux dessins.</li>
-  <li><b>Serveur VELOX</b> : nouvelle icône et nouvelle bannière.</li>
+  <li><b>Un nouveau logo</b> : les oreilles du lapin forment le V de Zouplin, et sa tête est une bulle de message. Il remplace le V sur le site et dans les applications PC et Android.</li>
+  <li><b>Émojis et autocollants</b> : ceux du serveur Zouplin et des packs « Zouplin Classiques » et « Fêtes » sont redessinés. Si vous possédez déjà un pack, vous le gardez, avec les nouveaux dessins.</li>
+  <li><b>Serveur Zouplin</b> : nouvelle icône et nouvelle bannière.</li>
   <li><b>Icône sur Windows</b> : si le raccourci ou la barre des tâches montre encore le V, la version 0.1.47 corrige l’icône à son premier démarrage.</li>
 </ul>`,
   },
   {
-    id: '2026-12-25-velox-identity', date: '25 décembre 2026', tag: 'PC 0.1.45', title: 'VELOX Identity : votre carte de profil',
+    id: '2026-12-25-velox-identity', date: '25 décembre 2026', tag: 'PC 0.1.45', title: 'Zouplin Identity : votre carte de profil',
     summary: 'Une carte à votre image avec un QR code pour s’ajouter en ami, à enregistrer en PNG ou en GIF animé et à partager partout.',
     body: `<ul>
   <li><b><a href="/aide/a/carte-de-profil.html">Votre carte</a></b> : photo, décoration, bannière et QR code, en deux styles et trois formats. Vous choisissez les couleurs et les informations montrées.</li>
@@ -2402,25 +2402,25 @@ export const ANNONCES = [
   <li><b>Ajouter des amis</b> : scannez une carte dans <b>Amis → Scanner</b>, ou montrez un code valable 5 minutes pour vous ajouter en personne, sans demande.</li>
   <li><b>Vie privée</b> : vous pouvez désactiver la carte ou changer de QR code à tout moment. Les personnes bloquées ne peuvent pas vous ajouter avec elle.</li>
 </ul>
-<p>Votre carte vous attend dans <b>Paramètres → VELOX Identity</b>. La connexion à d’autres sites avec un compte VELOX, encore en essai privé, s’appelle maintenant <b>VELOX Connect</b>.</p>`,
+<p>Votre carte vous attend dans <b>Paramètres → Zouplin Identity</b>. La connexion à d’autres sites avec un compte Zouplin, encore en essai privé, s’appelle maintenant <b>Zouplin Connect</b>.</p>`,
   },
   {
     id: '2026-12-24-android-0-1-15', date: '24 décembre 2026', tag: 'Android 0.1.15', title: 'Le texte des messages dans les notifications Android',
-    summary: 'Les notifications Android affichent le contenu des messages, même chiffrés, et VELOX est plus fluide sur téléphone.',
+    summary: 'Les notifications Android affichent le contenu des messages, même chiffrés, et Zouplin est plus fluide sur téléphone.',
     body: `<ul>
   <li><b><a href="/aide/a/notifications-sons.html">Notifications</a></b> : le texte du message s’affiche, avec le nom et la photo de la personne. Les messages d’une même conversation se regroupent, et le nom du groupe ou du salon apparaît en titre.</li>
   <li><b><a href="/aide/a/mp-chiffres.html">Chiffrement</a></b> : rien ne change, votre téléphone déchiffre lui-même les messages et le serveur ne peut toujours pas les lire.</li>
   <li><b>Fluidité</b> : écrire, remonter dans les messages et ouvrir le menu demandent moins de travail au téléphone.</li>
-  <li><b><a href="/aide/a/mises-a-jour.html">Mises à jour</a></b> : les prochaines versions Android se téléchargeront dans VELOX ; il suffira de confirmer l’installation.</li>
+  <li><b><a href="/aide/a/mises-a-jour.html">Mises à jour</a></b> : les prochaines versions Android se téléchargeront dans Zouplin ; il suffira de confirmer l’installation.</li>
 </ul>
-<p>Installez la <a href="/aide/a/application-android.html">version 0.1.15</a> par-dessus l’ancienne, sans la désinstaller, puis ouvrez VELOX une fois quelques secondes. Le texte peut être caché dans <b>Paramètres → Notifications</b>.</p>`,
+<p>Installez la <a href="/aide/a/application-android.html">version 0.1.15</a> par-dessus l’ancienne, sans la désinstaller, puis ouvrez Zouplin une fois quelques secondes. Le texte peut être caché dans <b>Paramètres → Notifications</b>.</p>`,
   },
   {
     id: '2026-12-24-mises-a-jour', date: '24 décembre 2026', tag: 'PC 0.1.44', title: 'Mises à jour sans réinstaller et thème plus doux',
-    summary: 'VELOX se met à jour avec un simple rechargement, le thème par défaut est moins sombre et l’apparence se choisit à l’inscription.',
+    summary: 'Zouplin se met à jour avec un simple rechargement, le thème par défaut est moins sombre et l’apparence se choisit à l’inscription.',
     body: `<ul>
-  <li><b><a href="/aide/a/mises-a-jour.html">Mises à jour</a></b> : quand le message « Mise à jour prête » s’affiche, un clic suffit et VELOX se recharge. Vous restez connecté et revenez au salon où vous étiez. Pendant un appel, la mise à jour attend la fin.</li>
-  <li><b><a href="/aide/a/apparence.html">Apparence</a></b> : le thème par défaut est maintenant <b>Velox Sombre</b>, un gris foncé. Le noir reste disponible sous le nom <b>Velox Nuit</b>.</li>
+  <li><b><a href="/aide/a/mises-a-jour.html">Mises à jour</a></b> : quand le message « Mise à jour prête » s’affiche, un clic suffit et Zouplin se recharge. Vous restez connecté et revenez au salon où vous étiez. Pendant un appel, la mise à jour attend la fin.</li>
+  <li><b><a href="/aide/a/apparence.html">Apparence</a></b> : le thème par défaut est maintenant <b>Zouplin Sombre</b>, un gris foncé. Le noir reste disponible sous le nom <b>Zouplin Nuit</b>.</li>
   <li><b>Inscription</b> : les nouveaux inscrits choisissent leur apparence juste après la création du compte.</li>
   <li><b>Corrections</b> : la soundboard n’est plus coupée en haut de l’écran, les cases de la scène ne se superposent plus, les statistiques du serveur et le badge « Officiel » s’affichent correctement.</li>
 </ul>
@@ -2431,7 +2431,7 @@ export const ANNONCES = [
     summary: 'Une boîte de réception unique, la traduction des messages, le texte des vocaux, des sondages plus complets, des salons de projet et de notes.',
     body: `<ul>
   <li><b><a href="/aide/a/boite-de-reception.html">Boîte de réception</a></b> : mentions, réponses, invitations et demandes de contact au même endroit ; invitez directement un ami sur un serveur.</li>
-  <li><b><a href="/aide/a/traduction-vocaux.html">Traduction et texte des vocaux</a></b> : à la demande ou automatiquement, sur le serveur VELOX, sans service extérieur.</li>
+  <li><b><a href="/aide/a/traduction-vocaux.html">Traduction et texte des vocaux</a></b> : à la demande ou automatiquement, sur le serveur Zouplin, sans service extérieur.</li>
   <li><b><a href="/aide/a/discussions.html">Discussions</a></b> : ouvertes à droite du salon, avec une fermeture automatique au choix.</li>
   <li><b><a href="/aide/a/sondages-programmes.html">Sondages et messages programmés</a></b> : vote public ou anonyme, date de fermeture, résultats cachés jusqu’au vote ; un message programmé se modifie jusqu’à son envoi.</li>
   <li><b><a href="/aide/a/salons-projet.html">Salons de projet</a></b> : tableau de tâches avec responsables, priorités, dates limites et rappels.</li>
@@ -2477,7 +2477,7 @@ export const ANNONCES = [
   <li><b>Serveurs</b> : <a href="/aide/a/modeles-serveur.html">modèles</a>, <a href="/aide/a/statistiques-serveur.html">statistiques</a>.</li>
   <li><b>Social</b> : <a href="/aide/a/notes-utilisateurs.html">notes sur un profil</a>, <a href="/aide/a/ne-pas-deranger-programme.html">« Ne pas déranger » programmé</a>, <a href="/aide/a/application-android.html">widget Android</a> (application 0.1.12).</li>
   <li><b>Développeurs</b> : <a href="/aide/a/bots-developpeurs.html">créez vos bots</a> avec commandes /slash, boutons et menus ; <a href="/aide/a/galerie-themes.html">galerie de thèmes</a>.</li>
-  <li><b>VELOX+</b> : <a href="/aide/a/fichiers-lourds.html">fichiers jusqu’à 500 Mo</a>, partage d’écran 1080p 60, <a href="/aide/a/profil-par-serveur.html">profil par serveur</a>, bouclier de flamme mensuel, rappels illimités.</li>
+  <li><b>Zouplin+</b> : <a href="/aide/a/fichiers-lourds.html">fichiers jusqu’à 500 Mo</a>, partage d’écran 1080p 60, <a href="/aide/a/profil-par-serveur.html">profil par serveur</a>, bouclier de flamme mensuel, rappels illimités.</li>
   <li><b><a href="/aide/a/boutique.html">Boutique</a></b> : cadres, effets, packs d’autocollants et boucliers, offerts par l’équipe.</li>
 </ul>`,
   },
@@ -2515,14 +2515,14 @@ export const ANNONCES = [
 </ul>`,
   },
   {
-    id: '2026-12-08-centre-aide', date: '8 décembre 2026', tag: 'Nouveau', title: "Le centre d'aide VELOX est en ligne",
+    id: '2026-12-08-centre-aide', date: '8 décembre 2026', tag: 'Nouveau', title: "Le centre d'aide Zouplin est en ligne",
     summary: 'Tutoriels pas à pas, documentation et notes de version, accessibles sans connexion.',
     body: `<p>Retrouvez ici des tutoriels illustrés pour toutes les fonctionnalités (serveurs, rôles, bots, appels, flammes, 2FA, thèmes, applications), la documentation CSS et l’historique des versions. Le centre d’aide s’ouvre depuis <b>Paramètres → Centre d’aide</b> ou le menu de votre avatar.</p>`,
   },
   {
     id: '2026-12-08-securite', date: '8 décembre 2026', tag: 'Sécurité', title: '17 correctifs de sécurité',
-    summary: 'Un audit complet de VELOX a été mené : 17 correctifs sont en ligne, sans action de votre part.',
-    body: `<p>Un audit de sécurité de VELOX a été réalisé et ses 17 correctifs sont déployés. Aucune action n’est nécessaire de votre côté. Principaux changements :</p>
+    summary: 'Un audit complet de Zouplin a été mené : 17 correctifs sont en ligne, sans action de votre part.',
+    body: `<p>Un audit de sécurité de Zouplin a été réalisé et ses 17 correctifs sont déployés. Aucune action n’est nécessaire de votre côté. Principaux changements :</p>
 <ul>
   <li><b>Double authentification</b> : une 2FA active ne peut plus être remplacée sans être désactivée (mot de passe + code), et les essais de codes sont limités par compte.</li>
   <li><b>Salons et rôles</b> : modifier un salon ou ses permissions se vérifie dans le salon lui-même ; les menus de rôles et les récompenses du bot Niveaux ne peuvent proposer que des rôles inférieurs au vôtre, jamais un rôle de modération.</li>
@@ -2536,7 +2536,7 @@ export const ANNONCES = [
     id: '2026-12-08-pc-0-1-21', date: '8 décembre 2026', tag: 'PC 0.1.21', title: 'Micro mémorisé et appels plus rapides',
     summary: 'Le micro choisi est retenu et n’est plus remplacé automatiquement ; les appels s’ouvrent instantanément.',
     body: `<ul>
-  <li>Le micro choisi est retenu (par son nom si son identifiant change) et VELOX ne bascule plus de lui-même sur un autre micro.</li>
+  <li>Le micro choisi est retenu (par son nom si son identifiant change) et Zouplin ne bascule plus de lui-même sur un autre micro.</li>
   <li>Appels : ouverture instantanée, icône d’état de connexion, caméra plus réactive, vérification du micro en arrière-plan.</li>
   <li>Message « a commencé un appel » avec un bouton <b>Rejoindre</b>, et retour facile dans un appel en cours.</li>
   <li>Mentions de rôle (<code>@rôle</code>) : les membres du rôle sont notifiés, avec une couleur et une suggestion à la saisie.</li>
@@ -2598,8 +2598,8 @@ export const ANNONCES = [
 </ul>`,
   },
   {
-    id: '2026-12-07-lancement', date: '7 décembre 2026', tag: 'Lancement', title: 'Bienvenue sur VELOX',
-    summary: 'Lancement de VELOX : site web, application Windows et application Android.',
-    body: `<p>VELOX ouvre ses portes : serveurs, salons, rôles, messages privés chiffrés de bout en bout, appels vocaux et vidéo, réactions, et des applications pour Windows et Android. Bienvenue !</p>`,
+    id: '2026-12-07-lancement', date: '7 décembre 2026', tag: 'Lancement', title: 'Bienvenue sur Zouplin',
+    summary: 'Lancement de Zouplin : site web, application Windows et application Android.',
+    body: `<p>Zouplin ouvre ses portes : serveurs, salons, rôles, messages privés chiffrés de bout en bout, appels vocaux et vidéo, réactions, et des applications pour Windows et Android. Bienvenue !</p>`,
   },
 ];

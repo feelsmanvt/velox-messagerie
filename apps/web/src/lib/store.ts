@@ -109,9 +109,9 @@ type Store = {
   incomingCall: any | null;
   /** Discussions masquées affichées : leur code vient d'être tapé. */
   maskedOpen: boolean;
-  /** Compte mis en pause par l'équipe VELOX. */
+  /** Compte mis en pause par l'équipe Zouplin. */
   paused: { reason: string; until: string | null; contact?: string | null } | null;
-  /** Équipe VELOX : discussions ouvertes avec des comptes en pause. */
+  /** Équipe Zouplin : discussions ouvertes avec des comptes en pause. */
   pauseChats: any[];
   /** Listes d'amis et surnoms privés : connus de moi seul. */
   friendLists: FriendList[];

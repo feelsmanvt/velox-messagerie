@@ -283,7 +283,7 @@ export function onLanguage(fn: () => void) {
 // ------------------------------------------------------------------ Corrections des membres
 
 const FIX = 'velox.tr.';
-/** Phrases corrigées et acceptées par l'équipe VELOX, gardées pour le prochain démarrage. */
+/** Phrases corrigées et acceptées par l'équipe Zouplin, gardées pour le prochain démarrage. */
 function savedFixes(code: string): Record<string, string> {
   try { return JSON.parse(localStorage.getItem(FIX + code) ?? '{}'); } catch { return {}; }
 }

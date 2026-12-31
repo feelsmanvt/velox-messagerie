@@ -92,7 +92,7 @@ export default function Shell() {
   const chatOpenRef = useRef(false);
   const narrow = useNarrow();
 
-  // Une seule question sur le démarrage avec Windows (application PC), une fois VELOX bien ouvert.
+  // Une seule question sur le démarrage avec Windows (application PC), une fois Zouplin bien ouvert.
   useEffect(() => { const t = setTimeout(() => void askAutostart(), 20_000); return () => clearTimeout(t); }, []);
 
   // Mobile : gestes de balayage. Vers la droite, les serveurs et messages privés glissent sous le
@@ -413,7 +413,7 @@ function ServerRail() {
         </FolderDrop>,
         document.body,
       )}
-      <div className="rail-brand" aria-hidden="true"><img src="/favicon.svg" alt="" /><b>VELOX</b></div>
+      <div className="rail-brand" aria-hidden="true"><img src="/favicon.svg" alt="" /><b>Zouplin</b></div>
       {/* Onglets sur une ligne qui défile : barre de défilement, doigt, ou molette (verticale convertie en horizontal). */}
       <div
         className="rail-tabs"
@@ -677,7 +677,7 @@ function HomeSidebar() {
           </button>
         );
       })}
-      {maskedOpen && <p className="hint pad">Elles se cachent de nouveau quand vous les fermez ou quittez VELOX.</p>}
+      {maskedOpen && <p className="hint pad">Elles se cachent de nouveau quand vous les fermez ou quittez Zouplin.</p>}
       {!maskedOpen && !!st.maskedDms?.length && <button className="side-link masked-link" onClick={() => openModal('maskedOpen')}><Ic n="lock" /> Discussions masquées</button>}
       {!list.length && !maskedOpen && <p className="hint pad">Aucune conversation. Ouvrez le profil d'un membre pour lui écrire.</p>}
     </div>
@@ -1038,7 +1038,7 @@ function IncomingCall() {
     <div className="incoming-call">
       {concealed ? <span className="sec-icon"><Ic n="phone" /></span> : <Avatar user={caller} size={64} />}
       <div className="incoming-who">
-        <b translate="no">{concealed ? 'VELOX' : displayName(caller) || call.username}</b>
+        <b translate="no">{concealed ? 'Zouplin' : displayName(caller) || call.username}</b>
         <small>{call.video ? 'Appel vidéo entrant…' : 'Appel entrant…'}</small>
       </div>
       <div className="call-actions">

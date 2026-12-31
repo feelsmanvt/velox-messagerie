@@ -139,8 +139,8 @@ pub fn device_from(headers: &HeaderMap) -> (String, String) {
         ""
     };
     let device = match client.as_str() {
-        "desktop" => format!("VELOX Windows · {os}"),
-        "android" => format!("VELOX Android · {os}"),
+        "desktop" => format!("Zouplin Windows · {os}"),
+        "android" => format!("Zouplin Android · {os}"),
         _ if browser.is_empty() => format!("Navigateur · {os}"),
         _ => format!("{browser} · {os}"),
     };
@@ -323,7 +323,7 @@ pub async fn reserve_upload(st: &AppState, user_id: i64, bytes: u64) -> ApiResul
         return Err(AppError::too_many("Quota d'envoi de fichiers atteint pour aujourd'hui (3 Go par jour, bots compris)"));
     }
     if total + bytes > TOTAL_UPLOAD_BYTES {
-        return Err(AppError::forbidden("Espace de stockage atteint pour ce compte (100 Go) : contactez l'équipe VELOX"));
+        return Err(AppError::forbidden("Espace de stockage atteint pour ce compte (100 Go) : contactez l'équipe Zouplin"));
     }
     let id: i64 = sqlx::query_scalar("INSERT INTO upload_usage (owner_id, size) VALUES ($1, $2) RETURNING id").bind(owner).bind(bytes).fetch_one(&mut *tx).await?;
     tx.commit().await?;
@@ -489,7 +489,7 @@ pub async fn maintenance_mw(State(st): State<AppState>, req: Request, next: Next
         }
     }
     let msg = st.maintenance_message.read().await.clone();
-    let msg = if msg.is_empty() { "VELOX est en maintenance. Revenez dans quelques instants.".to_string() } else { msg };
+    let msg = if msg.is_empty() { "Zouplin est en maintenance. Revenez dans quelques instants.".to_string() } else { msg };
     AppError::new(axum::http::StatusCode::SERVICE_UNAVAILABLE, "maintenance", msg).into_response()
 }
 
@@ -536,7 +536,7 @@ async fn create_report(State(st): State<AppState>, u: AuthUser, Json(r): Json<Re
         None => false,
     };
     let to_server = r.to == "server" && member && matches!(r.target_type.as_str(), "user" | "message");
-    // Menaces et contenus illégaux : toujours aussi l'équipe VELOX.
+    // Menaces et contenus illégaux : toujours aussi l'équipe Zouplin.
     let velox = !to_server || crate::moderation::reports::serious(&r.reason);
     let (id,): (i64,) = sqlx::query_as(
         "INSERT INTO reports (reporter_id, target_type, target_id, reason, details, velox) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id",
@@ -632,7 +632,7 @@ async fn export_data(State(st): State<AppState>, u: AuthUser) -> ApiResult<Respo
 #[derive(Deserialize)]
 struct DeleteReq {
     password: String,
-    /// Demander aussi aux sites connectés avec VELOX Connect d'effacer leurs données.
+    /// Demander aussi aux sites connectés avec Zouplin Connect d'effacer leurs données.
     #[serde(default)]
     erase_sites: bool,
 }

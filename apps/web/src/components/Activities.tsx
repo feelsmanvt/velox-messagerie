@@ -446,7 +446,7 @@ function Quiz({ people }: { people: ReactNode }) {
       <Side first="Questions">
         <div className="act-list act-about">
           <b translate="no">{d.title}</b>
-          <span className="muted">{d.n} question{d.n > 1 ? 's' : ''} {d.author ? `écrite${d.n > 1 ? 's' : ''} par ${nameOf(d.author)}` : `fournie${d.n > 1 ? 's' : ''} par VELOX`}.</span>
+          <span className="muted">{d.n} question{d.n > 1 ? 's' : ''} {d.author ? `écrite${d.n > 1 ? 's' : ''} par ${nameOf(d.author)}` : `fournie${d.n > 1 ? 's' : ''} par Zouplin`}.</span>
           <span className="muted">Chaque personne peut créer son quiz et le garder pour une prochaine fois.</span>
           <button onClick={() => openModal('quizzes', { manage: true })}><Ic n="edit" /> Mes quiz</button>
         </div>

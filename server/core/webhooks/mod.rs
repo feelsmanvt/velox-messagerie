@@ -126,7 +126,7 @@ pub async fn safe_client(raw: &str) -> Result<(reqwest::Client, url::Url), Strin
         .redirect(reqwest::redirect::Policy::none())
         .timeout(Duration::from_secs(10))
         .connect_timeout(Duration::from_secs(5))
-        .user_agent("VELOX-Webhooks/1.0 (+https://chat.velox-panel.org/docs/webhooks.html)")
+        .user_agent("Zouplin-Webhooks/1.0 (+https://chat.velox-panel.org/docs/webhooks.html)")
         .resolve(&host, first)
         .build()
         .map_err(|_| "Client HTTP indisponible".to_string())?;
@@ -177,7 +177,7 @@ fn clean_avatar(a: &Option<String>) -> ApiResult<Option<String>> {
         None => Ok(None),
         Some("") => Ok(Some(String::new())),
         Some(u) if crate::media::is_own(u) => Ok(Some(u.to_string())),
-        Some(_) => Err(AppError::bad_request("L'avatar doit être une image envoyée sur VELOX")),
+        Some(_) => Err(AppError::bad_request("L'avatar doit être une image envoyée sur Zouplin")),
     }
 }
 
@@ -187,17 +187,17 @@ fn clean_name(n: &str) -> ApiResult<String> {
         return Err(AppError::bad_request("Nom requis"));
     }
     if impersonates(&n) {
-        return Err(AppError::bad_request("Ce nom est réservé : un webhook ne peut pas se faire passer pour VELOX, le système ou l'équipe"));
+        return Err(AppError::bad_request("Ce nom est réservé : un webhook ne peut pas se faire passer pour Zouplin, le système ou l'équipe"));
     }
     Ok(n)
 }
 
 /// Noms qu'un webhook (ou un bot externe) ne peut pas prendre : il se ferait passer pour
-/// VELOX, le système, l'équipe ou le propriétaire de la plateforme.
+/// Zouplin, le système, l'équipe ou le propriétaire de la plateforme.
 /// `RESERVED_ANYWHERE` : refusés même collés à d'autres lettres ; `RESERVED_WORDS` : refusés
 /// comme mot entier (« Admin bot » oui, « Badminton » non).
 const RESERVED_ANYWHERE: &[&str] = &[
-    "velox", "feelsman", "systeme", "administrateur", "administrator", "proprietaire", "moderateur", "moderator", "moderation",
+    "zouplin", "zoupiin", "velox", "feelsman", "systeme", "administrateur", "administrator", "proprietaire", "moderateur", "moderator", "moderation",
     "officiel", "official",
 ];
 const RESERVED_WORDS: &[&str] = &["admin", "owner", "staff", "system", "support", "equipe", "team", "security", "securite", "mod", "modo"];
@@ -551,7 +551,7 @@ async fn incoming(
             None => return Ok(Json(json!({ "ok": true, "ignored": true }))),
         },
         None => {
-            // Nom d'affichage choisi par l'envoi : jamais un nom réservé (VELOX, système, équipe…).
+            // Nom d'affichage choisi par l'envoi : jamais un nom réservé (Zouplin, système, équipe…).
             let display = v["username"].as_str().map(|n| n.trim().chars().filter(|c| !c.is_control()).take(32).collect::<String>()).filter(|n| !n.is_empty() && !impersonates(n)).unwrap_or(name.clone());
             let av = v["avatar_url"].as_str().filter(|a| crate::media::is_own(a)).map(str::to_string).or(avatar.clone());
             (generic_text(&v), display, av)
@@ -673,7 +673,7 @@ async fn test_hook(State(st): State<AppState>, u: AuthUser, Path((id, hid)): Pat
         .fetch_optional(&st.db)
         .await?
         .ok_or_else(|| AppError::not_found("Webhook introuvable"))?;
-    let res = deliver(&st, hid, &url, &secret, id, "ping", json!({"message": "Test du webhook VELOX", "by": u.id}), None).await;
+    let res = deliver(&st, hid, &url, &secret, id, "ping", json!({"message": "Test du webhook Zouplin", "by": u.id}), None).await;
     Ok(Json(match res {
         Ok(status) => json!({ "ok": (200..300).contains(&status), "status": status }),
         Err(e) => json!({ "ok": false, "error": e }),
@@ -1067,7 +1067,7 @@ mod tests {
 
     #[test]
     fn noms_usurpateurs_refuses() {
-        for n in ["VELOX", "Velox Officiel", "V3L0X", "v.e.l.o.x", "Système", "Équipe support", "Modérateur", "feelsman", "ADMIN bot"] {
+        for n in ["Zouplin", "Z0upl1n", "VELOX", "Velox Officiel", "V3L0X", "v.e.l.o.x", "Système", "Équipe support", "Modérateur", "feelsman", "ADMIN bot"] {
             assert!(impersonates(n), "{n} devrait être refusé");
         }
         for n in ["Déploiements", "GitHub", "Blog test", "Annonces", "Compteur", "Badminton club", "Mode d'emploi"] {

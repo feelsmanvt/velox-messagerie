@@ -489,7 +489,7 @@ async fn restore(State(st): State<AppState>, u: AuthUser, Path((id, bid)): Path<
 
 // ------------------------------------------------------------------ Copie du dimanche
 
-/// Le dimanche à 3 h (heure de Paris), ou dès que le serveur VELOX est revenu en ligne après cette heure.
+/// Le dimanche à 3 h (heure de Paris), ou dès que le serveur Zouplin est revenu en ligne après cette heure.
 pub async fn tick(st: &AppState) {
     let due: Vec<i64> = sqlx::query_scalar(
         "WITH w AS (SELECT (date_trunc('week', (now() AT TIME ZONE 'Europe/Paris') + interval '21 hours') - interval '21 hours') AT TIME ZONE 'Europe/Paris' AS last)

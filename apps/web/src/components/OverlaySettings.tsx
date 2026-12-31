@@ -16,7 +16,7 @@ export function OverlaySettings() {
     <>
       <h3>Affichage en jeu</h3>
       <p className="hint">Une petite fenêtre montre qui parle au-dessus de votre jeu.</p>
-      <Toggle checked={o.on} onChange={(on) => setOverlay({ on })} label="Afficher qui parle au-dessus du jeu" hint="Seulement pendant un appel, quand VELOX n'est pas au premier plan. Les clics passent au travers." />
+      <Toggle checked={o.on} onChange={(on) => setOverlay({ on })} label="Afficher qui parle au-dessus du jeu" hint="Seulement pendant un appel, quand Zouplin n'est pas au premier plan. Les clics passent au travers." />
       {o.on && o.old && <p className="hint" role="alert">Cette option demande la prochaine version de l'application PC.</p>}
       <div className="overlay-set">
         <div>Position
@@ -37,7 +37,7 @@ export function OverlaySettings() {
       <Toggle checked={reply.on} onChange={setGameReply} label="Répondre depuis le jeu" hint="Un message privé ou une mention s'affiche 10 secondes pendant une partie. Rien ne s'affiche pendant un partage d'écran, ni si l'aperçu des messages est coupé." />
       {reply.on && <div className="row"><Keys combo={keysOf('reply')} /><small className="hint">pour écrire la réponse, puis Entrée pour envoyer.</small></div>}
       {reply.on && reply.old && <p className="hint" role="alert">Cette option demande la prochaine version de l'application PC.</p>}
-      <p className="hint"><b>Le jeu doit être en fenêtré ou en « plein écran fenêtré ».</b> VELOX pose une fenêtre par-dessus et ne touche pas au jeu. En plein écran exclusif, elle ne se voit pas.</p>
+      <p className="hint"><b>Le jeu doit être en fenêtré ou en « plein écran fenêtré ».</b> Zouplin pose une fenêtre par-dessus et ne touche pas au jeu. En plein écran exclusif, elle ne se voit pas.</p>
     </>
   );
 }

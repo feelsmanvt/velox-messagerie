@@ -458,7 +458,7 @@ const TOOLS: { icon: IconName; label: string; run: (ed: EditorOps) => void }[] =
   { icon: 'todo', label: 'Case à cocher', run: (e) => e.prefix('- [ ] ') },
   { icon: 'quote', label: 'Citation', run: (e) => e.prefix('> ') },
   { icon: 'code', label: 'Code en ligne', run: (e) => e.wrap('`', '`', 'code') },
-  { icon: 'codeBlock', label: 'Bloc de code', run: (e) => e.wrap('```js\n', '\n```', 'console.log("VELOX")', true) },
+  { icon: 'codeBlock', label: 'Bloc de code', run: (e) => e.wrap('```js\n', '\n```', 'console.log("Zouplin")', true) },
   { icon: 'link', label: 'Lien externe', run: (e) => e.wrap('[', '](https://)', 'texte du lien') },
   { icon: 'link2', label: 'Lien vers une note ([[ ]])', run: (e) => e.wrap('[[', ']]', 'Titre de la note') },
   { icon: 'table', label: 'Tableau', run: (e) => e.insert('\n| Colonne 1 | Colonne 2 |\n| --- | --- |\n| Valeur | Valeur |\n') },

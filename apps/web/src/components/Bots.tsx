@@ -59,11 +59,11 @@ export function BotsTab({ serverId }: { serverId: number }) {
   const rewards: { level: number; role_id: number }[] = xp.config.rewards ?? [];
   return (
     <div className="bots-tab">
-      <p className="muted">Des bots prêts à l'emploi, gérés par VELOX : activez ceux dont votre serveur a besoin.</p>
+      <p className="muted">Des bots prêts à l'emploi, gérés par Zouplin : activez ceux dont votre serveur a besoin.</p>
 
       {hasPerm(serverId, PERMS.ADMINISTRATOR) && (
         <section className="bot-card">
-          <header><Ic n="download" /><div><b>Import depuis Discord</b><small>Le bot VELOX recopie un serveur Discord : rôles, catégories, salons, permissions, emojis, stickers, sons, icône et bannière ; les forums reçoivent les fils automatiques. Commande : /importdiscord ID</small></div>
+          <header><Ic n="download" /><div><b>Import depuis Discord</b><small>Le bot Zouplin recopie un serveur Discord : rôles, catégories, salons, permissions, emojis, stickers, sons, icône et bannière ; les forums reçoivent les fils automatiques. Commande : /importdiscord ID</small></div>
             <button onClick={() => openModal('discordImport', { serverId })}>Importer</button></header>
         </section>
       )}
@@ -921,7 +921,7 @@ function AutoModCard({ state, channels, roles, onSave }: { state: BotState; chan
           <small className="muted">Les variantes (accents, chiffres à la place des lettres : « 1nsult3 ») sont aussi détectées.</small>
           <Toggle checked={!!c.block_links} onChange={(v) => set({ block_links: v })} label="Bloquer les liens" />
           {c.block_links && <ListField label="Domaines autorisés" value={c.allowed_domains ?? []} onSave={(allowed_domains) => set({ allowed_domains })} placeholder="youtube.com, velox-panel.org" />}
-          <Toggle checked={!!c.block_invites} onChange={(v) => set({ block_invites: v })} label="Bloquer les invitations vers d'autres serveurs" hint="Liens d'invitation VELOX et Discord." />
+          <Toggle checked={!!c.block_invites} onChange={(v) => set({ block_invites: v })} label="Bloquer les invitations vers d'autres serveurs" hint="Liens d'invitation Zouplin et Discord." />
           <Toggle checked={!!c.caps} onChange={(v) => set({ caps: v })} label="Bloquer les messages en MAJUSCULES" hint="Au moins 75 % de majuscules sur 12 lettres ou plus." />
           <label>Mentions maximum par message (0 = pas de limite)
             <input type="number" min={0} max={50} value={c.max_mentions ?? 0} onChange={(e) => set({ max_mentions: Number(e.target.value) })} />

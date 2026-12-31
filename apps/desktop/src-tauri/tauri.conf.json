@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "VELOX",
+  "productName": "Zouplin",
   "version": "0.1.47",
   "identifier": "org.velox.desktop",
   "build": {
@@ -20,7 +20,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "VELOX",
+        "title": "Zouplin",
         "width": 1280,
         "height": 800,
         "minWidth": 940,
@@ -68,7 +68,7 @@
       "nsis",
       "msi"
     ],
-    "publisher": "VELOX",
+    "publisher": "Zouplin",
     "category": "SocialNetworking",
     "shortDescription": "Messagerie instantanée rapide et sécurisée",
     "icon": [
@@ -77,9 +77,17 @@
       "icons/128x128@2x.png",
       "icons/icon.ico"
     ],
+    "linux": {
+      "deb": {
+        "provides": ["velox"],
+        "conflicts": ["velox"],
+        "replaces": ["velox"]
+      }
+    },
     "windows": {
       "nsis": {
         "installMode": "currentUser",
+        "installerHooks": "renommage.nsh",
         "languages": [
           "French"
         ]

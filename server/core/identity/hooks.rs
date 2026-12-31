@@ -39,7 +39,7 @@ pub fn valid_hook(st: &AppState, raw: &str) -> bool {
 }
 
 /// Envoie un formulaire et ne lit que le code de réponse. L'adresse IP est contrôlée puis figée :
-/// un site ne peut pas se servir de VELOX pour atteindre un réseau interne.
+/// un site ne peut pas se servir de Zouplin pour atteindre un réseau interne.
 async fn post(st: &AppState, raw: &str, field: &str, jwt: &str) -> Option<u16> {
     if !valid_hook(st, raw) {
         return None;
@@ -53,7 +53,7 @@ async fn post(st: &AppState, raw: &str, field: &str, jwt: &str) -> Option<u16> {
         return None;
     }
     let client = reqwest::Client::builder()
-        .user_agent("VELOX-Identity/1.0")
+        .user_agent("Zouplin-Identity/1.0")
         .redirect(reqwest::redirect::Policy::none())
         .no_proxy()
         .timeout(Duration::from_secs(8))
@@ -89,7 +89,7 @@ pub async fn test_url(st: &AppState, client_id: &str, kind: &str, url: &str) -> 
     if !ok(first) {
         return Err(AppError::bad_request(match first {
             None => "Aucune réponse : vérifiez l'adresse, le certificat HTTPS et que le serveur est joignable".to_string(),
-            Some(c) => format!("Le message signé par VELOX a été refusé (réponse {c}, 200 attendu)"),
+            Some(c) => format!("Le message signé par Zouplin a été refusé (réponse {c}, 200 attendu)"),
         }));
     }
     if !refused(post(st, url, field(kind), &keys::forge(&msg()?)).await) {

@@ -186,7 +186,7 @@ async fn join(State(st): State<AppState>, u: AuthUser, Path(slug): Path<String>)
 // ------------------------------------------------------------------ HTML
 
 fn html_with(index: &str, title: &str, desc: &str, url: &str, image: Option<String>) -> String {
-    let mut tags = vec![("og:type", "website".to_string()), ("og:site_name", "VELOX".into()), ("og:title", title.into()), ("og:description", desc.into()), ("og:url", url.into())];
+    let mut tags = vec![("og:type", "website".to_string()), ("og:site_name", "Zouplin".into()), ("og:title", title.into()), ("og:description", desc.into()), ("og:url", url.into())];
     if let Some(i) = image {
         tags.push(("og:image", i));
     }
@@ -201,7 +201,7 @@ async fn index_html(st: &AppState) -> Option<String> {
 async fn showcase_html(State(st): State<AppState>) -> Response {
     let Some(html) = index_html(&st).await else { return StatusCode::NOT_FOUND.into_response() };
     let url = format!("{}/server", st.cfg.public_url.trim_end_matches('/'));
-    axum::response::Html(html_with(&html, "Trouver un serveur sur VELOX", "Les serveurs publics de VELOX, par thème.", &url, None)).into_response()
+    axum::response::Html(html_with(&html, "Trouver un serveur sur Zouplin", "Les serveurs publics de Zouplin, par thème.", &url, None)).into_response()
 }
 
 async fn page_html(State(st): State<AppState>, Path(slug): Path<String>) -> Response {
@@ -209,7 +209,7 @@ async fn page_html(State(st): State<AppState>, Path(slug): Path<String>) -> Resp
     let Ok(p) = load(&st, &slug).await else { return (StatusCode::NOT_FOUND, axum::response::Html(html)).into_response() };
     let base = st.cfg.public_url.trim_end_matches('/');
     let text = if p.intro.is_empty() { &p.description } else { &p.intro };
-    let desc: String = if text.trim().is_empty() { "Un serveur sur VELOX.".into() } else { text.chars().take(300).collect() };
+    let desc: String = if text.trim().is_empty() { "Un serveur sur Zouplin.".into() } else { text.chars().take(300).collect() };
     let image = p.icon_url.filter(|i| i.starts_with("/media/")).map(|i| format!("{base}{i}"));
     axum::response::Html(html_with(&html, &p.name, &desc, &format!("{base}/server/{}", p.slug), image)).into_response()
 }

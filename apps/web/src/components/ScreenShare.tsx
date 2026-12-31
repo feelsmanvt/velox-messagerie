@@ -1,4 +1,4 @@
-// Fenêtre « Partager votre écran » : propre à VELOX, avant la liste du système.
+// Fenêtre « Partager votre écran » : propre à Zouplin, avant la liste du système.
 // On y choisit le type de source (application, écran entier, onglet), le mode (fluide, net ou
 // personnalisé : résolution et images par seconde) et le partage du son. Pendant un partage, la
 // même fenêtre règle la qualité en direct et permet d'arrêter.
@@ -133,7 +133,7 @@ function Picker({ live }: { live: boolean }) {
                 {HEIGHTS.map((h) => {
                   const locked = !!lim.maxHeight && (!h || h > lim.maxHeight);
                   return (
-                    <button key={h} disabled={locked} className={s.height === h ? 'active' : ''} onClick={() => set({ height: h })} title={locked ? 'Réservé à VELOX+' : undefined}>
+                    <button key={h} disabled={locked} className={s.height === h ? 'active' : ''} onClick={() => set({ height: h })} title={locked ? 'Réservé à Zouplin+' : undefined}>
                       {locked && <Ic n="lock" />} {heightLabel(h)}
                     </button>
                   );
@@ -146,7 +146,7 @@ function Picker({ live }: { live: boolean }) {
                 {FPS.map((f) => {
                   const locked = f > lim.maxFps;
                   return (
-                    <button key={f} disabled={locked} className={s.fps === f ? 'active' : ''} onClick={() => set({ fps: f })} title={locked ? 'Réservé à VELOX+' : undefined}>
+                    <button key={f} disabled={locked} className={s.fps === f ? 'active' : ''} onClick={() => set({ fps: f })} title={locked ? 'Réservé à Zouplin+' : undefined}>
                       {locked && <Ic n="lock" />} {f}
                     </button>
                   );
@@ -159,7 +159,7 @@ function Picker({ live }: { live: boolean }) {
         <div className="share-summary">
           <Ic n="info" />
           <span>
-            {heightLabel(eff.height)} · {eff.fps} images/s{!lim.plus && ' · 1080p, 1440p et 60 images/s avec VELOX+'}
+            {heightLabel(eff.height)} · {eff.fps} images/s{!lim.plus && ' · 1080p, 1440p et 60 images/s avec Zouplin+'}
           </span>
         </div>
 

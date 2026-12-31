@@ -1,4 +1,4 @@
-"""velox.py — bibliothèque officielle des bots VELOX pour Python 3.9+.
+"""velox.py — bibliothèque officielle des bots Zouplin pour Python 3.9+.
 
 Dépendance unique : `pip install websockets` (la partie REST n'utilise que la bibliothèque standard).
 Documentation : https://chat.velox-panel.org/docs/bots.html

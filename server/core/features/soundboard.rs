@@ -71,7 +71,7 @@ async fn create(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>, Js
     let file = r.url.strip_prefix("/media/").unwrap_or("");
     let simple = !file.is_empty() && !file.starts_with('.') && file.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.'));
     if name.is_empty() || !simple || !audio {
-        return Err(AppError::bad_request("Son invalide : nom et fichier audio (mp3, ogg, wav, m4a) envoyé sur VELOX"));
+        return Err(AppError::bad_request("Son invalide : nom et fichier audio (mp3, ogg, wav, m4a) envoyé sur Zouplin"));
     }
     // Fichier sur disque (il doit exister) : 1 Mo au plus (environ 5 secondes).
     let size = tokio::fs::metadata(st.cfg.media_dir.join(file)).await.map(|m| m.len()).unwrap_or(0);

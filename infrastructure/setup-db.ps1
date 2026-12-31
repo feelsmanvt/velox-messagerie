@@ -1,4 +1,4 @@
-﻿# VELOX — crée l'utilisateur et la base PostgreSQL de développement.
+﻿# Zouplin — crée l'utilisateur et la base PostgreSQL de développement.
 # Le mot de passe du superutilisateur « postgres » (choisi à l'installation) est demandé par psql.
 # Le mot de passe de l'utilisateur « velox » est lu dans server/.env (VELOX_DB_PASSWORD).
 

@@ -1,5 +1,5 @@
 ---
-title: VELOX — Cahier des charges complet du projet
+title: Zouplin — Cahier des charges complet du projet
 tags:
   - projet
   - velox
@@ -11,11 +11,11 @@ status: En conception
 url: https://chat.velox-panel.org
 ---
 
-# VELOX — Cahier des charges complet du projet
+# Zouplin — Cahier des charges complet du projet
 
-> **Devise :** *VELOX — Communiquez librement. Rapidement. En toute confidentialité.*
+> **Devise :** *Zouplin — Communiquez librement. Rapidement. En toute confidentialité.*
 
-- **Nom du projet :** VELOX
+- **Nom du projet :** Zouplin
 - **Site officiel :** [https://chat.velox-panel.org](https://chat.velox-panel.org)
 - **Type de logiciel :** Application de messagerie instantanée et de communication communautaire
 - **Plateformes :** Web, Windows et Android
@@ -27,11 +27,11 @@ url: https://chat.velox-panel.org
 
 ## 1. Présentation générale
 
-VELOX est un projet d'application de messagerie instantanée moderne, gratuite et sans publicité, conçue pour permettre aux utilisateurs de communiquer facilement, rapidement et en toute confidentialité.
+Zouplin est un projet d'application de messagerie instantanée moderne, gratuite et sans publicité, conçue pour permettre aux utilisateurs de communiquer facilement, rapidement et en toute confidentialité.
 
 L'application s'inspire de l'ergonomie des logiciels de communication communautaire comme Discord, tout en développant sa propre identité visuelle, ses propres fonctionnalités et son propre fonctionnement.
 
-VELOX permet de :
+Zouplin permet de :
 - Discuter individuellement ou en groupes, avec chiffrement de bout en bout (E2EE).
 - Rejoindre automatiquement un serveur communautaire officiel dès la création du compte et explorer un catalogue public de serveurs.
 - Partager des fichiers, photos, vidéos, messages vocaux avancés, GIFs, emojis et autocollants personnalisés.
@@ -45,7 +45,7 @@ Le projet est développé avec une priorité absolue accordée à la **légèret
 
 ## 2. Plateformes compatibles
 
-VELOX doit être disponible sur trois plateformes :
+Zouplin doit être disponible sur trois plateformes :
 - **Web :** Accessible depuis un navigateur Internet à l'adresse `https://chat.velox-panel.org`.
 - **Windows :** Application de bureau installable (via Tauri 2), offrant une expérience native légère.
 - **Android :** Application mobile dédiée en Kotlin, optimisée pour les smartphones et tablettes.
@@ -59,7 +59,7 @@ Les trois versions partagent le même système de comptes, les mêmes conversati
 
 ## 3. Identité visuelle, interface et personnalisation poussée
 
-VELOX possède une interface **sombre, moderne, élégante et minimaliste** par défaut, mais hautement personnalisable par chaque utilisateur.
+Zouplin possède une interface **sombre, moderne, élégante et minimaliste** par défaut, mais hautement personnalisable par chaque utilisateur.
 
 ### Organisation de l'interface (Bureau & Web)
 - Une barre latérale de navigation (serveurs, découverte, accueil, paramètres).
@@ -106,19 +106,19 @@ VELOX possède une interface **sombre, moderne, élégante et minimaliste** par 
 
 ### Statuts, statut personnalisé et activité en temps réel
 - **Statuts de présence :** En ligne, Hors ligne, Absent, Ne pas déranger, Invisible.
-- **Statut personnalisé :** Texte et emoji temporaires affichés à côté du statut (ex. : *« En développement sur VELOX 🚀 »*).
+- **Statut personnalisé :** Texte et emoji temporaires affichés à côté du statut (ex. : *« En développement sur Zouplin 🚀 »*).
 - **Activité en temps réel (Rich Presence) :** Affichage dynamique de l'activité en cours :
   - *Joue à un jeu.*
   - *Écoute de la musique.*
   - *Regarde une vidéo.*
-  - *Utilise VELOX.*
+  - *Utilise Zouplin.*
   - *(Paramètre activable ou désactivable à tout moment dans les options de confidentialité).*
 
 ### Gamification : Niveaux, XP et Succès
 - **Système de niveaux et XP :** Gain d'expérience en participant à la communauté, en envoyant des messages ou en relevant des défis quotidiens. La progression débloque des titres, des badges et des éléments de personnalisation (cadres, effets).
-- **Succès et trophées :** Collection de récompenses jalonnant l'utilisation de VELOX :
+- **Succès et trophées :** Collection de récompenses jalonnant l'utilisation de Zouplin :
   - *Premier message envoyé.*
-  - *100 jours sur VELOX.*
+  - *100 jours sur Zouplin.*
   - *30 jours de flammes.*
   - *Premier serveur créé.*
   - *1 000 messages envoyés.*
@@ -127,7 +127,7 @@ VELOX possède une interface **sombre, moderne, élégante et minimaliste** par 
 
 ## 5. Administration système et statut d'Owner (`feelsman` — ID 1)
 
-En tant que créateur et propriétaire (`Owner`) de VELOX, le compte **`feelsman` (`ID 1`)** dispose d'un statut particulier encadré par le respect strict de la vie privée des utilisateurs :
+En tant que créateur et propriétaire (`Owner`) de Zouplin, le compte **`feelsman` (`ID 1`)** dispose d'un statut particulier encadré par le respect strict de la vie privée des utilisateurs :
 
 ### Immunité au blocage des flammes
 - Si une flamme impliquant l'Owner est perdue (qu'il ait lui-même oublié d'envoyer sa photo ou que l'autre participant ait manqué l'échéance), le compteur retombe à zéro et le blocage de 24 heures s'applique aux autres participants, **mais l'Owner conserve le droit d'écrire et d'envoyer des médias normalement** dans la conversation.
@@ -151,7 +151,7 @@ L'Owner dispose d'un panneau de contrôle technique permettant d'administrer l'i
 ## 6. Communauté, serveurs et temps réel (Audio/Vidéo)
 
 ### Serveur officiel et découverte
-- **Serveur complet à adhésion automatique :** VELOX intègre un serveur communautaire officiel complet structuré en salons et catégories. Tout nouvel utilisateur rejoint automatiquement ce serveur dès la création de son compte.
+- **Serveur complet à adhésion automatique :** Zouplin intègre un serveur communautaire officiel complet structuré en salons et catégories. Tout nouvel utilisateur rejoint automatiquement ce serveur dès la création de son compte.
 - **Découverte de serveurs :** Catalogue public intégré permettant d'explorer, rechercher et rejoindre des communautés thématiques.
 
 ### Gestion avancée des serveurs et groupes
@@ -170,7 +170,7 @@ L'Owner dispose d'un panneau de contrôle technique permettant d'administrer l'i
 
 ## 7. Système de messagerie avancée
 
-La messagerie constitue le cœur de VELOX. Elle allie rapidité, richesse fonctionnelle et chiffrement.
+La messagerie constitue le cœur de Zouplin. Elle allie rapidité, richesse fonctionnelle et chiffrement.
 
 ### Organisation et productivité
 - **Fils de discussion (Threads) :** Possibilité de créer un fil dédié à partir de n'importe quel message pour organiser les débats sans encombrer le salon principal. La discussion s'affiche à côté du salon sur PC et se ferme après une durée choisie sans message (1 h, 1 jour, 3 jours, 1 semaine ou jamais) ; fermée, elle reste lisible et peut être rouverte.
@@ -214,11 +214,11 @@ La messagerie constitue le cœur de VELOX. Elle allie rapidité, richesse foncti
 
 ## 8. Système de flammes
 
-Les flammes constituent l'une des fonctionnalités sociales signatures de VELOX : un défi quotidien de régularité entre amis ou en groupe.
+Les flammes constituent l'une des fonctionnalités sociales signatures de Zouplin : un défi quotidien de régularité entre amis ou en groupe.
 
 ### Création et validation quotidienne
 1. **Proposition :** Un utilisateur propose une flamme à un contact ou un groupe. Tous les membres doivent accepter pour démarrer.
-2. **Caméra intégrée obligatoire :** Chaque jour, chaque participant doit envoyer une photo prise **directement depuis la caméra intégrée** à VELOX (l'importation depuis la galerie est bloquée).
+2. **Caméra intégrée obligatoire :** Chaque jour, chaque participant doit envoyer une photo prise **directement depuis la caméra intégrée** à Zouplin (l'importation depuis la galerie est bloquée).
 3. **Horodatage serveur :** Seule l'heure du serveur fait foi (l'horloge de l'appareil n'est jamais utilisée). Chaque photo est liée à un identifiant unique et un nonce anti-réutilisation.
 
 ### Échéance et blocage temporaire
@@ -232,7 +232,7 @@ Les flammes constituent l'une des fonctionnalités sociales signatures de VELOX 
 
 ## 9. Sécurité, confidentialité et protection des données
 
-La confidentialité est un pilier fondamental de VELOX.
+La confidentialité est un pilier fondamental de Zouplin.
 
 - **Chiffrement de bout en bout (E2EE) :** Chiffrement intégral des conversations privées, messages, médias et clés cryptographiques (inspiré des standards éprouvés comme Matrix/Olm/Megolm ou Signal Protocol). Le serveur n'a jamais accès au contenu en clair des échanges privés.
 - **Clés de session et appareils :** Visualisation de toutes les sessions actives et révocation à distance d'un appareil en un clic.
@@ -243,7 +243,7 @@ La confidentialité est un pilier fondamental de VELOX.
 - **Notifications respectueuses :** Le contenu des messages privés est masqué par défaut sur l'écran de verrouillage.
 - **Limite de requêtes et anti-DDoS :** Limite par adresse IP selon le type de requête (connexion, temps réel, envois de fichiers, API, fichiers du site) ; une inondation (300 refus en une minute) entraîne un bannissement de 15 minutes. Le réseau local n'est pas limité.
 - **Anti-brute force :** Verrou par compte après 30 erreurs de mot de passe, même réparties sur plusieurs adresses IP ; verrous aussi sur la vérification du mot de passe et de la 2FA une fois connecté (changement de mot de passe, désactivation de la 2FA, suppression du compte).
-- **E-mails d'information :** Activés par défaut mais envoyés seulement aux adresses vérifiées ; désactivables dans **Paramètres → Compte & sécurité → Recevoir les e-mails de VELOX** ou par le lien « Se désinscrire » (lien signé) présent dans chaque e-mail.
+- **E-mails d'information :** Activés par défaut mais envoyés seulement aux adresses vérifiées ; désactivables dans **Paramètres → Compte & sécurité → Recevoir les e-mails de Zouplin** ou par le lien « Se désinscrire » (lien signé) présent dans chaque e-mail.
 - **Conformité RGPD & Exportation :** Droit d'accès, suppression complète du compte et outil d'**exportation des données** permettant de télécharger une archive complète de ses informations personnelles.
 
 ---
@@ -280,7 +280,7 @@ Un **Mode Développeur** activable dans les paramètres débloque des outils tec
 
 ### Architecture indicative du dépôt
 ```text
-VELOX/
+Zouplin/
 ├── apps/
 │   ├── web/          # React + TypeScript
 │   ├── desktop/      # Tauri 2 + React

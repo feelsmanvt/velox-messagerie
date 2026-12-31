@@ -1,6 +1,6 @@
-# Design VELOX : la planche de référence
+# Design Zouplin : la planche de référence
 
-Planche unique pour tous les designs de VELOX : https://claude.ai/artifact/ScBw5tYduYoXYAKeDDMm4L
+Planche unique pour tous les designs de Zouplin : https://claude.ai/artifact/ScBw5tYduYoXYAKeDDMm4L
 
 Elle est publique : toute personne qui a le lien peut la voir. N'y mettre ni secret ni donnée réelle.
 
@@ -217,7 +217,7 @@ Elle est publique : toute personne qui a le lien peut la voir. N'y mettre ni sec
 
 | Rangée | Écran | Fichier | État |
 |---|---|---|---|
-| 60. Application PC et tablette | 1. Lancer VELOX avec Windows | `design/PcDemarrage.dc.html` | codé |
+| 60. Application PC et tablette | 1. Lancer Zouplin avec Windows | `design/PcDemarrage.dc.html` | codé |
 | 60. Application PC et tablette | 2. Raccourcis clavier | `design/PcRaccourcis.dc.html` | codé |
 | 60. Application PC et tablette | 3. Affichage tablette | `design/TabletteCote.dc.html` | codé |
 | 61. Android | 4. Bulle de discussion | `design/TelBulle.dc.html` | codé |
@@ -271,7 +271,7 @@ Elle est publique : toute personne qui a le lien peut la voir. N'y mettre ni sec
 | 24. Clés d’accès et hors ligne | 11. Clés d’accès : les gérer | `design/CleReglages.dc.html` | codé |
 | 24. Clés d’accès et hors ligne | 12. Lecture hors ligne : les réglages | `design/HorsLigneReglages.dc.html` | codé |
 | 25. Sur téléphone | 13. Répondre depuis la notification | `design/TelReponse.dc.html` | codé |
-| 25. Sur téléphone | 14. Partager vers VELOX | `design/TelPartage.dc.html` | codé |
+| 25. Sur téléphone | 14. Partager vers Zouplin | `design/TelPartage.dc.html` | codé |
 | 25. Sur téléphone | 15. Lire et écrire hors ligne | `design/TelHorsLigne.dc.html` | codé |
 
 #### Vue unique, retouche, listes, dates
@@ -375,11 +375,11 @@ Elle est publique : toute personne qui a le lien peut la voir. N'y mettre ni sec
 |---|---|---|---|
 | 12. Mise à jour sur PC | 1. Mise à jour prête | `design/MajPcPrete.dc.html` | codé |
 | 12. Mise à jour sur PC | 2. Mise à jour en cours | `design/MajPcEnCours.dc.html` | codé |
-| 12. Mise à jour sur PC | 3. VELOX est à jour | `design/MajPcFaite.dc.html` | codé |
+| 12. Mise à jour sur PC | 3. Zouplin est à jour | `design/MajPcFaite.dc.html` | codé |
 | 12. Mise à jour sur PC | Pendant un appel : on attend la fin | `design/MajPcAppel.dc.html` | codé |
 | 13. Mise à jour sur téléphone | 1. Mise à jour prête | `design/MajTelPrete.dc.html` | codé |
 | 13. Mise à jour sur téléphone | 2. Mise à jour en cours | `design/MajTelEnCours.dc.html` | codé |
-| 13. Mise à jour sur téléphone | 3. VELOX est à jour | `design/MajTelFaite.dc.html` | codé |
+| 13. Mise à jour sur téléphone | 3. Zouplin est à jour | `design/MajTelFaite.dc.html` | codé |
 | 13. Mise à jour sur téléphone | Cas rare : l'application elle-même change | `design/MajTelApk.dc.html` | codé |
 
 #### État des services
@@ -458,7 +458,7 @@ Elle est publique : toute personne qui a le lien peut la voir. N'y mettre ni sec
 |---|---|---|---|
 | 10. Paramètres et personnalisation | Mon profil | `design/MonProfil.dc.html` | copie de l'application |
 | 10. Paramètres et personnalisation | Profil d'une personne | `design/CarteProfil.dc.html` | copie de l'application |
-| 10. Paramètres et personnalisation | VELOX+ | `design/VeloxPlus.dc.html` | copie de l'application |
+| 10. Paramètres et personnalisation | Zouplin+ | `design/VeloxPlus.dc.html` | copie de l'application |
 | 10. Paramètres et personnalisation | Compte et sécurité | `design/CompteSecurite.dc.html` | copie de l'application |
 | 10. Paramètres et personnalisation | Appareils et connexions | `design/Appareils.dc.html` | copie de l'application |
 | 10. Paramètres et personnalisation | Confidentialité | `design/Confidentialite.dc.html` | copie de l'application |
@@ -490,8 +490,8 @@ Les rangées 4 à 11 montrent l'application telle qu'elle existe, pour recueilli
 
 | Élément | Valeur |
 |---|---|
-| Fonds (Velox Sombre, par défaut) | `#1a1a1d`, panneaux `#212125`, champs et cartes `#2c2c31` |
-| Fonds (Velox Nuit) | `#000000`, panneaux `#0a0a0a`, champs et cartes `#161616` |
+| Fonds (Zouplin Sombre, par défaut) | `#1a1a1d`, panneaux `#212125`, champs et cartes `#2c2c31` |
+| Fonds (Zouplin Nuit) | `#000000`, panneaux `#0a0a0a`, champs et cartes `#161616` |
 | Texte | `#ededed`, secondaire `#a3a3ab` |
 | Accent | blanc `#fafafa` sur texte noir : bouton principal et élément choisi |
 | Couleurs d'état | danger `#ef4444`, réussite `#22c55e`, attention `#f59e0b` |

@@ -27,10 +27,10 @@ import org.json.JSONObject
 import java.util.concurrent.TimeUnit
 
 /**
- * Service d'arrière-plan VELOX : garde une connexion WebSocket légère (« background »)
+ * Service d'arrière-plan Zouplin : garde une connexion WebSocket légère (« background »)
  * vers le serveur pour recevoir les messages privés, mentions et appels quand
  * l'application est fermée. Aucun service tiers (pas de Firebase) : la connexion va
- * uniquement vers le serveur VELOX.
+ * uniquement vers le serveur Zouplin.
  *
  * Côté serveur, une connexion « background » ne compte pas comme « en ligne » et ne
  * reçoit qu'un sous-ensemble d'événements ; les messages chiffrés sont lus sur le téléphone
@@ -207,7 +207,7 @@ class PushService : Service() {
 
     private val avatarCache = object : android.util.LruCache<String, android.graphics.Bitmap>(32) {}
 
-    /** Télécharge la photo (chemin /media/… du serveur VELOX) hors du fil de la WebSocket, puis affiche. */
+    /** Télécharge la photo (chemin /media/… du serveur Zouplin) hors du fil de la WebSocket, puis affiche. */
     private fun withAvatar(path: String?, show: (android.graphics.Bitmap?) -> Unit) {
         // Un seul fil : les messages s'affichent dans l'ordre d'arrivée.
         if (worker.isShutdown) return
@@ -293,7 +293,7 @@ class PushService : Service() {
             "INVALID_SESSION" -> {
                 // Session révoquée ou expirée : on oublie le jeton.
                 saveSession(this, null)
-                // Effacement demandé depuis un autre appareil : le reste part à l'ouverture de VELOX (session.ts).
+                // Effacement demandé depuis un autre appareil : le reste part à l'ouverture de Zouplin (session.ts).
                 if (d.optString("code") == "wipe") {
                     MessageKeys.clear(this); KeyVault.clear(this); OfflineImages.clear(this)
                     Notifications.clearMessages(this); IconShortcuts.clear(this); VeloxWidget.clear(this)
@@ -318,23 +318,23 @@ class PushService : Service() {
                     if (myId != 0L && myId in ids) return
                     if (level != "all" && -1L !in ids) return
                 }
-                if (channelId in masked) return Notifications.show(this, "VELOX", getString(R.string.new_message), 0L, 0L, silent = !sound)
+                if (channelId in masked) return Notifications.show(this, "Zouplin", getString(R.string.new_message), 0L, 0L, silent = !sound)
                 val author = d.optJSONObject("author")
                 val name = author?.optString("display_name")?.takeIf { it.isNotBlank() && it != "null" }
-                    ?: author?.optString("username") ?: "VELOX"
+                    ?: author?.optString("username") ?: "Zouplin"
                 shownIds.add(d.optLong("id"))
                 if (shownIds.size > 200) shownIds.remove(shownIds.first())
                 val generic = getString(if (serverId != 0L) R.string.new_message else R.string.new_private_message)
                 // L'expéditeur et sa photo sont toujours affichés, sauf en mode confidentialité.
                 val avatar = if (privacy) null else author?.optString("avatar_url")
                 val hidden = privacy
-                // VELOX verrouillé : le nom reste, le texte et la réponse rapide disparaissent.
+                // Zouplin verrouillé : le nom reste, le texte et la réponse rapide disparaissent.
                 val locked = AppLock.locked(this)
                 val content = previews && !locked
                 val me = myId
                 val messageId = d.optLong("id")
                 withAvatar(avatar) { bmp ->
-                    if (hidden) return@withAvatar Notifications.show(this, "VELOX", generic, channelId, serverId, silent = !sound)
+                    if (hidden) return@withAvatar Notifications.show(this, "Zouplin", generic, channelId, serverId, silent = !sound)
                     // Message chiffré : lu ici, sur le téléphone, avec les clés confiées par l'interface.
                     val body = (if (content) messageText(me, d) else null) ?: generic
                     Notifications.showMessage(this, name, body, MessageKeys.title(this, me, channelId), channelId, serverId, bmp, silent = !sound, me = if (locked) 0L else me, messageId = messageId)
@@ -350,7 +350,7 @@ class PushService : Service() {
                 val (title, body) = describe(kind, data)
                 if (kind == "new_login") return Notifications.showLogin(this, data.optLong("alert_id"), title, body)
                 val channel = data.optLong("channel_id", 0L)
-                if (channel in masked) return Notifications.show(this, "VELOX", getString(R.string.new_message), 0L, 0L)
+                if (channel in masked) return Notifications.show(this, "Zouplin", getString(R.string.new_message), 0L, 0L)
                 // Mentions et réponses : réglage du salon (« Aucune » coupe tout, « sans son » rend silencieux).
                 var silent = false
                 if (channel != 0L) {
@@ -393,17 +393,17 @@ class PushService : Service() {
         return when (kind) {
             "friend_request" -> "Demande d'ami" to "${s("username")} vous a envoyé une demande d'ami"
             "friend_accepted" -> "Nouvel ami" to "${s("username")} a accepté votre demande d'ami"
-            "mention" -> s("author").ifBlank { "VELOX" } to "Vous a mentionné"
-            "reply" -> s("author").ifBlank { "VELOX" } to "A répondu à votre message"
+            "mention" -> s("author").ifBlank { "Zouplin" } to "Vous a mentionné"
+            "reply" -> s("author").ifBlank { "Zouplin" } to "A répondu à votre message"
             "flame_proposal" -> "🔥 Flamme" to "${s("username")} vous propose une flamme"
             "flame_lost" -> "💀 Flamme perdue" to "La conversation est gelée pendant 24 h"
             "event_reminder" -> "📅 Événement" to "« ${s("title")} » commence bientôt"
             "achievement" -> "🏆 Succès débloqué" to s("name").ifBlank { "Nouveau succès" }
             "new_login" -> "Nouvelle connexion à votre compte" to "${s("device")}, ${s("place")}. Si c'était vous, vous n'avez rien à faire."
-            "server_notice" -> s("server_name").ifBlank { "VELOX" } to s("text")
+            "server_notice" -> s("server_name").ifBlank { "Zouplin" } to s("text")
             "nudge" -> "Toujours pas de réponse" to "Vous vouliez relancer cette conversation"
             "scheduled_failed" -> "Message programmé" to "Le message n'a pas pu être envoyé"
-            else -> "VELOX" to "Nouvelle notification"
+            else -> "Zouplin" to "Nouvelle notification"
         }
     }
 
@@ -417,7 +417,7 @@ class PushService : Service() {
         val n = NotificationCompat.Builder(this, CALL_CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(if (video) "📹 Appel vidéo entrant" else "📞 Appel entrant")
-            .setContentText(if (from == null) "Ouvrez VELOX pour répondre" else "$from vous appelle")
+            .setContentText(if (from == null) "Ouvrez Zouplin pour répondre" else "$from vous appelle")
             .setCategory(NotificationCompat.CATEGORY_CALL)
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setAutoCancel(true)

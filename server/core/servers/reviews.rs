@@ -1,7 +1,7 @@
-//! Avis sur les serveurs, et retrait d'un serveur de la vitrine par l'Owner de VELOX.
+//! Avis sur les serveurs, et retrait d'un serveur de la vitrine par l'Owner de Zouplin.
 //!
 //! L'équipe d'un serveur peut répondre à un avis et le signaler, jamais le supprimer : seule
-//! l'équipe VELOX en retire un. Un avis retiré ne peut pas être republié.
+//! l'équipe Zouplin en retire un. Un avis retiré ne peut pas être republié.
 
 use axum::{
     extract::{Path, Query, State},
@@ -126,7 +126,7 @@ async fn mine(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>) -> A
     let row: Option<(i32, String, bool)> =
         sqlx::query_as("SELECT stars, content, removed_at IS NOT NULL FROM server_reviews WHERE server_id = $1 AND user_id = $2").bind(id).bind(u.id).fetch_optional(&st.db).await?;
     if row.as_ref().is_some_and(|r| r.2) {
-        return Ok(Json(json!({"can": false, "reason": "Votre avis a été retiré par l'équipe VELOX", "review": null})));
+        return Ok(Json(json!({"can": false, "reason": "Votre avis a été retiré par l'équipe Zouplin", "review": null})));
     }
     let e = eligible(&st, id, u.id).await?;
     Ok(Json(json!({"can": e.is_ok(), "reason": e.err(), "review": row.map(|r| json!({"stars": r.0, "content": r.1}))})))
@@ -168,7 +168,7 @@ async fn publish(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>, J
     .execute(&st.db)
     .await?;
     if done.rows_affected() == 0 {
-        return Err(AppError::forbidden("Votre avis a été retiré par l'équipe VELOX"));
+        return Err(AppError::forbidden("Votre avis a été retiré par l'équipe Zouplin"));
     }
     Ok(Json(json!({"ok": true})))
 }
@@ -179,7 +179,7 @@ async fn withdraw(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>) 
     Ok(Json(json!({"ok": true})))
 }
 
-// ------------------------------------------------------------------ Équipe du serveur et équipe VELOX
+// ------------------------------------------------------------------ Équipe du serveur et équipe Zouplin
 
 #[derive(Deserialize)]
 struct ReplyReq {
@@ -214,17 +214,17 @@ async fn remove(State(st): State<AppState>, u: AuthUser, Path(rid): Path<i64>) -
     let (sid, author, name) = find(&st, rid).await?;
     sqlx::query("UPDATE server_reviews SET removed_at = now() WHERE id = $1").bind(rid).execute(&st.db).await?;
     crate::security::log_event(&st.db, "review_removed", Some(u.id), "", json!({"review": rid, "server_id": sid, "author": author}));
-    notify(&st, author, "server_notice", json!({"server_id": sid, "server_name": name, "text": format!("Votre avis sur « {name} » a été retiré par l'équipe VELOX")})).await;
+    notify(&st, author, "server_notice", json!({"server_id": sid, "server_name": name, "text": format!("Votre avis sur « {name} » a été retiré par l'équipe Zouplin")})).await;
     Ok(Json(json!({"ok": true})))
 }
 
-// ------------------------------------------------------------------ Vitrine (Owner de VELOX)
+// ------------------------------------------------------------------ Vitrine (Owner de Zouplin)
 
 fn owner(u: &AuthUser) -> ApiResult<()> {
     if u.is_owner() {
         return Ok(());
     }
-    Err(AppError::forbidden("Réservé à l'Owner de VELOX"))
+    Err(AppError::forbidden("Réservé à l'Owner de Zouplin"))
 }
 
 /// `id:12` (depuis Découvrir) ou adresse de la page publique.
@@ -279,7 +279,7 @@ async fn take_down(State(st): State<AppState>, u: AuthUser, Path(server): Path<S
     };
     sqlx::query("INSERT INTO showcase_removals (server_id, reason) VALUES ($1, $2) ON CONFLICT (server_id) DO UPDATE SET reason = $2, removed_at = now()").bind(id).bind(&reason).execute(&st.db).await?;
     audit(&st, id, u.id, "showcase_removed", "server", Some(id), json!({"reason": reason})).await;
-    let text = format!("L'équipe VELOX a retiré ce serveur de la vitrine et de Découvrir. Raison : {reason}");
+    let text = format!("L'équipe Zouplin a retiré ce serveur de la vitrine et de Découvrir. Raison : {reason}");
     let posted = match channel {
         Some(c) => messaging::post_system_message(&st, c, &text, vec![]).await.is_ok(),
         None => false,

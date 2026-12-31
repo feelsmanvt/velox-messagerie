@@ -3,7 +3,7 @@
 //! icône animée, lien court personnalisé (chat.velox-panel.org/<identifiant>).
 //!
 //! Pas encore de paiement : l'Owner de la plateforme (ID 1) fixe un niveau ou offre des boosts d'un mois ;
-//! VELOX+ inclut 2 boosts ; chaque membre place ses boosts sur le serveur de son choix et le niveau
+//! Zouplin+ inclut 2 boosts ; chaque membre place ses boosts sur le serveur de son choix et le niveau
 //! suit le nombre total de boosts (2, 7, 14).
 
 use axum::{
@@ -43,7 +43,7 @@ pub const TIERS: &[(i32, i32, &str, i32)] = &[(1, 2, "Étincelle", 1), (2, 7, "B
 
 /// Effets de profil utilisables sur l'icône dès le niveau 1 (et sur la bannière dès le niveau 2).
 pub const BASIC_EFFECTS: &[&str] = &["etincelles", "lueur", "particules", "aurore_boreale"];
-/// Effets premium (ceux de VELOX+) : niveau 3.
+/// Effets premium (ceux de Zouplin+) : niveau 3.
 pub const PREMIUM_EFFECTS: &[&str] = &["pluie_etoiles", "braises_plus", "neige", "holo", "orbite"];
 
 pub const ROLE_ANIMS: &[&str] = &["pulse", "spin", "bounce", "shine", "float"];
@@ -113,7 +113,7 @@ struct BoostReq {
 
 /// Prix affiché d'un boost (paiement pas encore en place) : 2 € par boost et par mois.
 pub const BOOST_PRICE_EUR: i32 = 2;
-/// Boosts inclus avec VELOX+.
+/// Boosts inclus avec Zouplin+.
 pub const PLUS_BOOSTS: i32 = 2;
 /// Nombre de boosts qu'un même compte peut placer sur un même serveur.
 const MAX_BOOSTS_PER_SERVER: i64 = 14;
@@ -127,7 +127,7 @@ pub fn level_for(boosts: i32) -> i32 {
 /// lui seul fixe un niveau directement ; les boosts des membres s'y ajoutent.
 async fn set_boost(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>, Json(r): Json<BoostReq>) -> ApiResult<Json<Value>> {
     if !u.is_owner() {
-        return Err(AppError::forbidden("Seul l'Owner de VELOX peut fixer directement un niveau de boost"));
+        return Err(AppError::forbidden("Seul l'Owner de Zouplin peut fixer directement un niveau de boost"));
     }
     if !(0..=3).contains(&r.level) {
         return Err(AppError::bad_request("Niveau de boost invalide (0 à 3)"));
@@ -206,7 +206,7 @@ pub async fn recompute(st: &AppState, id: i64, actor: i64) -> ApiResult<(i32, i3
 
 // ------------------------------------------------------------------ Boosts des utilisateurs
 
-/// Boosts VELOX+ : `PLUS_BOOSTS` boosts inclus tant que l'abonnement court (créés ou prolongés au besoin).
+/// Boosts Zouplin+ : `PLUS_BOOSTS` boosts inclus tant que l'abonnement court (créés ou prolongés au besoin).
 pub async fn sync_plus_boost(st: &AppState, user_id: i64) -> ApiResult<()> {
     let until: Option<chrono::DateTime<Utc>> =
         sqlx::query_scalar("SELECT plus_until FROM users WHERE id = $1 AND plus_until > now()").bind(user_id).fetch_optional(&st.db).await?.flatten();
@@ -244,7 +244,7 @@ pub(crate) async fn boost_list(st: &AppState, user_id: i64) -> ApiResult<Value> 
     .bind(user_id).fetch_one(&st.db).await?)
 }
 
-/// Mes boosts : ceux de VELOX+, ceux offerts, et où ils sont placés. Avec le prix d'un boost.
+/// Mes boosts : ceux de Zouplin+, ceux offerts, et où ils sont placés. Avec le prix d'un boost.
 async fn my_boosts(State(st): State<AppState>, u: AuthUser) -> ApiResult<Json<Value>> {
     sync_plus_boost(&st, u.id).await?;
     Ok(Json(json!({ "boosts": boost_list(&st, u.id).await?, "price_eur": BOOST_PRICE_EUR, "purchase_available": false })))
@@ -304,7 +304,7 @@ struct GiftReq {
 /// L'Owner offre des boosts d'un mois, que la personne place sur le serveur de son choix.
 async fn gift_boosts(State(st): State<AppState>, u: AuthUser, Json(r): Json<GiftReq>) -> ApiResult<Json<Value>> {
     if !u.is_owner() {
-        return Err(AppError::forbidden("Seul l'Owner de VELOX peut offrir des boosts"));
+        return Err(AppError::forbidden("Seul l'Owner de Zouplin peut offrir des boosts"));
     }
     if !(1..=14).contains(&r.count) {
         return Err(AppError::bad_request("Nombre de boosts : 1 à 14"));
@@ -352,7 +352,7 @@ async fn revoke_gift(State(st): State<AppState>, u: AuthUser, Path(bid): Path<i6
 
 /// Tâche de fond : boosts expirés ou dont l'auteur a quitté le serveur → serveurs recalculés.
 pub async fn expire_boosts(st: &AppState) {
-    // VELOX+ prolongé ou terminé : met à jour le boost inclus.
+    // Zouplin+ prolongé ou terminé : met à jour le boost inclus.
     let _ = sqlx::query(
         "UPDATE user_boosts b SET expires_at = u.plus_until FROM users u
          WHERE b.source = 'plus' AND b.user_id = u.id AND u.plus_until IS NOT NULL AND u.plus_until > b.expires_at",

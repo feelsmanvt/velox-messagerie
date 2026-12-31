@@ -20,10 +20,10 @@ pub fn routes() -> Router<AppState> {
 /// Nom de fichier → (plateforme, format, version).
 static PATTERNS: Lazy<Vec<(Regex, &'static str, &'static str)>> = Lazy::new(|| {
     vec![
-        (Regex::new(r"^VELOX_(\d+\.\d+\.\d+)_x64-setup\.exe$").unwrap(), "windows", "exe"),
-        (Regex::new(r"^VELOX_(\d+\.\d+\.\d+)_amd64\.deb$").unwrap(), "linux", "deb"),
-        (Regex::new(r"^VELOX_(\d+\.\d+\.\d+)_amd64\.AppImage$").unwrap(), "linux", "appimage"),
-        (Regex::new(r"^velox-(\d+\.\d+\.\d+)\.apk$").unwrap(), "android", "apk"),
+        (Regex::new(r"^(?:VELOX|Zouplin)_(\d+\.\d+\.\d+)_x64-setup\.exe$").unwrap(), "windows", "exe"),
+        (Regex::new(r"^(?:VELOX|Zouplin)_(\d+\.\d+\.\d+)_amd64\.deb$").unwrap(), "linux", "deb"),
+        (Regex::new(r"^(?:VELOX|Zouplin)_(\d+\.\d+\.\d+)_amd64\.AppImage$").unwrap(), "linux", "appimage"),
+        (Regex::new(r"^(?:velox|zouplin)-(\d+\.\d+\.\d+)\.apk$").unwrap(), "android", "apk"),
     ]
 });
 
@@ -36,10 +36,14 @@ async fn desktop_update(State(st): State<AppState>, Path((target, current)): Pat
         .fetch_optional(&st.db)
         .await?
         .unwrap_or_default();
-    let Some(name) = versions[&target]["current"].as_str().and_then(|v| installer_name(&target, v, &current)) else {
+    let Some(mut name) = versions[&target]["current"].as_str().and_then(|v| installer_name(&target, v, &current)) else {
         return none();
     };
     let dir = st.cfg.media_dir.join("download");
+    // Versions publiées avant le changement de nom (VELOX, jusqu'à la 0.1.47).
+    if !tokio::fs::try_exists(dir.join(&name)).await.unwrap_or(false) {
+        name = name.replacen("Zouplin_", "VELOX_", 1);
+    }
     let Ok(signature) = tokio::fs::read_to_string(dir.join(format!("{name}.sig"))).await else { return none() };
     if !tokio::fs::try_exists(dir.join(&name)).await.unwrap_or(false) {
         return none();
@@ -56,8 +60,8 @@ async fn desktop_update(State(st): State<AppState>, Path((target, current)): Pat
 /// Installateur à proposer à une application en version `current`, ou rien si elle est à jour.
 fn installer_name(target: &str, latest: &str, current: &str) -> Option<String> {
     let name = match target {
-        "windows" => format!("VELOX_{latest}_x64-setup.exe"),
-        "linux" => format!("VELOX_{latest}_amd64.AppImage"),
+        "windows" => format!("Zouplin_{latest}_x64-setup.exe"),
+        "linux" => format!("Zouplin_{latest}_amd64.AppImage"),
         _ => return None,
     };
     // Le nom doit être celui d'un installateur connu : une version mal saisie ne forme jamais un chemin.
@@ -115,8 +119,8 @@ mod tests {
 
     #[test]
     fn desktop_installer() {
-        assert_eq!(installer_name("windows", "0.1.45", "0.1.44").as_deref(), Some("VELOX_0.1.45_x64-setup.exe"));
-        assert_eq!(installer_name("linux", "0.2.0", "0.1.44").as_deref(), Some("VELOX_0.2.0_amd64.AppImage"));
+        assert_eq!(installer_name("windows", "0.1.45", "0.1.44").as_deref(), Some("Zouplin_0.1.45_x64-setup.exe"));
+        assert_eq!(installer_name("linux", "0.2.0", "0.1.44").as_deref(), Some("Zouplin_0.2.0_amd64.AppImage"));
         assert_eq!(installer_name("windows", "0.1.44", "0.1.44"), None);
         assert_eq!(installer_name("windows", "0.1.9", "0.1.10"), None);
         assert_eq!(installer_name("windows", "../../9.9.9", "0.1.44"), None);

@@ -80,7 +80,7 @@ export function QrLogin({ onLogin }: { onLogin: (res: any, key: ArrayBuffer | nu
         {state === 'seen' && <div className="qr-over"><Ic n="phoneDevice" /> Répondez sur votre téléphone</div>}
       </div>
       <b>Se connecter avec son téléphone</b>
-      <small>Dans VELOX sur votre téléphone : Paramètres, Appareils, Scanner un code.</small>
+      <small>Dans Zouplin sur votre téléphone : Paramètres, Appareils, Scanner un code.</small>
       {note ? <small className="field-error" role="alert">{note}</small> : t && (state === 'wait' || state === 'seen') && <small className="qr-code">Code <b translate="no">{t.code}</b> · encore <span translate="no">{left(t.until - now)}</span></small>}
     </div>
   );
@@ -96,7 +96,7 @@ export function QrScanModal() {
   const [busy, setBusy] = useState(false);
   const quick = vaultReady(uid);
   const found = (text: string): string | null => {
-    if (!text.startsWith('velox-login:')) return "Ce n'est pas un code de connexion VELOX.";
+    if (!text.startsWith('velox-login:')) return "Ce n'est pas un code de connexion Zouplin.";
     void (async () => {
       const s = await readQrLogin(text);
       if (!s) return setError('Ce code est abîmé. Affichez-en un nouveau sur l’ordinateur.');
@@ -159,7 +159,7 @@ function Notice({ until }: { until: number }) {
   return (
     <Modal title={min > 1 ? `Votre session se termine dans ${min} minutes` : 'Votre session se termine dans moins d’une minute'} onClose={() => setHidden(true)}
       footer={<><button onClick={() => void logout(true)}>Me déconnecter maintenant</button><button className="primary" onClick={() => void extend().catch((e) => toast(e.message, 'error'))}>Rester 1 heure de plus</button></>}>
-      <div className="borrow-text"><Ic n="timer" /><p>Vous avez choisi « Ordinateur prêté ». VELOX va vous déconnecter et effacer ce qui reste sur cette machine : messages gardés, clés et fichiers temporaires.</p></div>
+      <div className="borrow-text"><Ic n="timer" /><p>Vous avez choisi « Ordinateur prêté ». Zouplin va vous déconnecter et effacer ce qui reste sur cette machine : messages gardés, clés et fichiers temporaires.</p></div>
       <div className="borrow-bar"><i style={{ width: `${Math.max(2, (rest / 300_000) * 100)}%` }} /></div>
       <small className="hint">Les fichiers que vous avez enregistrés dans Téléchargements restent. Pensez à les supprimer.</small>
     </Modal>
@@ -171,7 +171,7 @@ const ICON: Record<string, any> = { web: 'globe', desktop: 'screen', android: 'p
 export function DeviceList({ sessions, reload }: { sessions: any[]; reload: () => void }) {
   const act = async (f: () => Promise<any>, ok?: string) => { try { await f(); if (ok) toast(ok); } catch (e: any) { toast(e.message, 'error'); } reload(); };
   const wipe = async (s: any) => {
-    if (!(await uiConfirm(`${s.device} sera déconnecté tout de suite. Les messages, les clés et les images que VELOX y garde seront effacés dès que l'appareil retrouvera du réseau. Vos messages restent sur votre compte.`, { title: 'Effacer cet appareil ?', ok: 'Effacer', danger: true }))) return;
+    if (!(await uiConfirm(`${s.device} sera déconnecté tout de suite. Les messages, les clés et les images que Zouplin y garde seront effacés dès que l'appareil retrouvera du réseau. Vos messages restent sur votre compte.`, { title: 'Effacer cet appareil ?', ok: 'Effacer', danger: true }))) return;
     void act(() => api(`/me/sessions/${s.id}/wipe`, { method: 'POST' }), 'Effacement demandé');
   };
   const lost = sessions.some((s) => s.wipe_requested_at);
@@ -181,7 +181,7 @@ export function DeviceList({ sessions, reload }: { sessions: any[]; reload: () =
       {sessions.map((s) => s.wipe_requested_at ? (
         <div key={s.id} className="vx-line device-line">
           <Ic n={ICON[s.client] ?? 'screen'} />
-          <span><b translate="no">{s.device}</b><small>Effacement demandé le {new Date(s.wipe_requested_at).toLocaleString(loc())}</small><small>Il est déjà déconnecté du compte. Les messages gardés seront supprimés dès que VELOX y retrouvera du réseau.</small></span>
+          <span><b translate="no">{s.device}</b><small>Effacement demandé le {new Date(s.wipe_requested_at).toLocaleString(loc())}</small><small>Il est déjà déconnecté du compte. Les messages gardés seront supprimés dès que Zouplin y retrouvera du réseau.</small></span>
           <span className="vx-tag">En attente de réseau</span>
         </div>
       ) : (

@@ -1,4 +1,4 @@
-﻿# VELOX — sauvegarde de la base locale de développement (PostgreSQL Windows).
+﻿# Zouplin — sauvegarde de la base locale de développement (PostgreSQL Windows).
 # Utilisation : powershell -ExecutionPolicy Bypass -File infrastructure\backups\backup-local.ps1
 $ErrorActionPreference = 'Stop'
 $pgBin = 'C:\Program Files\PostgreSQL\19\bin'

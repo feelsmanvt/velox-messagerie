@@ -1,8 +1,8 @@
-//! Liaison d'un compte Discord : bouton « Se connecter au compte » que Discord affiche sur l'activité VELOX.
+//! Liaison d'un compte Discord : bouton « Se connecter au compte » que Discord affiche sur l'activité Zouplin.
 //!
 //! Discord ouvre `/connexion/discord` (« URL du point d'entrée de connexion » du portail). La personne se
-//! connecte à VELOX, confirme, autorise sur Discord, puis revient sur la même page avec un code.
-//!  - `state` est signé, lié au compte VELOX, valable 15 minutes et utilisable une seule fois ;
+//! connecte à Zouplin, confirme, autorise sur Discord, puis revient sur la même page avec un code.
+//!  - `state` est signé, lié au compte Zouplin, valable 15 minutes et utilisable une seule fois ;
 //!  - le retour est terminé par la page avec la session de la personne : un lien d'autorisation envoyé à
 //!    quelqu'un d'autre ne peut donc pas lier son Discord au compte de l'expéditeur ;
 //!  - les jetons de Discord servent à lire l'identifiant et le pseudo, puis sont oubliés.
@@ -63,7 +63,7 @@ async fn finish(State(st): State<AppState>, u: AuthUser, Json(r): Json<FinishReq
         return Err(expired());
     }
     if user_id != u.id {
-        return Err(AppError::forbidden("Cette demande vient d'un autre compte VELOX : recommencez la liaison"));
+        return Err(AppError::forbidden("Cette demande vient d'un autre compte Zouplin : recommencez la liaison"));
     }
     if r.code.is_empty() || r.code.len() > 512 || !use_state_once(&r.state) {
         return Err(expired());
@@ -101,7 +101,7 @@ async fn finish(State(st): State<AppState>, u: AuthUser, Json(r): Json<FinishReq
     let id = me["id"].as_str().filter(|i| (5..=25).contains(&i.len()) && i.bytes().all(|b| b.is_ascii_digit()));
     let id = id.ok_or_else(|| AppError::unavailable("Réponse de Discord illisible"))?;
     let username: String = me["username"].as_str().unwrap_or("Discord").chars().filter(|c| !c.is_control()).take(64).collect();
-    // Un compte Discord ne se lie qu'à un compte VELOX, sans dire lequel.
+    // Un compte Discord ne se lie qu'à un compte Zouplin, sans dire lequel.
     let done = sqlx::query(
         "INSERT INTO discord_links (user_id, discord_id, username) VALUES ($1, $2, $3)
          ON CONFLICT (user_id) DO UPDATE SET discord_id = EXCLUDED.discord_id, username = EXCLUDED.username, linked_at = now()",
@@ -113,7 +113,7 @@ async fn finish(State(st): State<AppState>, u: AuthUser, Json(r): Json<FinishReq
     .await;
     if let Err(e) = done {
         if e.as_database_error().is_some_and(|d| d.is_unique_violation()) {
-            return Err(AppError::conflict("Ce compte Discord est déjà lié à un autre compte VELOX"));
+            return Err(AppError::conflict("Ce compte Discord est déjà lié à un autre compte Zouplin"));
         }
         return Err(e.into());
     }

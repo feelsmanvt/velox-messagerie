@@ -194,7 +194,7 @@ export function HandoffModal() {
             <span><b translate="no">{d.device || d.client || 'Appareil'}</b><small>{d.online ? (d.same_network ? 'En ligne, sur le même réseau' : 'En ligne') : `Vu ${ago(d.last_seen)}`}</small></span>
             {d.online ? <button className="primary" disabled={!!busy} onClick={() => pass(d.id)}>{busy === d.id ? 'En attente…' : "Passer l'appel"}</button> : <button disabled>Indisponible</button>}</div>
         ))}
-        {list && !list.length && <p className="hint">Connectez-vous à VELOX sur votre téléphone ou un autre ordinateur pour y passer vos appels.</p>}
+        {list && !list.length && <p className="hint">Connectez-vous à Zouplin sur votre téléphone ou un autre ordinateur pour y passer vos appels.</p>}
         <small className="muted">L'appel reste ouvert ici jusqu'à ce que l'autre appareil le reprenne.</small>
       </div>
     </Modal>
@@ -309,7 +309,7 @@ export function BackgroundModal() {
             {BACKGROUNDS.map(([k, l]) => <button key={k} className={bg === k ? 'on' : ''} aria-pressed={bg === k} onClick={() => (k === 'mine' && (!myImage() || bg === 'mine') ? file.current?.click() : void show(k))}><Thumb k={k} />{l}</button>)}
           </div>
           <input ref={file} type="file" hidden accept="image/*" onChange={(e) => { void pick(e.target.files?.[0]); e.target.value = ''; }} />
-          <small className="muted">Calculé sur votre appareil : la vidéo d'origine n'est jamais envoyée. Si l'appareil ralentit, VELOX passe tout seul au flou léger.</small>
+          <small className="muted">Calculé sur votre appareil : la vidéo d'origine n'est jamais envoyée. Si l'appareil ralentit, Zouplin passe tout seul au flou léger.</small>
         </div>
       </div>
     </Modal>

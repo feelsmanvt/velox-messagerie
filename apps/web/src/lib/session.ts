@@ -69,7 +69,7 @@ export async function boot() {
     if (e?.code === 'wipe') return void (await logout(true, true));
     // Session expirée : on retire ce compte de la liste des comptes enregistrés.
     if (e?.status === 401) forgetAccount({ token: getToken() ?? '' });
-    // Serveur injoignable : la session est gardée. VELOX s'ouvre avec ce qui est enregistré sur l'appareil.
+    // Serveur injoignable : la session est gardée. Zouplin s'ouvre avec ce qui est enregistré sur l'appareil.
     else if (e?.status === 0 || e?.status >= 500) return void (await bootOffline());
     setToken(null);
     setPhase('auth');

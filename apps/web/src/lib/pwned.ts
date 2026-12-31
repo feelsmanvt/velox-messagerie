@@ -1,4 +1,4 @@
-// Mot de passe déjà volé : la liste publique Have I Been Pwned est lue par le serveur VELOX. L'appareil n'envoie
+// Mot de passe déjà volé : la liste publique Have I Been Pwned est lue par le serveur Zouplin. L'appareil n'envoie
 // que 5 caractères de l'empreinte et cherche lui-même la suite. Service indisponible : rien n'est affiché.
 import { useEffect, useState } from 'react';
 import { api } from './api';

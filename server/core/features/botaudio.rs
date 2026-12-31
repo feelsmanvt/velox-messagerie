@@ -32,7 +32,7 @@ static PLAYING: Lazy<DashMap<i64, Value>> = Lazy::new(DashMap::new);
 
 #[derive(Deserialize)]
 struct PlayReq {
-    /// Adresse https:// (fichier ou radio en direct) ou fichier envoyé sur VELOX (/media/…).
+    /// Adresse https:// (fichier ou radio en direct) ou fichier envoyé sur Zouplin (/media/…).
     url: String,
     #[serde(default)]
     title: String,
@@ -64,7 +64,7 @@ async fn play(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>, Json
     }
     let url = r.url.trim();
     if !(url.starts_with("https://") || (url.starts_with("/media/") && !url.contains(".."))) || url.len() > 500 {
-        return Err(AppError::bad_request("Adresse du son : https:// ou fichier envoyé sur VELOX (/media/…)"));
+        return Err(AppError::bad_request("Adresse du son : https:// ou fichier envoyé sur Zouplin (/media/…)"));
     }
     let bot = crate::users::public_user(&st, u.id).await?;
     let state = json!({

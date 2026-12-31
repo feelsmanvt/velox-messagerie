@@ -1,4 +1,4 @@
-//! Fonctions de la liste « idées VELOX » : rappels, casier de modération, notes, recherche globale,
+//! Fonctions de la liste « idées Zouplin » : rappels, casier de modération, notes, recherche globale,
 //! statistiques, AutoMod, vérification à l'entrée, salons temporaires, scènes, soundboard, modèles de
 //! serveur, profils par serveur, boutique, galerie de thèmes, API publique des bots, envois lourds.
 
@@ -59,7 +59,7 @@ pub fn routes() -> Router<AppState> {
         .merge(onboarding::routes())
 }
 
-/// VELOX+ actif (l'Owner en profite toujours).
+/// Zouplin+ actif (l'Owner en profite toujours).
 pub async fn is_plus(st: &AppState, user_id: i64) -> bool {
     if user_id == crate::auth::OWNER_ID {
         return true;

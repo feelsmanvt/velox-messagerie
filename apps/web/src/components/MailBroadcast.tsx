@@ -29,7 +29,7 @@ export default function MailBroadcast() {
   // Dernière position du curseur dans le message, pour la retrouver si le focus est parti ailleurs.
   const saved = useRef<Range | null>(null);
   const site = (useStore((s) => s.config)?.public_url as string | undefined)?.replace(/\/$/, '') || window.location.origin;
-  // Panneau d'insertion d'image : fichier envoyé sur VELOX ou adresse, et lien facultatif au clic.
+  // Panneau d'insertion d'image : fichier envoyé sur Zouplin ou adresse, et lien facultatif au clic.
   const [img, setImg] = useState<{ src: string; link: string; width: string; busy: boolean } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -243,7 +243,7 @@ export default function MailBroadcast() {
 
       <div className="col card mail-compose">
         <label className="field-label" htmlFor="mail-subject">Objet</label>
-        <input id="mail-subject" maxLength={150} placeholder="Ex. : Nouveautés de VELOX" value={subject} onChange={(e) => setSubject(e.target.value)} />
+        <input id="mail-subject" maxLength={150} placeholder="Ex. : Nouveautés de Zouplin" value={subject} onChange={(e) => setSubject(e.target.value)} />
 
         <span className="field-label">Message</span>
         <div className="mail-toolbar" role="toolbar" aria-label="Mise en forme">
@@ -334,12 +334,12 @@ export default function MailBroadcast() {
       {preview && (
         <div className="mail-preview">
           <div className="mail-preview-card">
-            <div className="mail-preview-brand">VELOX</div>
+            <div className="mail-preview-brand">Zouplin</div>
             <div className="mail-preview-subject">{subject || 'Objet'}</div>
             {/* Aperçu local du contenu écrit par le fondateur lui-même ; le serveur le nettoie avant l'envoi. */}
             <div className="mail-preview-body" dangerouslySetInnerHTML={{ __html: html }} />
             <div className="mail-preview-foot">
-              <span className="mail-preview-btn">Ouvrir VELOX</span>
+              <span className="mail-preview-btn">Ouvrir Zouplin</span>
               <small>Se désinscrire</small>
             </div>
           </div>

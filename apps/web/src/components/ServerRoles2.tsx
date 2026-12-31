@@ -103,7 +103,7 @@ export function AutoRolesTab({ serverId }: { serverId: number }) {
   return (
     <div className="col">
       <h3>Rôles automatiques</h3>
-      <small className="hint">VELOX vérifie une fois par jour et donne le rôle aux personnes qui remplissent la condition.</small>
+      <small className="hint">Zouplin vérifie une fois par jour et donne le rôle aux personnes qui remplissent la condition.</small>
       {rules.map((r) => {
         const role = list.find((x) => x.id === r.role_id);
         const sw = <input type="checkbox" className="switch" aria-label={`Règle ${role?.name ?? ''}`} checked={r.enabled} onClick={(e) => e.stopPropagation()} onChange={(e) => void save({ ...r, enabled: e.target.checked })} />;

@@ -1,4 +1,4 @@
-# VELOX — reverse proxy HTTPS (certificats automatiques, HTTP/3).
+# Zouplin — reverse proxy HTTPS (certificats automatiques, HTTP/3).
 {
 	email {$ACME_EMAIL}
 }

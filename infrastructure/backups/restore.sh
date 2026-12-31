@@ -1,5 +1,5 @@
 #!/bin/sh
-# Restauration d'une sauvegarde VELOX (ÉCRASE la base actuelle).
+# Restauration d'une sauvegarde Zouplin (ÉCRASE la base actuelle).
 # Utilisation : docker compose run --rm backup sh /backups/restore.sh /backups/dumps/velox-AAAAMMJJ-HHMMSS.dump
 set -eu
 FILE="${1:?Indiquez le fichier .dump à restaurer}"

@@ -34,7 +34,7 @@ use crate::{
 const TTL: Duration = Duration::from_secs(6 * 3600);
 const MAX_HTML: usize = 1024 * 1024;
 const MAX_IMAGE: usize = 6 * 1024 * 1024;
-const UA: &str = "Mozilla/5.0 (compatible; VELOX-LinkPreview/1.0; +https://chat.velox-panel.org)";
+const UA: &str = "Mozilla/5.0 (compatible; Zouplin-LinkPreview/1.0; +https://chat.velox-panel.org)";
 
 /// url -> (date, aperçu ou null si pas d'aperçu)
 static CACHE: Lazy<DashMap<String, (Instant, Value)>> = Lazy::new(DashMap::new);

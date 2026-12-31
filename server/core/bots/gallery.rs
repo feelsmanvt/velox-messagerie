@@ -1,4 +1,4 @@
-//! Galerie d'automatisations : modèles proposés par les membres, relus par l'équipe VELOX.
+//! Galerie d'automatisations : modèles proposés par les membres, relus par l'équipe Zouplin.
 //!
 //! Un modèle ne garde ni salon ni rôle du serveur d'origine. L'installer ouvre l'éditeur habituel :
 //! tous les contrôles d'une automatisation écrite à la main s'appliquent.

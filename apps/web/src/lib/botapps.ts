@@ -96,7 +96,7 @@ export function setLocalBotVolume(v: number) {
   notify();
 }
 
-/** Son hébergé hors de VELOX : son hôte verrait l'adresse IP de l'auditeur, on demande donc avant
+/** Son hébergé hors de Zouplin : son hôte verrait l'adresse IP de l'auditeur, on demande donc avant
  *  (une fois par site, choix gardé sur cet appareil). */
 const HOSTS = 'velox:bot-audio-hosts';
 async function audioAllowed(url: string, bot: string): Promise<boolean> {

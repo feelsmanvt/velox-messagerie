@@ -32,13 +32,13 @@ export function FlashAssist() {
   return (
     <>
       <h4>Signal visuel</h4>
-      <Toggle checked={f.on} onChange={(on) => set({ on })} label="Éclairer l'écran" hint="Un cadre lumineux apparaît doucement autour de VELOX." />
+      <Toggle checked={f.on} onChange={(on) => set({ on })} label="Éclairer l'écran" hint="Un cadre lumineux apparaît doucement autour de Zouplin." />
       {f.on && <>
         <Toggle checked={f.calls} onChange={(calls) => set({ calls })} label="Appels" hint="Jusqu'à la réponse" />
         <Toggle checked={f.mentions} onChange={(mentions) => set({ mentions })} label="Mentions et réponses" hint="Une fois" />
         <Toggle checked={f.dms} onChange={(dms) => set({ dms })} label="Messages privés" hint="Une fois" />
         <label>Couleur<select value={f.color} onChange={(e) => set({ color: e.target.value })}>{COLORS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
-        {matchMedia('(pointer: coarse)').matches && <Toggle checked={f.torch} onChange={(torch) => set({ torch })} label="Lumière de l'appareil photo" hint="Seulement quand VELOX est ouvert. Demande l'accès à la caméra ; aucune image n'est gardée." />}
+        {matchMedia('(pointer: coarse)').matches && <Toggle checked={f.torch} onChange={(torch) => set({ torch })} label="Lumière de l'appareil photo" hint="Seulement quand Zouplin est ouvert. Demande l'accès à la caméra ; aucune image n'est gardée." />}
         <button onClick={tryFlash}><Ic n="eye" /> Aperçu du signal</button>
       </>}
       <small className="hint">Une lueur lente, jamais plus d'une fois par seconde, pour ne pas gêner les personnes sensibles aux flashs. Suit « Réduire les animations ».</small>

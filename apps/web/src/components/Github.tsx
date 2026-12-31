@@ -171,7 +171,7 @@ function LinkRepo({ base, channels, start, onDone }: { base: string; channels: a
               {secret && <><b>Jeton secret</b><div className="row"><input className="grow no-i18n" readOnly type="password" autoComplete="off" aria-label="Jeton secret" value={secret} /><button type="button" onClick={() => void copy(secret)}><Ic n="copy" /> Copier</button></div></>}</li>
             <li><b>{`Ouvrez les réglages du dépôt sur ${F.name}`}</b><small>{F.where}</small>
               <a className="btn" href={F.url + repo.repo + F.hooks} target="_blank" rel="noopener noreferrer"><Ic n="external" /> {`Ouvrir sur ${F.name}`}</a></li>
-            <li><b>{F.paste}</b><small>{forge === 'github' ? 'Plus bas, choisissez « Send me everything », puis « Add webhook ». Le reste ne change pas : VELOX garde seulement les nouvelles que vous avez cochées.' : 'Cochez les événements à envoyer, puis enregistrez : VELOX garde seulement les nouvelles que vous avez cochées.'}</small></li>
+            <li><b>{F.paste}</b><small>{forge === 'github' ? 'Plus bas, choisissez « Send me everything », puis « Add webhook ». Le reste ne change pas : Zouplin garde seulement les nouvelles que vous avez cochées.' : 'Cochez les événements à envoyer, puis enregistrez : Zouplin garde seulement les nouvelles que vous avez cochées.'}</small></li>
           </ol>
           <div className="vx-note" role="status"><Ic n={linked ? 'check' : 'clock'} /><div><b>{linked ? 'Relié' : `En attente du premier signal de ${F.name}`}</b>
             <small>{linked ? 'Le dépôt a répondu : les prochaines nouvelles arriveront dans ce salon.' : 'Cette fenêtre se met à jour toute seule dès que le dépôt répond.'}</small></div></div>

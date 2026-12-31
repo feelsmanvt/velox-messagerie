@@ -1,11 +1,11 @@
 ---
 name: velox-theme
-description: Crée des thèmes CSS personnalisés pour la messagerie VELOX (couleurs, arrondis, polices, panneaux animés, mise en forme des messages). Utiliser quand on demande un thème, un skin, une apparence ou du CSS personnalisé pour VELOX.
+description: Crée des thèmes CSS personnalisés pour la messagerie Zouplin (couleurs, arrondis, polices, panneaux animés, mise en forme des messages). Utiliser quand on demande un thème, un skin, une apparence ou du CSS personnalisé pour Zouplin.
 ---
 
-# Créer un thème CSS pour VELOX
+# Créer un thème CSS pour Zouplin
 
-VELOX est une messagerie (serveurs, salons, messages privés, appels) disponible sur le web, sur PC (Windows et Linux) et sur Android.
+Zouplin est une messagerie (serveurs, salons, messages privés, appels) disponible sur le web, sur PC (Windows et Linux) et sur Android.
 Un thème est un bloc de CSS que l'utilisateur colle dans **Paramètres → Mode Développeur → CSS personnalisé** (le Mode Développeur doit être activé). Il ne change que son propre affichage, sur tous ses appareils.
 Guide officiel : https://chat.velox-panel.org/docs/css.html (fonds d'écran : https://chat.velox-panel.org/docs/css.html#fond)
 
@@ -42,7 +42,7 @@ Guide officiel : https://chat.velox-panel.org/docs/css.html (fonds d'écran : ht
 
 ### Identité « Studio » (forme de l'interface)
 
-VELOX a sa propre identité : serveurs en onglets en haut (PC), sommaire numéroté (A · 01, 02…), salon ouvert en bande claire, messages en bulles (les siens à droite), coins coupés, grille de points en fond. Tout passe par ces variables :
+Zouplin a sa propre identité : serveurs en onglets en haut (PC), sommaire numéroté (A · 01, 02…), salon ouvert en bande claire, messages en bulles (les siens à droite), coins coupés, grille de points en fond. Tout passe par ces variables :
 
 | Variable | Rôle | Base |
 |---|---|---|
@@ -80,7 +80,7 @@ Repères pour cibler un élément précis : `.app[data-server|data-channel|data-
 |---|---|
 | `.server-rail` | barre des serveurs : onglets en haut sur PC, colonne dans le menu sur téléphone |
 | `.rail-btn`, `.rail-btn.active`, `.rail-name` | un onglet (serveur, messages privés), l'onglet ouvert, son nom |
-| `.rail-brand`, `.rail-go` | logo VELOX, bouton « Aller à… » (Ctrl K) |
+| `.rail-brand`, `.rail-go` | logo Zouplin, bouton « Aller à… » (Ctrl K) |
 | `.chan-category`, `.cat-name` | une catégorie de salons, son titre |
 | `.sidebar` | colonne des salons ou des conversations |
 | `.server-head`, `.server-head-banner` | en-tête du serveur, sa bannière |
@@ -138,7 +138,7 @@ Deux variables de plus pour la barre des serveurs du sélecteur d'emojis : `--vx
 ## Règles
 
 - Jamais de `display: none` sur les réglages, la navigation ou les boutons : l'utilisateur pourrait se bloquer.
-- Pour un fond (image, GIF, anime, vidéo), utiliser **uniquement `--wallpaper`** : jamais `background: url(…)` sur `.messages` ou `body`, car les panneaux opaques le cacheraient. Si l'utilisateur n'a pas d'adresse, lui dire d'utiliser **Paramètres → Mode Développeur → Fond d'écran → Choisir un fichier** (jusqu'à 50 Mo), qui héberge le fichier sur VELOX. Avec un fond, garder `--panel-opacity` entre 0.4 et 0.8 pour que le texte reste lisible.
+- Pour un fond (image, GIF, anime, vidéo), utiliser **uniquement `--wallpaper`** : jamais `background: url(…)` sur `.messages` ou `body`, car les panneaux opaques le cacheraient. Si l'utilisateur n'a pas d'adresse, lui dire d'utiliser **Paramètres → Mode Développeur → Fond d'écran → Choisir un fichier** (jusqu'à 50 Mo), qui héberge le fichier sur Zouplin. Avec un fond, garder `--panel-opacity` entre 0.4 et 0.8 pour que le texte reste lisible.
 - Pas de polices externes (`@import`) sans le signaler : le site hébergeur verrait l'adresse IP (même chose pour une image externe). Préférer les polices système (`Georgia`, `'Segoe UI'`, `system-ui`, `monospace`).
 - `!important` seulement si une règle ne s'applique pas sans.
 - Les noms de classes peuvent évoluer ; les variables restent stables.

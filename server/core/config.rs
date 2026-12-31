@@ -25,7 +25,7 @@ pub struct Config {
     pub turnstile_secret: String,
     /// Envoi d'e-mails par Resend (clé API) ; vide = envoi désactivé.
     pub resend_api_key: String,
-    /// Expéditeur des e-mails, par ex. « VELOX <noreply@velox-panel.org> ».
+    /// Expéditeur des e-mails, par ex. « Zouplin <noreply@velox-panel.org> ».
     pub mail_from: String,
     /// Clé AES-256 (32 octets) pour chiffrer au repos les secrets TOTP.
     pub secret_key: [u8; 32],
@@ -64,8 +64,8 @@ pub struct Config {
     pub discord_redirect_uri: String,
     /// Autorisations demandées pour lier un compte Discord (« Se connecter au compte » sur l'activité).
     pub discord_link_scopes: String,
-    /// VELOX Connect : clés privées RSA (PEM PKCS#8), séparées par des virgules. La première signe,
-    /// les suivantes restent publiées pendant une rotation. Vide : VELOX Connect est désactivé.
+    /// Zouplin Connect : clés privées RSA (PEM PKCS#8), séparées par des virgules. La première signe,
+    /// les suivantes restent publiées pendant une rotation. Vide : Zouplin Connect est désactivé.
     pub identity_keys: Vec<PathBuf>,
     /// Essais locaux seulement : autorise les notifications vers localhost (ignoré si PUBLIC_URL n'est pas local).
     pub identity_test_local: bool,
@@ -119,7 +119,7 @@ impl Config {
             turnstile_site_key: opt("TURNSTILE_SITE_KEY").unwrap_or_default(),
             turnstile_secret: opt("TURNSTILE_SECRET").unwrap_or_default(),
             resend_api_key: opt("RESEND_API_KEY").unwrap_or_default(),
-            mail_from: opt("MAIL_FROM").unwrap_or_else(|| "VELOX <noreply@velox-panel.org>".into()),
+            mail_from: opt("MAIL_FROM").unwrap_or_else(|| "Zouplin <noreply@velox-panel.org>".into()),
             secret_key,
             media_dir: PathBuf::from(opt("MEDIA_DIR").unwrap_or_else(|| "./data/media".into())),
             web_dist: opt("WEB_DIST").map(PathBuf::from),
@@ -143,7 +143,7 @@ impl Config {
             turn_urls: opt("TURN_URLS").map(|s| s.split(',').map(|x| x.trim().to_string()).filter(|x| !x.is_empty()).collect()).unwrap_or_default(),
             turn_secret: opt("TURN_SECRET"),
             discord_bot_token: opt("DISCORD_IMPORT_BOT_TOKEN"),
-            // Application Discord « VELOX » (aussi utilisée pour la présence « Joue à VELOX »).
+            // Application Discord « Zouplin » (aussi utilisée pour la présence « Joue à Zouplin »).
             discord_client_id: opt("DISCORD_IMPORT_CLIENT_ID").unwrap_or_else(|| "1580660201009315916".into()),
             discord_api: opt("DISCORD_API_BASE").unwrap_or_else(|| "https://discord.com/api/v10".into()),
             discord_client_secret: opt("DISCORD_IMPORT_CLIENT_SECRET"),

@@ -501,7 +501,7 @@ export default function VoiceRoom({ channelId, compact }: { channelId: number; c
           <button className="primary big" onClick={() => void joinVoice(channelId)}><Ic n="mic" /> Rejoindre le vocal</button>
           <button className="big" onClick={() => void joinVoice(channelId, true)}><Ic n="video" /> Rejoindre avec la caméra</button>
         </div>
-        <p className="hint">Audio et vidéo chiffrés en transit (DTLS-SRTP), relayés par le serveur VELOX. Les appels privés, eux, sont en pair-à-pair.</p>
+        <p className="hint">Audio et vidéo chiffrés en transit (DTLS-SRTP), relayés par le serveur Zouplin. Les appels privés, eux, sont en pair-à-pair.</p>
       </div>
     </div>
   );

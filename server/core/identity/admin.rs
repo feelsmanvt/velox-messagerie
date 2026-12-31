@@ -12,7 +12,7 @@ use super::*;
 fn owner(u: &AuthUser) -> ApiResult<()> {
     all_keys()?;
     if !u.is_owner() {
-        return Err(AppError::forbidden("Réservé à l'Owner de VELOX"));
+        return Err(AppError::forbidden("Réservé à l'Owner de Zouplin"));
     }
     Ok(())
 }
@@ -101,7 +101,7 @@ pub async fn revoke_user(State(st): State<AppState>, u: AuthUser, Path(name): Pa
     let n = super::account::revoke_all(&st, id, "admin").await?;
     audit(&st, u.id, "admin_user_revoked", None, json!({"user_id": id, "sites": n})).await;
     if n > 0 {
-        notify_user(&st, Some(id), "L'équipe VELOX a déconnecté votre compte des sites reliés").await;
+        notify_user(&st, Some(id), "L'équipe Zouplin a déconnecté votre compte des sites reliés").await;
     }
     Ok(Json(json!({"ok": true, "sites": n})))
 }
@@ -148,7 +148,7 @@ pub async fn set_beta(State(st): State<AppState>, u: AuthUser, Json(r): Json<Bet
     database::set_config(&st.db, "identity_beta", &v).await?;
     audit(&st, u.id, if r.invited { "beta_invited" } else { "beta_removed" }, None, json!({"user_id": id})).await;
     if r.invited {
-        notify_user(&st, Some(id), "Vous êtes invité à la bêta de VELOX Connect : Paramètres, VELOX Connect").await;
+        notify_user(&st, Some(id), "Vous êtes invité à la bêta de Zouplin Connect : Paramètres, Zouplin Connect").await;
     }
     beta(State(st), AuthUser { id: u.id, username: name, session_id: u.session_id }).await
 }

@@ -11,7 +11,7 @@ import org.json.JSONObject
 
 /**
  * Widget d'écran d'accueil : messages privés non lus, mentions et flammes du jour.
- * Les chiffres viennent de l'interface VELOX (VeloxAndroid.setWidgetData) et restent sur le téléphone.
+ * Les chiffres viennent de l'interface Zouplin (VeloxAndroid.setWidgetData) et restent sur le téléphone.
  */
 class VeloxWidget : AppWidgetProvider() {
 
@@ -50,7 +50,7 @@ class VeloxWidget : AppWidgetProvider() {
                 v.setTextViewText(R.id.w_dms, "–")
                 v.setTextViewText(R.id.w_mentions, "–")
                 v.setTextViewText(R.id.w_flames, "–")
-                v.setTextViewText(R.id.w_status, "Ouvrez VELOX pour afficher vos non-lus")
+                v.setTextViewText(R.id.w_status, "Ouvrez Zouplin pour afficher vos non-lus")
             } else {
                 val dms = d.optInt("dms"); val mentions = d.optInt("mentions")
                 val flames = d.optInt("flames"); val todo = d.optInt("flames_todo")

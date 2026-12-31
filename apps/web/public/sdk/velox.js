@@ -1,4 +1,4 @@
-// velox.js — bibliothèque officielle des bots VELOX (Node 22+, navigateur, Deno, Bun).
+// velox.js — bibliothèque officielle des bots Zouplin (Node 22+, navigateur, Deno, Bun).
 // Aucune dépendance. Documentation : https://chat.velox-panel.org/docs/bots.html
 //
 //   import { Bot } from './velox.js';

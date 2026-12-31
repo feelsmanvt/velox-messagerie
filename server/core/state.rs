@@ -53,7 +53,7 @@ pub struct Inner {
     pub mfa_tickets: DashMap<String, MfaTicket>,
     pub http: reqwest::Client,
     pub gif_cache: DashMap<String, (Instant, Value)>,
-    /// Import Discord : (compte VELOX, serveur Discord) dont la propriété a été prouvée par la connexion Discord.
+    /// Import Discord : (compte Zouplin, serveur Discord) dont la propriété a été prouvée par la connexion Discord.
     pub discord_verified: DashMap<(i64, String), Instant>,
     pub started: Instant,
     pub messages_since_start: AtomicU64,
@@ -73,7 +73,7 @@ impl Deref for AppState {
 impl AppState {
     pub fn new(db: PgPool, cfg: Config) -> Self {
         let http = reqwest::Client::builder()
-            .user_agent("VELOX-Server/0.1")
+            .user_agent("Zouplin-Server/0.1")
             .timeout(std::time::Duration::from_secs(60))
             .build()
             .expect("client HTTP");

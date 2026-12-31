@@ -85,10 +85,10 @@ const GROUPS: SettingsGroup<Tab>[] = [
     { key: 'privacy', icon: 'eyeOff', label: 'Confidentialité', words: 'bloquer qui peut message ami' },
     { key: 'lock', icon: 'fingerprint', label: 'Verrouillage et écran', words: 'code capture empreinte urgence' },
     { key: 'profiles', icon: 'users', label: 'Profils multiples' },
-    { key: 'card', icon: 'idCard', label: 'VELOX Identity', words: 'carte qr code' },
+    { key: 'card', icon: 'idCard', label: 'Zouplin Identity', words: 'carte qr code' },
   ]],
   ['Avantages', [
-    { key: 'plus', icon: 'gem', label: 'VELOX+' },
+    { key: 'plus', icon: 'gem', label: 'Zouplin+' },
     { key: 'achievements', icon: 'trophy', label: 'Niveaux & succès', words: 'xp badge' },
     { key: 'referral', icon: 'userPlus', label: 'Parrainage', words: 'inviter ami lien' },
   ]],
@@ -111,7 +111,7 @@ const GROUPS: SettingsGroup<Tab>[] = [
   ['Développeurs', [
     { key: 'developer', icon: 'tools', label: 'Mode Développeur', words: 'css personnalise' },
     { key: 'bots', icon: 'bot', label: 'Mes bots', words: 'developpeurs jeton' },
-    { key: 'identity', icon: 'key', label: 'VELOX Connect' },
+    { key: 'identity', icon: 'key', label: 'Zouplin Connect' },
   ]],
   ['Aide', [
     { icon: 'help', label: "Centre d'aide", run: () => openExternal(HELP_URL) },
@@ -125,7 +125,7 @@ const GROUPS: SettingsGroup<Tab>[] = [
 export default function SettingsModal({ tab: initial }: { tab?: Tab }) {
   const [tab, setTab] = useState<Tab>(initial ?? 'profile');
   const narrow = useNarrow();
-  // VELOX Connect en bêta privée : rubriques visibles des comptes invités, ou déjà reliés à un site.
+  // Zouplin Connect en bêta privée : rubriques visibles des comptes invités, ou déjà reliés à un site.
   const identityOn = !!useStore((s) => s.config)?.features?.identity;
   const [identity, setIdentity] = useState<{ member: boolean; sites: unknown[] } | null>(null);
   useEffect(() => {
@@ -333,8 +333,8 @@ function PlusTab() {
       <div className="plus-hero">
         <PlusBadge size={40} />
         <div>
-          <h3>VELOX+</h3>
-          <p className="hint">{active ? `Actif jusqu'au ${fmtDate(me.plus_until)}.` : "5 € par mois. Le paiement en ligne arrive bientôt : pour l'instant, VELOX+ est offert par l'équipe."}</p>
+          <h3>Zouplin+</h3>
+          <p className="hint">{active ? `Actif jusqu'au ${fmtDate(me.plus_until)}.` : "5 € par mois. Le paiement en ligne arrive bientôt : pour l'instant, Zouplin+ est offert par l'équipe."}</p>
         </div>
       </div>
       <h4>Inclus</h4>
@@ -347,14 +347,14 @@ function PlusTab() {
         <li><Ic n="stats" /> <span><b>Statistiques avancées</b> sur vos serveurs : heures d'activité, rétention, sources d'invitation</span></li>
         <li><Ic n="rocket" /> <span><b>2 boosts de serveur</b>, à placer sur les serveurs de votre choix</span></li>
         <li><Ic n="sparkles" /> <span>5 cadres d'avatar et 5 effets de profil exclusifs</span></li>
-        <li><PlusBadge size={16} /> <span>Le badge VELOX+, affiché en plus de votre badge de succès</span></li>
+        <li><PlusBadge size={16} /> <span>Le badge Zouplin+, affiché en plus de votre badge de succès</span></li>
         <li><Ic n="users" /> <span>10 profils multiples au lieu de 3</span></li>
       </ul>
       {shields && (
         <p className="hint"><Ic n="shieldCheck" /> {active ? <>Bouclier de flamme du mois : <b>{shields.monthly ? 'disponible' : 'déjà utilisé'}</b>. </> : null}Boucliers en réserve : <b>{shields.extra}</b>.</p>
       )}
       <table className="plus-compare">
-        <thead><tr><th /><th>Gratuit</th><th>VELOX+</th></tr></thead>
+        <thead><tr><th /><th>Gratuit</th><th>Zouplin+</th></tr></thead>
         <tbody>
           <tr><td>Taille des fichiers</td><td>50 Mo</td><td>500 Mo</td></tr>
           <tr><td>Partage d'écran</td><td>720p 30 i/s</td><td>1080p 60 i/s · 4K</td></tr>
@@ -401,7 +401,7 @@ function ProfilesTab() {
     <div className="col">
       <h3>Profils multiples</h3>
       <p className="hint">Préparez plusieurs identités visuelles (travail, jeux, amis…) et basculez de l'une à l'autre en un clic. Votre pseudo et vos conversations restent les mêmes.</p>
-      <small className="hint">{list.length} / {me.plus || me.is_owner ? 10 : 3} profils{!(me.plus || me.is_owner) && ' · 10 avec VELOX+'}</small>
+      <small className="hint">{list.length} / {me.plus || me.is_owner ? 10 : 3} profils{!(me.plus || me.is_owner) && ' · 10 avec Zouplin+'}</small>
       {list.map((p) => (
         <div key={p.id} className="friend-row">
           <Avatar user={{ ...me, avatar_url: p.avatar_url, frame: p.frame }} size={36} />
@@ -721,14 +721,14 @@ function PrivacyTab() {
         refreshActivity();
       }} label="Afficher mon activité (rich presence)" hint="Jeu, musique ou application en cours, visible par vos contacts." />
       <Toggle checked={s.shareActivity} onChange={async (v) => { await updateSettings({ shareActivity: v }); refreshActivity(); }} label="Détecter automatiquement mon activité" hint="Sur l'application Windows uniquement. Aucune donnée n'est envoyée si désactivé." />
-      {isDesktopApp() && <Toggle checked={discord} onChange={(v) => { setDiscordPresence(v); setDiscord(v); }} label="Afficher VELOX sur mon profil Discord" hint="Tant que l'application est ouverte, Discord affiche « Joue à VELOX » avec un bouton « Rejoindre VELOX ». Passe par Discord installé sur ce PC : aucune donnée n'est envoyée à VELOX. Réglage de cet ordinateur." />}
+      {isDesktopApp() && <Toggle checked={discord} onChange={(v) => { setDiscordPresence(v); setDiscord(v); }} label="Afficher Zouplin sur mon profil Discord" hint="Tant que l'application est ouverte, Discord affiche « Joue à Zouplin » avec un bouton « Rejoindre Zouplin ». Passe par Discord installé sur ce PC : aucune donnée n'est envoyée à Zouplin. Réglage de cet ordinateur." />}
       <DiscordLinkRow />
-      <Toggle checked={s.linkPreviews !== false} onChange={(v) => void updateSettings({ linkPreviews: v })} label="Aperçus des liens" hint="Affiche une carte sous les liens (YouTube, TikTok, sites). Le lien est lu par le serveur VELOX, jamais par votre appareil : les sites ne voient pas votre adresse IP. Dans les conversations chiffrées, le serveur voit donc les liens prévisualisés." />
+      <Toggle checked={s.linkPreviews !== false} onChange={(v) => void updateSettings({ linkPreviews: v })} label="Aperçus des liens" hint="Affiche une carte sous les liens (YouTube, TikTok, sites). Le lien est lu par le serveur Zouplin, jamais par votre appareil : les sites ne voient pas votre adresse IP. Dans les conversations chiffrées, le serveur voit donc les liens prévisualisés." />
       <Toggle checked={s.privacyMode} onChange={(v) => void updateSettings({ privacyMode: v })} label="Mode confidentialité" hint="Floute les messages et aperçus jusqu'au survol. Raccourci : Ctrl+Maj+P." />
       <Toggle checked={!s.showPreviews} onChange={(v) => void updateSettings({ showPreviews: !v })} label="Masquer le contenu des notifications" hint="Désactivé (par défaut) : la notification montre la personne, sa photo et le texte du message. Activé : seulement « Nouveau message », sans le texte. Le mode confidentialité masque aussi l'expéditeur." />
       <div className="card">
         <b><Ic n="lock" /> Chiffrement de bout en bout</b>
-        <p className="hint">Vos messages privés et de groupe sont chiffrés sur votre appareil. Ni VELOX, ni l'administration ne peuvent les lire.</p>
+        <p className="hint">Vos messages privés et de groupe sont chiffrés sur votre appareil. Ni Zouplin, ni l'administration ne peuvent les lire.</p>
       </div>
     </div>
   );
@@ -792,7 +792,7 @@ function VoiceSettings() {
       {canSpeak() && <Toggle checked={!!s.readAloud} onChange={(v) => void updateSettings({ readAloud: v })} label="Lire les messages à voix haute" hint="Un bouton apparaît sur chaque message. La voix de l'appareil est utilisée : le texte ne sort pas d'ici." />}
       {s.readAloud && canSpeak() && <div className="row wrap">{voices.length > 0 && <label className="grow">Voix<select className="no-i18n" value={voice} onChange={(e) => setVoice({ voice: e.target.value })}><option value="">Voix de l'appareil</option>{voices.map((v) => <option key={v.voiceURI} value={v.voiceURI}>{v.name}</option>)}</select></label>}
         <label>Vitesse<select value={String(rate)} onChange={(e) => setVoice({ rate: Number(e.target.value) })}>{RATES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label></div>}
-      {transcribe && <Toggle checked={s.dictation !== false} onChange={(v) => void updateSettings({ dictation: v })} label="Dicter un message" hint="Transcrit sur le serveur VELOX. Le son est effacé juste après." />}
+      {transcribe && <Toggle checked={s.dictation !== false} onChange={(v) => void updateSettings({ dictation: v })} label="Dicter un message" hint="Transcrit sur le serveur Zouplin. Le son est effacé juste après." />}
     </>
   );
 }
@@ -1028,10 +1028,10 @@ function NotificationsTab() {
       <h3>Notifications</h3>
       <Toggle checked={s.desktopNotifications} onChange={(v) => void updateSettings({ desktopNotifications: v })} label="Notifications système" hint={perm === 'granted' ? 'Autorisées par le système' : 'Non autorisées par le navigateur'} />
       {perm !== 'granted' && typeof Notification !== 'undefined' && <button onClick={async () => setPerm(await Notification.requestPermission())}>Autoriser les notifications</button>}
-      {clientKind() === 'android' && <Toggle checked={s.androidBackground} onChange={(v) => void updateSettings({ androidBackground: v })} label="Rester connecté en arrière-plan" hint="Reçoit messages privés et appels même application fermée (une notification discrète « VELOX connecté » reste affichée)." />}
+      {clientKind() === 'android' && <Toggle checked={s.androidBackground} onChange={(v) => void updateSettings({ androidBackground: v })} label="Rester connecté en arrière-plan" hint="Reçoit messages privés et appels même application fermée (une notification discrète « Zouplin connecté » reste affichée)." />}
       {clientKind() === 'web' && perm === 'granted' && s.desktopNotifications && (
         <div className="row" style={{ flexWrap: 'wrap' }}>
-          <p className="muted">Les notifications arrivent aussi quand aucun onglet VELOX n'est ouvert (Web Push).</p>
+          <p className="muted">Les notifications arrivent aussi quand aucun onglet Zouplin n'est ouvert (Web Push).</p>
           <button onClick={() => void testPush()}><Ic n="bell" /> Envoyer une notification de test</button>
         </div>
       )}
@@ -1041,7 +1041,7 @@ function NotificationsTab() {
           {LANGS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
         </select>
       </label>
-      <Toggle checked={s.autoTranscribe} onChange={(v) => void updateSettings({ autoTranscribe: v })} label="Afficher le texte des messages vocaux sans demander" hint="Transcrit sur le serveur VELOX, sans service extérieur. Dans les conversations chiffrées, il faut d'abord demander un texte une première fois." />
+      <Toggle checked={s.autoTranscribe} onChange={(v) => void updateSettings({ autoTranscribe: v })} label="Afficher le texte des messages vocaux sans demander" hint="Transcrit sur le serveur Zouplin, sans service extérieur. Dans les conversations chiffrées, il faut d'abord demander un texte une première fois." />
     </div>
   );
 }
@@ -1146,7 +1146,7 @@ function DataTab() {
         <b>Supprimer mon compte</b>
         <p className="hint">Votre compte, vos sessions et vos données personnelles seront supprimés. Vos messages dans les serveurs seront anonymisés.</p>
         <input type="password" placeholder="Mot de passe" value={password} onChange={(e) => setPassword(e.target.value)} />
-        {identityOn && <Toggle checked={eraseSites} onChange={setEraseSites} label="Demander aussi aux sites connectés d'effacer mes données" hint="Vos accès sont retirés dans tous les cas. La demande part vers les sites compatibles avec VELOX Connect." />}
+        {identityOn && <Toggle checked={eraseSites} onChange={setEraseSites} label="Demander aussi aux sites connectés d'effacer mes données" hint="Vos accès sont retirés dans tous les cas. La demande part vers les sites compatibles avec Zouplin Connect." />}
         <button className="danger" disabled={!password} onClick={() => void del()}>Supprimer définitivement</button>
       </div>
     </div>
@@ -1174,9 +1174,9 @@ function EmailSecurity() {
   if (!emailOn) return null;
   return (
     <>
-      <h4>E-mails de VELOX</h4>
+      <h4>E-mails de Zouplin</h4>
       <Toggle
-        label="Recevoir les e-mails de VELOX"
+        label="Recevoir les e-mails de Zouplin"
         hint={me.email_verified
           ? 'Nouveautés et informations importantes. Chaque e-mail contient un lien pour se désinscrire.'
           : "Vérifiez d'abord votre adresse e-mail ci-dessous pour pouvoir les recevoir."}
@@ -1186,7 +1186,7 @@ function EmailSecurity() {
           void run(async () => {
             const r = await api('/me/email/news', { body: { enabled: v } });
             useStore.setState({ me: { ...useStore.getState().me!, email_news: r.email_news } as any });
-            toast(r.email_news ? 'Vous recevrez les e-mails de VELOX' : 'Vous ne recevrez plus les e-mails de VELOX');
+            toast(r.email_news ? 'Vous recevrez les e-mails de Zouplin' : 'Vous ne recevrez plus les e-mails de Zouplin');
           });
         }}
       />

@@ -98,7 +98,7 @@ export function ReviewList({ path, manage, reload = 0, onSummary }: { path: stri
             <div className="row">
               <button onClick={() => setEdit({ id: r.id, text: r.reply ?? '' })}><Ic n="reply" /> {r.reply ? 'Modifier la réponse' : 'Répondre'}</button>
               <button onClick={() => openModal('report', { targetType: 'review', targetId: r.id })}><Ic n="flag" /> Signaler</button>
-              {onTeam() && <button className="danger" disabled={busy} onClick={async () => { if (await uiConfirm('Retirer cet avis ? Son auteur est prévenu et ne pourra pas en publier un autre sur ce serveur.')) void run(api(`/reviews/${r.id}`, { method: 'DELETE' }), 'Avis retiré'); }}>Retirer (équipe VELOX)</button>}
+              {onTeam() && <button className="danger" disabled={busy} onClick={async () => { if (await uiConfirm('Retirer cet avis ? Son auteur est prévenu et ne pourra pas en publier un autre sur ce serveur.')) void run(api(`/reviews/${r.id}`, { method: 'DELETE' }), 'Avis retiré'); }}>Retirer (équipe Zouplin)</button>}
             </div>
           )}
         </article>
@@ -113,7 +113,7 @@ export function ReviewsTab({ serverId }: { serverId: number }) {
   const [s, setS] = useState<any>(null);
   return (
     <div className="col">
-      <p className="hint">Les membres peuvent donner leur avis après 7 jours dans le serveur. Vous pouvez y répondre ou le signaler à l'équipe VELOX, mais pas le supprimer.</p>
+      <p className="hint">Les membres peuvent donner leur avis après 7 jours dans le serveur. Vous pouvez y répondre ou le signaler à l'équipe Zouplin, mais pas le supprimer.</p>
       {s && <RatingSummary s={s} bars />}
       <ReviewList path={`/servers/${serverId}/reviews`} manage onSummary={setS} />
     </div>

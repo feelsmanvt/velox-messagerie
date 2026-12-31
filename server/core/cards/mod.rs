@@ -1,4 +1,4 @@
-//! VELOX Identity : carte de profil à enregistrer ou partager, avec un QR code pour s'ajouter en ami.
+//! Zouplin Identity : carte de profil à enregistrer ou partager, avec un QR code pour s'ajouter en ami.
 //!
 //! Le lien public ne montre que ce que la personne a choisi, et jamais l'identifiant du compte.
 
@@ -436,8 +436,8 @@ pub(crate) fn esc(s: &str) -> String {
 fn meta_tags(card: &Value, url: &str, img: Option<(String, i32, i32)>, avatar: Option<String>) -> String {
     let user = card["username"].as_str().unwrap_or_default();
     let name = card["display_name"].as_str().filter(|n| !n.trim().is_empty()).unwrap_or(user);
-    let (title, desc) = (format!("{name} sur VELOX"), format!("Ouvrez la carte de @{user} pour l'ajouter en ami."));
-    let mut tags = vec![("og:type", "profile".to_string()), ("og:site_name", "VELOX Identity".into()), ("og:title", title), ("og:description", desc), ("og:url", url.into())];
+    let (title, desc) = (format!("{name} sur Zouplin"), format!("Ouvrez la carte de @{user} pour l'ajouter en ami."));
+    let mut tags = vec![("og:type", "profile".to_string()), ("og:site_name", "Zouplin Identity".into()), ("og:title", title), ("og:description", desc), ("og:url", url.into())];
     match (img, avatar) {
         (Some((src, w, h)), _) => tags.extend([
             ("og:image", src.clone()),

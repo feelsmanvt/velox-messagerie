@@ -1,5 +1,5 @@
 // Images externes choisies par un bot ou l'auteur d'une note : jamais chargées en direct (l'hôte
-// verrait l'adresse IP de chaque lecteur). Le serveur VELOX les récupère et les relaie.
+// verrait l'adresse IP de chaque lecteur). Le serveur Zouplin les récupère et les relaie.
 import { api, mediaUrl } from './api';
 
 /** Image transparente affichée le temps d'obtenir l'adresse relayée. */
@@ -10,7 +10,7 @@ const KEEP = 5 * 3600 * 1000;
 const known = new Map<string, { at: number; url: string }>();
 const asking = new Set<string>();
 
-/** Fichier hébergé sur VELOX (chemin, ou adresse complète de ce serveur) : chargé directement. */
+/** Fichier hébergé sur Zouplin (chemin, ou adresse complète de ce serveur) : chargé directement. */
 function own(url: string): boolean {
   // Chemin de ce serveur (« //hote » et « /\\hote » mènent ailleurs), ou image incluse dans le texte.
   if (/^(\/(?![\/\\])|data:image\/|blob:)/i.test(url)) return true;

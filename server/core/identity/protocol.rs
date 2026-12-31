@@ -29,7 +29,7 @@ fn no_store(mut r: Response) -> Response {
 fn oauth_err(status: StatusCode, code: &str, desc: &str) -> Response {
     let mut r = (status, Json(json!({"error": code, "error_description": desc}))).into_response();
     if status == StatusCode::UNAUTHORIZED {
-        let v = if code == "invalid_client" { "Basic realm=\"VELOX Connect\"".to_string() } else { format!("Bearer error=\"{code}\"") };
+        let v = if code == "invalid_client" { "Basic realm=\"Zouplin Connect\"".to_string() } else { format!("Bearer error=\"{code}\"") };
         if let Ok(v) = v.parse() {
             r.headers_mut().insert(header::WWW_AUTHENTICATE, v);
         }
@@ -122,7 +122,7 @@ fn back(st: &AppState, p: &Params, pairs: &[(&str, &str)]) -> ApiResult<Value> {
 /// aucune erreur n'est renvoyée vers elle.
 async fn validate(st: &AppState, p: &Params) -> ApiResult<Result<Valid, Value>> {
     all_keys()?;
-    let app = app_by_client(st, &p.client_id).await?.ok_or_else(|| blocked("Ce site n'est pas enregistré sur VELOX Connect"))?;
+    let app = app_by_client(st, &p.client_id).await?.ok_or_else(|| blocked("Ce site n'est pas enregistré sur Zouplin Connect"))?;
     let known: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM identity_redirects WHERE app_id = $1 AND uri = $2)").bind(app.id).bind(&p.redirect_uri).fetch_one(&st.db).await?;
     if !known {
         return Err(blocked("L'adresse de retour n'est pas celle déclarée par ce site"));
@@ -132,11 +132,11 @@ async fn validate(st: &AppState, p: &Params) -> ApiResult<Result<Valid, Value>> 
         return Err(blocked("L'adresse de retour de ce site n'est pas protégée par HTTPS"));
     }
     if app.status != "active" {
-        return Err(blocked("Ce site a été suspendu par l'équipe VELOX"));
+        return Err(blocked("Ce site a été suspendu par l'équipe Zouplin"));
     }
     let owner_ok: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM users WHERE id = $1 AND NOT coalesce(GREATEST(banned_until, paused_until) > now(), false))").bind(app.owner_id).fetch_one(&st.db).await?;
     if !owner_ok {
-        return Err(blocked("Le responsable de ce site n'a plus de compte VELOX actif"));
+        return Err(blocked("Le responsable de ce site n'a plus de compte Zouplin actif"));
     }
     if p.state.as_ref().is_some_and(|s| s.len() > 2000) {
         return Err(blocked("Demande trop longue"));
@@ -231,7 +231,7 @@ async fn access(st: &AppState, u: &AuthUser, app: &App) -> ApiResult<()> {
         return Err(blocked("Ce site est en cours d'essai : seul son développeur peut s'y connecter"));
     }
     if !is_member(st, u.id).await? {
-        return Err(blocked("VELOX Connect est en bêta privée : votre compte n'est pas encore invité"));
+        return Err(blocked("Zouplin Connect est en bêta privée : votre compte n'est pas encore invité"));
     }
     Ok(())
 }
@@ -335,7 +335,7 @@ pub async fn decide(State(st): State<AppState>, u: AuthUser, Json(d): Json<Decis
     let mut n = needs(&st, &u, &v.app, &d.params).await?;
     if n.password {
         let hash: String = sqlx::query_scalar("SELECT password_hash FROM users WHERE id = $1").bind(u.id).fetch_one(&st.db).await?;
-        // 403 et non 401 : la session VELOX reste valable, l'interface ne doit pas déconnecter la personne.
+        // 403 et non 401 : la session Zouplin reste valable, l'interface ne doit pas déconnecter la personne.
         auth::check_own_password(&st, u.id, &d.password, &hash).map_err(|e| if e.status == StatusCode::UNAUTHORIZED { AppError::forbidden(e.message) } else { e })?;
         n.auth_time = Utc::now();
     }
@@ -381,8 +381,8 @@ pub async fn decide(State(st): State<AppState>, u: AuthUser, Json(d): Json<Decis
     Ok(Json(issue_code(&st, &d.params, &v, gid, n.auth_time, v.app.require_mfa).await?))
 }
 
-/// L'accord porte toujours sur un profil précis : sans choix, celui affiché en ce moment dans VELOX.
-/// Changer ensuite de profil dans VELOX ne montre donc pas le nouveau aux sites déjà reliés.
+/// L'accord porte toujours sur un profil précis : sans choix, celui affiché en ce moment dans Zouplin.
+/// Changer ensuite de profil dans Zouplin ne montre donc pas le nouveau aux sites déjà reliés.
 pub(super) async fn own_profile(st: &AppState, user: i64, id: Option<i64>) -> ApiResult<Option<i64>> {
     let found: Option<i64> = sqlx::query_scalar("SELECT id FROM user_profiles WHERE user_id = $1 AND CASE WHEN $2::bigint IS NULL THEN active ELSE id = $2 END LIMIT 1").bind(user).bind(id).fetch_optional(&st.db).await?;
     if id.is_some() && found.is_none() {
@@ -508,7 +508,7 @@ fn form_decode(s: &str) -> String {
 async fn client(st: &AppState, headers: &HeaderMap, id: &Option<String>, secret: &Option<String>) -> Result<App, Response> {
     let bad = || oauth_err(StatusCode::UNAUTHORIZED, "invalid_client", "client authentication failed");
     if !enabled() {
-        return Err(oauth_err(StatusCode::NOT_FOUND, "temporarily_unavailable", "VELOX Connect is disabled"));
+        return Err(oauth_err(StatusCode::NOT_FOUND, "temporarily_unavailable", "Zouplin Connect is disabled"));
     }
     let basic = headers.get(header::AUTHORIZATION).and_then(|v| v.to_str().ok()).and_then(|v| v.strip_prefix("Basic "));
     let (cid, sec) = match (basic, secret) {
@@ -744,7 +744,7 @@ async fn tokens(st: &AppState, l: &Live, first: bool) -> ApiResult<Value> {
 pub async fn userinfo(State(st): State<AppState>, headers: HeaderMap) -> Response {
     let deny = || oauth_err(StatusCode::UNAUTHORIZED, "invalid_token", "the access token is invalid, expired or revoked");
     if !enabled() {
-        return oauth_err(StatusCode::NOT_FOUND, "temporarily_unavailable", "VELOX Connect is disabled");
+        return oauth_err(StatusCode::NOT_FOUND, "temporarily_unavailable", "Zouplin Connect is disabled");
     }
     let Some(tok) = headers.get(header::AUTHORIZATION).and_then(|v| v.to_str().ok()).and_then(|v| v.strip_prefix("Bearer ")) else { return deny() };
     let res: ApiResult<Option<Value>> = async {

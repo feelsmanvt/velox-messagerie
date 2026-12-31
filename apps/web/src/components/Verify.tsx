@@ -45,14 +45,14 @@ export function VerifyModal({ userId }: { userId: number }) {
     const r = readVerifyQr(text, me, userId, code);
     if (r === 'same') { void same(); return null; }
     if (r === 'different') { setScan(false); setDiffer(true); return null; }
-    return r === 'person' ? `Ce QR code n'est pas celui de ${name} pour vous.` : `Ce QR code n'est pas un code de vérification VELOX.`;
+    return r === 'person' ? `Ce QR code n'est pas celui de ${name} pour vous.` : `Ce QR code n'est pas un code de vérification Zouplin.`;
   };
   const groups = code.match(/.{5}/g) ?? [];
   if (scan) return <Modal title={`Scanner le code de ${name}`} onClose={() => setScan(false)}><Scanner onText={scanned} /></Modal>;
   if (differ) return (
     <Modal title="Les codes sont différents">
       <p>Ne partagez rien de sensible dans cette conversation pour l'instant.</p>
-      <p className="hint">Demandez à {name} de fermer puis rouvrir VELOX, et comparez de nouveau. Si les codes restent différents, quelqu'un se place peut-être entre vous.</p>
+      <p className="hint">Demandez à {name} de fermer puis rouvrir Zouplin, et comparez de nouveau. Si les codes restent différents, quelqu'un se place peut-être entre vous.</p>
       <div className="vf-foot"><button onClick={() => { void forgetVerified(userId).catch(() => {}); closeModal(); }}>Fermer</button><button className="primary" onClick={() => setDiffer(false)}>Comparer de nouveau</button></div>
     </Modal>
   );

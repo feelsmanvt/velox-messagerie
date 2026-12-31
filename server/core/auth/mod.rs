@@ -314,7 +314,7 @@ async fn register(
     let is_owner = username.eq_ignore_ascii_case(OWNER_USERNAME);
     if count == 0 && !is_owner {
         return Err(AppError::forbidden(format!(
-            "VELOX n'est pas encore initialisé : le compte fondateur « {OWNER_USERNAME} » doit être créé en premier."
+            "Zouplin n'est pas encore initialisé : le compte fondateur « {OWNER_USERNAME} » doit être créé en premier."
         )));
     }
     if count > 0 && is_owner {
@@ -771,7 +771,7 @@ async fn change_password(State(st): State<AppState>, u: AuthUser, Json(r): Json<
 // ------------------------------------------------------------------ 2FA (TOTP)
 
 fn build_totp(secret: Vec<u8>, username: &str) -> ApiResult<TOTP> {
-    TOTP::new(Algorithm::SHA1, 6, 1, 30, secret, Some("VELOX".into()), username.to_string())
+    TOTP::new(Algorithm::SHA1, 6, 1, 30, secret, Some("Zouplin".into()), username.to_string())
         .map_err(|e| {
             tracing::error!(?e, "TOTP");
             AppError::internal()

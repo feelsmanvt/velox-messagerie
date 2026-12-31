@@ -1,5 +1,5 @@
 //! Démarrage avec Windows (clé « Run » de la personne, sans droits d'administrateur) et raccourcis
-//! clavier qui marchent quand VELOX n'est pas au premier plan.
+//! clavier qui marchent quand Zouplin n'est pas au premier plan.
 
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Manager};
@@ -24,7 +24,7 @@ mod run_key {
     use windows_sys::Win32::System::Registry::*;
 
     const PATH: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
-    const NAME: &str = if cfg!(feature = "beta") { "VELOX Beta" } else { "VELOX" };
+    const NAME: &str = if cfg!(feature = "beta") { "Zouplin Beta" } else { "Zouplin" };
 
     fn wide(s: &str) -> Vec<u16> {
         s.encode_utf16().chain([0]).collect()

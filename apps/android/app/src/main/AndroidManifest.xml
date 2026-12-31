@@ -13,7 +13,7 @@
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.VIBRATE" />
-    <!-- Déverrouiller VELOX avec l'empreinte ou le visage. -->
+    <!-- Déverrouiller Zouplin avec l'empreinte ou le visage. -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_REMOTE_MESSAGING" />
@@ -21,7 +21,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <!-- Mise à jour proposée dans VELOX : Android demande toujours de confirmer l'installation. -->
+    <!-- Mise à jour proposée dans Zouplin : Android demande toujours de confirmer l'installation. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <uses-feature android:name="android.hardware.camera" android:required="false" />
@@ -94,7 +94,7 @@
             android:exported="false"
             android:foregroundServiceType="microphone|mediaPlayback" />
 
-        <receiver android:name=".VeloxWidget" android:exported="false" android:label="VELOX">
+        <receiver android:name=".VeloxWidget" android:exported="false" android:label="Zouplin">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>

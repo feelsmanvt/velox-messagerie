@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>État des services — VELOX</title>
-<meta name="description" content="État en direct des services de VELOX : site, API, messages, fichiers et appels vocaux, avec l'historique des pannes.">
+<title>État des services — Zouplin</title>
+<meta name="description" content="État en direct des services de Zouplin : site, API, messages, fichiers et appels vocaux, avec l'historique des pannes.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
 @font-face { font-family: 'Inter Variable'; src: url(/uptime/inter.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
@@ -59,8 +59,8 @@ footer { border-top: 1px solid var(--line); margin-top: 40px; padding: 20px 0 40
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <a class="brand" href="/uptime/"><img src="/favicon.svg" width="30" height="30" alt="">VELOX</a>
-  <nav><a href="/aide/">Aide</a><a href="/aide/annonces.html">Annonces</a><a href="/">Ouvrir VELOX</a></nav>
+  <a class="brand" href="/uptime/"><img src="/favicon.svg" width="30" height="30" alt="">Zouplin</a>
+  <nav><a href="/aide/">Aide</a><a href="/aide/annonces.html">Annonces</a><a href="/">Ouvrir Zouplin</a></nav>
 </div></header>
 <main class="wrap">
   <h1>État des services</h1>
@@ -73,7 +73,7 @@ footer { border-top: 1px solid var(--line); margin-top: 40px; padding: 20px 0 40
   <div id="incidents"></div>
   <noscript><p>Cette page a besoin de JavaScript pour afficher l'état des services.</p></noscript>
 </main>
-<footer><div class="wrap">VELOX se contrôle lui-même : s'il est complètement arrêté, cette page ne s'ouvre pas non plus, et la panne apparaît ici à son retour.</div></footer>
+<footer><div class="wrap">Zouplin se contrôle lui-même : s'il est complètement arrêté, cette page ne s'ouvre pas non plus, et la panne apparaît ici à son retour.</div></footer>
 <div id="tip" hidden></div>
 <script>
 (() => {
@@ -92,18 +92,18 @@ footer { border-top: 1px solid var(--line); margin-top: 40px; padding: 20px 0 40
   function banner() {
     let c = 'none', t = 'Contrôle en cours…', s = '';
     const m = data ? data.monitors : [], down = m.filter((x) => x.state === 0);
-    if (failed) { c = 'down'; t = 'VELOX ne répond pas'; s = 'Vérifiez votre connexion. Nouvel essai automatique dans une minute.'; }
+    if (failed) { c = 'down'; t = 'Zouplin ne répond pas'; s = 'Vérifiez votre connexion. Nouvel essai automatique dans une minute.'; }
     else if (data) {
       const at = m.map((x) => x.checked_at).filter(Boolean).sort().pop();
       s = at ? `Dernier contrôle à ${hour(new Date(at))}, actualisé chaque minute` : 'Le premier contrôle arrive dans quelques secondes.';
       if (data.maintenance) { c = 'plan'; t = 'Maintenance en cours'; }
-      else if (down.length && down.length === m.length) { c = 'down'; t = 'VELOX est en panne'; }
+      else if (down.length && down.length === m.length) { c = 'down'; t = 'Zouplin est en panne'; }
       else if (down.length) { c = 'part'; t = down.length === 1 ? `Panne : ${down[0].name}` : `${down.length} services en panne`; }
       else if (m.some((x) => x.state === 1)) { c = 'ok'; t = 'Tous les services fonctionnent'; }
     }
     const b = $('#banner'); b.style.setProperty('--c', `var(--${c})`);
     b.querySelector('strong').textContent = t; b.querySelector('small').textContent = s;
-    document.title = `${t} — État de VELOX`;
+    document.title = `${t} — État de Zouplin`;
   }
 
   const cellColor = (ok, down, plan) => ok + down === 0 ? (plan ? 'plan' : 'none') : down === 0 ? 'ok' : ok === 0 ? 'down' : 'part';
@@ -166,7 +166,7 @@ footer { border-top: 1px solid var(--line); margin-top: 40px; padding: 20px 0 40
   }
 
   function incidents() {
-    const names = Object.fromEntries(data.monitors.map((m) => [m.id, m.name])); names.velox = 'VELOX (tous les services)';
+    const names = Object.fromEntries(data.monitors.map((m) => [m.id, m.name])); names.velox = 'Zouplin (tous les services)';
     if (!data.today) return [el('p', 'muted', "L'historique est indisponible pour le moment.")];
     if (!data.incidents.length) return [el('p', 'muted', 'Aucune panne enregistrée.')];
     return data.incidents.map((i) => {

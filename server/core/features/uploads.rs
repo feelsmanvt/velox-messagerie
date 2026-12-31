@@ -1,5 +1,5 @@
 //! Envois de fichiers lourds, en morceaux (Cloudflare limite chaque requête à 100 Mo) :
-//! 50 Mo par fichier pour tous, 500 Mo avec VELOX+.
+//! 50 Mo par fichier pour tous, 500 Mo avec Zouplin+.
 //! 1. POST /media/uploads {name, size, mime} → {id, chunk_size}
 //! 2. PUT /media/uploads/{id}/{index} (octets bruts du morceau)
 //! 3. POST /media/uploads/{id}/complete → {url, name, size, mime}
@@ -75,7 +75,7 @@ async fn start(State(st): State<AppState>, u: AuthUser, Json(r): Json<StartReq>)
     let max = max_bytes(&st, u.id).await;
     if r.size == 0 || r.size > max {
         return Err(AppError::bad_request(if max < PLUS_MB * 1024 * 1024 {
-            format!("Taille maximale : {FREE_MB} Mo ({PLUS_MB} Mo avec VELOX+)")
+            format!("Taille maximale : {FREE_MB} Mo ({PLUS_MB} Mo avec Zouplin+)")
         } else {
             format!("Taille maximale : {PLUS_MB} Mo")
         }));

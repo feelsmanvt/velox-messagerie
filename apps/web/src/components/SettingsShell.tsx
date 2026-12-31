@@ -30,7 +30,7 @@ export function SettingsShell<K extends string>({ title, groups, tab, setTab, di
   pageRef.current = page;
   const inPage = narrow && page;
 
-  // « Retour » du téléphone : de la rubrique à la liste, puis de la liste à VELOX.
+  // « Retour » du téléphone : de la rubrique à la liste, puis de la liste à Zouplin.
   useEffect(() => {
     if (!narrow) return;
     let on = true;

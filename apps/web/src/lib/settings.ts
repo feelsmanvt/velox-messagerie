@@ -6,8 +6,8 @@ import { S, setS, useStore } from './store';
 export type Theme = { bg: string; bg2: string; bg3: string; accent: string; text: string; muted: string };
 
 export const THEMES: Record<string, Theme> = {
-  'Velox Sombre': { bg: '#1a1a1d', bg2: '#212125', bg3: '#2c2c31', accent: '#fafafa', text: '#ededed', muted: '#a3a3ab' },
-  'Velox Nuit': { bg: '#000000', bg2: '#0a0a0a', bg3: '#161616', accent: '#fafafa', text: '#ededed', muted: '#8f8f8f' },
+  'Zouplin Sombre': { bg: '#1a1a1d', bg2: '#212125', bg3: '#2c2c31', accent: '#fafafa', text: '#ededed', muted: '#a3a3ab' },
+  'Zouplin Nuit': { bg: '#000000', bg2: '#0a0a0a', bg3: '#161616', accent: '#fafafa', text: '#ededed', muted: '#8f8f8f' },
   'Minuit bleu': { bg: '#0a1020', bg2: '#101a30', bg3: '#18243f', accent: '#3b82f6', text: '#e6edf8', muted: '#8da0c0' },
   Braise: { bg: '#120c0a', bg2: '#1c1310', bg3: '#281b16', accent: '#f97316', text: '#f3e9e4', muted: '#a8928a' },
   Forêt: { bg: '#0b120e', bg2: '#111c16', bg3: '#182820', accent: '#22c55e', text: '#e5f0ea', muted: '#8aa597' },
@@ -90,7 +90,7 @@ export type Settings = {
   flash?: { on: boolean; calls: boolean; mentions: boolean; dms: boolean; color: string; torch: boolean };
   /** Bouton « Lire à voix haute » sur les messages. */
   readAloud: boolean;
-  /** Dictée dans la zone de saisie (si le serveur VELOX sait transcrire). */
+  /** Dictée dans la zone de saisie (si le serveur Zouplin sait transcrire). */
   dictation: boolean;
   /** Visite guidée terminée ou passée. */
   tourDone: boolean;
@@ -136,7 +136,7 @@ export type Settings = {
 };
 
 export const DEFAULTS: Settings = {
-  theme: 'Velox Sombre',
+  theme: 'Zouplin Sombre',
   font: 'Système',
   fontScale: 1,
   compact: false,
@@ -202,9 +202,13 @@ export function useSettings(): Settings {
 export function settings(): Settings {
   const mine: Partial<Settings> = S().me?.settings ?? {};
   const s = { ...DEFAULTS, ...mine };
+  // Thèmes enregistrés avant le changement de nom de l'application (« Velox Sombre », « Velox Nuit »).
+  const renamed = (n: string) => n.replace(/^Velox /, 'Zouplin ');
+  s.theme = renamed(s.theme);
+  if (s.themeHours) s.themeHours = { ...s.themeHours, day: renamed(s.themeHours.day), night: renamed(s.themeHours.night) };
   // Un CSS personnalisé ou de la galerie a été écrit par-dessus l'ancien thème par défaut (noir) :
   // tant que l'utilisateur n'a pas choisi de thème, il garde cette base et son rendu ne change pas.
-  if (!mine.theme && (mine.galleryCss || (mine.devMode && mine.customCss))) s.theme = 'Velox Nuit';
+  if (!mine.theme && (mine.galleryCss || (mine.devMode && mine.customCss))) s.theme = 'Zouplin Nuit';
   // L'ancien mode « IA (RNNoise) » a été retiré : il ajoutait du délai et étouffait la voix.
   if ((s.noiseMode as string) === 'ai') s.noiseMode = 'browser';
   return s;
@@ -311,7 +315,7 @@ export function applySettings() {
     document.head.appendChild(style);
   }
   void setLanguage(s.language);
-  // Le CSS personnalisé n'est actif qu'en Mode Développeur, et jamais sur la page « Se connecter avec VELOX » :
+  // Le CSS personnalisé n'est actif qu'en Mode Développeur, et jamais sur la page « Se connecter avec Zouplin » :
   // un thème partagé pourrait y cacher ce qui est demandé.
   style.textContent = /^\/((oauth|c)\/|server(\/|$))/.test(location.pathname) ? '' : (s.galleryCss ?? '') + (s.devMode ? '\n' + s.customCss : '');
   applyWallpaper();
@@ -344,7 +348,7 @@ export function isDesktopApp(): boolean {
 
 const DISCORD_KEY = 'velox_discord_presence';
 
-/** Présence Discord (« Joue à VELOX ») : réglage de cet ordinateur, activé par défaut. */
+/** Présence Discord (« Joue à Zouplin ») : réglage de cet ordinateur, activé par défaut. */
 export function discordPresence(): boolean {
   return localStorage.getItem(DISCORD_KEY) !== '0';
 }
@@ -393,7 +397,7 @@ export function wallpaperSrc(): string {
   if (!raw || raw === 'none') return '';
   const m = /^url\(\s*(['"]?)(.*?)\1\s*\)$/i.exec(raw) ?? /^(['"])(.*)\1$/.exec(raw);
   const src = (m ? m[2] : raw).trim();
-  if (src.startsWith('/media/')) return mediaUrl(src); // chemin VELOX : adresse complète (application PC)
+  if (src.startsWith('/media/')) return mediaUrl(src); // chemin Zouplin : adresse complète (application PC)
   return /^(https?:|data:image\/|blob:|\/)/i.test(src) ? src : '';
 }
 

@@ -24,14 +24,14 @@ fn check_name(u: &AuthUser, raw: &str) -> ApiResult<String> {
     if !(2..=40).contains(&n.chars().count()) || n.chars().any(|c| c.is_control() || matches!(c, '\u{200b}'..='\u{200f}' | '\u{202a}'..='\u{202e}' | '\u{2060}'..='\u{2069}' | '\u{feff}')) {
         return Err(AppError::bad_request("Le nom doit faire entre 2 et 40 caractères"));
     }
-    // Un site ne peut pas se présenter comme VELOX (accents, chiffres et séparateurs compris).
+    // Un site ne peut pas se présenter comme Zouplin (accents, chiffres et séparateurs compris).
     let flat: String = n.to_lowercase().chars().filter_map(|c| match c {
         '0' => Some('o'), 'é' | 'è' | 'ê' | 'ë' | '3' => Some('e'), 'ô' | 'ö' | 'ò' | 'ó' => Some('o'), '1' | '|' => Some('l'),
         c if c.is_alphanumeric() => Some(c),
         _ => None,
     }).collect();
-    if flat.contains("velox") && !u.is_owner() {
-        return Err(AppError::bad_request("Le nom ne peut pas contenir « VELOX »"));
+    if ["zouplin", "zouplln", "velox"].iter().any(|n| flat.contains(n)) && !u.is_owner() {
+        return Err(AppError::bad_request("Le nom ne peut pas contenir « Zouplin »"));
     }
     Ok(n)
 }
@@ -77,7 +77,7 @@ async fn full(st: &AppState, a: &App) -> ApiResult<Value> {
     let q = |sql: &'static str| sqlx::query_scalar::<_, Value>(sql).bind(a.id);
     let redirects = q("SELECT coalesce(jsonb_agg(uri ORDER BY uri), '[]') FROM identity_redirects WHERE app_id = $1").fetch_one(&st.db).await?;
     let testers = q("SELECT coalesce(jsonb_agg(jsonb_build_object('id', id, 'name', name, 'suspended', suspended, 'profile', profile) ORDER BY id), '[]') FROM identity_test_users WHERE app_id = $1").fetch_one(&st.db).await?;
-    // Le développeur voit l'identifiant propre à son application, jamais le compte VELOX.
+    // Le développeur voit l'identifiant propre à son application, jamais le compte Zouplin.
     let events = q("SELECT coalesce(jsonb_agg(jsonb_build_object('id', id, 'kind', kind, 'cause', cause, 'status', status, 'attempts', attempts, 'at', created_at) ORDER BY id DESC), '[]') FROM (SELECT * FROM identity_events WHERE app_id = $1 ORDER BY id DESC LIMIT 20) e").fetch_one(&st.db).await?;
     let erasures = q("SELECT coalesce(jsonb_agg(jsonb_build_object('id', id, 'ref', 'VX-' || (1000 + id), 'sub', sub, 'status', status, 'at', created_at, 'deadline', deadline) ORDER BY id), '[]') FROM identity_erasures WHERE app_id = $1 AND finished_at IS NULL").fetch_one(&st.db).await?;
     let stats = q("SELECT jsonb_build_object('logins', (SELECT count(*) FROM identity_history WHERE app_id = $1 AND action = 'login' AND user_id IS NOT NULL AND created_at > now() - interval '30 days'),
@@ -136,7 +136,7 @@ pub async fn create(State(st): State<AppState>, u: AuthUser, Json(r): Json<NewAp
     sqlx::query("INSERT INTO identity_redirects (app_id, uri) VALUES ($1,$2)").bind(id).bind(&redirect).execute(&mut *tx).await?;
     // Trois personnes fictives pour essayer les cas courants.
     for (n, p, s) in [
-        ("Testeur complet", json!({"username": "testeur-complet", "bio": "Compte de test VELOX.", "badges": ["plus"], "achievements": [{"code": "first_message", "name": "Premier message"}], "member_since": "2026-01-15", "email": "complet@example.test", "email_verified": true}), false),
+        ("Testeur complet", json!({"username": "testeur-complet", "bio": "Compte de test Zouplin.", "badges": ["plus"], "achievements": [{"code": "first_message", "name": "Premier message"}], "member_since": "2026-01-15", "email": "complet@example.test", "email_verified": true}), false),
         ("Testeur minimal", json!({"username": "testeur-minimal", "bio": "", "badges": [], "achievements": [], "member_since": "2026-06-01", "email": "minimal@example.test", "email_verified": false}), false),
         ("Testeur suspendu", json!({"username": "testeur-suspendu", "bio": "", "badges": [], "achievements": [], "member_since": "2026-03-10", "email": "suspendu@example.test", "email_verified": true}), true),
     ] {
@@ -171,7 +171,7 @@ pub async fn update(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>
     let (name, site, privacy) = (check_name(&u, &r.name)?, https_url(&r.website, "Site")?, https_url(&r.privacy_url, "Page de confidentialité")?);
     let logo = r.logo_url.filter(|l| !l.is_empty());
     if logo.as_ref().is_some_and(|l| l.len() > 300 || !l.starts_with("/media/") || l.contains("..") || ![".png", ".jpg", ".jpeg", ".webp", ".gif"].iter().any(|e| l.to_lowercase().ends_with(e))) {
-        return Err(AppError::bad_request("Logo : image envoyée sur VELOX attendue"));
+        return Err(AppError::bad_request("Logo : image envoyée sur Zouplin attendue"));
     }
     if ![3600, 86400, 604800, 2592000].contains(&r.session_secs) {
         return Err(AppError::bad_request("Durée des sessions invalide"));
@@ -340,10 +340,10 @@ mod tests {
 
     #[test]
     fn nom_velox_reserve() {
-        for ko in ["VELOX", "Support Vel0x", "V-E-L-O-X", "Vélox officiel", "Ve\u{200b}lox", "x"] {
+        for ko in ["Zouplin", "Z0uplin", "Zoup1in", "Zoupl1n", "VELOX", "Support Vel0x", "V-E-L-O-X", "Vélox officiel", "Ve\u{200b}lox", "x"] {
             assert!(check_name(&someone(2), ko).is_err(), "{ko}");
         }
         assert!(check_name(&someone(2), "Forge des Blocs").is_ok());
-        assert!(check_name(&someone(1), "VELOX Démo").is_ok());
+        assert!(check_name(&someone(1), "Zouplin Démo").is_ok());
     }
 }

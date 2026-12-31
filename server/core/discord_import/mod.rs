@@ -1,23 +1,23 @@
-//! Import d'un serveur Discord vers VELOX (structure seulement : rôles, catégories, salons,
+//! Import d'un serveur Discord vers Zouplin (structure seulement : rôles, catégories, salons,
 //! permissions par salon). Aucun message ni membre n'est copié.
 //!
-//! Le bot Discord « VELOX » (jeton dans `server/.env.local`, jamais envoyé aux clients) lit la
+//! Le bot Discord « Zouplin » (jeton dans `server/.env.local`, jamais envoyé aux clients) lit la
 //! structure par l'API REST de Discord : pas de passerelle, pas d'intention privilégiée.
 //! Preuve de propriété, au choix de la personne :
 //!  - « Se connecter avec Discord » (OAuth2, si `DISCORD_IMPORT_CLIENT_SECRET` est configuré) : un seul
 //!    clic ajoute le bot et Discord confirme qu'elle est propriétaire ou a « Gérer le serveur » ;
 //!  - ou un rôle Discord nommé avec le code de vérification donné (il faut « Gérer les rôles »).
-//! Le code et le jeton `state` dépendent du compte VELOX et du serveur Discord : impossible de copier
+//! Le code et le jeton `state` dépendent du compte Zouplin et du serveur Discord : impossible de copier
 //! le serveur de quelqu'un d'autre.
 //!
 //! Correspondances :
-//!  - rôles : ordre, nom, couleur, affichage séparé, permissions (Discord → 22 permissions VELOX) ;
+//!  - rôles : ordre, nom, couleur, affichage séparé, permissions (Discord → 22 permissions Zouplin) ;
 //!    rôles gérés (bots, booster) ignorés ;
 //!  - salons texte, annonces, vocaux ; scène → vocal ; forum et média → salon texte avec le bot
 //!    « fils automatiques » branché dessus ; sujet, mode lent ;
 //!  - dérogations par salon pour @everyone et les rôles (celles des membres sont ignorées) ;
 //!  - emojis et stickers (images téléchargées depuis le CDN de Discord et enregistrées dans les médias
-//!    VELOX ; stickers animés Lottie ignorés), sans doublon de nom et dans la limite de 200 par type.
+//!    Zouplin ; stickers animés Lottie ignorés), sans doublon de nom et dans la limite de 200 par type.
 
 pub mod link;
 
@@ -43,7 +43,7 @@ use crate::{
 /// Permission demandée à l'invitation du bot : Administrateur.
 /// Depuis le 16 novembre 2026, Discord ne renvoie plus à un bot les salons qu'il ne peut pas voir,
 /// et seule la permission Administrateur passe outre les restrictions de chaque salon : sans elle,
-/// les salons masqués ne seraient pas importés. Le bot reste en lecture seule côté VELOX : il ne fait
+/// les salons masqués ne seraient pas importés. Le bot reste en lecture seule côté Zouplin : il ne fait
 /// que des requêtes GET (`discord_get`), aucune requête ne crée, modifie ou supprime quoi que ce soit
 /// sur Discord (le test `bot_en_lecture_seule` le vérifie).
 const BOT_PERMISSIONS: u64 = ADMINISTRATOR;
@@ -63,7 +63,7 @@ pub fn routes() -> Router<AppState> {
 
 // ------------------------------------------------------------------ Permissions
 
-/// Permissions Discord (bit) → permissions VELOX.
+/// Permissions Discord (bit) → permissions Zouplin.
 const PERM_MAP: [(u32, i64); 24] = [
     (0, perm::CREATE_INVITES),   // CREATE_INSTANT_INVITE
     (1, perm::KICK_MEMBERS),     // KICK_MEMBERS
@@ -91,7 +91,7 @@ const PERM_MAP: [(u32, i64); 24] = [
     (51, perm::PIN_MESSAGES),    // PIN_MESSAGES
 ];
 
-/// Convertit un champ de permissions Discord (entier en texte) en permissions VELOX.
+/// Convertit un champ de permissions Discord (entier en texte) en permissions Zouplin.
 pub fn map_perms(discord: &str) -> i64 {
     let bits: u64 = discord.trim().parse().unwrap_or(0);
     PERM_MAP.iter().filter(|(b, _)| bits & (1u64 << b) != 0).fold(0, |acc, (_, p)| acc | p) & perm::ALL
@@ -127,7 +127,7 @@ pub struct DRoleTags {
     pub bot_id: Option<String>,
 }
 
-/// Le rôle du bot VELOX sur ce serveur Discord a-t-il la permission Administrateur ?
+/// Le rôle du bot Zouplin sur ce serveur Discord a-t-il la permission Administrateur ?
 /// Sans elle, les salons masqués n'apparaissent pas dans la liste renvoyée par Discord.
 pub fn bot_is_admin(guild: &DGuild, client_id: &str) -> bool {
     guild.roles.iter().any(|r| {
@@ -238,7 +238,7 @@ pub struct DSticker {
     pub format_type: u8,
 }
 
-/// Fichier à copier : nom VELOX, adresse sur le CDN, type (emoji | sticker | icon | banner | sound).
+/// Fichier à copier : nom Zouplin, adresse sur le CDN, type (emoji | sticker | icon | banner | sound).
 #[derive(Debug, Clone)]
 pub struct PAsset {
     pub name: String,
@@ -305,7 +305,7 @@ pub struct Plan {
     pub assets: Vec<PAsset>,
 }
 
-/// Nom d'emoji VELOX : lettres, chiffres et _ (2 à 32 caractères).
+/// Nom d'emoji Zouplin : lettres, chiffres et _ (2 à 32 caractères).
 fn asset_name(name: &str) -> Option<String> {
     let n: String = name.trim().chars().map(|c| if c.is_whitespace() || c == '-' { '_' } else { c }).filter(|c| c.is_alphanumeric() || *c == '_').take(32).collect();
     (n.chars().count() >= 2).then_some(n)
@@ -452,7 +452,7 @@ pub fn build_plan(guild: &DGuild, channels: &[DChannel], code: &str) -> Plan {
     }
     if plan.member_overwrites > 0 {
         plan.notes.push(format!(
-            "Permissions propres à un membre ignorées ({}) : les membres Discord ne sont pas des comptes VELOX",
+            "Permissions propres à un membre ignorées ({}) : les membres Discord ne sont pas des comptes Zouplin",
             plan.member_overwrites
         ));
     }
@@ -535,7 +535,7 @@ fn token(st: &AppState) -> ApiResult<&str> {
     st.cfg
         .discord_bot_token
         .as_deref()
-        .ok_or_else(|| AppError::unavailable("L'import depuis Discord n'est pas configuré sur ce serveur VELOX"))
+        .ok_or_else(|| AppError::unavailable("L'import depuis Discord n'est pas configuré sur ce serveur Zouplin"))
 }
 
 fn invite_url(st: &AppState, guild_id: Option<&str>) -> String {
@@ -563,7 +563,7 @@ async fn discord_get<T: serde::de::DeserializeOwned>(st: &AppState, path: &str) 
         .http
         .get(format!("{}{path}", st.cfg.discord_api))
         .header("Authorization", format!("Bot {}", token(st)?))
-        .header("User-Agent", "DiscordBot (https://chat.velox-panel.org, 1.0) VELOX-import")
+        .header("User-Agent", "DiscordBot (https://chat.velox-panel.org, 1.0) Zouplin-import")
         .send()
         .await
         .map_err(|e| {
@@ -578,7 +578,7 @@ async fn discord_get<T: serde::de::DeserializeOwned>(st: &AppState, path: &str) 
         403 | 404 => Ok(None),
         401 => {
             tracing::error!("import Discord : jeton du bot refusé (DISCORD_IMPORT_BOT_TOKEN)");
-            Err(AppError::unavailable("Le bot d'import Discord est mal configuré sur ce serveur VELOX"))
+            Err(AppError::unavailable("Le bot d'import Discord est mal configuré sur ce serveur Zouplin"))
         }
         429 => Err(AppError::too_many("Discord limite les requêtes : réessayez dans quelques secondes")),
         s => {
@@ -600,7 +600,7 @@ async fn fetch(st: &AppState, guild_id: &str) -> ApiResult<Option<(DGuild, Vec<D
     Ok(Some((guild, channels)))
 }
 
-/// Code à donner comme nom de rôle sur Discord : propre au compte VELOX et au serveur Discord.
+/// Code à donner comme nom de rôle sur Discord : propre au compte Zouplin et au serveur Discord.
 fn verify_code(st: &AppState, user_id: i64, guild_id: &str) -> String {
     use hmac::{Hmac, Mac};
     let mut mac = <Hmac<sha2::Sha256> as Mac>::new_from_slice(&st.cfg.secret_key).expect("clé HMAC");
@@ -627,14 +627,14 @@ fn sign(st: &AppState, data: &str) -> String {
     hex::encode(mac.finalize().into_bytes())[..32].to_string()
 }
 
-/// `state` OAuth2 : compte VELOX, serveur Discord et expiration (15 min), signés.
+/// `state` OAuth2 : compte Zouplin, serveur Discord et expiration (15 min), signés.
 fn make_state(st: &AppState, user_id: i64, guild_id: &str) -> String {
     let data = format!("{user_id}.{guild_id}.{}", chrono::Utc::now().timestamp() + 900);
     format!("{data}.{}", sign(st, &data))
 }
 
 /// Autorisations reçues de Discord, en attente du code affiché dans le navigateur qui a autorisé :
-/// (compte VELOX, serveur Discord) → (code, date, essais).
+/// (compte Zouplin, serveur Discord) → (code, date, essais).
 static PENDING: once_cell::sync::Lazy<dashmap::DashMap<(i64, String), (String, Instant, u32)>> = once_cell::sync::Lazy::new(dashmap::DashMap::new);
 /// `state` déjà utilisés : chacun ne sert qu'une fois.
 static USED_STATES: once_cell::sync::Lazy<dashmap::DashMap<String, Instant>> = once_cell::sync::Lazy::new(dashmap::DashMap::new);
@@ -696,7 +696,7 @@ struct ConfirmReq {
     code: String,
 }
 
-/// Dernière étape : le code affiché après l'autorisation Discord est recopié dans VELOX. Un lien
+/// Dernière étape : le code affiché après l'autorisation Discord est recopié dans Zouplin. Un lien
 /// d'autorisation envoyé à quelqu'un d'autre ne suffit donc pas à valider son serveur.
 async fn oauth_confirm(State(st): State<AppState>, u: AuthUser, Json(r): Json<ConfirmReq>) -> ApiResult<Json<Value>> {
     st.actions.check(&st.db, u.id, "discord_check")?;
@@ -729,16 +729,16 @@ struct CallbackQ {
 async fn oauth_callback(State(st): State<AppState>, Query(q): Query<CallbackQ>) -> Html<String> {
     let (ok, msg) = match oauth_finish(&st, q).await {
         Ok((name, code)) => (true, format!(
-            "Pour finir la vérification du serveur Discord « {} », recopiez ce code dans VELOX :<br><b style=\"display:block;margin:16px 0;font-size:28px;letter-spacing:.15em;color:#ededed\">{code}</b>Ne donnez ce code à personne : il permet de copier la structure de votre serveur Discord. Si vous n'avez pas lancé d'import vous-même, fermez cette page.",
+            "Pour finir la vérification du serveur Discord « {} », recopiez ce code dans Zouplin :<br><b style=\"display:block;margin:16px 0;font-size:28px;letter-spacing:.15em;color:#ededed\">{code}</b>Ne donnez ce code à personne : il permet de copier la structure de votre serveur Discord. Si vous n'avez pas lancé d'import vous-même, fermez cette page.",
             html_escape(&name)
         )),
         Err(m) => (false, m),
     };
     Html(format!(
-        r#"<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VELOX · Import Discord</title>
+        r#"<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zouplin · Import Discord</title>
 <body style="margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:#000;color:#ededed;display:grid;place-items:center;min-height:100vh">
 <div style="max-width:440px;padding:28px;background:#0a0a0a;border:1px solid #262626;border-radius:12px;text-align:center">
-<div style="font-weight:800;letter-spacing:.2em;margin-bottom:16px">VELOX</div><p style="font-weight:600">{title}</p><p style="color:#a3a3a3">{msg}</p></div></body></html>"#,
+<div style="font-weight:800;letter-spacing:.2em;margin-bottom:16px">Zouplin</div><p style="font-weight:600">{title}</p><p style="color:#a3a3a3">{msg}</p></div></body></html>"#,
         title = if ok { "Encore une étape" } else { "Vérification impossible" },
     ))
 }
@@ -749,18 +749,18 @@ fn html_escape(s: &str) -> String {
 
 async fn oauth_finish(st: &AppState, q: CallbackQ) -> Result<(String, String), String> {
     if q.error.is_some() {
-        return Err("Autorisation annulée sur Discord. Revenez dans VELOX pour réessayer.".into());
+        return Err("Autorisation annulée sur Discord. Revenez dans Zouplin pour réessayer.".into());
     }
     let state = q.state.unwrap_or_default();
-    let (user_id, guild_id) = read_state(st, &state).ok_or("Lien expiré ou invalide : relancez la vérification depuis VELOX.")?;
+    let (user_id, guild_id) = read_state(st, &state).ok_or("Lien expiré ou invalide : relancez la vérification depuis Zouplin.")?;
     // Une demande de liaison de compte (`link`) ne sert pas ici.
     if !guild_id.bytes().all(|b| b.is_ascii_digit()) {
-        return Err("Lien invalide : relancez la vérification depuis VELOX.".into());
+        return Err("Lien invalide : relancez la vérification depuis Zouplin.".into());
     }
     let code = q.code.ok_or("Réponse de Discord incomplète.")?;
     // Un lien ne sert qu'une fois, et les échanges avec Discord sont limités par compte.
     if !use_state_once(&state) {
-        return Err("Ce lien a déjà servi : relancez la vérification depuis VELOX.".into());
+        return Err("Ce lien a déjà servi : relancez la vérification depuis Zouplin.".into());
     }
     st.actions.check(&st.db, user_id, "discord_check").map_err(|e| e.message)?;
     let secret = st.cfg.discord_client_secret.as_deref().ok_or("Connexion avec Discord non configurée.")?;
@@ -779,7 +779,7 @@ async fn oauth_finish(st: &AppState, q: CallbackQ) -> Result<(String, String), S
         .map_err(fail)?;
     if !res.status().is_success() {
         tracing::warn!("import Discord, OAuth2 : échange du code refusé ({})", res.status());
-        return Err("Discord a refusé la connexion : relancez la vérification depuis VELOX.".into());
+        return Err("Discord a refusé la connexion : relancez la vérification depuis Zouplin.".into());
     }
     let tok: Value = res.json().await.map_err(fail)?;
     let access = tok["access_token"].as_str().ok_or("Réponse de Discord illisible.")?.to_string();
@@ -820,7 +820,7 @@ async fn load_verified(st: &AppState, user_id: i64, guild_id: &str) -> ApiResult
     let code = verify_code(st, user_id, guild_id);
     let (guild, channels) = fetch(st, guild_id)
         .await?
-        .ok_or_else(|| AppError::forbidden("Le bot VELOX n'est pas sur ce serveur Discord : ajoutez-le d'abord"))?;
+        .ok_or_else(|| AppError::forbidden("Le bot Zouplin n'est pas sur ce serveur Discord : ajoutez-le d'abord"))?;
     if !verified(st, user_id, &guild, &code) {
         return Err(AppError::forbidden(format!("Vérification manquante : {}", if st.cfg.discord_client_secret.is_some() {
             "connectez-vous avec Discord".to_string()
@@ -838,7 +838,7 @@ struct Downloaded {
     /// (nom, /media/…, type, emoji, volume)
     files: Vec<(String, String, &'static str, Option<String>, f32)>,
     failed: usize,
-    /// Emplacements de la soundboard du serveur VELOX de destination.
+    /// Emplacements de la soundboard du serveur Zouplin de destination.
     sound_slots: i64,
 }
 
@@ -868,7 +868,7 @@ async fn download_assets(st: &AppState, plan: &Plan) -> Downloaded {
                 "audio" => audio_ext(&data),
                 _ => data.starts_with(b"\x89PNG\r\n\x1a\n").then_some("png"),
             }?;
-            // Sons : 1 Mo comme sur VELOX ; icône et bannière animées : 8 Mo ; emojis et stickers : 2 Mo.
+            // Sons : 1 Mo comme sur Zouplin ; icône et bannière animées : 8 Mo ; emojis et stickers : 2 Mo.
             let max = match a.kind {
                 "sound" => 1024 * 1024,
                 "icon" | "banner" => 8 * 1024 * 1024,
@@ -927,7 +927,7 @@ struct CreateReq {
     is_public: bool,
 }
 
-/// Crée un nouveau serveur VELOX, copie du serveur Discord.
+/// Crée un nouveau serveur Zouplin, copie du serveur Discord.
 async fn create(State(st): State<AppState>, u: AuthUser, Json(r): Json<CreateReq>) -> ApiResult<Json<Value>> {
     let gid = check_guild_id(&r.guild_id)?;
     // Limites appliquées avant tout appel à Discord : les échecs comptent aussi.
@@ -975,11 +975,11 @@ struct ImportReq {
     replace: bool,
 }
 
-/// Importe la structure Discord dans un serveur VELOX existant (propriétaire ou administrateur).
+/// Importe la structure Discord dans un serveur Zouplin existant (propriétaire ou administrateur).
 async fn import_into(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>, Json(r): Json<ImportReq>) -> ApiResult<Json<Value>> {
     let perms = servers::member_perms(&st, id, u.id).await?.ok_or_else(|| AppError::forbidden("Vous n'êtes pas membre de ce serveur"))?;
     if perms != perm::ALL {
-        return Err(AppError::forbidden("Il faut être propriétaire ou administrateur du serveur VELOX"));
+        return Err(AppError::forbidden("Il faut être propriétaire ou administrateur du serveur Zouplin"));
     }
     let (owner, official): (i64, bool) = sqlx::query_as("SELECT owner_id, is_official FROM servers WHERE id = $1").bind(id).fetch_one(&st.db).await?;
     if official {
@@ -1319,7 +1319,7 @@ mod tests {
     #[test]
     fn bot_admin_detecte() {
         let mut g: DGuild = serde_json::from_value(serde_json::json!({ "id": "1", "name": "x", "roles": [] })).unwrap();
-        let mut bot = role("9", "VELOX", 2, 1 << 10);
+        let mut bot = role("9", "Zouplin", 2, 1 << 10);
         bot.managed = true;
         bot.tags = Some(DRoleTags { bot_id: Some("42".into()) });
         g.roles = vec![role("1", "@everyone", 0, 8), bot.clone()];

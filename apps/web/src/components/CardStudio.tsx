@@ -1,4 +1,4 @@
-// VELOX Identity (Paramètres) : créer sa carte de profil, l'enregistrer, la partager, régler son lien.
+// Zouplin Identity (Paramètres) : créer sa carte de profil, l'enregistrer, la partager, régler son lien.
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../lib/api';
 import { canShareOut, CARD_PRESETS, cardGif, cardImage, copyCard, cssColors, saveCard, shareCard, uploadPreview, type CardData, type CardDesign, type Qr } from '../lib/card';
@@ -15,7 +15,7 @@ type Mine = {
   options: CardDesign & { show: Record<string, boolean>; achievements: string[]; server_id: number | null; css: boolean; css_colors: CardDesign['colors']; image: 'png' | 'gif' };
 };
 
-const SHOW: [string, string][] = [['bio', 'Bio'], ['badges', 'Badges et VELOX+'], ['level', 'Niveau'], ['since', "Date d'inscription"], ['achievements', '3 succès au choix'], ['server', 'Serveur préféré'], ['status', 'Statut personnalisé']];
+const SHOW: [string, string][] = [['bio', 'Bio'], ['badges', 'Badges et Zouplin+'], ['level', 'Niveau'], ['since', "Date d'inscription"], ['achievements', '3 succès au choix'], ['server', 'Serveur préféré'], ['status', 'Statut personnalisé']];
 
 function Seg<T extends string>({ value, options, onChange, label }: { value: T; options: [T, string][]; onChange: (v: T) => void; label: string }) {
   return <div className="idc-seg" role="group" aria-label={label}>{options.map(([k, l]) => <button key={k} type="button" className={k === value ? 'on' : ''} aria-pressed={k === value} onClick={() => onChange(k)}>{l}</button>)}</div>;
@@ -105,7 +105,7 @@ export default function CardStudio() {
 
   return (
     <div className="idc-studio">
-      <h3>VELOX Identity</h3>
+      <h3>Zouplin Identity</h3>
       <p className="hint">Votre carte de profil, à enregistrer ou à partager. Son QR code permet de vous ajouter en ami.</p>
       <Seg label="Rubrique" value={tab} onChange={setTab} options={[['card', 'Ma carte'], ['link', 'Lien et QR code']]} />
       {tab === 'card' ? (
@@ -120,7 +120,7 @@ export default function CardStudio() {
             <p className="hint">Quand vous envoyez votre lien sur Discord ou une autre messagerie, cette image s'affiche.</p>
             <div className="idc-actions">
               <button className="primary" disabled={!!busy} onClick={() => void run('save', async () => saveCard(await file(), d.card))}><Ic n="download" /> {busy === 'save' ? `Création… ${percent ? percent + ' %' : ''}` : "Enregistrer l'image"}</button>
-              <button disabled={!d.enabled} onClick={() => openModal('forward', { text: d.url, title: 'Envoyer ma carte' })}><Ic n="send" /> Envoyer sur VELOX</button>
+              <button disabled={!d.enabled} onClick={() => openModal('forward', { text: d.url, title: 'Envoyer ma carte' })}><Ic n="send" /> Envoyer sur Zouplin</button>
               <button disabled={!!busy} onClick={() => void run('copy', () => copyCard(image))}><Ic n="copy" /> Copier l'image</button>
               <button onClick={() => void copy(d.url)}><Ic n="link" /> Copier le lien</button>
               {canShareOut() && <button disabled={!!busy || !d.enabled} onClick={() => void run('share', async () => shareCard(await file(), d.card, d.url))}><Ic n="share" /> Autres applications</button>}

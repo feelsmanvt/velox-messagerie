@@ -1,4 +1,4 @@
-# Passerelle temps réel VELOX (WebSocket)
+# Passerelle temps réel Zouplin (WebSocket)
 
 Point d'entrée : `wss://<domaine>/api/ws` (en développement `ws://localhost:5173/api/ws` via le proxy Vite).
 

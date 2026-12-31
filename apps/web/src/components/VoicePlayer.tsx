@@ -1,4 +1,4 @@
-// Message vocal : onde, vitesse, et texte du message (transcrit sur le serveur VELOX).
+// Message vocal : onde, vitesse, et texte du message (transcrit sur le serveur Zouplin).
 import { useEffect, useRef, useState } from 'react';
 import { allowPrivate, transcribeAudio, type Transcript } from '../lib/ai';
 import { settings, useSettings } from '../lib/settings';

@@ -1,4 +1,4 @@
-//! Web Push (notifications quand aucune application VELOX n'est ouverte).
+//! Web Push (notifications quand aucune application Zouplin n'est ouverte).
 //!
 //! * Chiffrement du contenu : RFC 8291 (`aes128gcm`, ECDH P-256 + HKDF-SHA256).
 //! * Authentification du serveur : VAPID (RFC 8292), jeton JWT ES256.
@@ -192,10 +192,10 @@ pub fn notification_payload(kind: &str, d: &Value) -> Value {
         ),
         "server_notice" => (s("server_name"), s("text")),
         "pause_chat" => ("Compte en pause".to_string(), s("text")),
-        "identity" => ("VELOX Connect".to_string(), s("text")),
+        "identity" => ("Zouplin Connect".to_string(), s("text")),
         "new_login" => ("Nouvelle connexion à votre compte".to_string(), format!("{}, {}. Si c'était vous, vous n'avez rien à faire.", s("device"), s("place"))),
-        "gift" => ("🎁 Cadeau de l'équipe VELOX".to_string(), format!("Vous avez reçu : {}", s("name"))),
-        _ => ("VELOX".to_string(), "Nouvelle notification".to_string()),
+        "gift" => ("🎁 Cadeau de l'équipe Zouplin".to_string(), format!("Vous avez reçu : {}", s("name"))),
+        _ => ("Zouplin".to_string(), "Nouvelle notification".to_string()),
     };
     json!({
         "title": title,
@@ -210,7 +210,7 @@ pub fn notification_payload(kind: &str, d: &Value) -> Value {
 
 // ------------------------------------------------------------------ Envoi
 
-/// Envoie la notification aux utilisateurs qui n'ont aucune application VELOX ouverte.
+/// Envoie la notification aux utilisateurs qui n'ont aucune application Zouplin ouverte.
 /// Non bloquant : l'envoi se fait dans une tâche de fond.
 pub fn push_users(st: &AppState, users: &[i64], payload: Value) {
     let targets: Vec<i64> = users.iter().copied().filter(|u| *u > 0 && !st.hub.has_foreground(*u)).collect();
@@ -246,7 +246,7 @@ pub fn push_users(st: &AppState, users: &[i64], payload: Value) {
                 continue;
             }
             // Discussion masquée : ni nom, ni photo, ni contenu, ni conversation.
-            let mut p = if masked { json!({ "title": "VELOX", "body": if payload["kind"] == "call" { "Appel entrant" } else { "Nouveau message" }, "tag": "velox-masked" }) } else { payload.clone() };
+            let mut p = if masked { json!({ "title": "Zouplin", "body": if payload["kind"] == "call" { "Appel entrant" } else { "Nouveau message" }, "tag": "velox-masked" }) } else { payload.clone() };
             // Message chiffré : on ne garde que la clé enveloppée de ce destinataire (taille d'un
             // push limitée à 4 Ko) ; sans aperçu autorisé, l'enveloppe n'est pas transmise du tout.
             if let Some(e) = p.get_mut("e2ee").and_then(Value::as_object_mut) {
@@ -287,7 +287,7 @@ pub fn push_users(st: &AppState, users: &[i64], payload: Value) {
 }
 
 /// Notification de test envoyée à tous les navigateurs abonnés de l'utilisateur, même si une
-/// application VELOX est ouverte. Réponse synchrone pour diagnostiquer la chaîne Web Push.
+/// application Zouplin est ouverte. Réponse synchrone pour diagnostiquer la chaîne Web Push.
 async fn test_push(State(st): State<AppState>, u: AuthUser) -> ApiResult<Json<Value>> {
     let rows: Vec<(i64, String, String, String)> = sqlx::query_as(
         "SELECT p.id, p.endpoint, p.p256dh, p.auth FROM push_subscriptions p
@@ -301,7 +301,7 @@ async fn test_push(State(st): State<AppState>, u: AuthUser) -> ApiResult<Json<Va
         return Err(AppError::bad_request("Aucun navigateur abonné : autorisez les notifications puis réessayez"));
     }
     let payload = json!({
-        "title": "VELOX", "body": "Notification de test : le Web Push fonctionne.",
+        "title": "Zouplin", "body": "Notification de test : le Web Push fonctionne.",
         "kind": "test", "channel_id": null, "server_id": null, "tag": "velox-test", "force": true,
     })
     .to_string();

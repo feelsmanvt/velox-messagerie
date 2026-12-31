@@ -23,9 +23,9 @@ import kotlin.concurrent.thread
 object AppUpdate {
     private val running = AtomicBoolean(false)
     private const val MAX_BYTES = 200L * 1024 * 1024
-    private val APK_PATH = Regex("^/media/download/velox-\\d+\\.\\d+\\.\\d+\\.apk$")
+    private val APK_PATH = Regex("^/media/download/(velox|zouplin)-\\d+\\.\\d+\\.\\d+\\.apk$")
 
-    /** Seuls les APK publiés par VELOX sont acceptés. */
+    /** Seuls les APK publiés par Zouplin sont acceptés. */
     private fun official(url: String): Boolean {
         val uri = Uri.parse(url)
         val site = Uri.parse(BuildConfig.VELOX_URL)

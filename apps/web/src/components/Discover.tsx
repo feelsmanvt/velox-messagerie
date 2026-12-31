@@ -52,7 +52,7 @@ export default function Discover() {
     <div className="discover">
       <div className="discover-hero">
         <h1><Ic n="compass" /> Découvrir</h1>
-        <p>Trouvez des communautés publiques sur VELOX.</p>
+        <p>Trouvez des communautés publiques sur Zouplin.</p>
         <div className="discover-tabs" role="tablist">
           <button role="tab" aria-selected={!active && !bots} className={!active && !bots ? 'active' : ''} onClick={() => { setActive(false); setBots(false); }}><Ic n="compass" /> Tous les serveurs</button>
           <button role="tab" aria-selected={active} className={active ? 'active' : ''} onClick={() => { setActive(true); setBots(false); }}><Ic n="flame" /> Communautés actives</button>
@@ -123,7 +123,7 @@ function BotDirectory() {
   };
   return (
     <>
-      <p className="hint">Bots publics créés par la communauté. Les bots marqués <span className="bot-tag verified"><Ic n="check" />BOT</span> ont été relus par l'équipe VELOX.</p>
+      <p className="hint">Bots publics créés par la communauté. Les bots marqués <span className="bot-tag verified"><Ic n="check" />BOT</span> ont été relus par l'équipe Zouplin.</p>
       <input autoComplete="off" className="big-search" placeholder="Rechercher un bot…" value={q} onChange={(e) => setQ(e.target.value)} />
       {list && !list.length && <Empty icon={<Ic n="bot" />} title="Aucun bot public trouvé" />}
       <div className="bot-dir">

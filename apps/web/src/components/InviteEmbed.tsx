@@ -1,4 +1,4 @@
-// Carte d'invitation affichée sous un message contenant un lien d'invitation VELOX :
+// Carte d'invitation affichée sous un message contenant un lien d'invitation Zouplin :
 // nom, icône et nombre de membres du serveur, avec un bouton pour rejoindre sans ouvrir le lien.
 import { useEffect, useState } from 'react';
 import { api, mediaUrl } from '../lib/api';
@@ -31,7 +31,7 @@ export function vanityCodes(text: string): string[] {
   return [...out].slice(0, 3);
 }
 
-/** Lien vers un lien court VELOX (pas d'aperçu de page web pour ceux-là). */
+/** Lien vers un lien court Zouplin (pas d'aperçu de page web pour ceux-là). */
 export const isVanityUrl = (u: string) => /^https?:\/\/chat\.velox-panel\.org\/[a-z0-9-]{3,32}\/?$/i.test(u);
 
 export function InviteEmbed({ code, quiet }: { code: string; quiet?: boolean }) {

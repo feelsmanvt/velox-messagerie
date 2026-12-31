@@ -1,5 +1,5 @@
 {
-  "productName": "VELOX Beta",
+  "productName": "Zouplin Beta",
   "mainBinaryName": "velox-beta",
   "identifier": "org.velox.desktop.beta",
   "build": {
@@ -10,7 +10,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "VELOX Beta",
+        "title": "Zouplin Beta",
         "width": 1280,
         "height": 800,
         "minWidth": 940,

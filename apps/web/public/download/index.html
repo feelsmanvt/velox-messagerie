@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Télécharger VELOX</title>
-<meta name="description" content="Téléchargez la dernière version de VELOX pour Windows, Linux ou Android.">
+<title>Télécharger Zouplin</title>
+<meta name="description" content="Téléchargez la dernière version de Zouplin pour Windows, Linux ou Android.">
 <link rel="icon" href="/favicon.svg">
 <style>
   :root { --bg: #000; --bg2: #0a0a0a; --bg3: #161616; --text: #ededed; --muted: #8f8f8f; --border: #222; --accent: #7c5cff; }
@@ -52,13 +52,13 @@
 <body>
 <main>
   <header>
-    <a class="logo" href="/"><img src="/icon-192.png" alt="">VELOX</a>
-    <h1>Télécharger VELOX</h1>
+    <a class="logo" href="/"><img src="/icon-192.png" alt="">Zouplin</a>
+    <h1>Télécharger Zouplin</h1>
     <p class="lead">Messagerie rapide et sécurisée, sur tous vos appareils.</p>
   </header>
 
   <div class="grid" id="cards"><p class="hint">Chargement…</p></div>
-  <p class="web">Pas envie d'installer ? <a href="/">Ouvrir VELOX dans le navigateur</a> · <a href="/aide/">Centre d'aide</a></p>
+  <p class="web">Pas envie d'installer ? <a href="/">Ouvrir Zouplin dans le navigateur</a> · <a href="/aide/">Centre d'aide</a></p>
 
   <h3>Toutes les versions</h3>
   <p class="hint">Les versions plus anciennes restent disponibles, mais une version marquée « trop ancienne » ne pourra plus se connecter : l'application demandera la mise à jour.</p>
@@ -67,7 +67,7 @@
     <thead><tr><th>Version</th><th>Plateforme</th><th>Fichier</th><th>Date</th><th>Taille</th></tr></thead>
     <tbody id="rows"></tbody>
   </table>
-  <footer>VELOX · <a href="/aide/a/application-pc.html">Installer sur Windows</a> · <a href="/aide/a/application-linux.html">sur Linux</a> · <a href="/aide/a/application-android.html">sur Android</a></footer>
+  <footer>Zouplin · <a href="/aide/a/application-pc.html">Installer sur Windows</a> · <a href="/aide/a/application-linux.html">sur Linux</a> · <a href="/aide/a/application-android.html">sur Android</a></footer>
 </main>
 <script>
 (() => {
@@ -100,7 +100,7 @@
       const buttons = sorted.map((f, i) => `<a class="btn ${i ? 'alt' : ''}" href="${esc(f.url)}" download>Télécharger ${p === 'linux' ? KIND[f.kind] : ''} <small>${size(f.size)}</small></a>`).join('');
       const help = {
         windows: 'Lancez le <code>.exe</code>. Si SmartScreen s’affiche : « Informations complémentaires » → « Exécuter quand même ».',
-        linux: '<code>sudo apt install ./VELOX_*.deb</code> (Debian, Ubuntu, Mint) ou AppImage : <code>chmod +x</code> puis lancez-la.',
+        linux: '<code>sudo apt install ./*_amd64.deb</code> (Debian, Ubuntu, Mint) ou AppImage : <code>chmod +x</code> puis lancez-la.',
         android: 'Ouvrez l’APK sur votre téléphone et autorisez l’installation depuis votre navigateur.',
       }[p];
       return `<div class="card ${p === mine ? 'mine' : ''}">${p === mine ? '<span class="badge">Votre appareil</span>' : ''}

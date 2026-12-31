@@ -1,7 +1,7 @@
 //! Salon d'absence : une personne inactive en vocal est déplacée dans un salon choisi par le serveur.
 //!
 //! L'appareil signale une activité (parler, écrire, toucher l'écran, jouer) au plus une fois par
-//! minute. Une ancienne version de VELOX, qui ne signale rien, n'est jamais déplacée. Une personne
+//! minute. Une ancienne version de Zouplin, qui ne signale rien, n'est jamais déplacée. Une personne
 //! qui partage son écran ou sa caméra, ou dont l'appel a une activité en cours, ne l'est pas non plus.
 
 use std::time::{Duration, Instant};

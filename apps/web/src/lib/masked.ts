@@ -63,7 +63,7 @@ export async function unmaskChannel(id: number) {
   }
 }
 
-// VELOX quitté (onglet ou application en arrière-plan) plus d'une minute : tout se cache de nouveau.
+// Zouplin quitté (onglet ou application en arrière-plan) plus d'une minute : tout se cache de nouveau.
 let left = 0;
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') left = Date.now();

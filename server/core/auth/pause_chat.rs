@@ -1,4 +1,4 @@
-//! Discussion entre une personne dont le compte est en pause et l'équipe VELOX.
+//! Discussion entre une personne dont le compte est en pause et l'équipe Zouplin.
 //!
 //! La personne n'a plus de session : après une connexion réussie, elle reçoit un jeton chiffré qui ne sert
 //! qu'à cette discussion. Côté équipe, une seule personne la prend en charge et peut y répondre.

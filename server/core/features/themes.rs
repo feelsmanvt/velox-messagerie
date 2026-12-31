@@ -26,7 +26,7 @@ pub fn routes() -> Router<AppState> {
         .route("/themes/{id}/install", post(install))
 }
 
-/// Fichier hébergé sur VELOX : `/media/…` ou `https://<adresse publique>/media/…` (sans remontée « .. »).
+/// Fichier hébergé sur Zouplin : `/media/…` ou `https://<adresse publique>/media/…` (sans remontée « .. »).
 fn own_media(u: &str, origins: &[&str]) -> bool {
     if u.contains("..") || u.contains('\\') {
         return false;
@@ -94,15 +94,15 @@ fn check_loads(css: &str, origins: &[&str]) -> ApiResult<()> {
     for c in URL_FN.captures_iter(css) {
         let u = c[1].trim().to_lowercase();
         if !(u.starts_with("data:image/") || own_media(&u, origins) || u.starts_with('#')) {
-            return Err(AppError::bad_request("Un thème ne peut charger que des fichiers envoyés sur VELOX (images, GIF, vidéos de fond) ou intégrés (data:image)"));
+            return Err(AppError::bad_request("Un thème ne peut charger que des fichiers envoyés sur Zouplin (images, GIF, vidéos de fond) ou intégrés (data:image)"));
         }
     }
     Ok(())
 }
 
 /// Refuse un CSS qui chargerait une ressource extérieure ou exécuterait du code.
-/// Les fichiers hébergés sur VELOX sont acceptés, en chemin (`/media/…`) ou en adresse complète
-/// (`https://<adresse publique de VELOX>/media/…`, ce qu'écrit le bouton « Fond d'écran »).
+/// Les fichiers hébergés sur Zouplin sont acceptés, en chemin (`/media/…`) ou en adresse complète
+/// (`https://<adresse publique de Zouplin>/media/…`, ce qu'écrit le bouton « Fond d'écran »).
 pub fn check_css_for(css: &str, origins: &[&str]) -> ApiResult<()> {
     if css.len() > 50_000 {
         return Err(AppError::bad_request("Thème trop long (50 000 caractères au maximum)"));
@@ -118,7 +118,7 @@ pub fn check_css_for(css: &str, origins: &[&str]) -> ApiResult<()> {
     let css: &str = &stripped;
     check_loads(css, origins)?;
     let lower = css.to_lowercase();
-    // Toute adresse écrite en texte (image-set("…"), src("…"), …) doit aussi être un fichier VELOX.
+    // Toute adresse écrite en texte (image-set("…"), src("…"), …) doit aussi être un fichier Zouplin.
     // Mis de côté d'abord : images intégrées (url("data:image/svg+xml,…xmlns='http://…'…")) et
     // sélecteurs d'attribut (a[href^="https://"]), qui ne chargent rien.
     let no_data = DATA_URL.replace_all(css, " ");
@@ -126,7 +126,7 @@ pub fn check_css_for(css: &str, origins: &[&str]) -> ApiResult<()> {
     for c in QUOTED.captures_iter(&no_attr) {
         let s = c.get(1).or_else(|| c.get(2)).map(|m| m.as_str()).unwrap_or("").trim().to_lowercase();
         if (s.contains("//") || s.starts_with("http")) && !own_media(&s, origins) {
-            return Err(AppError::bad_request("Un thème ne peut charger que des fichiers envoyés sur VELOX"));
+            return Err(AppError::bad_request("Un thème ne peut charger que des fichiers envoyés sur Zouplin"));
         }
     }
     // Fond d'écran écrit sans url() : --wallpaper: "…" ou adresse nue.
@@ -137,7 +137,7 @@ pub fn check_css_for(css: &str, origins: &[&str]) -> ApiResult<()> {
             continue;
         }
         if !(v.starts_with("data:image/") || own_media(v, origins)) {
-            return Err(AppError::bad_request("Le fond d'écran d'un thème doit être un fichier envoyé sur VELOX"));
+            return Err(AppError::bad_request("Le fond d'écran d'un thème doit être un fichier envoyé sur Zouplin"));
         }
     }
     Ok(())

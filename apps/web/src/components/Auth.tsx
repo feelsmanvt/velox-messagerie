@@ -57,12 +57,12 @@ function Turnstile({ siteKey, onToken }: { siteKey: string; onToken: (t: string)
   return <div ref={ref} className="turnstile" />;
 }
 
-/** Lien d'inscription (bouton « Rejoindre VELOX » de Discord) : …/?inscription ouvre l'onglet Inscription. */
+/** Lien d'inscription (bouton « Rejoindre Zouplin » de Discord) : …/?inscription ouvre l'onglet Inscription. */
 function wantsSignup(): boolean {
   return /[?&](inscription|register|signup)\b/i.test(location.search) || /^#\/?(inscription|register|signup)$/i.test(location.hash);
 }
 
-/** `onPick` : choix d'un compte enregistré sans ouvrir la messagerie (page « Se connecter avec VELOX »). */
+/** `onPick` : choix d'un compte enregistré sans ouvrir la messagerie (page « Se connecter avec Zouplin »). */
 export default function Auth({ onAuthed, onPick }: { onAuthed: () => void; onPick?: (a: SavedAccount) => void }) {
   const config = useStore((s) => s.config);
   const [mode, setMode] = useState<'login' | 'register' | 'mfa'>(wantsSignup() || pendingReferral() ? 'register' : 'login');
@@ -113,7 +113,7 @@ export default function Auth({ onAuthed, onPick }: { onAuthed: () => void; onPic
   };
 
   // Clé d'accès : l'empreinte ne donne pas le mot de passe. S'il manque la clé des messages privés sur
-  // cet appareil, VELOX la demande ensuite, une seule fois.
+  // cet appareil, Zouplin la demande ensuite, une seule fois.
   const passkey = async () => {
     setError('');
     setBusy(true);
@@ -213,7 +213,7 @@ export default function Auth({ onAuthed, onPick }: { onAuthed: () => void; onPic
         <div className="brand">
           <img src="/logo.svg" alt="" width={44} height={44} />
           <div>
-            <h1>VELOX</h1>
+            <h1>Zouplin</h1>
             <p>Communiquez librement. Rapidement. En toute confidentialité.</p>
           </div>
         </div>
@@ -247,7 +247,7 @@ export default function Auth({ onAuthed, onPick }: { onAuthed: () => void; onPic
 
         {mode === 'register' && (
           <>
-            {sponsor && <div className="vx-line"><Avatar user={{ id: 0, username: sponsor.name, avatar_url: sponsor.avatar_url } as any} size={34} /><span><b>{sponsor.name} vous invite sur VELOX</b><small>Créez votre compte pour commencer.</small></span></div>}
+            {sponsor && <div className="vx-line"><Avatar user={{ id: 0, username: sponsor.name, avatar_url: sponsor.avatar_url } as any} size={34} /><span><b>{sponsor.name} vous invite sur Zouplin</b><small>Créez votre compte pour commencer.</small></span></div>}
             <label>Pseudo<input autoFocus value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" required minLength={3} maxLength={32} pattern="[A-Za-z0-9]{3,32}" title="3 à 32 caractères : lettres et chiffres uniquement, sans caractère spécial" /></label>
             <label>Adresse e-mail<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required /></label>
             <label>Mot de passe<PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" required minLength={8} /></label>

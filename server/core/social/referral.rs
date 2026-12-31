@@ -1,5 +1,5 @@
 //! Parrainage : un lien personnel `/parrain/<code>`. Le badge arrive dès que l'ami est inscrit (et a
-//! confirmé son adresse e-mail quand VELOX la demande).
+//! confirmé son adresse e-mail quand Zouplin la demande).
 
 use axum::{
     extract::{Path, State},

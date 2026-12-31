@@ -281,7 +281,7 @@ function Profile({ userId, serverId: sid }: { userId: number; serverId?: number 
   }, [userId]);
   const sm = useStore((s) => (serverId ? s.members[serverId]?.find((m: any) => m.id === userId) : null)) as any;
   if (!u0) return null;
-  // Profil propre à ce serveur (VELOX+) : avatar, bannière et bio remplacent ceux du compte.
+  // Profil propre à ce serveur (Zouplin+) : avatar, bannière et bio remplacent ceux du compte.
   const u = sm && (sm.server_avatar_url || sm.server_banner_url || sm.server_bio)
     ? { ...u0, avatar_url: sm.server_avatar_url || u0.avatar_url, banner_url: sm.server_banner_url || u0.banner_url, bio: sm.server_bio || u0.bio }
     : u0;
@@ -349,7 +349,7 @@ function Profile({ userId, serverId: sid }: { userId: number; serverId?: number 
         )}
         {rel === 'friend' && <FriendPlaytime userId={userId} />}
         {!isMe && !u.bot && <VerifyButton userId={userId} />}
-        <small className="hint">Membre de VELOX depuis le {fmtDate(u.created_at)}</small>
+        <small className="hint">Membre de Zouplin depuis le {fmtDate(u.created_at)}</small>
         {!isMe && <UserNote userId={userId} />}
         {canMod && (
           <details className="profile-section">
@@ -422,7 +422,7 @@ function CreateServer() {
         <input placeholder="Code ou lien d'invitation" value={code} onChange={(e) => setCode(e.target.value)} />
         <button>Rejoindre</button>
       </form>
-      <button className="full subtle-btn" title="Recopie rôles, catégories, salons, permissions, emojis, stickers, sons, icône et bannière avec le bot VELOX." onClick={() => openModal('discordImport', {})}><Ic n="download" /> Importer un serveur Discord</button>
+      <button className="full subtle-btn" title="Recopie rôles, catégories, salons, permissions, emojis, stickers, sons, icône et bannière avec le bot Zouplin." onClick={() => openModal('discordImport', {})}><Ic n="download" /> Importer un serveur Discord</button>
     </Modal>
   );
 }
@@ -1268,7 +1268,7 @@ function ActivityModal() {
   const [details, setDetails] = useState(me.activity?.details ?? '');
   return (
     <Modal title="Activité (rich presence)">
-      <p className="hint">Sur l'application Windows, VELOX détecte automatiquement vos jeux et votre musique. Vous pouvez aussi définir une activité manuellement.</p>
+      <p className="hint">Sur l'application Windows, Zouplin détecte automatiquement vos jeux et votre musique. Vous pouvez aussi définir une activité manuellement.</p>
       <select value={type} onChange={(e) => setType(e.target.value)}>
         <option value="playing">Joue à</option><option value="listening">Écoute</option><option value="watching">Regarde</option>
       </select>
@@ -1329,10 +1329,10 @@ function LinkWarning({ url, verdict }: { url: string; verdict: any }) {
   const danger = verdict.risk === 'dangerous';
   return (
     <Modal title={danger ? 'Lien dangereux' : 'Lien suspect'}>
-      <p>Vous allez quitter VELOX pour :</p>
+      <p>Vous allez quitter Zouplin pour :</p>
       <code className="mono link-preview">{url}</code>
       <ul>{verdict.reasons?.map((r: string) => <li key={r}>{r}</li>)}</ul>
-      <p className="hint">Ne saisissez jamais votre mot de passe VELOX ni de code 2FA sur un site externe.</p>
+      <p className="hint">Ne saisissez jamais votre mot de passe Zouplin ni de code 2FA sur un site externe.</p>
       <div className="row">
         <button className="primary" onClick={closeModal}>Rester en sécurité</button>
         <button className={danger ? 'danger' : ''} onClick={() => { closeModal(); openExternal(url); }}>

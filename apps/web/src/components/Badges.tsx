@@ -1,5 +1,5 @@
-// Badges de profil : succès, VELOX+, Owner et grades de l'équipe. Dessins à plat construits avec les formes du logo
-// (voir lib/badgeArt.ts). Vert = succès, or = les plus durs, violet = VELOX+, blanc = équipe.
+// Badges de profil : succès, Zouplin+, Owner et grades de l'équipe. Dessins à plat construits avec les formes du logo
+// (voir lib/badgeArt.ts). Vert = succès, or = les plus durs, violet = Zouplin+, blanc = équipe.
 import { BADGE_ART } from '../lib/badgeArt';
 
 /** Un badge dessiné. `art` inconnu : médaille par défaut. */
@@ -16,9 +16,9 @@ export function AchievementBadge({ code, size, title }: { code: string; size?: n
   return <Medal art={code} size={size} title={title} />;
 }
 
-/** Badge VELOX+ (en plus du badge de succès choisi). */
+/** Badge Zouplin+ (en plus du badge de succès choisi). */
 export function PlusBadge({ size = 18 }: { size?: number }) {
-  return <Medal art="plus" size={size} title="Abonné VELOX+" />;
+  return <Medal art="plus" size={size} title="Abonné Zouplin+" />;
 }
 
 const STAFF = ['support', 'moderateur', 'administrateur', 'developpeur', 'partenaire'];
@@ -31,11 +31,11 @@ export function staffArt(role: string) {
   return STAFF.includes(k) ? k : 'grade';
 }
 
-/** Grade de l'équipe VELOX donné par l'Owner : badge + nom du grade. */
+/** Grade de l'équipe Zouplin donné par l'Owner : badge + nom du grade. */
 export function StaffBadge({ role }: { role?: string | null }) {
   if (!role) return null;
   return (
-    <span className="staff-badge" title={`Équipe VELOX : ${role}`}>
+    <span className="staff-badge" title={`Équipe Zouplin : ${role}`}>
       <Medal art={staffArt(role)} size={16} />
       {role}
     </span>

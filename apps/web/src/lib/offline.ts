@@ -85,7 +85,7 @@ async function saveChannel(uid: number, id: number, list: Message[]) {
   void saveImages(keep);
 }
 
-/** Aperçu du compte : serveurs, conversations et personnes, pour rouvrir VELOX sans réseau. */
+/** Aperçu du compte : serveurs, conversations et personnes, pour rouvrir Zouplin sans réseau. */
 async function saveState(uid: number) {
   const st = S();
   if (decoy || !st.me || st.me.id !== uid || !Object.keys(st.servers).length && !st.privateChannels.length) return;
@@ -209,7 +209,7 @@ async function imageBytes() {
   return n;
 }
 
-/** Garde la page et ses fichiers, pour que VELOX s'ouvre sans réseau. */
+/** Garde la page et ses fichiers, pour que Zouplin s'ouvre sans réseau. */
 async function saveShell() {
   if (!workerSupported() || import.meta.env.DEV) return;
   await navigator.serviceWorker.register('/sw.js', { scope: '/' });

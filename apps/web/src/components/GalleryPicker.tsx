@@ -78,7 +78,7 @@ export function GalleryPicker({ onPick, onFiles, onClose }: { onPick: (files: Fi
       </div>
       {status === 'denied' ? (
         <div className="gallery-empty">
-          <p>VELOX n'a pas accès à vos photos.</p>
+          <p>Zouplin n'a pas accès à vos photos.</p>
           <button className="btn" onClick={() => bridge()?.requestGallery()}>Autoriser l'accès</button>
           <button className="btn" onClick={() => { onClose(); onFiles(); }}>Choisir un fichier</button>
         </div>

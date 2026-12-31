@@ -6,7 +6,7 @@ import { Ic } from './Icon';
 import { dateTime, dayOf, ERASURE, EventState, hostOf, SCOPES, SiteLogo, Verified } from './IdentityUi';
 import { copy, Empty, Spinner, Toggle } from './ui';
 
-// Paramètres → VELOX Connect : espace développeur (bêta privée).
+// Paramètres → Zouplin Connect : espace développeur (bêta privée).
 
 const fail = (e: any) => toast(e.message, 'error');
 const DOC = '/docs/identity.html';
@@ -22,8 +22,8 @@ export default function IdentityDev() {
   if (!apps) return <Spinner />;
   return (
     <>
-      <h3>VELOX Connect</h3>
-      <p className="hint">Ajoutez « Se connecter avec VELOX » à votre site. Il reçoit un profil limité, jamais le mot de passe. <a href={DOC} target="_blank" rel="noreferrer">Documentation</a></p>
+      <h3>Zouplin Connect</h3>
+      <p className="hint">Ajoutez « Se connecter avec Zouplin » à votre site. Il reçoit un profil limité, jamais le mot de passe. <a href={DOC} target="_blank" rel="noreferrer">Documentation</a></p>
       {creating
         ? <NewApp onCancel={() => setCreating(false)} onDone={(a) => { setCreating(false); setSecret(a.secret); setOpen(a.id); }} />
         : <div className="row"><span className="grow" /><button className="primary" onClick={() => setCreating(true)}><Ic n="plus" /> Nouvelle application</button></div>}
@@ -55,7 +55,7 @@ function NewApp({ onDone, onCancel }: { onDone: (a: any) => void; onCancel: () =
       {field('name', 'Nom du site')}
       {field('website', 'Adresse du site')}
       {field('privacy_url', 'Page de confidentialité')}
-      {field('redirect', 'Adresse de retour', "Où VELOX renvoie la personne. L'application commence en mode test : localhost est accepté.")}
+      {field('redirect', 'Adresse de retour', "Où Zouplin renvoie la personne. L'application commence en mode test : localhost est accepté.")}
       <div className="row"><button className="primary" disabled={busy}>Créer</button><button type="button" onClick={onCancel}>Annuler</button></div>
     </form>
   );
@@ -102,7 +102,7 @@ function AppDetail({ id, secret, setSecret, onBack }: { id: number; secret: stri
     await run(async () => setSecret((await api(`/me/apps/${id}/secret`, { method: 'POST' })).secret));
   };
   const remove = async () => {
-    const typed = await uiPrompt(`Les personnes ne pourront plus se connecter avec VELOX, et leurs identifiants sont effacés. Tapez « ${a.name} » pour confirmer.`, '', { ok: 'Supprimer', danger: true });
+    const typed = await uiPrompt(`Les personnes ne pourront plus se connecter avec Zouplin, et leurs identifiants sont effacés. Tapez « ${a.name} » pour confirmer.`, '', { ok: 'Supprimer', danger: true });
     if (typed === null) return;
     if (typed.trim() !== a.name) return toast('Le nom ne correspond pas', 'error');
     try {
@@ -143,7 +143,7 @@ function AppDetail({ id, secret, setSecret, onBack }: { id: number; secret: stri
         <SiteLogo app={a} />
         <div className="grow"><b translate="no">{a.name}</b> <Verified app={a} /> {a.test_mode && <span className="badge"><Ic n="flask" /> Mode test</span>}<small className="hint">{hostOf(a.website)}</small></div>
       </div>
-      {a.status === 'suspended' && <div className="form-error">Application suspendue par l'équipe VELOX : {a.status_reason}</div>}
+      {a.status === 'suspended' && <div className="form-error">Application suspendue par l'équipe Zouplin : {a.status_reason}</div>}
       {secret && (
         <div className="notice">
           <b>Secret de l'application : copiez-le maintenant, il ne sera plus affiché.</b>
@@ -197,10 +197,10 @@ function AppDetail({ id, secret, setSecret, onBack }: { id: number; secret: stri
 
       {tab === 'hooks' && (
         <>
-          <p className="hint">VELOX prévient votre serveur quand une personne retire son accès ou demande la suppression de ses données.</p>
+          <p className="hint">Zouplin prévient votre serveur quand une personne retire son accès ou demande la suppression de ses données.</p>
           {hook('logout', 'Fermeture de session')}
           {hook('erasure', 'Suppression des données')}
-          <div className="vi-box"><b><Ic n="shieldCheck" /> À vérifier avant d'agir</b><span className="hint">La signature de VELOX, votre identifiant d'application, la date (2 minutes au plus) et le numéro unique du message, à refuser s'il a déjà été reçu. Le bouton « Tester » contrôle ces points. <a href={DOC} target="_blank" rel="noreferrer">Voir les exemples</a></span></div>
+          <div className="vi-box"><b><Ic n="shieldCheck" /> À vérifier avant d'agir</b><span className="hint">La signature de Zouplin, votre identifiant d'application, la date (2 minutes au plus) et le numéro unique du message, à refuser s'il a déjà été reçu. Le bouton « Tester » contrôle ces points. <a href={DOC} target="_blank" rel="noreferrer">Voir les exemples</a></span></div>
           {a.erasures.length > 0 && (
             <>
               <h3>Suppressions à confirmer</h3>
@@ -239,7 +239,7 @@ function AppDetail({ id, secret, setSecret, onBack }: { id: number; secret: stri
               <button className="icon-btn" aria-label={`Supprimer ${t.name}`} onClick={() => void run(() => api(`/me/apps/${id}/testers/${t.id}`, { method: 'DELETE' }))}><Ic n="trash" /></button>
             </div>
           ))}</div>
-          <p className="hint">Ces personnes sont fictives. Lancez la connexion depuis votre site : VELOX vous demande quel compte de test utiliser. Votre propre compte n'est jamais transmis.</p>
+          <p className="hint">Ces personnes sont fictives. Lancez la connexion depuis votre site : Zouplin vous demande quel compte de test utiliser. Votre propre compte n'est jamais transmis.</p>
         </>
       )}
 

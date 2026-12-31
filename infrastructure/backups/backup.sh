@@ -1,5 +1,5 @@
 #!/bin/sh
-# Sauvegarde quotidienne PostgreSQL de VELOX (format custom compressé) avec rotation.
+# Sauvegarde quotidienne PostgreSQL de Zouplin (format custom compressé) avec rotation.
 set -eu
 DIR=/backups/dumps
 mkdir -p "$DIR"

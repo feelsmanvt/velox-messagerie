@@ -74,7 +74,7 @@ object IconShortcuts {
             action(ctx, "new", "Nouveau message", R.drawable.ic_short_new, 0),
             action(ctx, "scan", "Scanner un code", R.drawable.ic_short_scan, 1),
         )
-        // VELOX verrouillé par un code : aucun nom sur l'écran d'accueil.
+        // Zouplin verrouillé par un code : aucun nom sur l'écran d'accueil.
         if (!AppLock.enabled(ctx)) for (i in 0 until minOf(items.length(), 2)) {
             val o = items.optJSONObject(i) ?: continue
             val channel = o.optLong("channel")
