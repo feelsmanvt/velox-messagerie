@@ -4477,3 +4477,18 @@ body.shapes .presence-dot.offline, body.shapes .presence-dot.invisible { backgro
 .tr-diff { display: flex; flex-direction: column; gap: 4px; overflow-wrap: anywhere; }
 .tr-diff del { color: var(--vx-tr-old, var(--muted)); }
 .tr-diff ins { color: var(--vx-tr-new, var(--ok)); text-decoration: none; }
+
+/* Décors illustrés : image transparente posée par-dessus, 120 % de la taille de l'avatar.
+   Image fixe dans les listes ; la version animée n'est chargée qu'au survol et sur les profils. */
+.avatar[class*='frame-decor-']::after { inset: calc(var(--vx-decor-overflow, 10%) * -1); border: 0; border-radius: 0; background: var(--decor) center / 100% 100% no-repeat; }
+.avatar.frame-decor-lapin { --decor: url('./decors/lapin-fixe.webp'); --decor-anim: url('./decors/lapin.webp'); }
+.avatar.frame-decor-loir { --decor: url('./decors/loir-fixe.webp'); --decor-anim: url('./decors/loir.webp'); }
+.avatar.frame-decor-poulpe { --decor: url('./decors/poulpe-fixe.webp'); --decor-anim: url('./decors/poulpe.webp'); }
+.avatar.frame-decor-phare { --decor: url('./decors/phare-fixe.webp'); --decor-anim: url('./decors/phare.webp'); }
+.avatar.frame-decor-dragon { --decor: url('./decors/dragon-fixe.webp'); --decor-anim: url('./decors/dragon.webp'); }
+.avatar.frame-decor-geode { --decor: url('./decors/geode-fixe.webp'); --decor-anim: url('./decors/geode.webp'); }
+@media (prefers-reduced-motion: no-preference) {
+  .profile-mini .avatar[class*='frame-decor-']::after, .profile-card .avatar[class*='frame-decor-']::after, .idc-avatar[class*='frame-decor-']::after,
+  .msg:hover .avatar[class*='frame-decor-']::after, .member:hover .avatar[class*='frame-decor-']::after, .dm-item:hover .avatar[class*='frame-decor-']::after,
+  .reward-tile:hover .avatar[class*='frame-decor-']::after, .reward-tile.on .avatar[class*='frame-decor-']::after { background-image: var(--decor-anim); }
+}

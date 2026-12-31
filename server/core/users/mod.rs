@@ -60,6 +60,13 @@ pub const FRAMES: &[(&str, &str, i32)] = &[
     ("aurore", "Aurore", 20),
     ("galaxie", "Galaxie", 30),
     ("couronne", "Couronne", 50),
+    // Décors illustrés, ouverts à tout le monde (images dans apps/web/src/decors)
+    ("decor-lapin", "Lapin de givre", 1),
+    ("decor-loir", "Sieste dans les ronces", 1),
+    ("decor-poulpe", "Poulpe du hublot", 1),
+    ("decor-phare", "Phare dans la tempête", 1),
+    ("decor-dragon", "Dragon de jade", 1),
+    ("decor-geode", "Géode", 1),
     // VELOX+ (niveau 0 = réservé aux abonnés)
     ("prisme", "Prisme", 0),
     ("obsidienne", "Obsidienne", 0),
