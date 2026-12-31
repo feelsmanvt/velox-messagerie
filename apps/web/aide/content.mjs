@@ -725,12 +725,12 @@ ${steps(
 ${note('Un salon que tout le monde ne peut pas lire n’est jamais recopié. S’il devient privé plus tard, la carte cache son contenu à ceux qui n’y ont plus accès.')}`,
   },
   {
-    slug: 'bot-github', cat: 'bots', title: 'Bot GitHub : les nouvelles de vos dépôts dans un salon',
+    slug: 'bot-github', cat: 'bots', title: 'Bot GitHub, GitLab et Codeberg : les nouvelles de vos dépôts',
     summary: 'Commits, branches, versions, pull requests et tickets sont annoncés tout seuls dans le salon choisi.',
-    keywords: ['github', 'dépôt', 'repository', 'commit', 'branche', 'release', 'version', 'pull request', 'issue', 'webhook', 'bot'],
+    keywords: ['github', 'gitlab', 'codeberg', 'forgejo', 'dépôt', 'repository', 'commit', 'branche', 'release', 'version', 'pull request', 'issue', 'webhook', 'bot'],
     related: ['bots-presentation'],
     body: `
-<p>Il faut la permission <b>Gérer le serveur</b> sur VELOX, et gérer le dépôt sur GitHub. Les dépôts publics et privés fonctionnent. Aucun compte GitHub n’est relié à VELOX.</p>
+<p>Il faut la permission <b>Gérer le serveur</b> sur VELOX, et gérer le dépôt sur GitHub. Les dépôts publics et privés fonctionnent. Aucun compte GitHub n’est relié à VELOX. <b>GitLab</b> et <b>Codeberg</b> marchent aussi : choisissez le site au moment de relier, la fenêtre explique où coller l’adresse.</p>
 <h2>Relier un dépôt</h2>
 ${steps(
   'Paramètres du serveur → <b>Bots</b> → activez <b>GitHub</b>, puis <b>Gérer les dépôts</b> → <b>Relier un dépôt</b>.',
@@ -1429,6 +1429,8 @@ ${steps(
   <li><b>Puissance 4</b> et <b>Morpion</b> : qui gagne reste, la personne suivante prend la place.</li>
   <li><b>Dessin à deviner</b> : de 2 à 12 personnes, trois manches.</li>
   <li><b>Quiz</b> : utilisez un quiz fourni ou créez les vôtres et gardez-les.</li>
+  <li><b>Échecs</b>, <b>Bataille navale</b> et <b>Petit bac</b> : avec pendule, flotte à placer ou catégories à choisir.</li>
+  <li><b>Loup-garou</b> : de 6 à 16 personnes. VELOX mène la partie et coupe les micros la nuit.</li>
 </ul>
 <h2>Annoter un écran partagé</h2>
 <p>Au départ, personne ne peut dessiner sur votre écran. Pendant votre partage, choisissez <b>Tout le monde</b> ou <b>Personnes choisies</b>. Chaque trait porte le nom de la personne et s’efface après 8 secondes ; <b>Tout effacer</b> retire tout d’un coup.</p>
@@ -1906,6 +1908,7 @@ ${steps(
   'Choisissez les actions, puis essayez-la. L’essai n’envoie rien et ne change rien.',
 )}
 <p>Un serveur peut en avoir 20. Toutes les actions sont possibles, y compris bannir : relisez bien vos règles. Une automatisation ne peut jamais faire plus que la personne qui l’a enregistrée, et elle s’arrête si cette personne perd ses droits.</p>
+<p>L’onglet <b>Galerie</b> propose des modèles prêts à installer. Vous choisissez vos salons et vos rôles, et l’automatisation reste éteinte jusqu’à ce que vous l’activiez. <b>Proposer la mienne</b> envoie un modèle à l’équipe VELOX, qui le relit avant de le montrer.</p>
 <p>Pour de simples réponses à certains mots, activez plutôt le bot <b>Réponses automatiques</b> dans <b>Paramètres du serveur → Bots</b>.</p>`,
   },
   {
@@ -2031,10 +2034,243 @@ ${steps(
 <p>Ces fonctions demandent la prochaine version Android.</p>
 <ul><li><b>Bulles</b> : activez-les dans <b>Paramètres → Notifications</b>. Une conversation masquée n’ouvre jamais de bulle.</li><li><b>Appui long sur l’icône</b> : nouveau message, scanner, ou une conversation récente.</li><li><b>Tablette</b> : la liste et la conversation restent côte à côte.</li></ul>`,
   },
+  {
+    slug: 'connexion-qr-code', cat: 'securite', title: 'Se connecter avec un QR code et ordinateur prêté',
+    summary: 'Ouvrir VELOX sur un ordinateur avec son téléphone, sans taper son mot de passe.',
+    keywords: ['qr code', 'scanner', 'connexion', 'ordinateur', 'prêté', 'emprunté', 'appareil', 'perdu', 'volé', 'effacer'],
+    related: ['appareils-connexions', 'cles-d-acces'],
+    body: `
+<h2>Connecter un ordinateur</h2>
+${steps(
+  'Sur l’ordinateur, ouvrez la page de connexion de VELOX : un QR code s’affiche.',
+  'Sur votre téléphone, allez dans <b>Paramètres → Appareils &amp; connexions → Scanner un code</b>.',
+  'Vérifiez que c’est bien votre ordinateur et que le code affiché est le même, puis acceptez avec votre empreinte ou votre code.',
+)}
+<p>Vos conversations privées s’ouvrent aussi : le téléphone envoie leur clé, chiffrée pour cet ordinateur seulement. Le code dure 2 minutes et ne sert qu’une fois.</p>
+${note('Quelqu’un vous envoie un QR code à scanner ? Refusez. Un vrai code se scanne toujours sur votre propre écran.')}
+<h2>Sur un ordinateur prêté</h2>
+<p>Cochez <b>Ordinateur prêté</b> avant de vous connecter. VELOX vous déconnecte après 1 heure et ne garde rien sur la machine. Les fichiers que vous avez enregistrés dans Téléchargements restent : pensez à les supprimer.</p>
+<h2>Téléphone perdu ou volé</h2>
+<p>Dans <b>Paramètres → Appareils &amp; connexions</b>, choisissez <b>Effacer cet appareil</b>. Il est déconnecté tout de suite, et ce que VELOX y garde est effacé dès qu’il retrouve du réseau. S’il ne se reconnecte jamais, utilisez aussi « Localiser mon appareil » de Google.</p>`,
+  },
+  {
+    slug: 'code-urgence', cat: 'securite', title: 'Code d’urgence (Android)',
+    summary: 'Un second code à donner si quelqu’un vous oblige à ouvrir VELOX.',
+    keywords: ['code', 'urgence', 'verrouillage', 'cacher', 'contrainte', 'android'],
+    related: ['connexion-qr-code', 'application-android'],
+    body: `
+<p>Il demande la prochaine version Android et le verrouillage par code. Réglez-le dans <b>Paramètres → Compte &amp; sécurité → Code d’urgence</b>. Il doit être différent de votre vrai code.</p>
+<ul>
+  <li><b>Cacher le privé</b> : les conversations privées, les groupes et les amis paraissent vides. Votre vrai code remet tout.</li>
+  <li><b>Cacher et effacer</b> : supprime en plus les messages gardés sur ce téléphone.</li>
+</ul>
+${note('L’empreinte ouvre toujours le vrai VELOX. Désactivez-la si vous comptez sur le code d’urgence.')}`,
+  },
+  {
+    slug: 'capsule-repetition-relance', cat: 'serveurs-salons', title: 'Capsules, messages répétés et relances',
+    summary: 'Écrire maintenant, envoyer ou ouvrir plus tard.',
+    keywords: ['capsule', 'temporelle', 'répéter', 'automatique', 'relance', 'relancer', 'brouillon', 'plusieurs messages', 'comparer'],
+    related: ['sondages-programmes', 'rappels'],
+    body: `
+<p>Les trois premières fonctions sont dans le menu « … » de la zone de saisie, ou dans le menu d’un message.</p>
+<ul>
+  <li><b>Capsule temporelle</b> : un texte ou une photo qui s’ouvre entre 1 heure et 5 ans plus tard. Personne ne peut l’ouvrir avant, pas même vous, mais vous pouvez la supprimer.</li>
+  <li><b>Répéter un message</b> : chaque jour, chaque semaine ou chaque mois dans un salon. Il faut gérer les messages ; 10 au maximum par serveur.</li>
+  <li><b>Me relancer sans réponse</b> : sur un de vos messages privés. Si la personne répond avant, le rappel disparaît. Elle n’en est pas prévenue.</li>
+  <li><b>Choisir plusieurs messages</b> : pour les copier, les transférer ou les supprimer ensemble, 100 au maximum.</li>
+  <li><b>Comparer avant et après</b> : avec deux images jointes, un curseur passe de l’une à l’autre.</li>
+</ul>
+<p>Un message commencé sur un appareil se retrouve sur les autres. En privé, ce brouillon est chiffré.</p>`,
+  },
+  {
+    slug: 'depenses-partagees', cat: 'mp-flammes', title: 'Partager des dépenses',
+    summary: 'Qui a payé, qui doit combien, dans une conversation privée.',
+    keywords: ['dépense', 'argent', 'remboursement', 'partager', 'euros', 'tricount'],
+    related: ['groupes', 'prets'],
+    body: `
+${steps(
+  'Dans une conversation privée, ouvrez <b>Dépenses partagées</b> (menu « … » de la zone de saisie).',
+  'Choisissez <b>Ajouter</b>, puis le montant, la personne qui a payé et les personnes concernées.',
+  'La liste <b>Pour être quittes</b> montre le moins de remboursements possible.',
+)}
+<p>Les parts peuvent être égales ou à choisir. Les montants sont chiffrés comme vos messages.</p>
+${note('VELOX fait seulement le calcul. Aucun argent ne passe par l’application.')}`,
+  },
+  {
+    slug: 'prets', cat: 'mp-flammes', title: 'Se souvenir de ce que l’on a prêté',
+    summary: 'Une liste de vos prêts, avec un rappel avant le retour.',
+    keywords: ['prêt', 'prêter', 'emprunter', 'rendre', 'objet', 'retard'],
+    related: ['depenses-partagees', 'rappels'],
+    body: `
+<p>Ouvrez <b>Paramètres → Prêts</b>. Notez l’objet, la personne, la date du prêt et, si vous voulez, la date de retour.</p>
+<p>Si la personne est dans vos amis, elle voit aussi le prêt et reçoit un rappel la veille. <b>Rappeler</b> lui envoie un message gentil, une fois par jour au maximum. Pour quelqu’un qui n’a pas VELOX, écrivez simplement son nom.</p>`,
+  },
+  {
+    slug: 'question-du-jour', cat: 'mp-flammes', title: 'La question du jour',
+    summary: 'Une question par jour, et des réponses qui s’ouvrent ensemble.',
+    keywords: ['question', 'jour', 'ami', 'groupe', 'réponse'],
+    related: ['flammes', 'groupes'],
+    body: `
+<p>Dans une conversation privée, activez <b>Question du jour</b> dans le menu « … » de la zone de saisie. Tout le monde la reçoit et peut l’arrêter.</p>
+<p>Les réponses s’ouvrent quand tout le monde a répondu. Elles sont chiffrées sur votre appareil.</p>`,
+  },
+  {
+    slug: 'statut-heure', cat: 'personnalisation', title: 'Statuts à heure fixe et heure chez l’autre',
+    summary: 'Changer de statut tout seul et savoir quelle heure il est chez vos amis.',
+    keywords: ['statut', 'heure', 'fuseau', 'horaire', 'travail', 'sommeil', 'automatique'],
+    related: ['ne-pas-deranger-programme', 'profil-et-statut'],
+    body: `
+<p>Tout est dans <b>Paramètres → Statut et heure</b>.</p>
+<ul>
+  <li><b>Montrer l’heure qu’il est chez moi</b> : à vos amis, ou à tous ceux à qui vous écrivez. Seule l’heure est visible, jamais la ville.</li>
+  <li><b>Statut selon l’heure</b> : par exemple « Au travail », du lundi au vendredi, de 9 h à 17 h. Un statut choisi à la main passe toujours avant.</li>
+</ul>
+<p>Avant d’écrire à quelqu’un la nuit ou en « Ne pas déranger », VELOX vous le signale.</p>`,
+  },
+  {
+    slug: 'temps-de-jeu', cat: 'personnalisation', title: 'Compter son temps de jeu et répondre depuis le jeu',
+    summary: 'Vos heures de jeu, visibles par vous seul au départ.',
+    keywords: ['jeu', 'heures', 'temps', 'overlay', 'répondre', 'alt r'],
+    related: ['application-pc', 'confidentialite-donnees'],
+    body: `
+<h2>Temps de jeu</h2>
+<p>Il est éteint au départ et demande l’application PC. Activez-le dans <b>Paramètres → Temps de jeu</b>. Vous êtes seul à le voir, sauf si vous choisissez <b>Mes amis</b>. Un rappel peut vous prévenir après quelques heures. Tout est effacé après 12 mois, ou quand vous voulez.</p>
+<h2>Répondre depuis le jeu</h2>
+<p>Avec la prochaine version PC, un message privé ou une mention s’affiche 10 secondes pendant une partie. Appuyez sur <kbd>Alt</kbd> + <kbd>R</kbd> pour répondre, puis sur <kbd>Entrée</kbd>. Rien ne s’affiche pendant un partage d’écran.</p>`,
+  },
+  {
+    slug: 'organiser-appel', cat: 'appels', title: 'Organiser un appel : tours, groupes, attente et arrière-plan',
+    summary: 'Donner la parole à chacun, faire des petits groupes ou changer d’appareil.',
+    keywords: ['tour', 'parole', 'groupe', 'salle', 'attente', 'flou', 'arrière-plan', 'appareil', 'priorité', 'appel'],
+    related: ['salons-vocaux', 'reglages-micro', 'activites-en-appel'],
+    body: `
+<p>Pendant un appel, cliquez sur {{i:users}} <b>Organiser l’appel</b>.</p>
+<ul>
+  <li><b>Tours de parole</b> : on demande la parole et chacun parle à son tour, avec un temps réglable. Le micro peut se couper à la fin.</li>
+  <li><b>Petits groupes</b> : tout le monde est réparti au hasard, puis revient ensemble. La personne qui les a créés peut passer d’un groupe à l’autre et écrire à tous.</li>
+  <li><b>Autre appareil</b> : continuez l’appel sur votre téléphone ou un autre ordinateur, sans raccrocher.</li>
+  <li><b>Arrière-plan</b> : flou léger, flou fort, décor ou votre propre image.</li>
+</ul>
+${note('L’arrière-plan est calculé sur votre appareil. La vidéo d’origine n’est jamais envoyée.')}
+<h2>Voix prioritaire et salle d’attente</h2>
+<p>Si vous gérez les salons, modifiez un salon vocal puis ouvrez <b>Voix prioritaire et salle d’attente</b>. Les autres voix baissent quand un rôle parle, ou chaque personne attend d’être acceptée. En attendant, elle ne voit et n’entend rien.</p>`,
+  },
+  {
+    slug: 'tournois-defis', cat: 'serveurs-salons', title: 'Tournois et défis entre serveurs',
+    summary: 'Organiser une compétition, du tirage au gagnant.',
+    keywords: ['tournoi', 'compétition', 'poule', 'élimination', 'score', 'équipe', 'défi', 'allié', 'trophée'],
+    related: ['activites-en-appel', 'suivre-annonces'],
+    body: `
+<h2>Créer un tournoi</h2>
+<p>Il faut gérer les événements. Dans un salon, ouvrez le menu « … » de la zone de saisie, puis <b>Créer un tournoi</b>. Choisissez 4 à 64 places, seul ou en équipe, élimination directe ou poules puis finale.</p>
+<ul>
+  <li>Le tirage se fait au début, et chaque match peut avoir son fil.</li>
+  <li>Les deux camps donnent le score. S’il est différent, ou si un camp ne répond pas en 24 heures, l’équipe du serveur tranche.</li>
+  <li>La personne ou l’équipe gagnante peut recevoir un rôle, pour toujours ou pour quelques jours.</li>
+</ul>
+<h2>Défi entre serveurs</h2>
+<p>Deux serveurs alliés s’affrontent pendant une semaine. Les parties gagnées et les quêtes rapportent des points, 30 au maximum par personne et par jour. Le total tient compte de la taille du serveur, et le gagnant affiche un trophée pendant un mois.</p>`,
+  },
+  {
+    slug: 'formulaires', cat: 'serveurs-salons', title: 'Créer un formulaire',
+    summary: 'Poser plusieurs questions et lire les réponses en graphiques.',
+    keywords: ['formulaire', 'question', 'questionnaire', 'réponse', 'anonyme', 'csv', 'export'],
+    related: ['sondages-programmes', 'candidatures'],
+    body: `
+${steps(
+  'Ouvrez <b>Paramètres du serveur → Formulaires → Nouveau formulaire</b>.',
+  'Ajoutez jusqu’à 30 questions : un seul choix, plusieurs choix, note de 1 à 5 ou texte libre.',
+  'Regardez l’aperçu, puis publiez-le dans un salon.',
+)}
+<p>On ne répond qu’une fois. Les résultats s’exportent en CSV. Si le formulaire est anonyme, aucun nom n’est gardé avec les réponses, même dans l’export.</p>
+${note('Dès qu’une personne a répondu, les questions et l’anonymat ne peuvent plus changer.')}`,
+  },
+  {
+    slug: 'mode-calme', cat: 'roles-permissions', title: 'Calmer un serveur et outils de modération',
+    summary: 'Ralentir, fermer un moment, et préparer ses sanctions.',
+    keywords: ['calme', 'ralentir', 'lecture seule', 'fermer', 'raison', 'automod', 'image', 'essayer'],
+    related: ['moderation', 'automod', 'sanctions-progressives'],
+    body: `
+<h2>Mode calme</h2>
+<p>Dans le menu du serveur, choisissez <b>Calmer le serveur</b> : un message toutes les 30 secondes, lecture seule, ou tout fermer. Il s’arrête tout seul. Les réglages de chaque salon sont gardés.</p>
+<h2>Trois outils pour l’équipe</h2>
+<ul>
+  <li><b>Raisons préparées</b> : le texte et la sanction se remplissent tout seuls. Tout reste modifiable.</li>
+  <li><b>Essayer une phrase</b> : voir si AutoMod la bloquerait. Rien n’est envoyé et personne n’est sanctionné.</li>
+  <li><b>Images déjà supprimées</b> : une image retirée par l’équipe est bloquée si elle revient, même réduite. VELOX garde une empreinte, pas l’image. Les conversations privées ne sont pas concernées.</li>
+</ul>`,
+  },
+  {
+    slug: 'agenda-affiche', cat: 'serveurs-salons', title: 'Événements dans son agenda et affiche avec QR code',
+    summary: 'Suivre un serveur hors de VELOX et le faire connaître.',
+    keywords: ['agenda', 'calendrier', 'google', 'ics', 'affiche', 'qr code', 'imprimer', 'story'],
+    related: ['calendrier-evenements', 'inviter-rejoindre'],
+    body: `
+<h2>Dans votre agenda</h2>
+<p>Dans les événements du serveur, choisissez <b>Mon agenda</b>. Copiez l’adresse dans Google Agenda, ou ouvrez-la directement dans l’agenda de votre appareil. Les événements se mettent à jour seuls, parfois après quelques heures.</p>
+${note('Cette adresse est personnelle. Si vous l’avez partagée par erreur, changez-la : l’ancienne ne marchera plus.')}
+<h2>Une affiche</h2>
+<p>Dans la fenêtre d’invitation, choisissez <b>Créer une affiche avec un QR code</b> : A4, A5 ou story de téléphone, à télécharger, partager ou imprimer. Si vous supprimez l’invitation, l’affiche ne marche plus.</p>`,
+  },
+  {
+    slug: 'mes-fichiers-mon-espace', cat: 'premiers-pas', title: 'Mes fichiers et Mon espace',
+    summary: 'Faire de la place et garder des notes pour soi.',
+    keywords: ['fichiers', 'place', 'stockage', 'supprimer', 'notes', 'espace', 'personnel'],
+    related: ['confidentialite-donnees', 'fichiers-lourds'],
+    body: `
+<p><b>Paramètres → Mes fichiers</b> montre ce que vous avez envoyé, du plus gros au plus petit ou du plus ancien au plus récent. Supprimer un fichier est définitif pour tout le monde ; le message reste, avec la mention « Fichier supprimé ».</p>
+<p><b>Mon espace</b>, en haut de vos conversations, est une discussion visible par vous seul pour vos notes, photos et liens.</p>`,
+  },
+  {
+    slug: 'examen', cat: 'serveurs-salons', title: 'Préparer un examen avec les cartes de révision',
+    summary: 'VELOX répartit les cartes jusqu’à la date.',
+    keywords: ['examen', 'révision', 'cartes', 'planning', 'école', 'étude'],
+    related: ['tableur-cartes'],
+    body: `
+<p>Dans un salon de cartes de révision, choisissez <b>Préparer un examen</b>. Donnez la date, les paquets à réviser et vos jours de repos. VELOX indique combien de cartes revoir chaque jour. Un jour raté ? Elles sont réparties sur les jours qui restent.</p>
+<p>Vous seul voyez ce planning.</p>`,
+  },
+  {
+    slug: 'couleurs-signal', cat: 'personnalisation', title: 'Couleurs adaptées et signal visuel',
+    summary: 'Mieux distinguer les couleurs et voir les appels sans le son.',
+    keywords: ['daltonien', 'daltonisme', 'couleur', 'forme', 'signal', 'lampe', 'sourd', 'malentendant', 'accessibilité'],
+    related: ['accessibilite', 'apparence'],
+    body: `
+<p>Tout se trouve dans <b>Paramètres → Accessibilité</b>.</p>
+<ul>
+  <li><b>Adapter les couleurs</b> : trois réglages selon les couleurs que vous confondez, avec une intensité.</li>
+  <li><b>Ajouter des formes</b> : un signe en plus de la couleur pour les statuts et les messages d’erreur.</li>
+  <li><b>Signal visuel</b> : un cadre lumineux autour de VELOX pour les appels, les messages privés ou les mentions. Il ne clignote jamais plus d’une fois par seconde.</li>
+  <li><b>Lampe de l’appareil photo</b> : seulement quand VELOX est ouvert. Aucune image n’est gardée.</li>
+</ul>`,
+  },
+  {
+    slug: 'ameliorer-traduction', cat: 'personnalisation', title: 'Améliorer une traduction',
+    summary: 'Proposer un meilleur texte dans votre langue.',
+    keywords: ['traduction', 'langue', 'traduire', 'corriger', 'proposer'],
+    related: ['idees-bugs'],
+    body: `
+<p>Si VELOX n’est pas en français, ouvrez <b>Améliorer une traduction</b> sous le choix de la langue, dans les paramètres. Choisissez la phrase, écrivez la vôtre et envoyez. Vous pouvez aussi voter pour une proposition.</p>
+<p>L’équipe VELOX relit avant tout changement. Une proposition acceptée s’affiche pour tout le monde sans attendre une nouvelle version, et vous recevez un badge.</p>`,
+  },
 ];
 
 // ================================================================== Annonces / notes de version (du plus récent au plus ancien)
 export const ANNONCES = [
+  {
+    id: '2026-12-31-quarante-nouveautes', date: '31 décembre 2026', tag: 'Web, PC et Android', title: 'Tournois, tours de parole, capsules, échecs, connexion par QR code',
+    summary: 'Quarante et une nouveautés pour vos appels, vos serveurs et vos amis.',
+    body: `<ul>
+  <li><b>Sécurité</b> : <a href="/aide/a/connexion-qr-code.html">connexion par QR code, ordinateur prêté et appareil perdu</a>, <a href="/aide/a/code-urgence.html">code d’urgence</a>.</li>
+  <li><b>Messages</b> : <a href="/aide/a/capsule-repetition-relance.html">capsules, messages répétés, relances, brouillons partagés</a>, <a href="/aide/a/mes-fichiers-mon-espace.html">Mes fichiers et Mon espace</a>.</li>
+  <li><b>Appels</b> : <a href="/aide/a/organiser-appel.html">tours de parole, petits groupes, salle d’attente, flou et changement d’appareil</a>, <a href="/aide/a/activites-en-appel.html">échecs, bataille navale, petit bac et loup-garou</a>.</li>
+  <li><b>Serveurs</b> : <a href="/aide/a/tournois-defis.html">tournois et défis</a>, <a href="/aide/a/formulaires.html">formulaires</a>, <a href="/aide/a/mode-calme.html">mode calme et outils de modération</a>, <a href="/aide/a/agenda-affiche.html">agenda et affiche</a>.</li>
+  <li><b>Amis</b> : <a href="/aide/a/depenses-partagees.html">dépenses</a>, <a href="/aide/a/prets.html">prêts</a>, <a href="/aide/a/question-du-jour.html">question du jour</a>, <a href="/aide/a/statut-heure.html">statuts à heure fixe</a>.</li>
+  <li><b>Jeu et études</b> : <a href="/aide/a/temps-de-jeu.html">temps de jeu</a>, <a href="/aide/a/examen.html">planning de révision</a>.</li>
+  <li><b>Bots</b> : <a href="/aide/a/automatisations.html">galerie d’automatisations</a>, <a href="/aide/a/bot-github.html">GitLab et Codeberg</a>.</li>
+  <li><b>Pour tous</b> : <a href="/aide/a/couleurs-signal.html">couleurs adaptées et signal visuel</a>, <a href="/aide/a/ameliorer-traduction.html">améliorer une traduction</a>.</li>
+</ul>`,
+  },
   {
     id: '2026-12-27-grandes-nouveautes', date: '27 décembre 2026', tag: 'Web, PC et Android', title: 'Stories, lapin à habiller, automatisations, tableurs, allemand et portugais',
     summary: 'La fin des idées choisies : modération, amis, travail, bots, téléphone, aide et accessibilité.',

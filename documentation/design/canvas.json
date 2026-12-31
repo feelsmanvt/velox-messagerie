@@ -3377,27 +3377,27 @@
  "pages": [
   {
    "id": "n1",
-   "name": "À valider · Connexion et sécurité"
+   "name": "Fait · QR code, appareils, code d’urgence"
   },
   {
    "id": "n2",
-   "name": "À valider · Messages, capsules et dépenses"
+   "name": "Fait · Messages, capsules et dépenses"
   },
   {
    "id": "n3",
-   "name": "À valider · Vocal et nouveaux jeux"
+   "name": "Fait · Vocal organisé et nouveaux jeux"
   },
   {
    "id": "n4",
-   "name": "À valider · Tournois, formulaires, modération"
+   "name": "Fait · Tournois, formulaires, mode calme"
   },
   {
    "id": "n5",
-   "name": "À valider · Amis, jeu et études"
+   "name": "Fait · Prêts, temps de jeu, examens"
   },
   {
    "id": "n6",
-   "name": "À valider · Bots, accessibilité, traductions"
+   "name": "Fait · Dépôts, couleurs, traductions"
   },
   {
    "id": "idees14",

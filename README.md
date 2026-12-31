@@ -149,6 +149,14 @@ Caddy obtient automatiquement le certificat HTTPS. Ports à ouvrir : 80/443 (tcp
 * **Automatisations sans code**, bot **Réponses automatiques** et bot **Économie** (monnaie fictive ; jeux de hasard éteints au départ). Une automatisation ne dépasse jamais les droits de la personne qui l'a créée. Modules : `server/core/bots/automations.rs`, `economy.rs`.
 * **Raccourcis au choix**, démarrage avec Windows et raccourcis pendant un jeu (prochaine version PC) ; bulles, raccourcis d'icône et tablette (prochaine version Android).
 * **Boîte à idées et feuille de route** (`/idees`, lisible sans compte), signalement d'un bug et visite guidée. Module : `server/core/help/`.
+* **Connexion par QR code** (la clé des conversations privées est chiffrée pour l'ordinateur seulement), **ordinateur prêté** d'une heure, **appareil effacé à distance** et **code d'urgence** sur Android.
+* **Capsules temporelles**, messages répétés, relances sans réponse, brouillons partagés entre appareils, sélection de plusieurs messages, comparaison avant et après, **Mes fichiers** et **Mon espace**.
+* **Appels organisés** : tours de parole, petits groupes, voix prioritaire, salle d'attente, changement d'appareil, flou de l'arrière-plan calculé sur l'appareil (MediaPipe, servi par VELOX). Modules : `server/core/voice/floor.rs`, `apps/web/src/lib/blur.ts`.
+* **Jeux en appel** : échecs, bataille navale, petit bac et loup-garou, arbitrés par le serveur. Module : `server/core/voice/games.rs`.
+* **Tournois, défis entre serveurs alliés, formulaires, mode calme, agenda (`.ics`) et affiches avec QR code**. Modules : `server/core/servers/tournaments.rs`, `duels.rs`, `forms.rs`, `calm.rs`, `agenda.rs`.
+* **Outils de modération** : raisons préparées, essai d'une phrase dans AutoMod, blocage d'une image déjà supprimée grâce à son empreinte. Modules : `server/core/moderation/reasons.rs`, `images.rs`.
+* **Entre amis** : dépenses partagées chiffrées, prêts, question du jour, heure chez l'autre et statuts à heure fixe. **Temps de jeu** éteint au départ, effacé après 12 mois ; planning de révision avant un examen.
+* **Galerie d'automatisations** relue par l'équipe, **GitLab et Codeberg** en plus de GitHub, propositions de traduction, couleurs adaptées et signal visuel.
 * **Accessibilité** : navigation complète au clavier, lecture à voix haute avec la voix de l'appareil, dictée transcrite par le serveur VELOX (si `TRANSCRIBE_URL` est défini), police OpenDyslexic.
 * **Langues** : français, anglais, espagnol, japonais, allemand et portugais (traductions pas encore relues par des natifs ; les messages du serveur restent en français).
 * **Android** : verrouillage par code, empreinte ou visage, et écran protégé (à partir de la 0.1.17).
