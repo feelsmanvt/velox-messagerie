@@ -48,9 +48,9 @@ ${note('Choisissez un mot de passe que vous n’utilisez nulle part ailleurs. Il
 <h2>Se connecter</h2>
 <p>Dans l’onglet <b>Connexion</b>, saisissez votre pseudo <b>ou</b> votre adresse e-mail, puis votre mot de passe. Si la double authentification est active, Zouplin vous demande ensuite le code à 6 chiffres de votre application d’authentification (ou un code de secours).</p>
 
-<h2>Déverrouiller vos conversations sur un nouvel appareil</h2>
-<p>La première fois que vous vous connectez sur un nouvel appareil, Zouplin peut afficher <b>Déverrouiller vos conversations</b> : votre clé de chiffrement n’est pas encore sur cet appareil. Saisissez votre mot de passe : la clé est déchiffrée <b>localement</b>, sans jamais quitter votre appareil en clair.</p>
-${fig('mobile-deverrouiller', 'La fenêtre « Déverrouiller vos conversations » sur un nouvel appareil.', true)}
+<h2>Lire vos conversations sur un nouvel appareil</h2>
+<p>La première fois que vous vous connectez sur un nouvel appareil, Zouplin peut afficher <b>Dernière étape sur cet appareil</b> : votre clé de chiffrement n’est pas encore sur cet appareil. Saisissez votre mot de passe : la clé est déchiffrée <b>localement</b>, sans jamais quitter votre appareil en clair.</p>
+${fig('mobile-deverrouiller', 'La fenêtre « Dernière étape sur cet appareil » : le mot de passe rend les messages privés lisibles.', true)}
 <p><b>Plus tard</b> ferme la fenêtre : vous pouvez utiliser les serveurs, mais vos messages privés restent illisibles tant que la clé n’est pas déverrouillée.</p>`,
   },
   {
@@ -191,7 +191,7 @@ ${steps(
   'Cliquez sur <b>Créer</b>. Le serveur s’ouvre avec un salon textuel <b>#général</b> et un salon vocal <b>Général</b>.',
 )}
 ${fig('creer-serveur', 'La fenêtre « Créer un serveur ». En bas, vous pouvez aussi rejoindre un serveur avec un code d’invitation.')}
-${note('Vous avez déjà un serveur Discord ? Dans la même fenêtre, {{i:download}} <b>Importer depuis Discord</b> crée un serveur Zouplin avec les mêmes rôles, catégories et salons : voir <a href="/aide/a/import-discord.html">Importer un serveur Discord</a>.')}
+${note('Vous avez déjà un serveur Discord ? Dans la même fenêtre, {{i:download}} <b>Importer un serveur Discord</b> crée un serveur Zouplin avec les mêmes rôles, catégories et salons : voir <a href="/aide/a/import-discord.html">Importer un serveur Discord</a>.')}
 <h2>Et ensuite ?</h2>
 <ul>
   <li>Ouvrez le menu du serveur (cliquez sur son nom en haut de la liste des salons) pour <a href="/aide/a/creer-des-salons.html">créer des salons</a> et des catégories ;</li>
@@ -238,7 +238,7 @@ ${steps(
   'Réglez le <b>mode lent</b> si besoin : délai minimal entre deux messages d’un même membre (l’équipe de modération n’est pas concernée).',
   'Dans <b>Permissions du salon</b>, cochez <b>Salon privé</b> pour le réserver à certains rôles ou membres, puis validez.',
 )}
-${fig('creer-salon', 'La fenêtre « Créer un salon » et ses trois types.')}
+${fig('creer-salon', 'La fenêtre « Créer un salon » et ses types : textuel, vocal, annonces, scène, note, projet…')}
 <p>Deux types ont leur propre guide : <a href="/aide/a/salons-projet.html">salons de projet</a> et <a href="/aide/a/salons-notes.html">salons de notes</a>.</p>
 <h2>Catégories et ordre</h2>
 <p>Le menu du serveur propose aussi <b>Créer une catégorie</b>. Pour réordonner salons et catégories, faites-les glisser (appui long sur mobile). Un clic droit sur un salon → <b>Modifier le salon</b> donne accès à ses réglages, à ses permissions et à sa suppression.</p>
@@ -782,17 +782,17 @@ ${steps(
 <h2>2. Ouvrir l’import dans Zouplin</h2>
 <p>Deux façons de faire :</p>
 <ul>
-  <li><b>Nouveau serveur</b> : dans la colonne de gauche, {{i:plus}} <b>Créer un serveur</b> → {{i:download}} <b>Importer depuis Discord</b>. Le serveur Zouplin sera créé directement avec la structure de Discord.</li>
+  <li><b>Nouveau serveur</b> : dans la colonne de gauche, {{i:plus}} <b>Créer un serveur</b> → {{i:download}} <b>Importer un serveur Discord</b>. Le serveur Zouplin sera créé directement avec la structure de Discord.</li>
   <li><b>Serveur existant</b> (propriétaire ou administrateur) : Paramètres du serveur → <b>Bots</b> → <b>Import depuis Discord</b> → <b>Importer</b>, ou tapez <code>/importdiscord</code> suivi de l’identifiant dans un salon du serveur.</li>
 </ul>
-${fig('import-discord-creer', 'La fenêtre « Créer un serveur » : le bouton « Importer depuis Discord » se trouve sous « Créer ».')}
+${fig('import-discord-creer', 'La fenêtre « Créer un serveur » : le bouton « Importer un serveur Discord » se trouve tout en bas.')}
 <p>Collez l’identifiant copié à l’étape 1, puis cliquez sur {{i:search}} <b>Vérifier</b>.</p>
 <h2>3. Ajouter le bot Zouplin sur Discord</h2>
 <p>Si le bot n’est pas encore sur votre serveur Discord, Zouplin vous le propose. Le plus simple est {{i:key-round}} <b>Se connecter avec Discord</b> : en une seule autorisation, le bot est ajouté <b>et</b> la propriété du serveur est vérifiée (il reste à recopier un code, étape 4). Sinon :</p>
 ${fig('import-discord-bot', 'Le bot Zouplin n’est pas encore sur le serveur Discord : cliquez sur « Ajouter le bot sur Discord ».')}
 ${steps(
   'Cliquez sur {{i:bot}} <b>Ajouter le bot sur Discord</b> : la page d’autorisation de Discord s’ouvre, avec votre serveur déjà choisi.',
-  'Cliquez sur <b>Continuer</b> puis <b>Autoriser</b>. Le bot ne demande qu’une permission, <b>Voir les salons</b> : il n’écrit rien et ne lit aucun message.',
+  'Cliquez sur <b>Continuer</b> puis <b>Autoriser</b>. Le bot demande la permission <b>Administrateur</b>, la seule que Discord accepte pour voir aussi les salons masqués. Zouplin s’en sert uniquement pour lire la structure : il n’écrit rien et ne lit aucun message.',
   'Revenez dans Zouplin et cliquez sur {{i:rotate-cw}} <b>C’est fait, vérifier</b>.',
 )}
 <h2>4. Prouver que le serveur Discord est à vous</h2>
@@ -828,7 +828,7 @@ ${fig('import-discord-resultat', 'Le résultat : catégories et salons dans le m
   <li>Les anciens forums utilisent le bot {{i:messages-square}} <b>Fils automatiques</b>, déjà activé : vous le retrouvez dans Paramètres du serveur → <b>Bots</b>.</li>
   <li><a href="/aide/a/inviter-rejoindre.html">Invitez vos membres</a> : ils doivent créer un compte Zouplin, les membres Discord ne sont pas transférés.</li>
 </ul>
-${fig('import-discord-bots', 'Paramètres du serveur → Bots : l’import depuis Discord et les fils automatiques activés pour l’ancien forum.')}
+${fig('import-discord-bots', 'Paramètres du serveur → Bots : les fils automatiques activés pour l’ancien forum.')}
 <h2>Ce qui est recopié</h2>
 <table>
   <tr><th>Discord</th><th>Sur Zouplin</th></tr>
@@ -973,7 +973,7 @@ ${steps(
   'Ouvrez le profil d’un membre (clic sur son nom) et cliquez sur {{i:message-square}} <b>Message</b>.',
   'La conversation s’ouvre et apparaît à l’accueil, sous <b>Messages privés</b>.',
 )}
-${fig('mp-chiffre', 'Une conversation privée : la mention « Chiffré de bout en bout » apparaît en haut.')}
+${fig('mp-chiffre', 'Une conversation privée : son début rappelle qu’elle est chiffrée de bout en bout.')}
 <h2>Comment fonctionne le chiffrement</h2>
 <ul>
   <li>Les messages et fichiers des conversations privées et des groupes sont <b>chiffrés sur votre appareil</b> avant l’envoi. Personne d’autre, pas même Zouplin, ne peut les lire.</li>
