@@ -15,6 +15,8 @@ WORKDIR /src
 COPY server/Cargo.toml server/Cargo.lock ./
 COPY server/core ./core
 COPY server/migrations ./migrations
+# Images incluses dans le programme (badge Testeur)
+COPY server/assets ./assets
 RUN cargo build --release --locked
 
 # ---------- 3. Exécution ----------
