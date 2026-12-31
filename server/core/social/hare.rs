@@ -1,4 +1,4 @@
-//! « Mon lièvre » : la tenue enregistrée et les accessoires que chacun possède, les autocollants
+//! « Mon lapin » : la tenue enregistrée et les accessoires que chacun possède, les autocollants
 //! personnels et les saisons. Les dessins sont dans l'interface (apps/web/src/components/Hare.tsx).
 
 use axum::{
@@ -103,7 +103,7 @@ async fn stickers(State(st): State<AppState>, u: AuthUser) -> ApiResult<Json<Val
         .bind(u.id)
         .fetch_one(&st.db)
         .await?;
-    // Packs animés VELOX : le lièvre pour tous, ceux de saison une fois récupérés.
+    // Packs animés VELOX : le lapin pour tous, ceux de saison une fois récupérés.
     let packs: Value = sqlx::query_scalar(
         "SELECT coalesce(jsonb_agg(p ORDER BY p->>'id' <> 'lievre'), '[]') FROM (
             SELECT jsonb_build_object('id', e.pack, 'stickers', jsonb_agg(jsonb_build_object('id', e.id, 'name', e.name, 'url', e.url) ORDER BY e.id)) p
@@ -148,7 +148,7 @@ async fn remove_sticker(State(st): State<AppState>, u: AuthUser, Path(id): Path<
     stickers(State(st), u).await
 }
 
-/// Autocollant personnel, du lièvre, ou de saison récupéré.
+/// Autocollant personnel, du lapin, ou de saison récupéré.
 pub async fn can_use_sticker(st: &AppState, uid: i64, id: i64) -> bool {
     sqlx::query_scalar(
         "SELECT EXISTS (SELECT 1 FROM emojis e WHERE e.id = $1 AND e.kind = 'sticker' AND (e.owner_id = $2 OR e.pack = 'lievre'

@@ -3891,7 +3891,7 @@ body:not(.compact) .msg:not(.system) > .msg-row > .msg-body > .msg-content:not(.
   .ref-ranks { gap: 6px; }
 }
 
-/* ------------------------------------------------------------------ Lièvre, autocollants, éditeur de thème, saisons */
+/* ------------------------------------------------------------------ Lapin, autocollants, éditeur de thème, saisons */
 .hare-page { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 26px; align-content: start; }
 .friends.one-col .hare-page { max-width: 1080px; }
 .hare-show { border: 1px solid var(--border); border-radius: var(--vx-card-radius, 10px); background: var(--vx-hare-bg, var(--bg2)); display: flex; justify-content: center; padding: 26px; }

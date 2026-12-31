@@ -374,7 +374,7 @@ export function GifPicker({ onPick, onClose, docked }: { onPick: (g: any) => voi
   );
 }
 
-const PACKS: Record<string, string> = { lievre: 'Lièvre animé', noel: 'Noël', halloween: 'Halloween', ete: 'Été' };
+const PACKS: Record<string, string> = { lievre: 'Lapin animé', noel: 'Noël', halloween: 'Halloween', ete: 'Été' };
 
 export function StickerPicker({ onPick, onClose, serverId }: { onPick: (s: any) => void; onClose: () => void; serverId?: number | null }) {
   const fitRef = useFitAbove();

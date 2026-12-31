@@ -626,7 +626,7 @@ function HomeSidebar() {
       </div>
       <button className={`side-link ${route.view === 'home' && !route.channelId && !route.pause && !route.page ? 'active' : ''}`} onClick={() => navigate({ view: 'home' })}><Ic n="users" /> Amis</button>
       <button className={`side-link ${route.view === 'home' && route.page === 'quests' ? 'active' : ''}`} onClick={() => navigate({ view: 'home', page: 'quests' })}><Ic n="target" /> Quêtes</button>
-      <button className={`side-link ${route.view === 'home' && route.page === 'hare' ? 'active' : ''}`} onClick={() => navigate({ view: 'home', page: 'hare' })}><Ic n="hare" /> Mon lièvre</button>
+      <button className={`side-link ${route.view === 'home' && route.page === 'hare' ? 'active' : ''}`} onClick={() => navigate({ view: 'home', page: 'hare' })}><Ic n="hare" /> Mon lapin</button>
       <button className="side-link" onClick={() => openModal('bookmarks')}><Ic n="bookmark" /> Messages enregistrés</button>
       <button className="side-link" onClick={() => openModal('flames')}><Ic n="flame" /> Mes flammes</button>
       <button className="side-link" onClick={() => openModal('scheduled')}><Ic n="alarm" /> Messages programmés</button>

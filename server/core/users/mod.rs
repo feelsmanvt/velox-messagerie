@@ -121,7 +121,7 @@ pub const ACHIEVEMENTS: &[(&str, &str, &str, &str)] = &[
     ("servers_5", "Explorateur", "Être membre de 5 serveurs.", "compass"),
     ("avatar", "Visage connu", "Mettre une photo de profil.", "camera"),
     ("bio", "Raconteur", "Écrire une bio sur son profil.", "pen"),
-    ("night_owl", "Lièvre de nuit", "Envoyer un message entre 2 h et 5 h du matin (heure de Paris).", "moon"),
+    ("night_owl", "Lapin de nuit", "Envoyer un message entre 2 h et 5 h du matin (heure de Paris).", "moon"),
     ("days_365", "Ancien", "Un an sur VELOX.", "calendar"),
     ("pioneer", "Pionnier", "S'être inscrit avant le 1er juillet 2027.", "rocket"),
 ];

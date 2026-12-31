@@ -1,5 +1,5 @@
 //! Autour des amis : listes et surnoms privés, stories, anniversaires, quêtes de la semaine,
-//! parrainage, recherche de joueurs, choix d'une date à plusieurs, et le lièvre avec ses autocollants.
+//! parrainage, recherche de joueurs, choix d'une date à plusieurs, et le lapin avec ses autocollants.
 
 pub mod birthdays;
 pub mod dates;

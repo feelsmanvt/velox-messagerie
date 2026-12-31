@@ -1,4 +1,4 @@
-// « Mon lièvre » (tenue, photo de profil), le lièvre des flammes et la carte de saison.
+// « Mon lapin » (tenue, photo de profil), le lapin des flammes et la carte de saison.
 import { useEffect, useState } from 'react';
 import { api, uploadFile } from '../lib/api';
 import { updateSettings, useSettings } from '../lib/settings';
@@ -15,7 +15,7 @@ const TABS: [string, string, (i: HareItem) => boolean][] = [
   ['neck', 'Cou', (i) => i.slot === 'neck'], ['face', 'Visage', (i) => i.slot === 'face'], ['plus', 'Collection', (i) => !!i.plus],
 ];
 
-/** Image PNG carrée du lièvre, sur un fond uni, pour la photo de profil. */
+/** Image PNG carrée du lapin, sur un fond uni, pour la photo de profil. */
 async function toPng(look: HareLook): Promise<Blob> {
   const img = new Image();
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(hareSvg(look, false, 'width="420" height="440"'));
@@ -55,18 +55,18 @@ export function HarePage() {
     setBusy(true);
     try {
       await store();
-      const up = await uploadFile(await toPng(look), 'lievre.png');
+      const up = await uploadFile(await toPng(look), 'lapin.png');
       const u = await api('/me', { method: 'PATCH', body: { avatar_url: up.url } });
       setS({ me: { ...S().me!, ...u }, users: { ...S().users, [u.id]: { ...S().users[u.id], ...u } } });
-      toast('Votre lièvre est votre photo de profil');
+      toast('Votre lapin est votre photo de profil');
     } catch (e) { fail(e); } finally { setBusy(false); }
   };
   return (
     <div className="friends one-col">
-      <header className="chat-head"><b><Ic n="hare" /> Mon lièvre</b></header>
+      <header className="chat-head"><b><Ic n="hare" /> Mon lapin</b></header>
       <div className="friends-body hare-page">
         <div className="col hare-side">
-          <div className="hare-show"><Hare size={230} label="Aperçu de mon lièvre" {...look} /></div>
+          <div className="hare-show"><Hare size={230} label="Aperçu de mon lapin" {...look} /></div>
           <div className="hare-sizes"><Hare size={48} {...look} /><Hare size={32} {...look} /><Hare size={20} {...look} /></div>
           <button className="primary" disabled={busy} onClick={() => void asAvatar()}>{busy ? 'Un instant…' : 'Utiliser comme photo de profil'}</button>
           <button onClick={random}><Ic n="sparkles" /> Au hasard</button>
@@ -92,7 +92,7 @@ export function HarePage() {
   );
 }
 
-// ------------------------------------------------------------------ Lièvre des flammes
+// ------------------------------------------------------------------ Lapin des flammes
 
 const STEPS: [number, number, HareLook][] = [[1, 44, {}], [7, 66, {}], [30, 88, { neck: 'echarpe' }], [100, 106, { head: 'couronne' }]];
 const stepOf = (n: number) => [...STEPS].reverse().find((s) => n >= s[0]) ?? STEPS[0];
@@ -113,7 +113,7 @@ export function FlameHare({ flame }: { flame: any }) {
   const from = stepOf(flame.count)[0];
   return (
     <div className="flame-hare">
-      <Hare size={120} asleep={asleep} {...look} label={asleep ? "Le lièvre s'endort" : 'Le lièvre de la flamme'} />
+      <Hare size={120} asleep={asleep} {...look} label={asleep ? "Le lapin s'endort" : 'Le lapin de la flamme'} />
       {next && <><div className="inv-bar"><i style={{ width: `${Math.max(3, ((flame.count - Math.min(from, flame.count)) / (next[0] - from)) * 100)}%` }} /></div>
         <small className="muted">{next[0] - flame.count} jour{next[0] - flame.count > 1 ? 's' : ''} avant {next[0] === 100 ? 'sa couronne' : next[0] === 30 ? 'son écharpe' : 'de grandir'}</small></>}
       <div className="flame-steps">{STEPS.map(([n, size, l]) => <span key={n} data-done={flame.count >= n || undefined}><Hare size={size * 0.55} {...l} /><small>{n} j</small></span>)}</div>
@@ -139,7 +139,7 @@ export function FlameBar({ channelId }: { channelId: number }) {
     <div className="flame-bar" data-asleep={left != null || undefined}>
       <button className="flame-bar-main" title="Ouvrir la flamme" onClick={() => setS({ rightPanel: 'flame' })}>
         <Hare size={left != null ? 38 : 26} asleep={left != null} {...stepOf(flame.count)[2]} />
-        <span><b>{n}</b><small>{left != null ? `Le lièvre s'endort : encore ${h ? `${h} h` : `${Math.max(1, Math.floor(left / 60_000))} min`} pour garder la flamme`
+        <span><b>{n}</b><small>{left != null ? `Le lapin s'endort : encore ${h ? `${h} h` : `${Math.max(1, Math.floor(left / 60_000))} min`} pour garder la flamme`
           : flame.members.every((m: any) => m.submitted_today) ? 'Photos du jour envoyées' : mine?.submitted_today ? 'Votre photo est envoyée' : 'Photo du jour à envoyer'}</small></span>
       </button>
       {left != null && mine && !mine.submitted_today && <button className="primary" onClick={() => openModal('flameCamera', { flameId: flame.id, channelId })}><Ic n="camera" /> Envoyer une photo</button>}
@@ -172,10 +172,10 @@ export function SeasonCard() {
       <Hare size={96} {...x.look} />
       <div className="col">
         <b>{x.title}</b>
-        <span className="muted">Jusqu'au {until} : {d.stickers.length} autocollants et {t(x.gift)} pour votre lièvre.</span>
+        <span className="muted">Jusqu'au {until} : {d.stickers.length} autocollants et {t(x.gift)} pour votre lapin.</span>
         <div className="season-stickers">{d.stickers.map((k: any) => <img key={k.id} src={mediaUrl(k.url)} alt={k.name} title={k.name} />)}</div>
         <div className="row wrap">
-          {d.claimed ? <><button className="primary" onClick={() => navigate({ view: 'home', page: 'hare' })}><Ic n="hare" /> Voir mon lièvre</button><button onClick={() => void updateSettings({ seasonSeen: `${d.code}-${d.until}` })}>Ranger la carte</button></>
+          {d.claimed ? <><button className="primary" onClick={() => navigate({ view: 'home', page: 'hare' })}><Ic n="hare" /> Voir mon lapin</button><button onClick={() => void updateSettings({ seasonSeen: `${d.code}-${d.until}` })}>Ranger la carte</button></>
             : <button className="primary" onClick={() => void api('/me/season', { method: 'POST' }).then((r) => { setD(r.season); toast('Autocollants et accessoire ajoutés'); }, fail)}>Récupérer</button>}
           <button onClick={() => { void updateSettings({ seasonDecor: false }); toast('Décor coupé : Paramètres, Apparence pour le remettre'); }}>Couper le décor</button>
         </div>

@@ -977,9 +977,9 @@ const BUILTIN: &[(&str, &str, &[&str])] = &[
         "nature",
         "Animaux et nature",
         &[
-            "Quel est l'animal terrestre le plus rapide ?|Le guépard|Le lion|L'antilope|Le lièvre",
+            "Quel est l'animal terrestre le plus rapide ?|Le guépard|Le lion|L'antilope|Le lapin",
             "Combien de cœurs a une pieuvre ?|3|1|2|8",
-            "Comment appelle-t-on le petit du lièvre ?|Le levraut|Le lapereau|Le faon|Le marcassin",
+            "Comment appelle-t-on le petit du lapin ?|Le lapereau|Le levraut|Le faon|Le marcassin",
             "Quel est le plus grand mammifère du monde ?|La baleine bleue|L'éléphant d'Afrique|Le cachalot|L'orque",
             "Quel gaz les plantes absorbent-elles pour la photosynthèse ?|Le dioxyde de carbone|L'oxygène|L'azote|L'hélium",
             "Combien de pattes a une araignée ?|8|6|10|12",

@@ -1,5 +1,5 @@
-// Le lièvre VELOX et ses accessoires, dessinés avec la géométrie du logo. Utilisé pour l'avatar « Mon
-// lièvre », les flammes, les anniversaires et les badges de parrainage.
+// Le lapin VELOX et ses accessoires, dessinés avec la géométrie du logo. Utilisé pour l'avatar « Mon
+// lapin », les flammes, les anniversaires et les badges de parrainage.
 // Les mêmes codes existent côté serveur (server/core/social/hare.rs), qui vérifie ce que chacun possède.
 
 const K = '#0D0D0F';

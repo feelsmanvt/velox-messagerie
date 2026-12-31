@@ -1628,7 +1628,7 @@
   "LievreEditeur.dc.html": {
    "h": 800,
    "page": "idees9",
-   "title": "1. Lièvre à personnaliser",
+   "title": "1. Lapin à personnaliser",
    "w": 1280,
    "x": 0,
    "y": 0
@@ -1636,7 +1636,7 @@
   "LievreFlamme.dc.html": {
    "h": 800,
    "page": "idees9",
-   "title": "2. Lièvre des flammes",
+   "title": "2. Lapin des flammes",
    "w": 1280,
    "x": 1360,
    "y": 0
@@ -1644,7 +1644,7 @@
   "LievreConversation.dc.html": {
    "h": 800,
    "page": "idees9",
-   "title": "3. Le lièvre dans la conversation",
+   "title": "3. Le lapin dans la conversation",
    "w": 1280,
    "x": 2720,
    "y": 0
@@ -1676,7 +1676,7 @@
   "TelLievre.dc.html": {
    "h": 844,
    "page": "idees9",
-   "title": "7. Mon lièvre sur téléphone",
+   "title": "7. Mon lapin sur téléphone",
    "w": 390,
    "x": 0,
    "y": 2680
@@ -1952,6 +1952,438 @@
    "w": 390,
    "x": 4080,
    "y": 0
+  },
+  "QrConnexion.dc.html": {
+   "h": 800,
+   "page": "n1",
+   "title": "1. Connexion par QR code",
+   "w": 1280,
+   "x": 0,
+   "y": 0
+  },
+  "TelQrAccepter.dc.html": {
+   "h": 844,
+   "page": "n1",
+   "title": "2. Accepter sur le téléphone",
+   "w": 390,
+   "x": 1360,
+   "y": 0
+  },
+  "SessionPretee.dc.html": {
+   "h": 800,
+   "page": "n1",
+   "title": "3. Session sur un ordinateur prêté",
+   "w": 1280,
+   "x": 0,
+   "y": 1340
+  },
+  "AppareilEffacer.dc.html": {
+   "h": 800,
+   "page": "n1",
+   "title": "4. Effacer un appareil perdu",
+   "w": 1280,
+   "x": 1360,
+   "y": 1340
+  },
+  "TelCodeUrgence.dc.html": {
+   "h": 844,
+   "page": "n1",
+   "title": "5. Régler le code d’urgence",
+   "w": 390,
+   "x": 0,
+   "y": 2680
+  },
+  "TelUrgenceVue.dc.html": {
+   "h": 844,
+   "page": "n1",
+   "title": "6. Ce que voit l’autre personne",
+   "w": 390,
+   "x": 470,
+   "y": 2680
+  },
+  "BrouillonPartout.dc.html": {
+   "h": 800,
+   "page": "n2",
+   "title": "1. Brouillon repris du téléphone",
+   "w": 1280,
+   "x": 0,
+   "y": 0
+  },
+  "ChoixMultiple.dc.html": {
+   "h": 800,
+   "page": "n2",
+   "title": "2. Choisir plusieurs messages",
+   "w": 1280,
+   "x": 1360,
+   "y": 0
+  },
+  "DiscussionSoi.dc.html": {
+   "h": 800,
+   "page": "n2",
+   "title": "3. Discussion avec soi-même",
+   "w": 1280,
+   "x": 2720,
+   "y": 0
+  },
+  "Relance.dc.html": {
+   "h": 800,
+   "page": "n2",
+   "title": "4. Prévenir sans réponse",
+   "w": 1280,
+   "x": 4080,
+   "y": 0
+  },
+  "CapsuleCreer.dc.html": {
+   "h": 800,
+   "page": "n2",
+   "title": "5. Créer une capsule",
+   "w": 1280,
+   "x": 0,
+   "y": 1340
+  },
+  "CapsuleSalon.dc.html": {
+   "h": 800,
+   "page": "n2",
+   "title": "6. Une capsule fermée, une ouverte",
+   "w": 1280,
+   "x": 1360,
+   "y": 1340
+  },
+  "AvantApres.dc.html": {
+   "h": 800,
+   "page": "n2",
+   "title": "7. Comparer deux images",
+   "w": 1280,
+   "x": 2720,
+   "y": 1340
+  },
+  "Depenses.dc.html": {
+   "h": 800,
+   "page": "n2",
+   "title": "8. Dépenses de groupe",
+   "w": 1280,
+   "x": 0,
+   "y": 2680
+  },
+  "DepenseAjouter.dc.html": {
+   "h": 800,
+   "page": "n2",
+   "title": "9. Ajouter une dépense",
+   "w": 1280,
+   "x": 1360,
+   "y": 2680
+  },
+  "MessageRepete.dc.html": {
+   "h": 800,
+   "page": "n2",
+   "title": "10. Message qui se répète",
+   "w": 1280,
+   "x": 2720,
+   "y": 2680
+  },
+  "FaireDeLaPlace.dc.html": {
+   "h": 800,
+   "page": "n2",
+   "title": "11. Mes plus gros fichiers",
+   "w": 1280,
+   "x": 4080,
+   "y": 2680
+  },
+  "FlouCamera.dc.html": {
+   "h": 800,
+   "page": "n3",
+   "title": "1. Flouter l’arrière-plan",
+   "w": 1280,
+   "x": 0,
+   "y": 0
+  },
+  "PasserAppel.dc.html": {
+   "h": 800,
+   "page": "n3",
+   "title": "2. Passer l’appel sur un autre appareil",
+   "w": 1280,
+   "x": 1360,
+   "y": 0
+  },
+  "VocalReglages.dc.html": {
+   "h": 800,
+   "page": "n3",
+   "title": "3. Voix prioritaire et salle d’attente",
+   "w": 1280,
+   "x": 2720,
+   "y": 0
+  },
+  "SalleAttente.dc.html": {
+   "h": 800,
+   "page": "n3",
+   "title": "4. Accepter les entrées",
+   "w": 1280,
+   "x": 4080,
+   "y": 0
+  },
+  "TourParole.dc.html": {
+   "h": 800,
+   "page": "n3",
+   "title": "5. Tour de parole",
+   "w": 1280,
+   "x": 0,
+   "y": 1340
+  },
+  "PetitsGroupes.dc.html": {
+   "h": 800,
+   "page": "n3",
+   "title": "6. Répartir en petits groupes",
+   "w": 1280,
+   "x": 1360,
+   "y": 1340
+  },
+  "JeuBataille.dc.html": {
+   "h": 800,
+   "page": "n3",
+   "title": "7. Bataille navale",
+   "w": 1280,
+   "x": 0,
+   "y": 2680
+  },
+  "JeuEchecs.dc.html": {
+   "h": 800,
+   "page": "n3",
+   "title": "8. Échecs",
+   "w": 1280,
+   "x": 1360,
+   "y": 2680
+  },
+  "JeuPetitBac.dc.html": {
+   "h": 800,
+   "page": "n3",
+   "title": "9. Petit bac",
+   "w": 1280,
+   "x": 2720,
+   "y": 2680
+  },
+  "JeuLoupGarou.dc.html": {
+   "h": 800,
+   "page": "n3",
+   "title": "10. Loup-garou",
+   "w": 1280,
+   "x": 4080,
+   "y": 2680
+  },
+  "TelAppelRepris.dc.html": {
+   "h": 844,
+   "page": "n3",
+   "title": "11. L’appel arrive sur le téléphone",
+   "w": 390,
+   "x": 0,
+   "y": 4020
+  },
+  "TournoiCreer.dc.html": {
+   "h": 800,
+   "page": "n4",
+   "title": "1. Créer un tournoi",
+   "w": 1280,
+   "x": 0,
+   "y": 0
+  },
+  "TournoiTableau.dc.html": {
+   "h": 800,
+   "page": "n4",
+   "title": "2. Tableau du tournoi",
+   "w": 1280,
+   "x": 1360,
+   "y": 0
+  },
+  "TournoiLitige.dc.html": {
+   "h": 800,
+   "page": "n4",
+   "title": "3. Scores différents",
+   "w": 1280,
+   "x": 2720,
+   "y": 0
+  },
+  "DefiServeurs.dc.html": {
+   "h": 800,
+   "page": "n4",
+   "title": "4. Défi entre serveurs",
+   "w": 1280,
+   "x": 4080,
+   "y": 0
+  },
+  "FormulaireCreer.dc.html": {
+   "h": 800,
+   "page": "n4",
+   "title": "5. Créer un formulaire",
+   "w": 1280,
+   "x": 0,
+   "y": 1340
+  },
+  "FormulaireResultats.dc.html": {
+   "h": 800,
+   "page": "n4",
+   "title": "6. Résultats en graphiques",
+   "w": 1280,
+   "x": 1360,
+   "y": 1340
+  },
+  "AgendaSuivre.dc.html": {
+   "h": 800,
+   "page": "n4",
+   "title": "7. Suivre l’agenda",
+   "w": 1280,
+   "x": 2720,
+   "y": 1340
+  },
+  "AfficheInvitation.dc.html": {
+   "h": 800,
+   "page": "n4",
+   "title": "8. Affiche d’invitation",
+   "w": 1280,
+   "x": 4080,
+   "y": 1340
+  },
+  "ModeCalme.dc.html": {
+   "h": 800,
+   "page": "n4",
+   "title": "9. Bouton Calme",
+   "w": 1280,
+   "x": 0,
+   "y": 2680
+  },
+  "CalmeEnCours.dc.html": {
+   "h": 800,
+   "page": "n4",
+   "title": "10. Serveur en mode calme",
+   "w": 1280,
+   "x": 1360,
+   "y": 2680
+  },
+  "RaisonsPretes.dc.html": {
+   "h": 800,
+   "page": "n4",
+   "title": "11. Raisons toutes prêtes",
+   "w": 1280,
+   "x": 2720,
+   "y": 2680
+  },
+  "ImageBloquee.dc.html": {
+   "h": 800,
+   "page": "n4",
+   "title": "12. Images déjà supprimées",
+   "w": 1280,
+   "x": 4080,
+   "y": 2680
+  },
+  "AutomodEssai.dc.html": {
+   "h": 800,
+   "page": "n4",
+   "title": "13. Essayer l’AutoMod",
+   "w": 1280,
+   "x": 5440,
+   "y": 2680
+  },
+  "HeureAutre.dc.html": {
+   "h": 800,
+   "page": "n5",
+   "title": "1. L’heure chez l’autre",
+   "w": 1280,
+   "x": 0,
+   "y": 0
+  },
+  "HeureReglage.dc.html": {
+   "h": 800,
+   "page": "n5",
+   "title": "2. Montrer mon heure et mon statut",
+   "w": 1280,
+   "x": 1360,
+   "y": 0
+  },
+  "QuestionJour.dc.html": {
+   "h": 800,
+   "page": "n5",
+   "title": "3. Question du jour",
+   "w": 1280,
+   "x": 2720,
+   "y": 0
+  },
+  "PretsListe.dc.html": {
+   "h": 800,
+   "page": "n5",
+   "title": "4. Prêts",
+   "w": 1280,
+   "x": 4080,
+   "y": 0
+  },
+  "TempsDeJeu.dc.html": {
+   "h": 800,
+   "page": "n5",
+   "title": "5. Mon temps de jeu",
+   "w": 1280,
+   "x": 0,
+   "y": 1340
+  },
+  "RepondreJeu.dc.html": {
+   "h": 800,
+   "page": "n5",
+   "title": "6. Répondre depuis le jeu",
+   "w": 1280,
+   "x": 1360,
+   "y": 1340
+  },
+  "PlanningRevision.dc.html": {
+   "h": 800,
+   "page": "n5",
+   "title": "7. Planning de révision",
+   "w": 1280,
+   "x": 2720,
+   "y": 1340
+  },
+  "AutoGalerie.dc.html": {
+   "h": 800,
+   "page": "n6",
+   "title": "1. Galerie d’automatisations",
+   "w": 1280,
+   "x": 0,
+   "y": 0
+  },
+  "BotGitlab.dc.html": {
+   "h": 800,
+   "page": "n6",
+   "title": "2. Relier GitLab ou Codeberg",
+   "w": 1280,
+   "x": 1360,
+   "y": 0
+  },
+  "Daltonien.dc.html": {
+   "h": 800,
+   "page": "n6",
+   "title": "3. Couleurs et formes",
+   "w": 1280,
+   "x": 0,
+   "y": 1340
+  },
+  "SignalVisuel.dc.html": {
+   "h": 800,
+   "page": "n6",
+   "title": "4. Signal visuel",
+   "w": 1280,
+   "x": 1360,
+   "y": 1340
+  },
+  "TraductionProposer.dc.html": {
+   "h": 800,
+   "page": "n6",
+   "title": "5. Proposer une traduction",
+   "w": 1280,
+   "x": 0,
+   "y": 2680
+  },
+  "TraductionsEquipe.dc.html": {
+   "h": 800,
+   "page": "n6",
+   "title": "6. Relire les propositions",
+   "w": 1280,
+   "x": 1360,
+   "y": 2680
   }
  },
  "createdOnFiles": {
@@ -2372,7 +2804,7 @@
    "kind": "title1",
    "maxW": 5360,
    "page": "idees9",
-   "text": "52\\. Le lièvre",
+   "text": "52\\. Le lapin",
    "w": 240,
    "x": 0,
    "y": -260
@@ -2390,7 +2822,7 @@
    "kind": "title1",
    "maxW": 5360,
    "page": "idees9",
-   "text": "54\\. Le lièvre sur téléphone",
+   "text": "54\\. Le lapin sur téléphone",
    "w": 240,
    "x": 0,
    "y": 2420
@@ -2484,6 +2916,168 @@
    "w": 240,
    "x": 0,
    "y": -260
+  },
+  "t65": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "n1",
+   "text": "65\\. Se connecter avec son téléphone",
+   "w": 240,
+   "x": 0,
+   "y": -260
+  },
+  "t66": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "n1",
+   "text": "66\\. Appareil prêté ou perdu",
+   "w": 240,
+   "x": 0,
+   "y": 1080
+  },
+  "t67": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "n1",
+   "text": "67\\. Code d’urgence",
+   "w": 240,
+   "x": 0,
+   "y": 2420
+  },
+  "t68": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "n2",
+   "text": "68\\. Écrire et retrouver",
+   "w": 240,
+   "x": 0,
+   "y": -260
+  },
+  "t69": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "n2",
+   "text": "69\\. Capsules et comparaison",
+   "w": 240,
+   "x": 0,
+   "y": 1080
+  },
+  "t70": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "n2",
+   "text": "70\\. Dépenses, répétition et place",
+   "w": 240,
+   "x": 0,
+   "y": 2420
+  },
+  "t71": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "n3",
+   "text": "71\\. Régler un appel",
+   "w": 240,
+   "x": 0,
+   "y": -260
+  },
+  "t72": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "n3",
+   "text": "72\\. Parler à plusieurs",
+   "w": 240,
+   "x": 0,
+   "y": 1080
+  },
+  "t73": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "n3",
+   "text": "73\\. Nouveaux jeux",
+   "w": 240,
+   "x": 0,
+   "y": 2420
+  },
+  "t74": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "n3",
+   "text": "74\\. Sur téléphone",
+   "w": 240,
+   "x": 0,
+   "y": 3760
+  },
+  "t75": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "n4",
+   "text": "75\\. Tournois et défi",
+   "w": 240,
+   "x": 0,
+   "y": -260
+  },
+  "t76": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "n4",
+   "text": "76\\. Formulaires, agenda et affiche",
+   "w": 240,
+   "x": 0,
+   "y": 1080
+  },
+  "t77": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "n4",
+   "text": "77\\. Modération",
+   "w": 240,
+   "x": 0,
+   "y": 2420
+  },
+  "t78": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "n5",
+   "text": "78\\. Entre amis",
+   "w": 240,
+   "x": 0,
+   "y": -260
+  },
+  "t79": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "n5",
+   "text": "79\\. Jeu et études",
+   "w": 240,
+   "x": 0,
+   "y": 1080
+  },
+  "t80": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "n6",
+   "text": "80\\. Bots",
+   "w": 240,
+   "x": 0,
+   "y": -260
+  },
+  "t81": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "n6",
+   "text": "81\\. Accessibilité",
+   "w": 240,
+   "x": 0,
+   "y": 1080
+  },
+  "t82": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "n6",
+   "text": "82\\. Traductions par les membres",
+   "w": 240,
+   "x": 0,
+   "y": 2420
   }
  },
  "order": [
@@ -2724,9 +3318,87 @@
   "BotGithub.dc.html",
   "GithubRelier.dc.html",
   "GithubSalon.dc.html",
-  "TelGithub.dc.html"
+  "TelGithub.dc.html",
+  "QrConnexion.dc.html",
+  "TelQrAccepter.dc.html",
+  "SessionPretee.dc.html",
+  "AppareilEffacer.dc.html",
+  "TelCodeUrgence.dc.html",
+  "TelUrgenceVue.dc.html",
+  "BrouillonPartout.dc.html",
+  "ChoixMultiple.dc.html",
+  "DiscussionSoi.dc.html",
+  "Relance.dc.html",
+  "CapsuleCreer.dc.html",
+  "CapsuleSalon.dc.html",
+  "AvantApres.dc.html",
+  "Depenses.dc.html",
+  "DepenseAjouter.dc.html",
+  "MessageRepete.dc.html",
+  "FaireDeLaPlace.dc.html",
+  "FlouCamera.dc.html",
+  "PasserAppel.dc.html",
+  "VocalReglages.dc.html",
+  "SalleAttente.dc.html",
+  "TourParole.dc.html",
+  "PetitsGroupes.dc.html",
+  "JeuBataille.dc.html",
+  "JeuEchecs.dc.html",
+  "JeuPetitBac.dc.html",
+  "JeuLoupGarou.dc.html",
+  "TelAppelRepris.dc.html",
+  "TournoiCreer.dc.html",
+  "TournoiTableau.dc.html",
+  "TournoiLitige.dc.html",
+  "DefiServeurs.dc.html",
+  "FormulaireCreer.dc.html",
+  "FormulaireResultats.dc.html",
+  "AgendaSuivre.dc.html",
+  "AfficheInvitation.dc.html",
+  "ModeCalme.dc.html",
+  "CalmeEnCours.dc.html",
+  "RaisonsPretes.dc.html",
+  "ImageBloquee.dc.html",
+  "AutomodEssai.dc.html",
+  "HeureAutre.dc.html",
+  "HeureReglage.dc.html",
+  "QuestionJour.dc.html",
+  "PretsListe.dc.html",
+  "TempsDeJeu.dc.html",
+  "RepondreJeu.dc.html",
+  "PlanningRevision.dc.html",
+  "AutoGalerie.dc.html",
+  "BotGitlab.dc.html",
+  "Daltonien.dc.html",
+  "SignalVisuel.dc.html",
+  "TraductionProposer.dc.html",
+  "TraductionsEquipe.dc.html"
  ],
  "pages": [
+  {
+   "id": "n1",
+   "name": "À valider · Connexion et sécurité"
+  },
+  {
+   "id": "n2",
+   "name": "À valider · Messages, capsules et dépenses"
+  },
+  {
+   "id": "n3",
+   "name": "À valider · Vocal et nouveaux jeux"
+  },
+  {
+   "id": "n4",
+   "name": "À valider · Tournois, formulaires, modération"
+  },
+  {
+   "id": "n5",
+   "name": "À valider · Amis, jeu et études"
+  },
+  {
+   "id": "n6",
+   "name": "À valider · Bots, accessibilité, traductions"
+  },
   {
    "id": "idees14",
    "name": "Fait · Bot GitHub"
@@ -2741,7 +3413,7 @@
   },
   {
    "id": "idees9",
-   "name": "Fait · Lièvre, thèmes et saisons"
+   "name": "Fait · Lapin, thèmes et saisons"
   },
   {
    "id": "idees10",

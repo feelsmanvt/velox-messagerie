@@ -63,7 +63,7 @@ ${fig('serveur-salons', "L'interface de VELOX sur ordinateur, ici dans un serveu
 <h2>Les zones de l'écran</h2>
 <table>
   <tr><th>Zone</th><th>À quoi elle sert</th></tr>
-  <tr><td>Colonne de gauche</td><td>Le logo VELOX (le lièvre) ramène à l’accueil (amis et messages privés). En dessous : vos serveurs, puis {{i:plus}} <b>Créer un serveur</b> et {{i:compass}} <b>Découvrir des serveurs</b>.</td></tr>
+  <tr><td>Colonne de gauche</td><td>Le logo VELOX (le lapin) ramène à l’accueil (amis et messages privés). En dessous : vos serveurs, puis {{i:plus}} <b>Créer un serveur</b> et {{i:compass}} <b>Découvrir des serveurs</b>.</td></tr>
   <tr><td>Liste des salons</td><td>Dans un serveur : le nom du serveur (cliquez dessus pour ouvrir son menu), puis les catégories et leurs salons textuels {{i:hash}} et vocaux {{i:volume-2}}. À l’accueil : Amis, Messages enregistrés, Mes flammes, Messages programmés et vos conversations privées.</td></tr>
   <tr><td>Zone centrale</td><td>Les messages du salon ouvert et la barre de saisie. En haut à droite : fils de discussion, messages épinglés, recherche, événements et liste des membres.</td></tr>
   <tr><td>Panneau de droite</td><td>Membres du serveur, profil de votre correspondant, flamme, fils… selon le bouton choisi.</td></tr>
@@ -136,7 +136,7 @@ ${fig('profil-membre', 'La carte de profil d’un membre.')}`,
     related: ['mp-chiffres', 'profil-et-statut', 'signaler'],
     body: `
 ${steps(
-  'Cliquez sur le logo VELOX (le lièvre) en haut à gauche pour revenir à l’accueil, puis sur <b>Amis</b>.',
+  'Cliquez sur le logo VELOX (le lapin) en haut à gauche pour revenir à l’accueil, puis sur <b>Amis</b>.',
   'Cliquez sur <b>Ajouter un ami</b> et saisissez le @ de la personne. Vous pouvez aussi ouvrir son profil depuis un serveur.',
   'La demande apparaît chez elle dans l’onglet <b>En attente</b>. Quand elle l’accepte, vous voyez son statut dans <b>En ligne</b> et <b>Tous</b>.',
 )}
@@ -1949,13 +1949,13 @@ ${steps(
 <p>Dans <b>Paramètres → Parrainage</b>, copiez votre lien. Un badge arrive dès l’inscription d’un ami, puis à 5 et 10 amis.</p>`,
   },
   {
-    slug: 'mon-lievre', cat: 'personnalisation', title: 'Mon lièvre et les autocollants',
-    summary: 'Habiller le lièvre VELOX, l’utiliser comme photo et créer vos autocollants.',
-    keywords: ['lièvre', 'avatar', 'accessoire', 'chapeau', 'lunettes', 'flamme', 'autocollant', 'sticker', 'saison', 'noël'],
+    slug: 'mon-lapin', cat: 'personnalisation', title: 'Mon lapin et les autocollants',
+    summary: 'Habiller le lapin VELOX, l’utiliser comme photo et créer vos autocollants.',
+    keywords: ['lapin', 'avatar', 'accessoire', 'chapeau', 'lunettes', 'flamme', 'autocollant', 'sticker', 'saison', 'noël'],
     related: ['boutique', 'apparence'],
     body: `
-<p>Dans <b>Mon lièvre</b>, choisissez sa couleur et ses accessoires, puis <b>Utiliser comme photo de profil</b>. Certains accessoires se gagnent avec les flammes, les quêtes et les saisons. Une petite collection est réservée à VELOX+.</p>
-<h2>Lièvre des flammes</h2>
+<p>Dans <b>Mon lapin</b>, choisissez sa couleur et ses accessoires, puis <b>Utiliser comme photo de profil</b>. Certains accessoires se gagnent avec les flammes, les quêtes et les saisons. Une petite collection est réservée à VELOX+.</p>
+<h2>Lapin des flammes</h2>
 <p>Il grandit avec votre série et s’endort quand elle risque de se perdre dans la journée.</p>
 <h2>Vos autocollants</h2>
 <p>Dans le sélecteur d’autocollants, cliquez sur <b>Créer</b>, choisissez une photo et découpez-la. Vous pouvez en garder 30, utilisables partout.</p>
@@ -2036,12 +2036,12 @@ ${steps(
 // ================================================================== Annonces / notes de version (du plus récent au plus ancien)
 export const ANNONCES = [
   {
-    id: '2026-12-27-grandes-nouveautes', date: '27 décembre 2026', tag: 'Web, PC et Android', title: 'Stories, lièvre à habiller, automatisations, tableurs, allemand et portugais',
+    id: '2026-12-27-grandes-nouveautes', date: '27 décembre 2026', tag: 'Web, PC et Android', title: 'Stories, lapin à habiller, automatisations, tableurs, allemand et portugais',
     summary: 'La fin des idées choisies : modération, amis, travail, bots, téléphone, aide et accessibilité.',
     body: `<ul>
   <li><b>Modération</b> : <a href="/aide/a/signalements-serveur.html">file de signalements et planning</a>, <a href="/aide/a/sanctions-progressives.html">sanctions progressives, quarantaine et contestation</a>.</li>
   <li><b>Amis</b> : <a href="/aide/a/stories.html">stories</a>, <a href="/aide/a/listes-surnoms.html">listes, surnoms et anniversaires</a>, <a href="/aide/a/quetes-parrainage.html">quêtes et parrainage</a>, <a href="/aide/a/trouver-joueurs-date.html">trouver des joueurs ou une date</a>.</li>
-  <li><b>Lièvre</b> : <a href="/aide/a/mon-lievre.html">accessoires, autocollants et saisons</a>.</li>
+  <li><b>Lapin</b> : <a href="/aide/a/mon-lapin.html">accessoires, autocollants et saisons</a>.</li>
   <li><b>Travail</b> : <a href="/aide/a/tableur-cartes.html">tableurs et cartes de révision</a>, <a href="/aide/a/compte-rendu-tache.html">comptes rendus et tâches</a>.</li>
   <li><b>Bots</b> : <a href="/aide/a/automatisations.html">automatisations</a>, <a href="/aide/a/economie-serveur.html">économie</a>, kits Python et JavaScript, journal des webhooks.</li>
   <li><b>Pour tous</b> : <a href="/aide/a/raccourcis-clavier.html">raccourcis au choix</a>, <a href="/aide/a/accessibilite.html">lecture à voix haute, dictée et police pour la dyslexie</a>, allemand et portugais, <a href="/aide/a/idees-bugs.html">boîte à idées</a>.</li>
@@ -2119,11 +2119,11 @@ export const ANNONCES = [
 </ul>`,
   },
   {
-    id: '2026-12-26-badges', date: '26 décembre 2026', tag: 'Web, PC et Android', title: 'De nouveaux badges aux couleurs du lièvre',
+    id: '2026-12-26-badges', date: '26 décembre 2026', tag: 'Web, PC et Android', title: 'De nouveaux badges aux couleurs du lapin',
     summary: 'Les 30 badges de profil sont redessinés avec les formes du logo VELOX.',
     body: `<ul>
   <li><b>Succès, VELOX+ et équipe</b> : tous les badges ont un nouveau dessin, plus net à côté des noms. En vert, les succès ; en or, les plus difficiles ; en violet, VELOX+.</li>
-  <li><b>Deux nouveaux noms</b> : « Vétéran » (niveau 25) devient <b>Confirmé</b>, et « Oiseau de nuit » devient <b>Lièvre de nuit</b>. Les conditions ne changent pas et vous gardez tous vos badges.</li>
+  <li><b>Deux nouveaux noms</b> : « Vétéran » (niveau 25) devient <b>Confirmé</b>, et « Oiseau de nuit » devient <b>Lapin de nuit</b>. Les conditions ne changent pas et vous gardez tous vos badges.</li>
   <li><b>Où les voir</b> : dans <b>Paramètres → Niveaux &amp; succès</b>, sur les profils et sur votre carte <a href="/aide/a/carte-de-profil.html">VELOX Identity</a>.</li>
   <li><b>Thèmes CSS</b> : les couleurs des badges se changent avec les variables <code>--vx-badge-…</code>, décrites dans le <a href="/docs/css.html">guide CSS</a>.</li>
 </ul>`,
@@ -2146,10 +2146,10 @@ export const ANNONCES = [
 </ul>`,
   },
   {
-    id: '2026-12-25-nouveau-logo', date: '25 décembre 2026', tag: 'PC 0.1.47 · Android 0.1.16', title: 'Nouveau logo : le lièvre VELOX',
-    summary: 'VELOX change de visage : un lièvre vert citron remplace le V, avec des émojis et autocollants redessinés.',
+    id: '2026-12-25-nouveau-logo', date: '25 décembre 2026', tag: 'PC 0.1.47 · Android 0.1.16', title: 'Nouveau logo : le lapin VELOX',
+    summary: 'VELOX change de visage : un lapin vert citron remplace le V, avec des émojis et autocollants redessinés.',
     body: `<ul>
-  <li><b>Un nouveau logo</b> : les oreilles du lièvre forment le V de VELOX, et sa tête est une bulle de message. Il remplace le V sur le site et dans les applications PC et Android.</li>
+  <li><b>Un nouveau logo</b> : les oreilles du lapin forment le V de VELOX, et sa tête est une bulle de message. Il remplace le V sur le site et dans les applications PC et Android.</li>
   <li><b>Émojis et autocollants</b> : ceux du serveur VELOX et des packs « VELOX Classiques » et « Fêtes » sont redessinés. Si vous possédez déjà un pack, vous le gardez, avec les nouveaux dessins.</li>
   <li><b>Serveur VELOX</b> : nouvelle icône et nouvelle bannière.</li>
   <li><b>Icône sur Windows</b> : si le raccourci ou la barre des tâches montre encore le V, la version 0.1.47 corrige l’icône à son premier démarrage.</li>

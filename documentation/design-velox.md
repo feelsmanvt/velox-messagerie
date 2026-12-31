@@ -7,7 +7,7 @@ Elle est publique : toute personne qui a le lien peut la voir. N'y mettre ni sec
 ## Comment l'utiliser
 
 1. Une nouvelle fonctionnalité s'ajoute sur cette planche, dans une nouvelle rangée. On ne crée pas d'autre planche.
-   Les 22 pages du menu sont rangées en trois groupes : « À valider » (maquettes à relire, aucune en ce moment), « Fait » (nouveautés déjà codées, par sujet) et « Application » (copies des écrans existants). Une page « À valider » passe dans « Fait » quand elle est codée. Rester sous une quinzaine d’écrans par page : au-delà, la vue d’ensemble affiche des hachures.
+   Les 28 pages du menu sont rangées en trois groupes : « À valider » (maquettes à relire), « Fait » (nouveautés déjà codées, par sujet) et « Application » (copies des écrans existants). Une page « À valider » passe dans « Fait » quand elle est codée. Rester sous une quinzaine d’écrans par page : au-delà, la vue d’ensemble affiche des hachures.
 2. On dessine d'abord, on recueille les avis, puis on code.
 3. Un écran qui existe déjà se copie depuis la vraie application (structure et CSS réels, 1280 × 800 sur PC, 390 × 844 sur téléphone), avec un serveur de test et des personnes inventées. On ne le redessine pas à la main.
 4. Quand le code s'écarte du dessin, on met l'écran à jour.
@@ -17,10 +17,16 @@ Elle est publique : toute personne qui a le lien peut la voir. N'y mettre ni sec
 
 | Page | Rangées | Écrans |
 |---|---|---|
+| À valider · Connexion et sécurité | 65 à 67 | 6 |
+| À valider · Messages, capsules et dépenses | 68 à 70 | 11 |
+| À valider · Vocal et nouveaux jeux | 71 à 74 | 11 |
+| À valider · Tournois, formulaires, modération | 75 à 77 | 13 |
+| À valider · Amis, jeu et études | 78 à 79 | 7 |
+| À valider · Bots, accessibilité, traductions | 80 à 82 | 6 |
 | Fait · Bot GitHub | 64 | 4 |
 | Fait · Modération | 45 à 47 | 11 |
 | Fait · Amis et stories | 48 à 51 | 11 |
-| Fait · Lièvre, thèmes et saisons | 52 à 54 | 7 |
+| Fait · Lapin, thèmes et saisons | 52 à 54 | 7 |
 | Fait · Travail et révisions | 55 à 57 | 9 |
 | Fait · Bots et automatisations | 58 à 59 | 7 |
 | Fait · PC, tablette et bulles | 60 à 61 | 6 |
@@ -41,6 +47,92 @@ Elle est publique : toute personne qui a le lien peut la voir. N'y mettre ni sec
 | Application · Téléphone | 11 | 6 |
 
 ## Écrans
+
+### À valider
+
+#### Connexion et sécurité
+
+| Rangée | Écran | Fichier | État |
+|---|---|---|---|
+| 65. Se connecter avec son téléphone | 1. Connexion par QR code | `design/QrConnexion.dc.html` | proposition à valider |
+| 65. Se connecter avec son téléphone | 2. Accepter sur le téléphone | `design/TelQrAccepter.dc.html` | proposition à valider |
+| 66. Appareil prêté ou perdu | 3. Session sur un ordinateur prêté | `design/SessionPretee.dc.html` | proposition à valider |
+| 66. Appareil prêté ou perdu | 4. Effacer un appareil perdu | `design/AppareilEffacer.dc.html` | proposition à valider |
+| 67. Code d’urgence | 5. Régler le code d’urgence | `design/TelCodeUrgence.dc.html` | proposition à valider |
+| 67. Code d’urgence | 6. Ce que voit l’autre personne | `design/TelUrgenceVue.dc.html` | proposition à valider |
+
+#### Messages, capsules et dépenses
+
+| Rangée | Écran | Fichier | État |
+|---|---|---|---|
+| 68. Écrire et retrouver | 1. Brouillon repris du téléphone | `design/BrouillonPartout.dc.html` | proposition à valider |
+| 68. Écrire et retrouver | 2. Choisir plusieurs messages | `design/ChoixMultiple.dc.html` | proposition à valider |
+| 68. Écrire et retrouver | 3. Discussion avec soi-même | `design/DiscussionSoi.dc.html` | proposition à valider |
+| 68. Écrire et retrouver | 4. Prévenir sans réponse | `design/Relance.dc.html` | proposition à valider |
+| 69. Capsules et comparaison | 5. Créer une capsule | `design/CapsuleCreer.dc.html` | proposition à valider |
+| 69. Capsules et comparaison | 6. Une capsule fermée, une ouverte | `design/CapsuleSalon.dc.html` | proposition à valider |
+| 69. Capsules et comparaison | 7. Comparer deux images | `design/AvantApres.dc.html` | proposition à valider |
+| 70. Dépenses, répétition et place | 8. Dépenses de groupe | `design/Depenses.dc.html` | proposition à valider |
+| 70. Dépenses, répétition et place | 9. Ajouter une dépense | `design/DepenseAjouter.dc.html` | proposition à valider |
+| 70. Dépenses, répétition et place | 10. Message qui se répète | `design/MessageRepete.dc.html` | proposition à valider |
+| 70. Dépenses, répétition et place | 11. Mes plus gros fichiers | `design/FaireDeLaPlace.dc.html` | proposition à valider |
+
+#### Vocal et nouveaux jeux
+
+| Rangée | Écran | Fichier | État |
+|---|---|---|---|
+| 71. Régler un appel | 1. Flouter l’arrière-plan | `design/FlouCamera.dc.html` | proposition à valider |
+| 71. Régler un appel | 2. Passer l’appel sur un autre appareil | `design/PasserAppel.dc.html` | proposition à valider |
+| 71. Régler un appel | 3. Voix prioritaire et salle d’attente | `design/VocalReglages.dc.html` | proposition à valider |
+| 71. Régler un appel | 4. Accepter les entrées | `design/SalleAttente.dc.html` | proposition à valider |
+| 72. Parler à plusieurs | 5. Tour de parole | `design/TourParole.dc.html` | proposition à valider |
+| 72. Parler à plusieurs | 6. Répartir en petits groupes | `design/PetitsGroupes.dc.html` | proposition à valider |
+| 73. Nouveaux jeux | 7. Bataille navale | `design/JeuBataille.dc.html` | proposition à valider |
+| 73. Nouveaux jeux | 8. Échecs | `design/JeuEchecs.dc.html` | proposition à valider |
+| 73. Nouveaux jeux | 9. Petit bac | `design/JeuPetitBac.dc.html` | proposition à valider |
+| 73. Nouveaux jeux | 10. Loup-garou | `design/JeuLoupGarou.dc.html` | proposition à valider |
+| 74. Sur téléphone | 11. L’appel arrive sur le téléphone | `design/TelAppelRepris.dc.html` | proposition à valider |
+
+#### Tournois, formulaires, modération
+
+| Rangée | Écran | Fichier | État |
+|---|---|---|---|
+| 75. Tournois et défi | 1. Créer un tournoi | `design/TournoiCreer.dc.html` | proposition à valider |
+| 75. Tournois et défi | 2. Tableau du tournoi | `design/TournoiTableau.dc.html` | proposition à valider |
+| 75. Tournois et défi | 3. Scores différents | `design/TournoiLitige.dc.html` | proposition à valider |
+| 75. Tournois et défi | 4. Défi entre serveurs | `design/DefiServeurs.dc.html` | proposition à valider |
+| 76. Formulaires, agenda et affiche | 5. Créer un formulaire | `design/FormulaireCreer.dc.html` | proposition à valider |
+| 76. Formulaires, agenda et affiche | 6. Résultats en graphiques | `design/FormulaireResultats.dc.html` | proposition à valider |
+| 76. Formulaires, agenda et affiche | 7. Suivre l’agenda | `design/AgendaSuivre.dc.html` | proposition à valider |
+| 76. Formulaires, agenda et affiche | 8. Affiche d’invitation | `design/AfficheInvitation.dc.html` | proposition à valider |
+| 77. Modération | 9. Bouton Calme | `design/ModeCalme.dc.html` | proposition à valider |
+| 77. Modération | 10. Serveur en mode calme | `design/CalmeEnCours.dc.html` | proposition à valider |
+| 77. Modération | 11. Raisons toutes prêtes | `design/RaisonsPretes.dc.html` | proposition à valider |
+| 77. Modération | 12. Images déjà supprimées | `design/ImageBloquee.dc.html` | proposition à valider |
+| 77. Modération | 13. Essayer l’AutoMod | `design/AutomodEssai.dc.html` | proposition à valider |
+
+#### Amis, jeu et études
+
+| Rangée | Écran | Fichier | État |
+|---|---|---|---|
+| 78. Entre amis | 1. L’heure chez l’autre | `design/HeureAutre.dc.html` | proposition à valider |
+| 78. Entre amis | 2. Montrer mon heure et mon statut | `design/HeureReglage.dc.html` | proposition à valider |
+| 78. Entre amis | 3. Question du jour | `design/QuestionJour.dc.html` | proposition à valider |
+| 78. Entre amis | 4. Prêts | `design/PretsListe.dc.html` | proposition à valider |
+| 79. Jeu et études | 5. Mon temps de jeu | `design/TempsDeJeu.dc.html` | proposition à valider |
+| 79. Jeu et études | 6. Répondre depuis le jeu | `design/RepondreJeu.dc.html` | proposition à valider |
+| 79. Jeu et études | 7. Planning de révision | `design/PlanningRevision.dc.html` | proposition à valider |
+
+#### Bots, accessibilité, traductions
+
+| Rangée | Écran | Fichier | État |
+|---|---|---|---|
+| 80. Bots | 1. Galerie d’automatisations | `design/AutoGalerie.dc.html` | proposition à valider |
+| 80. Bots | 2. Relier GitLab ou Codeberg | `design/BotGitlab.dc.html` | proposition à valider |
+| 81. Accessibilité | 3. Couleurs et formes | `design/Daltonien.dc.html` | proposition à valider |
+| 81. Accessibilité | 4. Signal visuel | `design/SignalVisuel.dc.html` | proposition à valider |
+| 82. Traductions par les membres | 5. Proposer une traduction | `design/TraductionProposer.dc.html` | proposition à valider |
+| 82. Traductions par les membres | 6. Relire les propositions | `design/TraductionsEquipe.dc.html` | proposition à valider |
 
 ### Fait
 
@@ -85,17 +177,17 @@ Elle est publique : toute personne qui a le lien peut la voir. N'y mettre ni sec
 | 51. Les stories sur téléphone | 10. Regarder une story | `design/TelStory.dc.html` | codé |
 | 51. Les stories sur téléphone | 11. Qui a vu ma story | `design/TelStoryVues.dc.html` | codé |
 
-#### Lièvre, thèmes et saisons
+#### Lapin, thèmes et saisons
 
 | Rangée | Écran | Fichier | État |
 |---|---|---|---|
-| 52. Le lièvre | 1. Lièvre à personnaliser | `design/LievreEditeur.dc.html` | codé |
-| 52. Le lièvre | 2. Lièvre des flammes | `design/LievreFlamme.dc.html` | codé |
-| 52. Le lièvre | 3. Le lièvre dans la conversation | `design/LievreConversation.dc.html` | codé |
+| 52. Le lapin | 1. Lapin à personnaliser | `design/LievreEditeur.dc.html` | codé |
+| 52. Le lapin | 2. Lapin des flammes | `design/LievreFlamme.dc.html` | codé |
+| 52. Le lapin | 3. Le lapin dans la conversation | `design/LievreConversation.dc.html` | codé |
 | 53. Autocollants, thèmes et saisons | 4. Créer un autocollant | `design/AutocollantCreer.dc.html` | codé |
 | 53. Autocollants, thèmes et saisons | 5. Éditeur de thème sans code | `design/ThemeEditeur.dc.html` | codé |
 | 53. Autocollants, thèmes et saisons | 6. Saison : Noël | `design/SaisonNoel.dc.html` | codé |
-| 54. Le lièvre sur téléphone | 7. Mon lièvre sur téléphone | `design/TelLievre.dc.html` | codé |
+| 54. Le lapin sur téléphone | 7. Mon lapin sur téléphone | `design/TelLievre.dc.html` | codé |
 
 #### Travail et révisions
 

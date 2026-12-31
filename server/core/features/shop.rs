@@ -45,7 +45,7 @@ pub fn routes() -> Router<AppState> {
         .route("/admin/servers/{id}/slots", axum::routing::put(set_slots))
 }
 
-/// Dessins au feutre (le lièvre VELOX) des autocollants vendus : copie les images livrées dans
+/// Dessins au feutre (le lapin VELOX) des autocollants vendus : copie les images livrées dans
 /// server/assets/packs, puis remplace l'adresse des anciennes. Relancé sans effet une fois fait.
 pub async fn refresh_pack_images(st: &AppState) {
     const FILES: &[&str] = &[

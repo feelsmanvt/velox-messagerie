@@ -1,4 +1,4 @@
-<p align="center"><img src="apps/web/public/logo.svg" width="120" height="120" alt="Le lièvre vert citron, logo de VELOX"></p>
+<p align="center"><img src="apps/web/public/logo.svg" width="120" height="120" alt="Le lapin vert citron, logo de VELOX"></p>
 
 # VELOX
 
@@ -143,7 +143,7 @@ Caddy obtient automatiquement le certificat HTTPS. Ports à ouvrir : 80/443 (tcp
 * **Signalements par serveur** : à l'équipe du serveur ou à VELOX, réunis par cas, sans montrer qui signale ; planning de garde et statistiques d'équipe. Modules : `server/core/moderation/reports.rs`, `duty.rs`.
 * **Sanctions progressives**, bots **Quarantaine** et **Contestation** : éteints au départ, jamais de bannissement automatique. Modules : `server/core/moderation/sanctions.rs`, `server/core/bots/quarantine.rs`, `appeals.rs`.
 * **Stories, listes d'amis, surnoms, anniversaires, quêtes, parrainage, recherche de joueurs et de dates**. Module : `server/core/social/`.
-* **Lièvre à habiller**, lièvre des flammes, saisons et autocollants personnels découpés sur l'appareil. Code : `apps/web/src/components/Hare.tsx`.
+* **Lapin à habiller**, lapin des flammes, saisons et autocollants personnels découpés sur l'appareil. Code : `apps/web/src/components/Hare.tsx`.
 * **Salons tableur et cartes de révision**, compte rendu d'appel (sans enregistrer le son), tâche créée depuis un message. Modules : `server/core/features/sheet.rs`, `decks.rs`, `server/core/voice/meetings.rs`.
 * **Bot GitHub** : chaque serveur relie jusqu'à 10 dépôts en collant une adresse secrète dans GitHub ; commits, branches, versions, pull requests et tickets arrivent en cartes dans le salon choisi. Module : `server/core/bots/github.rs`.
 * **Automatisations sans code**, bot **Réponses automatiques** et bot **Économie** (monnaie fictive ; jeux de hasard éteints au départ). Une automatisation ne dépasse jamais les droits de la personne qui l'a créée. Modules : `server/core/bots/automations.rs`, `economy.rs`.

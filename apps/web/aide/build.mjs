@@ -256,6 +256,8 @@ await writeFile(join(out, 'annonces.html'), await annoncesPage());
 await writeFile(join(out, 'recherche.html'), await searchPage());
 for (const c of CATEGORIES) await writeFile(join(out, 'c', c.id + '.html'), await categoryPage(c));
 for (const a of ARTICLES) await writeFile(join(out, 'a', a.slug + '.html'), await articlePage(a));
+// Articles renommés : l'ancienne adresse, déjà publique, renvoie vers la nouvelle.
+for (const [old, slug] of [['mon-lievre', 'mon-lapin']]) await writeFile(join(out, 'a', old + '.html'), `<!doctype html><html lang="fr"><meta charset="utf-8"><title>Page déplacée</title><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=/aide/a/${slug}.html"><p><a href="/aide/a/${slug}.html">Cette page a changé d’adresse.</a></p></html>\n`);
 await writeFile(join(out, 'assets', 'search-index.js'), searchIndex());
 for (const f of ['aide.css', 'aide.js']) await writeFile(join(out, 'assets', f), await readFile(join(here, f)));
 console.log(`Centre d'aide : ${ARTICLES.length} articles, ${CATEGORIES.length} catégories, ${ANNONCES.length} annonces → public/aide/`);
