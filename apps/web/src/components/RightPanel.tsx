@@ -279,12 +279,15 @@ const KINDS: { k: Kind; label: string; icon: IconName }[] = [
 ];
 type Hit = { m: Message; text: string; atts: { a: any; secret?: EncAttachment }[] };
 
+/** Un fichier supprimé n'apparaît plus dans les résultats. */
+const kept = (x: { a: any }) => !x.a.deleted;
+
 async function readMsg(m: Message): Promise<Hit> {
-  if (!m.encrypted) return { m, text: m.content ?? '', atts: m.attachments.map((a) => ({ a })) };
+  if (!m.encrypted) return { m, text: m.content ?? '', atts: m.attachments.map((a) => ({ a })).filter(kept) };
   try {
     const p = await decryptPayload(m.content, { author: m.author_id, channel: m.channel_id });
     const sec = (p.attachments ?? []) as EncAttachment[];
-    return { m, text: p.text ?? '', atts: m.attachments.map((a, i) => ({ a, secret: sec[i] })) };
+    return { m, text: p.text ?? '', atts: m.attachments.map((a, i) => ({ a, secret: sec[i] })).filter(kept) };
   } catch {
     return { m, text: '', atts: [] };
   }

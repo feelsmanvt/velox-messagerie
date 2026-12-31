@@ -7,7 +7,7 @@ import { Ic } from './Icon';
 import { Empty, Spinner, useMedia } from './ui';
 
 const HEART = '❤️';
-const visual = (m: any) => m.attachments?.find((a: any) => /^(image|video)\//.test(a.mime ?? ''));
+const visual = (m: any) => m.attachments?.find((a: any) => !a.deleted && /^(image|video)\//.test(a.mime ?? ''));
 
 export function GalleryView({ channelId, serverId, asChat }: { channelId: number; serverId: number; asChat: (messageId?: number) => void }) {
   const [list, setList] = useState<Message[] | null>(null);

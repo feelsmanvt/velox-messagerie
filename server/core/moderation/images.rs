@@ -117,7 +117,7 @@ pub async fn before_delete(st: &AppState, sid: i64, by: i64, ids: &[i64]) -> Vec
     if !settings(st, sid).await.is_ok_and(|s| s.0) {
         return vec![];
     }
-    sqlx::query_scalar("SELECT a FROM messages m, jsonb_array_elements(m.attachments) a WHERE m.id = ANY($1) AND m.author_id IS NOT NULL AND m.author_id <> $2 AND NOT m.encrypted AND a->>'mime' LIKE 'image/%' LIMIT 20")
+    sqlx::query_scalar("SELECT a FROM messages m, jsonb_array_elements(m.attachments) a WHERE m.id = ANY($1) AND m.author_id IS NOT NULL AND m.author_id <> $2 AND NOT m.encrypted AND a->>'mime' LIKE 'image/%' AND a->>'deleted' IS NULL LIMIT 20")
         .bind(ids)
         .bind(by)
         .fetch_all(&st.db)

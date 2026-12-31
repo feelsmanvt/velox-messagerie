@@ -37,7 +37,7 @@ export function CalmModal({ serverId }: { serverId: number }) {
     <Modal title="Calmer le serveur" footer={<><button onClick={closeModal}>Annuler</button><button className="primary" disabled={busy} onClick={go}>Calmer le serveur</button></>}>
       <Choice label="Mode calme" value={d.mode} onChange={(mode) => setD({ ...d, mode })} options={[['slow', 'Ralentir', 'Un message toutes les 30 secondes par personne.'], ['read', 'Lecture seule', "Seule l'équipe peut écrire. Les salons vocaux restent ouverts."], ['closed', 'Tout fermer', "Plus de messages, plus d'entrées en vocal, plus de nouveaux membres."]]} />
       <div className="vx-two">
-        <label>Pendant<select value={d.minutes} onChange={(e) => setD({ ...d, minutes: Number(e.target.value) })}>{DURATIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
+        <label>Durée<select value={d.minutes} onChange={(e) => setD({ ...d, minutes: Number(e.target.value) })}>{DURATIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
         <label>Sauf dans<select value={0} onChange={(e) => setD({ ...d, except: [...d.except, Number(e.target.value)] })}><option value={0}>Ajouter un salon…</option>{list.filter((c: any) => !d.except.includes(c.id)).map((c: any) => <option translate="no" key={c.id} value={c.id}>{c.name}</option>)}</select></label>
       </div>
       {d.except.length > 0 && <div className="vx-chips">{d.except.map((id) => <button key={id} translate="no" title="Retirer" onClick={() => setD({ ...d, except: d.except.filter((x) => x !== id) })}>{list.find((c: any) => c.id === id)?.name} <Ic n="x" /></button>)}</div>}

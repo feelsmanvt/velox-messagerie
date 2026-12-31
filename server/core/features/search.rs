@@ -102,9 +102,9 @@ async fn search(State(st): State<AppState>, u: AuthUser, Query(q): Query<SearchQ
            AND ($6::date IS NULL OR m.created_at < $6)
            AND ($7::date IS NULL OR m.created_at >= $7 + 1)
            AND ($8::text IS NULL
-                OR ($8 = 'file' AND jsonb_array_length(m.attachments) > 0)
-                OR ($8 = 'image' AND EXISTS (SELECT 1 FROM jsonb_array_elements(m.attachments) x WHERE x->>'mime' LIKE 'image/%'))
-                OR ($8 = 'video' AND EXISTS (SELECT 1 FROM jsonb_array_elements(m.attachments) x WHERE x->>'mime' LIKE 'video/%'))
+                OR ($8 = 'file' AND EXISTS (SELECT 1 FROM jsonb_array_elements(m.attachments) x WHERE x->>'deleted' IS NULL))
+                OR ($8 = 'image' AND EXISTS (SELECT 1 FROM jsonb_array_elements(m.attachments) x WHERE x->>'mime' LIKE 'image/%' AND x->>'deleted' IS NULL))
+                OR ($8 = 'video' AND EXISTS (SELECT 1 FROM jsonb_array_elements(m.attachments) x WHERE x->>'mime' LIKE 'video/%' AND x->>'deleted' IS NULL))
                 OR ($8 = 'link' AND m.content ~* 'https?://'))
          ORDER BY m.id DESC LIMIT 300"
     );

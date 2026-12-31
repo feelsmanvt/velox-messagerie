@@ -1202,7 +1202,7 @@ async fn gallery(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>, Q
     if ctx.server_id.is_none() {
         return Err(AppError::bad_request("Ce salon n'est pas une galerie"));
     }
-    let visual = "m.channel_id = $2 AND EXISTS (SELECT 1 FROM jsonb_array_elements(m.attachments) x WHERE x->>'mime' LIKE 'image/%' OR x->>'mime' LIKE 'video/%')";
+    let visual = "m.channel_id = $2 AND EXISTS (SELECT 1 FROM jsonb_array_elements(m.attachments) x WHERE x->>'deleted' IS NULL AND (x->>'mime' LIKE 'image/%' OR x->>'mime' LIKE 'video/%'))";
     let sql = format!(
         "SELECT coalesce(jsonb_agg(x.j ORDER BY x.id DESC), '[]'::jsonb) FROM
             (SELECT m.id, {} AS j FROM messages m WHERE {visual} AND m.id < $3 AND ($4::bigint IS NULL OR m.author_id = $4) ORDER BY m.id DESC LIMIT 40) x",
