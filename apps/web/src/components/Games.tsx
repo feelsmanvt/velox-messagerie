@@ -282,7 +282,7 @@ export function Wolf({ people, head }: P) {
   const titles: Record<string, string> = {
     seer: f('Nuit {0} : la voyante observe', d.night), wolves: f('Nuit {0} : les loups choisissent', d.night), witch: f('Nuit {0} : la sorcière réfléchit', d.night),
     morning: d.fallen.length ? f('Cette nuit : {0}', fell) : t("Personne n'a été éliminé cette nuit"), hunter: t('Le chasseur choisit sa cible'),
-    day: f('Jour {0} : le village vote', d.night), verdict: d.fallen.length ? f('Le village élimine {0}', fell) : t('Le village ne tombe pas d’accord'),
+    day: f('Jour {0} : le village vote', d.night), verdict: d.fallen.length ? f('Le village élimine {0}', fell) : t('Le village ne tombe pas d’accord'), shot: f('Le chasseur emporte {0}', fell),
   };
   const mine = d.votes[String(me)];
   // Ce que la personne peut faire en touchant quelqu'un.

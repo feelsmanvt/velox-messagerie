@@ -983,7 +983,7 @@ impl Wolf {
                 let out: Vec<i64> = self.chosen(false).into_iter().collect();
                 self.news(out, "verdict", "night", timer);
             }
-            "morning" | "verdict" => {
+            "morning" | "verdict" | "shot" => {
                 // Le chasseur n'a pas besoin d'attendre : il tire même si son camp vient de perdre.
                 if self.fallen.iter().any(|f| self.role(*f).is_some_and(|p| p.role == "hunter")) {
                     self.enter("hunter", 25_000, timer);
@@ -1127,7 +1127,7 @@ impl Wolf {
             "shoot" if self.phase == "hunter" && mine.is_some_and(|m| m.0 == "hunter") && self.fallen.contains(&uid) => {
                 let Some(t) = target else { return false };
                 let after = self.after;
-                self.news(vec![t], "verdict", after, timer);
+                self.news(vec![t], "shot", after, timer);
                 true
             }
             _ => false,

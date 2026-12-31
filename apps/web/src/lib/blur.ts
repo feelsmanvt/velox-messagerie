@@ -89,7 +89,12 @@ export async function dressCamera(cam: MediaStream, bg: Bg, onSlow: () => void):
     x.drawImage(video, 0, 0, out.width, out.height);
     x.globalCompositeOperation = 'destination-over';
     if (back) cover();
-    else { x.filter = `blur(${Math.round(out.height * (mode === 'light' ? 0.012 : 0.04))}px)`; x.drawImage(video, 0, 0, out.width, out.height); }
+    else {
+      // Un peu plus grand que l'image : sinon le flou assombrit les bords.
+      const b = Math.round(out.height * (mode === 'light' ? 0.012 : 0.04)), m = b * 2.5;
+      x.filter = `blur(${b}px)`;
+      x.drawImage(video, -m, -m, out.width + m * 2, out.height + m * 2);
+    }
     x.restore();
   });
   const set = async (b: Bg) => { back = b === 'light' || b === 'strong' || b === 'none' ? null : await scene(b); mode = b; };

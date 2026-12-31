@@ -697,6 +697,8 @@ function ServerSidebar({ serverId }: { serverId: number }) {
   }, [real, previewRole]);
   const route = useStore((s) => s.route);
   const voiceStates = useStore((s) => s.voiceStates);
+  // Personnes en vocal pas encore chargées à l'ouverture : la liste se redessine quand leur nom arrive.
+  useStore((s) => Object.values(s.voiceStates).reduce((n, l) => n + l.filter((p) => !s.users[p.user_id]).length, 0));
   const [collapsed, setCollapsed] = useState<number[]>([]);
   const [userMenu, setUserMenu] = useState<{ x: number; y: number; userId: number } | null>(null);
   const [menu, setMenu] = useState<{ x: number; y: number; items: MenuItem[] } | null>(null);

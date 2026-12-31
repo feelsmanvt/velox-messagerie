@@ -16,7 +16,7 @@ use std::{
     collections::HashMap,
     net::SocketAddr,
     sync::{
-        atomic::{AtomicBool, AtomicU64, Ordering},
+        atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering},
         Arc, Weak,
     },
     time::Duration,
@@ -39,9 +39,12 @@ use webrtc::{
         signaling_state::RTCSignalingState, RTCPeerConnection,
     },
     rtcp::payload_feedbacks::picture_loss_indication::PictureLossIndication,
-    rtp_transceiver::{rtp_codec::RTPCodecType, rtp_sender::RTCRtpSender},
+    rtp_transceiver::{
+        rtp_codec::{RTCRtpCodecParameters, RTPCodecType},
+        rtp_sender::RTCRtpSender,
+    },
     track::{
-        track_local::{track_local_static_rtp::TrackLocalStaticRTP, TrackLocal, TrackLocalWriter},
+        track_local::{track_local_static_rtp::TrackLocalStaticRTP, TrackLocal, TrackLocalContext, TrackLocalWriter},
         track_remote::TrackRemote,
     },
     util::{Conn, Error as UtilError},
@@ -122,6 +125,36 @@ impl Forward {
     }
 }
 
+/// Une piste redistribuée, vue par un seul abonné sous un identifiant neuf. Remettre une piste sous le même
+/// identifiant (fin des petits groupes) ferait réutiliser à la bibliothèque un émetteur déjà arrêté :
+/// l'abonné n'entendrait plus jamais cette personne.
+struct Subscription(String, Arc<TrackLocalStaticRTP>);
+
+#[async_trait::async_trait]
+impl TrackLocal for Subscription {
+    async fn bind(&self, t: &TrackLocalContext) -> webrtc::error::Result<RTCRtpCodecParameters> {
+        self.1.bind(t).await
+    }
+    async fn unbind(&self, t: &TrackLocalContext) -> webrtc::error::Result<()> {
+        self.1.unbind(t).await
+    }
+    fn id(&self) -> &str {
+        &self.0
+    }
+    fn rid(&self) -> Option<&str> {
+        self.1.rid()
+    }
+    fn stream_id(&self) -> &str {
+        self.1.stream_id()
+    }
+    fn kind(&self) -> RTPCodecType {
+        self.1.kind()
+    }
+    fn as_any(&self) -> &dyn std::any::Any {
+        self.1.as_any()
+    }
+}
+
 struct Peer {
     user: i64,
     pc: Arc<RTCPeerConnection>,
@@ -139,6 +172,22 @@ struct Room {
     forwards: Mutex<Vec<Arc<Forward>>>,
     /// Une seule modification des abonnements à la fois (arrivée, nouvelle piste, petits groupes).
     gate: Mutex<()>,
+    /// Arrivées en cours : un salon encore vide ne doit pas être jeté pendant que quelqu'un y entre.
+    joining: AtomicUsize,
+}
+
+impl Room {
+    async fn unused(&self) -> bool {
+        self.joining.load(Ordering::SeqCst) == 0 && self.peers.lock().await.is_empty()
+    }
+}
+
+/// Arrivée annoncée dans un salon, retirée à la fin quoi qu'il arrive.
+struct Joining(Arc<Room>);
+impl Drop for Joining {
+    fn drop(&mut self) {
+        self.0.joining.fetch_sub(1, Ordering::SeqCst);
+    }
 }
 
 pub struct Sfu {
@@ -206,20 +255,26 @@ impl Sfu {
         n
     }
 
-    async fn room(&self, channel: i64) -> Arc<Room> {
-        self.rooms.lock().await.entry(channel).or_default().clone()
+    /// Salon à rejoindre. Compté sous le même verrou que le nettoyage de `leave`.
+    async fn enter(&self, channel: i64) -> Joining {
+        let mut rooms = self.rooms.lock().await;
+        let room = rooms.entry(channel).or_default().clone();
+        room.joining.fetch_add(1, Ordering::SeqCst);
+        Joining(room)
     }
 
     /// Un participant rejoint le salon : création de sa connexion vers le SFU.
     pub async fn join(self: &Arc<Self>, st: &AppState, channel: i64, user: i64) -> anyhow::Result<()> {
         self.leave(st, channel, user).await;
-        let room = self.room(channel).await;
+        let joining = self.enter(channel).await;
+        let room = joining.0.clone();
         let pc = match self.api.new_peer_connection(RTCConfiguration::default()).await {
             Ok(pc) => Arc::new(pc),
             Err(e) => {
                 // Échec : pas de salon vide laissé derrière (il bloquerait le repli en pair-à-pair).
+                drop(joining);
                 let mut rooms = self.rooms.lock().await;
-                if room.peers.lock().await.is_empty() {
+                if room.unused().await {
                     rooms.remove(&channel);
                 }
                 return Err(e.into());
@@ -283,6 +338,7 @@ impl Sfu {
         }
         room.peers.lock().await.insert(user, peer);
         drop(gate);
+        drop(joining);
         for f in existing {
             f.request_keyframe().await;
         }
@@ -427,7 +483,8 @@ impl Sfu {
             self.remove_forward(st, channel, &room, &id).await;
         }
         let mut rooms = self.rooms.lock().await;
-        if room.peers.lock().await.is_empty() {
+        // Un autre salon a pu être ouvert entre-temps sous le même numéro : seul le nôtre est retiré.
+        if room.unused().await && rooms.get(&channel).is_some_and(|r| Arc::ptr_eq(r, &room)) {
             rooms.remove(&channel);
         }
     }
@@ -524,7 +581,9 @@ mod tests {
 
 /// Ajoute une piste redistribuée à la connexion d'un abonné.
 async fn attach(peer: &Arc<Peer>, fwd: &Arc<Forward>) {
-    match peer.pc.add_track(fwd.local.clone() as Arc<dyn TrackLocal + Send + Sync>).await {
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+    let track = Subscription(format!("{}-{}", fwd.id, NEXT.fetch_add(1, Ordering::Relaxed)), fwd.local.clone());
+    match peer.pc.add_track(Arc::new(track)).await {
         Ok(sender) => {
             // Lecture des RTCP de l'abonné (nécessaire aux intercepteurs : NACK, rapports…).
             let s = sender.clone();
