@@ -227,6 +227,9 @@ label > .pw-field { font-size: 1.13em; }
 .official-tick.inline { position: static; display: inline-flex; margin-left: 6px; border: none; width: 14px; height: 14px; vertical-align: middle; }
 .ico { width: 1.15em; height: 1.15em; flex-shrink: 0; stroke-width: 1.75; }
 .server-menu { position: absolute; top: 52px; left: 8px; right: 8px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--vx-radius-l, 10px); padding: 6px; z-index: 20; box-shadow: var(--shadow); display: flex; flex-direction: column; }
+/* Fenêtre basse : le menu défile au lieu de dépasser de l'écran. */
+.server-menu { max-height: calc(100vh - 124px); max-height: calc(100dvh - 124px); overflow-y: auto; overscroll-behavior: contain; }
+.server-menu > * { flex-shrink: 0; }
 .server-menu button { justify-content: flex-start; background: transparent; border: none; padding: 8px 10px; }
 .server-menu button:hover { background: var(--accent); color: var(--accent-fg); }
 .category { display: flex; align-items: center; gap: 4px; padding: 14px 4px 4px; font-size: 0.74em; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; cursor: pointer; user-select: none; }
