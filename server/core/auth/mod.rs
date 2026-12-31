@@ -1,6 +1,7 @@
 //! Authentification : inscription (pseudo, e-mail, mot de passe, Captcha Turnstile),
 //! connexion, double authentification TOTP, sessions et historique de connexion.
 
+pub mod devices;
 mod guard;
 pub(crate) use guard::team;
 pub mod passkeys;
@@ -55,6 +56,7 @@ pub fn routes() -> Router<AppState> {
         .route("/me/email/verify", post(email_verify))
         .route("/me/email/2fa", post(email_2fa_toggle))
         .merge(passkeys::routes())
+        .merge(devices::routes())
         .merge(guard::routes())
         .merge(pause_chat::routes())
 }
@@ -106,13 +108,14 @@ pub async fn authenticate_token(st: &AppState, token: &str) -> ApiResult<AuthUse
                     AND (p.id = u.id OR p.id = (SELECT b.owner_id FROM bot_apps b WHERE b.bot_id = u.id))),
                 u.pause_reason
          FROM sessions s JOIN users u ON u.id = s.user_id
-         WHERE s.token_hash = $1 AND NOT s.revoked",
+         WHERE s.token_hash = $1 AND NOT s.revoked AND (s.expires_at IS NULL OR s.expires_at > now())",
     )
     .bind(&hash)
     .fetch_optional(&st.db)
     .await?;
-    let (sid, id, username, banned_until, reason, paused, pause_reason) =
-        row.ok_or_else(|| AppError::unauthorized("Session invalide ou expirée"))?;
+    let Some((sid, id, username, banned_until, reason, paused, pause_reason)) = row else {
+        return Err(devices::invalid_session(st, &hash).await);
+    };
     if let Some(until) = banned_until {
         if until > Utc::now() {
             let end = if until.year() >= 9999 { "définitivement".to_string() } else { format!("jusqu'au {}", until.format("%d/%m/%Y %H:%M")) };
@@ -691,9 +694,10 @@ async fn logout(State(st): State<AppState>, u: AuthUser) -> ApiResult<Json<Value
 async fn list_sessions(State(st): State<AppState>, u: AuthUser) -> ApiResult<Json<Value>> {
     let v: Option<Value> = sqlx::query_scalar(
         "SELECT jsonb_agg(jsonb_build_object('id', id, 'client', client, 'device', device, 'ip', ip,
-            'location', location, 'created_at', created_at, 'last_seen', last_seen, 'current', id = $2)
-            ORDER BY last_seen DESC)
-         FROM sessions WHERE user_id = $1 AND NOT revoked",
+            'location', location, 'created_at', created_at, 'last_seen', last_seen, 'current', id = $2,
+            'expires_at', expires_at, 'wipe_requested_at', wipe_requested_at)
+            ORDER BY revoked, last_seen DESC)
+         FROM sessions WHERE user_id = $1 AND (NOT revoked OR (wipe_requested_at IS NOT NULL AND wiped_at IS NULL))",
     )
     .bind(u.id)
     .bind(u.session_id)

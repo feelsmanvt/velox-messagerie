@@ -9,6 +9,7 @@
 // - Les fichiers sont chiffrés avec leur propre clé, transmise à l'intérieur du message chiffré.
 
 import { api, API_BASE } from './api';
+import { vaultForget, vaultSave } from './qr';
 
 const subtle = crypto.subtle;
 const enc = new TextEncoder();
@@ -55,6 +56,7 @@ async function idbSet(key: string, value: unknown) {
  * `keepOwn` : l'appareil a une clé d'accès pour ce compte, sa clé privée (non exportable) reste en place.
  */
 export async function forgetAccountKeys(userId: number, keepOwn = false) {
+  if (!keepOwn) vaultForget(userId);
   const db = await idb();
   await new Promise<void>((resolve) => {
     const t = db.transaction('keys', 'readwrite');
@@ -113,11 +115,41 @@ async function wrapPrivate(pkcs8: ArrayBuffer, password: string) {
   return JSON.stringify({ v: 1, kdf: 'pbkdf2-sha256-310000', salt: b64(salt), iv: b64(iv), ct: b64(ct) });
 }
 
-async function unwrapPrivate(blob: string, password: string): Promise<CryptoKey> {
+async function unwrapPrivate(blob: string, password: string): Promise<ArrayBuffer> {
   const o = JSON.parse(blob);
   const key = await passwordKey(password, unb64(o.salt));
-  const pkcs8 = await subtle.decrypt({ name: 'AES-GCM', iv: unb64(o.iv) as BufferSource }, key, unb64(o.ct) as BufferSource);
-  return subtle.importKey('pkcs8', pkcs8, { name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveKey']);
+  return subtle.decrypt({ name: 'AES-GCM', iv: unb64(o.iv) as BufferSource }, key, unb64(o.ct) as BufferSource);
+}
+const importPrivate = (pkcs8: ArrayBuffer) => subtle.importKey('pkcs8', pkcs8, { name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveKey']);
+
+async function keepIdentity(userId: number, priv: CryptoKey, publicJwk: string) {
+  state.privateKey = priv;
+  state.publicJwk = publicJwk;
+  await idbSet('identity', { userId, privateKey: priv, publicJwk });
+  await idbSet(`identity:${userId}`, { userId, privateKey: priv, publicJwk });
+  announceKeys();
+}
+
+/** Clé des messages privés ouverte avec le mot de passe, pour connecter un ordinateur. `null` : aucune clé. */
+export async function exportWithPassword(password: string): Promise<ArrayBuffer | null> {
+  const remote = await api<{ encrypted_private_key: string | null }>('/me/keys');
+  if (!remote.encrypted_private_key) return null;
+  try { return await unwrapPrivate(remote.encrypted_private_key, password); } catch { throw new Error('Mot de passe incorrect'); }
+}
+
+/** Clé reçue d'un téléphone (QR code) : gardée seulement si c'est bien celle du compte. */
+export async function adoptKey(userId: number, pkcs8: ArrayBuffer): Promise<boolean> {
+  state.userId = userId;
+  const remote = await api<{ public_key: string | null }>('/me/keys');
+  if (!remote.public_key) return false;
+  state.privateKey = await importPrivate(pkcs8);
+  state.publicJwk = remote.public_key;
+  if (!(await ownKeyMatches())) {
+    state.privateKey = null;
+    return false;
+  }
+  await keepIdentity(userId, state.privateKey, remote.public_key);
+  return true;
 }
 
 /** Restaure la clé depuis IndexedDB (rechargement de page). */
@@ -156,12 +188,9 @@ export async function setupKeys(userId: number, password: string, unlockOnly = f
   const remote = await api<{ public_key: string | null; encrypted_private_key: string | null }>('/me/keys');
   if (remote.public_key && remote.encrypted_private_key) {
     try {
-      const priv = await unwrapPrivate(remote.encrypted_private_key, password);
-      state.privateKey = priv;
-      state.publicJwk = remote.public_key;
-      await idbSet('identity', { userId, privateKey: priv, publicJwk: remote.public_key });
-      await idbSet(`identity:${userId}`, { userId, privateKey: priv, publicJwk: remote.public_key });
-      announceKeys();
+      const pkcs8 = await unwrapPrivate(remote.encrypted_private_key, password);
+      vaultSave(userId, pkcs8);
+      await keepIdentity(userId, await importPrivate(pkcs8), remote.public_key);
       return;
     } catch {
       if (unlockOnly) throw new Error('Mot de passe incorrect');
@@ -173,12 +202,8 @@ export async function setupKeys(userId: number, password: string, unlockOnly = f
   const jwk = JSON.stringify(await subtle.exportKey('jwk', pair.publicKey));
   const wrapped = await wrapPrivate(pkcs8, password);
   await api('/me/keys', { method: 'PUT', body: { public_key: jwk, encrypted_private_key: wrapped, password } });
-  const priv = await subtle.importKey('pkcs8', pkcs8, { name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveKey']);
-  state.privateKey = priv;
-  state.publicJwk = jwk;
-  await idbSet('identity', { userId, privateKey: priv, publicJwk: jwk });
-  await idbSet(`identity:${userId}`, { userId, privateKey: priv, publicJwk: jwk });
-  announceKeys();
+  vaultSave(userId, pkcs8);
+  await keepIdentity(userId, await importPrivate(pkcs8), jwk);
 }
 
 /** Ré-chiffre la clé privée avec un nouveau mot de passe (changement de mot de passe). */
@@ -391,10 +416,11 @@ async function sharedKey(userId: number): Promise<CryptoKey> {
 // ------------------------------------------------------------------ Messages
 
 /** Sondage d'une conversation chiffrée : le serveur ne voit ni la question ni les réponses. */
+export type SealedCapsule = { half: string; iv: string; ct: string };
 export type SecretPoll = { question: string; options: string[] };
 export type SecretList = { title: string; items: string[] };
-export type PlainPayload = { text: string; poll?: SecretPoll; list?: SecretList; /** Photo à vue unique : clé du fichier, rangé hors de /media. */ view_once?: { key: string; iv: string; mime: string; width?: number; height?: number }; attachments?: EncAttachment[]; mentions?: number[]; /** Conversation visée, chiffrée avec le message. */ ch?: number };
-export type EncAttachment = { url: string; name: string; mime: string; size: number; key: string; iv: string; width?: number; height?: number; duration?: number; source?: string; spoiler?: boolean };
+export type PlainPayload = { text: string; poll?: SecretPoll; list?: SecretList; /** Photo à vue unique : clé du fichier, rangé hors de /media. */ view_once?: { key: string; iv: string; mime: string; width?: number; height?: number }; /** Capsule temporelle : contenu, et la moitié de sa clé. */ capsule?: SealedCapsule; /** Dépense partagée (lib/expenses.ts). */ money?: unknown; attachments?: EncAttachment[]; mentions?: number[]; /** Conversation visée, chiffrée avec le message. */ ch?: number };
+export type EncAttachment = { url: string; name: string; mime: string; size: number; key: string; iv: string; width?: number; height?: number; duration?: number; source?: string; spoiler?: boolean; compare?: boolean };
 
 /** Chiffre une charge utile pour une liste de destinataires (l'expéditeur est inclus automatiquement). */
 export async function encryptPayload(payload: PlainPayload, recipients: number[], channel?: number): Promise<string> {
@@ -457,6 +483,27 @@ async function decryptRaw(envelope: string): Promise<PlainPayload> {
   decryptCache.set(envelope, payload);
   if (decryptCache.size > 3000) decryptCache.delete(decryptCache.keys().next().value as string);
   return payload;
+}
+
+// ------------------------------------------------------------------ Capsules
+
+/**
+ * Ferme une capsule : clé = moitié envoyée aux participants XOR moitié gardée par le serveur jusqu'à la date.
+ * Les participants ne peuvent pas l'ouvrir avant, et le serveur seul ne peut jamais la lire.
+ */
+export async function sealCapsule(inner: { text: string; attachments: EncAttachment[] }): Promise<{ sealed: SealedCapsule; key: string }> {
+  const half = rand(32), other = rand(32), iv = rand(12);
+  const key = await subtle.importKey('raw', half.map((b, i) => b ^ other[i]), 'AES-GCM', false, ['encrypt']);
+  const ct = await subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(JSON.stringify(inner)));
+  return { sealed: { half: b64(half), iv: b64(iv), ct: b64(ct) }, key: b64(other) };
+}
+
+export async function openCapsule(c: SealedCapsule, other: string): Promise<{ text: string; attachments: EncAttachment[] }> {
+  const a = unb64(c.half), b = unb64(other);
+  if (a.length !== 32 || b.length !== 32) throw new Error('Capsule illisible');
+  const key = await subtle.importKey('raw', a.map((x, i) => x ^ b[i]), 'AES-GCM', false, ['decrypt']);
+  const v = JSON.parse(dec.decode(await subtle.decrypt({ name: 'AES-GCM', iv: unb64(c.iv) as BufferSource }, key, unb64(c.ct) as BufferSource)));
+  return { text: typeof v?.text === 'string' ? v.text : '', attachments: Array.isArray(v?.attachments) ? v.attachments : [] };
 }
 
 // ------------------------------------------------------------------ Fichiers

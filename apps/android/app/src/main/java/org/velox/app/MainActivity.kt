@@ -58,6 +58,10 @@ open class MainActivity : AppCompatActivity() {
     private lateinit var web: WebView
     private lateinit var refresh: SwipeRefreshLayout
     private lateinit var lockView: LockView
+    /** Ce que la page affichée croit : ouverte avec le code d'urgence ou non. */
+    private var pageDecoy = false
+    private var reloading = false
+    private var onCancel: (() -> Unit)? = null
     private var biometricCancel: android.os.CancellationSignal? = null
     private var triedCache = false
     private var fileCallback: ValueCallback<Array<Uri>>? = null
@@ -202,7 +206,12 @@ open class MainActivity : AppCompatActivity() {
                 return bundled(path)
             }
 
+            override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) { pageDecoy = AppLock.decoy(this@MainActivity) }
+
+            override fun onPageCommitVisible(view: WebView, url: String?) { if (reloading) { reloading = false; closeLock() } }
+
             override fun onPageFinished(view: WebView, url: String?) {
+                if (reloading) { reloading = false; closeLock() }
                 refresh.isRefreshing = false
                 // Le cache ne sert qu'à ouvrir la page : les données, elles, viennent toujours du serveur.
                 view.settings.cacheMode = WebSettings.LOAD_DEFAULT
@@ -318,7 +327,7 @@ open class MainActivity : AppCompatActivity() {
         if (!AppLock.locked(this) || isInPictureInPictureMode) return
         if (lockView.visibility == View.VISIBLE && lockView.isUnlock) return
         cover(true)
-        lockView.show(LockView.Mode.UNLOCK) { unlocked() }
+        lockView.show(LockView.Mode.UNLOCK) { unlocked(lockView.emergency) }
         web.evaluateJavascript("window.__veloxLocked && window.__veloxLocked()", null)
     }
 
@@ -328,13 +337,27 @@ open class MainActivity : AppCompatActivity() {
         if (on) WindowCompat.getInsetsController(window, window.decorView).hide(WindowInsetsCompat.Type.ime())
     }
 
-    private fun unlocked() {
-        AppLock.open()
+    private fun unlocked(emergency: Boolean = false) {
+        AppLock.open(this, emergency)
         biometricCancel?.cancel()
-        closeLock()
+        if (emergency) clearTraces()
+        if (AppLock.decoy(this) == pageDecoy) return closeLock()
+        // La page est refaite sous le clavier : l'ancienne n'apparaît jamais.
+        if (bubble != 0L) return finish()
+        reloading = true
+        web.loadUrl(BuildConfig.VELOX_URL)
+    }
+
+    /** Code d'urgence : plus aucun nom ni message privé hors de la page. */
+    private fun clearTraces() {
+        Notifications.clearMessages(this)
+        IconShortcuts.clear(applicationContext)
+        VeloxWidget.clear(applicationContext)
+        if (AppLock.erases(this)) { OfflineImages.clear(applicationContext); MessageKeys.clear(applicationContext) }
     }
 
     fun closeLock() {
+        onCancel?.let { onCancel = null; it() }
         // Code activé : les noms quittent l'icône de l'écran d'accueil.
         if (AppLock.enabled(this)) IconShortcuts.set(applicationContext, "[]")
         lockView.reset()
@@ -348,13 +371,34 @@ open class MainActivity : AppCompatActivity() {
     private fun askCode(mode: LockView.Mode, then: () -> Unit) = runOnUiThread {
         if (lockView.visibility == View.VISIBLE) return@runOnUiThread
         cover(true)
-        lockView.show(mode, then)
+        lockView.show(mode, then = then)
+    }
+
+    /** Redemande le code (connexion d'un ordinateur). */
+    fun verifyCode(ok: () -> Unit, cancelled: () -> Unit) {
+        if (lockView.visibility == View.VISIBLE) return cancelled()
+        onCancel = cancelled
+        askCode(LockView.Mode.VERIFY) { onCancel = null; closeLock(); ok() }
     }
 
     /** Activer (code à choisir), changer ou retirer le code : l'actuel est toujours demandé d'abord. */
     fun lockSetup() = if (AppLock.enabled(this)) lockChange() else askCode(LockView.Mode.CREATE) { closeLock() }
     fun lockChange() { if (AppLock.enabled(this)) askCode(LockView.Mode.VERIFY) { lockView.show(LockView.Mode.CREATE) { closeLock() } } }
-    fun lockDisable() { if (AppLock.enabled(this)) askCode(LockView.Mode.VERIFY) { AppLock.disable(this); closeLock() } }
+
+    /** Code d'urgence : le vrai code est demandé d'abord, puis le second. */
+    fun emergencySetup() {
+        if (AppLock.decoy(this)) return later()
+        if (AppLock.enabled(this)) askCode(LockView.Mode.VERIFY) { lockView.show(LockView.Mode.CREATE, true) { closeLock() } }
+    }
+    fun emergencyRemove() { if (!AppLock.decoy(this)) askCode(LockView.Mode.VERIFY) { AppLock.removeEmergency(this); closeLock() } }
+    private fun later() = runOnUiThread {
+        android.widget.Toast.makeText(this, "Impossible pour le moment. Réessayez plus tard.", android.widget.Toast.LENGTH_SHORT).show()
+        lockChanged()
+    }
+
+    fun lockDisable() {
+        if (AppLock.decoy(this)) return later()
+        if (AppLock.enabled(this)) askCode(LockView.Mode.VERIFY) { AppLock.disable(this); closeLock() } }
 
     fun askBiometric() {
         if (Build.VERSION.SDK_INT < 29 || !AppLock.biometric(this) || AppLock.wait(this) > 0 || !AppLock.locked(this)) return
@@ -381,6 +425,8 @@ open class MainActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
+        // Une bulle ou une autre fenêtre a pu changer de mode entre-temps.
+        if (bubble != 0L && AppLock.decoy(this)) return finish()
         applyLock()
         AppLock.back()
         if (lockView.visibility == View.VISIBLE && lockView.isUnlock) askBiometric()

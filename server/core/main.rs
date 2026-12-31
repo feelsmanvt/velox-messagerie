@@ -266,6 +266,7 @@ fn spawn_background_tasks(st: AppState) {
             st.rate_limiter.cleanup();
             st.actions.cleanup();
             auth::passkeys::cleanup();
+            auth::devices::tick(&st).await;
             st.mfa_tickets.retain(|_, v| v.created.elapsed() < Duration::from_secs(v.ttl_secs()));
             let _ = sqlx::query(
                 "UPDATE users SET custom_status_text = NULL, custom_status_emoji = NULL, custom_status_expires_at = NULL

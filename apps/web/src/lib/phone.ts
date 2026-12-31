@@ -40,7 +40,7 @@ function allowed(): number[] {
   if (!b.on) return [];
   const list = S().friendLists.find((l) => l.id === b.list)?.members ?? [];
   return withoutMasked(S().privateChannels).filter((c: any) => {
-    if (isMasked(c.id)) return false;
+    if (isMasked(c.id) || c.kind === 'self') return false;
     if (b.who === 'chosen') return b.chosen.includes(c.id);
     const o = other(c);
     return !!o && (b.who === 'friends' ? friends.has(o) : list.includes(o));

@@ -32,6 +32,7 @@ export async function forwardPayload(m: Message): Promise<{ text: string; files:
   const files: OutFile[] = [];
   for (let i = 0; i < m.attachments.length; i++) {
     const a: any = m.attachments[i];
+    if (a.deleted) continue;
     const s = a.encrypted ? secret[i] : undefined;
     const url = s ? await decryptFileUrl(mediaUrl(s.url), s.key, s.iv, s.mime) : mediaUrl(a.url);
     const blob = await (await fetch(url)).blob();
@@ -44,6 +45,7 @@ export async function forwardPayload(m: Message): Promise<{ text: string; files:
       duration: s?.duration ?? a.duration,
       source: s?.source,
       spoiler: s ? s.spoiler : a.spoiler,
+      compare: s ? s.compare : a.compare,
     });
   }
   return { text: stripForward(text), files };
@@ -61,3 +63,6 @@ export async function forwardTo(m: Message, target: number, prepared?: { text: s
     kind: m.kind === 'voice' ? 'voice' : 'default',
   });
 }
+
+/** Cartes, photos à vue unique et capsules restent dans leur conversation. */
+export const canForward = (m: Message) => m.id > 0 && !['system', 'flame_photo', 'view_once', 'checklist', 'players', 'dates', 'capsule'].includes(m.kind) && !m.poll;

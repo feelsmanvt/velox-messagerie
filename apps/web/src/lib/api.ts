@@ -1,4 +1,5 @@
 import { logNet } from './devtools';
+import { decoyAnswer, decoyClean, decoyRefuses } from './decoy';
 
 // Base de l'API : même origine sur le Web. L'application PC utilise les mêmes fichiers que le site,
 // depuis une adresse locale : elle vise alors le serveur officiel (VITE_API_URL pour un autre serveur).
@@ -34,12 +35,16 @@ export function wsUrl(): string {
   return base.replace(/^http/, 'ws') + '/api/ws';
 }
 
-let token: string | null = localStorage.getItem('velox.token');
+/** Session sur un ordinateur prêté (voir borrow.ts) : le jeton reste dans l'onglet. */
+export const BORROWED = 'velox.borrowed';
+const store = () => (sessionStorage.getItem(BORROWED) ? sessionStorage : localStorage);
+let token: string | null = store().getItem('velox.token');
 export const getToken = () => token;
 export function setToken(t: string | null) {
   token = t;
-  if (t) localStorage.setItem('velox.token', t);
-  else localStorage.removeItem('velox.token');
+  if (t) return store().setItem('velox.token', t);
+  localStorage.removeItem('velox.token');
+  sessionStorage.removeItem('velox.token');
 }
 
 export class ApiError extends Error {
@@ -54,7 +59,7 @@ type Opts = { method?: string; body?: unknown; form?: FormData; raw?: boolean };
 let writeGuard: ((path: string) => string | null) | null = null;
 export const setWriteGuard = (f: typeof writeGuard) => { writeGuard = f; };
 
-let onUnauthorized: (() => void) | null = null;
+let onUnauthorized: ((wipe: boolean) => void) | null = null;
 let onMaintenance: ((msg: string) => void) | null = null;
 let onPaused: ((p: { reason: string; until: string | null; contact?: string | null }) => void) | null = null;
 /** Compte en pause : la page qui l'explique s'affiche, quel que soit le moyen de connexion. */
@@ -66,7 +71,7 @@ function deviceId(): string {
   if (!id) localStorage.setItem('velox.device', (id = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('')));
   return id;
 }
-export function setApiHandlers(h: { unauthorized: () => void; maintenance: (m: string) => void }) {
+export function setApiHandlers(h: { unauthorized: (wipe: boolean) => void; maintenance: (m: string) => void }) {
   onUnauthorized = h.unauthorized;
   onMaintenance = h.maintenance;
 }
@@ -75,9 +80,12 @@ export async function api<T = any>(path: string, opts: Opts = {}): Promise<T> {
   const method = opts.method ?? (opts.body || opts.form ? 'POST' : 'GET');
   const blocked = method !== 'GET' && writeGuard?.(path);
   if (blocked) throw new ApiError(0, 'preview', blocked);
+  if (decoyRefuses(method, path)) throw new ApiError(503, 'unavailable', 'Service momentanément indisponible. Réessayez plus tard.');
+  const faked = decoyAnswer(method, path);
+  if (faked !== undefined) return faked as T;
   const headers: Record<string, string> = { 'X-Velox-Client': clientKind() };
   if (token) headers.Authorization = `Bearer ${token}`;
-  if (path.startsWith('/auth/')) headers['X-Velox-Device'] = deviceId();
+  if (path.startsWith('/auth/') || path.startsWith('/qr-login/')) headers['X-Velox-Device'] = deviceId();
   let body: BodyInit | undefined;
   if (opts.form) body = (window as any).VeloxAndroid ? await inMemoryForm(opts.form) : opts.form;
   else if (opts.body !== undefined) {
@@ -110,12 +118,12 @@ export async function api<T = any>(path: string, opts: Opts = {}): Promise<T> {
   if (!res.ok) {
     const code = data?.error ?? 'error';
     const message = data?.message ?? `Erreur ${res.status}`;
-    if (res.status === 401 && token && !path.startsWith('/auth/')) onUnauthorized?.();
+    if (res.status === 401 && token && !path.startsWith('/auth/')) onUnauthorized?.(code === 'wipe');
     if (res.status === 503 && code === 'maintenance') onMaintenance?.(message);
     if (code === 'paused') onPaused?.(data.details ?? {});
     throw new ApiError(res.status, code, message, data?.details);
   }
-  return data as T;
+  return decoyClean(path, data) as T;
 }
 
 /**

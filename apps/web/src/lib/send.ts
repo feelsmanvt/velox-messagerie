@@ -1,11 +1,11 @@
 // Préparation et envoi des messages (chiffrés ou non selon la conversation).
 
 import { api, uploadFile } from './api';
-import { decryptPayload, EncAttachment, encryptFile, encryptPayload, PlainPayload } from './crypto';
+import { decryptPayload, EncAttachment, encryptFile, encryptPayload, openCapsule, PlainPayload, sealCapsule } from './crypto';
 import { bindSender, enqueue } from './offline';
 import { findChannel, loadMessages, Message, S, setS, upsertMessage } from './store';
 
-export type OutFile = { blob: Blob; name: string; mime: string; width?: number; height?: number; duration?: number; source?: string; spoiler?: boolean; /** Photo à vue unique (conversations chiffrées). */ viewOnce?: boolean };
+export type OutFile = { blob: Blob; name: string; mime: string; width?: number; height?: number; duration?: number; source?: string; spoiler?: boolean; /** Photo à vue unique (conversations chiffrées). */ viewOnce?: boolean; /** Deux images à comparer (avant / après). */ compare?: boolean };
 
 /** Indique si le salon (ou le salon parent d'un fil) est chiffré de bout en bout. */
 export function channelInfo(channelId: number): { e2ee: boolean; recipients: number[]; serverId: number | null } {
@@ -31,10 +31,10 @@ export async function prepareAttachments(files: OutFile[], e2ee: boolean) {
       const enc = await encryptFile(f.blob);
       const up = await uploadFile(enc.blob, 'chiffre.bin');
       serverSide.push({ url: up.url, size: up.size, encrypted: true });
-      secret.push({ url: up.url, name: f.name, mime: f.mime, size: f.blob.size, key: enc.key, iv: enc.iv, width: f.width, height: f.height, duration: f.duration, ...(f.source ? { source: f.source } : {}), ...(f.spoiler ? { spoiler: true } : {}) });
+      secret.push({ url: up.url, name: f.name, mime: f.mime, size: f.blob.size, key: enc.key, iv: enc.iv, width: f.width, height: f.height, duration: f.duration, ...(f.source ? { source: f.source } : {}), ...(f.spoiler ? { spoiler: true } : {}), ...(f.compare ? { compare: true } : {}) });
     } else {
       const up = await uploadFile(f.blob, f.name);
-      serverSide.push({ url: up.url, name: f.name, mime: up.mime, size: up.size, width: f.width, height: f.height, duration: f.duration, ...(f.spoiler ? { spoiler: true } : {}) });
+      serverSide.push({ url: up.url, name: f.name, mime: up.mime, size: up.size, width: f.width, height: f.height, duration: f.duration, ...(f.spoiler ? { spoiler: true } : {}), ...(f.compare ? { compare: true } : {}) });
     }
   }
   return { serverSide, secret };
@@ -130,12 +130,35 @@ export async function sendViewOnce(channelId: number, f: OutFile, replyTo?: Mess
   upsertMessage(res);
 }
 
+/** Capsule temporelle : le contenu ne sera visible qu'à la date choisie, y compris pour son auteur. */
+export async function sendCapsule(channelId: number, text: string, files: OutFile[], at: Date, notify: boolean) {
+  const info = channelInfo(channelId);
+  const { serverSide, secret } = await prepareAttachments(files, info.e2ee);
+  let content = text, key: string | undefined;
+  if (info.e2ee) {
+    const c = await sealCapsule({ text, attachments: secret });
+    key = c.key;
+    // `text` : aperçu des notifications et des applications pas encore à jour.
+    content = await encryptPayload({ text: 'Capsule temporelle', capsule: c.sealed }, info.recipients, channelId);
+  }
+  if (S().past[channelId]) await loadMessages(channelId).catch(() => {});
+  const res = await api<Message>(`/channels/${channelId}/messages`, { body: { content, encrypted: info.e2ee, attachments: serverSide, kind: 'capsule', capsule: { open_at: at.toISOString(), notify, key }, nonce: crypto.randomUUID() } });
+  upsertMessage(res);
+}
+
+/** Contenu déchiffré d'un message ; celui d'une capsule n'existe qu'après son ouverture. */
+export async function readPayload(m: Message): Promise<PlainPayload> {
+  const p = await decryptPayload(m.content, { author: m.author_id, channel: m.channel_id });
+  if (m.kind !== 'capsule') return p;
+  return m.capsule?.key && p.capsule ? openCapsule(p.capsule, m.capsule.key) : { text: '', attachments: [] };
+}
+
 /** Texte lisible d'un message (déchiffré si nécessaire). */
 export async function readableText(m: Message): Promise<string> {
   const strip = (t: string) => t.replace(/^\[\[fwd:\d+:\d+\]\]\n?/, '');
   if (!m.encrypted) return strip(m.content);
   try {
-    return strip((await decryptPayload(m.content, { author: m.author_id, channel: m.channel_id })).text);
+    return strip((await readPayload(m)).text);
   } catch {
     return '';
   }

@@ -1,11 +1,13 @@
 // Passerelle temps réel : connexion WebSocket, reconnexion, latence et répartition des événements.
 
+import { loadDrafts, onDraft } from './drafts';
 import { startPhone } from './phone';
 import { loadSocial, loadStories, setLabels } from './social';
 import { isConcealed, isMasked } from './masked';
 import { openChannel } from './open';
 import { botAudioState, playBotAudio, showEphemeral, showModal, stopBotAudio } from './botapps';
 import { playSound } from './soundboard';
+import { decoyDrops } from './decoy';
 import { startWidgetSync } from './widget';
 import { api, getToken, mediaUrl, wsUrl } from './api';
 import { decryptPayload, invalidatePublicKey, refreshKeysOnline } from './crypto';
@@ -34,7 +36,7 @@ let pingTimer: number | undefined;
 let lastSeen = Date.now();
 let everReady = false;
 let stopped = false;
-let onLogout: (() => void) | null = null;
+let onLogout: ((wipe?: boolean) => void) | null = null;
 
 /**
  * Rattrapage de sonnerie : un appel privé a commencé pendant que l'app était en arrière-plan ou
@@ -71,7 +73,7 @@ export function gatewaySend(op: string, d: unknown) {
   }
 }
 
-export function connectGateway(logout: () => void) {
+export function connectGateway(logout: (wipe?: boolean) => void) {
   onLogout = logout;
   initCallActivity();
   stopped = false;
@@ -134,6 +136,7 @@ function open() {
     }
     if (msg.t !== 'PONG') logNet({ kind: 'ws-in', url: msg.t, size: text.length, response: msg.d });
     try {
+      if (decoyDrops(msg.t, msg.d, (id) => Object.values(S().servers).some((s) => s.channels.some((c) => c.id === id)) || !!S().threadInfo[id])) return;
       handle(msg.t, msg.d);
     } catch (err) {
       console.error('Erreur de traitement de l\'événement', msg.t, err);
@@ -345,6 +348,7 @@ function handle(t: string, d: any) {
       startPhone();
       void loadPauseChats();
       loadSocial();
+      void loadDrafts();
       startNotifKeySync();
       retry = 0;
       setWsState('connecté');
@@ -396,7 +400,7 @@ function handle(t: string, d: any) {
       break;
     case 'INVALID_SESSION':
       stopped = true;
-      onLogout?.();
+      onLogout?.(d?.code === 'wipe');
       break;
     case 'PONG':
       if (typeof d.ts === 'number') recordLatency(performance.now() - d.ts);
@@ -556,6 +560,12 @@ function handle(t: string, d: any) {
       if (d.user) cacheUsers([d.user]);
       if (st.members[d.server_id]) void loadMembers(d.server_id);
       if (t === 'MEMBER_UPDATE' && d.user_id === st.me?.id) void refreshServer(d.server_id);
+      break;
+    case 'DRAFT_UPDATE':
+      onDraft(d);
+      break;
+    case 'EXPENSES':
+      window.dispatchEvent(new CustomEvent('velox:expenses', { detail: d.channel_id }));
       break;
     case 'CHANNEL_CREATE':
       cacheUsers(d.members ?? []);

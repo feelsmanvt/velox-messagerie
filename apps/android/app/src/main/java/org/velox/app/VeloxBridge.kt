@@ -93,6 +93,31 @@ class VeloxBridge(private val context: Context, private val js: (String) -> Unit
     @JavascriptInterface
     fun isLockCode(code: String): Boolean = AppLock.isCode(context, code)
 
+    @JavascriptInterface
+    fun emergencySetup() { (context as? MainActivity)?.emergencySetup() }
+
+    @JavascriptInterface
+    fun emergencyRemove() { (context as? MainActivity)?.emergencyRemove() }
+
+    @JavascriptInterface
+    fun setEmergencyErase(on: Boolean) { AppLock.setErases(context, on); lockChanged() }
+
+    /** Clé des messages privés, pour connecter un ordinateur (voir KeyVault). */
+    @JavascriptInterface
+    fun vaultReady(uid: Long): Boolean = KeyVault.ready(context, uid)
+
+    @JavascriptInterface
+    fun vaultSave(uid: Long, key: String) = KeyVault.save(context, uid, key)
+
+    @JavascriptInterface
+    fun vaultForget(uid: Long) = KeyVault.forget(context, uid)
+
+    @JavascriptInterface
+    fun vaultOpen(uid: Long) {
+        val a = context as? MainActivity ?: return
+        a.runOnUiThread { KeyVault.open(a, uid) { k -> js("window.__veloxVault && window.__veloxVault(${if (k == null) "null" else org.json.JSONObject.quote(k)})") } }
+    }
+
     private fun lockChanged() { (context as? MainActivity)?.lockChanged() }
 
     /** Images de la lecture hors ligne (voir OfflineImages). */

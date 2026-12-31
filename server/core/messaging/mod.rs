@@ -17,6 +17,10 @@ use uuid::Uuid;
 
 mod checklists;
 mod dates;
+pub mod capsules;
+pub mod drafts;
+pub mod files;
+pub mod repeats;
 pub mod view_once;
 
 use crate::{
@@ -34,6 +38,9 @@ pub fn routes() -> Router<AppState> {
         .merge(checklists::routes())
         .merge(dates::routes())
         .merge(view_once::routes())
+        .merge(drafts::routes())
+        .merge(repeats::routes())
+        .merge(files::routes())
         .route("/channels", get(list_private_channels))
         .route("/channels/dm", post(open_dm))
         .route("/channels/groups", post(create_group))
@@ -211,6 +218,8 @@ fn hydrate_sql() -> String {
             'total', (SELECT count(*) FROM view_once_opens o WHERE o.message_id = m.id),
             'views', CASE WHEN m.author_id = $1 THEN (SELECT coalesce(jsonb_agg(jsonb_build_object('user_id', o.user_id, 'at', o.opened_at) ORDER BY o.opened_at), '[]'::jsonb)
                       FROM view_once_opens o WHERE o.message_id = m.id AND o.opened_at IS NOT NULL) END) END,
+        'capsule', CASE WHEN m.kind = 'capsule' THEN (SELECT jsonb_build_object('open_at', k.open_at, 'opened_at', k.opened_at,
+            'key', CASE WHEN k.opened_at IS NOT NULL THEN k.key_half END, 'files', jsonb_array_length(k.attachments)) FROM capsules k WHERE k.message_id = m.id) END,
         'sticker', (SELECT to_jsonb(e) FROM emojis e WHERE e.id = m.sticker_id),
         'thread', (SELECT {THREAD_CARD_SQL} FROM channels t WHERE t.id = m.thread_id),
         'bookmarked', EXISTS(SELECT 1 FROM bookmarks b WHERE b.message_id = m.id AND b.user_id = $1)
@@ -227,9 +236,11 @@ pub async fn load_message(st: &AppState, viewer: i64, id: i64) -> ApiResult<Valu
 
 // ------------------------------------------------------------------ Création de message
 
+#[derive(Default)]
 pub struct NewMessage {
     pub content: String,
     pub encrypted: bool,
+    /// Vide : message ordinaire.
     pub kind: String,
     pub reply_to_id: Option<i64>,
     pub attachments: Vec<Value>,
@@ -243,6 +254,8 @@ pub struct NewMessage {
     pub nonce: Option<String>,
     /// Boutons et menus (messages de bots uniquement).
     pub components: Option<Value>,
+    /// Capsule temporelle : le contenu reste caché jusqu'à sa date.
+    pub capsule: Option<capsules::Capsule>,
 }
 
 static MENTION_ID: Lazy<Regex> = Lazy::new(|| Regex::new(r"<@(\d{1,18})>").unwrap());
@@ -429,6 +442,9 @@ fn edited_tokens(old: &str, new: &str) -> String {
 }
 
 pub async fn create_message(st: &AppState, user: &AuthUser, ctx: &ChannelCtx, mut m: NewMessage, check_spam: bool) -> ApiResult<Value> {
+    if m.kind.is_empty() {
+        m.kind = "default".into();
+    }
     if !ctx.can(perm::SEND_MESSAGES) {
         return Err(AppError::forbidden("Vous ne pouvez pas écrire dans ce salon"));
     }
@@ -529,6 +545,17 @@ pub async fn create_message(st: &AppState, user: &AuthUser, ctx: &ChannelCtx, mu
         }
     }
 
+    // Capsule : le contenu, déjà vérifié, est mis de côté ; il n'apparaît nulle part avant sa date.
+    let sealed = match m.capsule.take() {
+        Some(c) => {
+            capsules::check(st, user.id, ctx, &c).await?;
+            let text = if m.encrypted { String::new() } else { std::mem::take(&mut m.content) };
+            m.mentions.clear();
+            Some((c, text, std::mem::take(&mut m.attachments)))
+        }
+        None => None,
+    };
+
     // Mentions
     let mut mentions: Vec<i64> = Vec::new();
     let mut here = false;
@@ -618,6 +645,9 @@ pub async fn create_message(st: &AppState, user: &AuthUser, ctx: &ChannelCtx, mu
     .bind(m.checklist_id)
     .fetch_one(&st.db)
     .await?;
+    if let Some((c, text, files)) = &sealed {
+        capsules::attach(st, id, user.id, c, text, files).await?;
+    }
     if let Some(fid) = m.view_once {
         view_once::attach(st, fid, id, user.id, &audience).await?;
     }
@@ -711,7 +741,7 @@ pub async fn create_message(st: &AppState, user: &AuthUser, ctx: &ChannelCtx, mu
         // Texte lisible pour nommer un fil automatique (jamais pour un message chiffré).
         let text = if m.encrypted { String::new() } else { m.content.clone() };
         let in_thread = ctx.kind == "thread";
-        let announced = servers::announce::concerns(ctx) && ctx.ticket_owner.is_none();
+        let announced = servers::announce::concerns(ctx) && ctx.ticket_owner.is_none() && sealed.is_none();
         let happened = crate::bots::automations::Happened {
             kind: "message",
             user_id: uid,
@@ -890,7 +920,7 @@ async fn list_private_channels(State(st): State<AppState>, u: AuthUser) -> ApiRe
         "SELECT coalesce(jsonb_agg(x.j ORDER BY x.last DESC NULLS LAST), '[]'::jsonb) FROM (
             SELECT {} AS j, (SELECT max(id) FROM messages WHERE channel_id = c.id) AS last
             FROM channels c JOIN channel_members me ON me.channel_id = c.id AND me.user_id = $1
-            WHERE c.kind IN ('dm', 'group')) x",
+            WHERE c.kind IN ('dm', 'group', 'self')) x",
         *PRIVATE_CHANNEL
     );
     Ok(Json(sqlx::query_scalar(&sql).bind(u.id).fetch_one(&st.db).await?))
@@ -1210,16 +1240,21 @@ struct SendReq {
     components: Option<Value>,
     /// Photo à vue unique : identifiant rendu par `POST /channels/{id}/view-once`.
     view_once: Option<Uuid>,
+    /// Capsule temporelle (`kind` = "capsule").
+    capsule: Option<capsules::Capsule>,
 }
 
 async fn send_message(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>, Json(r): Json<SendReq>) -> ApiResult<Json<Value>> {
     let ctx = channel_ctx(&st, u.id, id).await?;
     let kind = r.kind.unwrap_or_else(|| "default".into());
-    if !matches!(kind.as_str(), "default" | "voice" | "sticker" | "view_once") || (kind == "view_once") != r.view_once.is_some() {
+    if !matches!(kind.as_str(), "default" | "voice" | "sticker" | "view_once" | "capsule") || (kind == "view_once") != r.view_once.is_some() || (kind == "capsule") != r.capsule.is_some() {
         return Err(AppError::bad_request("Type de message invalide"));
     }
     if kind == "view_once" && (!r.attachments.is_empty() || r.sticker_id.is_some() || r.components.is_some()) {
         return Err(AppError::bad_request("Une photo à vue unique est envoyée seule"));
+    }
+    if kind == "capsule" && (r.sticker_id.is_some() || r.components.is_some() || r.expires_in.is_some()) {
+        return Err(AppError::bad_request("Une capsule contient un texte ou des fichiers"));
     }
     if kind == "voice" && r.attachments.len() != 1 {
         return Err(AppError::bad_request("Un message vocal contient exactement un fichier audio"));
@@ -1256,6 +1291,7 @@ async fn send_message(State(st): State<AppState>, u: AuthUser, Path(id): Path<i6
         expires_in: r.expires_in,
         nonce: r.nonce,
         components,
+        capsule: r.capsule,
     };
     if let Some(fid) = msg.view_once {
         view_once::claim(&st, u.id, &ctx, fid).await?;
@@ -1303,7 +1339,7 @@ pub(crate) async fn edit_own_message(st: &AppState, user: &AuthUser, id: i64, mi
     }
     let (author, encrypted, kind, old): (Option<i64>, bool, String, String) =
         sqlx::query_as("SELECT author_id, encrypted, kind, content FROM messages WHERE id = $1 AND channel_id = $2").bind(mid).bind(id).fetch_one(&st.db).await?;
-    if author != Some(user_id) || matches!(kind.as_str(), "flame_photo" | "poll" | "checklist" | "view_once" | "players" | "dates") {
+    if author != Some(user_id) || matches!(kind.as_str(), "flame_photo" | "poll" | "checklist" | "view_once" | "players" | "dates" | "capsule") {
         return Err(AppError::forbidden("Vous ne pouvez modifier que vos propres messages"));
     }
     let max = if encrypted { 400_000 } else { 4000 };
@@ -1936,6 +1972,7 @@ async fn post_scheduled(st: &AppState, user: &AuthUser, channel_id: i64, content
         expires_in: None,
         nonce: None,
         components: None,
+        capsule: None,
     };
     create_message(st, user, &ctx, m, check_spam).await
 }
@@ -1951,6 +1988,8 @@ pub async fn dispatch_scheduled(st: &AppState) {
     .fetch_all(&st.db)
     .await
     .unwrap_or_default();
+    capsules::open_due(st).await;
+    repeats::dispatch(st).await;
     for (channel_id, author_id, username, content, encrypted, attachments, mentions, suspended) in due {
         // Compte suspendu : ses envois programmés sont abandonnés.
         if suspended {
@@ -2077,6 +2116,7 @@ async fn create_poll(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64
         expires_in: None,
         nonce: None,
         components: None,
+        capsule: None,
     };
     match create_message(&st, &u, &ctx, m, true).await {
         Ok(v) => Ok(Json(v)),

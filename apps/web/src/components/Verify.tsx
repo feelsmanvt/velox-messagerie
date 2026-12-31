@@ -10,7 +10,7 @@ import { copy, fmtDate, Modal, Spinner, useNarrow } from './ui';
 import { loc, f } from '../lib/i18n';
 
 /** QR code dessiné ici : passer par le serveur lui permettrait de montrer un autre code. */
-function QrSvg({ text }: { text: string }) {
+export function QrSvg({ text, label = 'QR code de vérification' }: { text: string; label?: string }) {
   const d = useMemo(() => {
     const q = qrcode(0, 'M');
     q.addData(text);
@@ -20,7 +20,7 @@ function QrSvg({ text }: { text: string }) {
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) path += `M${x + 4} ${y + 4}h1v1h-1z`;
     return { path, size: n + 8 };
   }, [text]);
-  return <svg className="vf-qr" viewBox={`0 0 ${d.size} ${d.size}`} role="img" aria-label="QR code de vérification" shapeRendering="crispEdges"><rect width={d.size} height={d.size} fill="#fff" /><path d={d.path} fill="#000" /></svg>;
+  return <svg className="vf-qr" viewBox={`0 0 ${d.size} ${d.size}`} role="img" aria-label={label} shapeRendering="crispEdges"><rect width={d.size} height={d.size} fill="#fff" /><path d={d.path} fill="#000" /></svg>;
 }
 
 export function VerifyModal({ userId }: { userId: number }) {
@@ -81,7 +81,7 @@ export function VerifyModal({ userId }: { userId: number }) {
   );
 }
 
-function Scanner({ onText }: { onText: (t: string) => string | null }) {
+export function Scanner({ onText, failed = "La caméra n'est pas disponible. Comparez les chiffres à la place." }: { onText: (t: string) => string | null; failed?: string }) {
   const video = useRef<HTMLVideoElement>(null);
   const cb = useRef(onText);
   cb.current = onText;
@@ -108,7 +108,7 @@ function Scanner({ onText }: { onText: (t: string) => string | null }) {
         video.current!.srcObject = stream;
         await video.current!.play().catch(() => {});
         void loop();
-      } catch { if (on) setError("La caméra n'est pas disponible. Comparez les chiffres à la place."); }
+      } catch { if (on) setError(failed); }
     })();
     return () => { on = false; clearTimeout(timer); stream?.getTracks().forEach((t) => t.stop()); };
   }, []);

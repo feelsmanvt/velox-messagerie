@@ -309,7 +309,7 @@ async fn handle_socket(st: AppState, socket: WebSocket) {
         Ok(u) => u,
         Err(e) => {
             let _ = sink
-                .send(Message::Text(event("INVALID_SESSION", json!({"message": e.message})).to_string().into()))
+                .send(Message::Text(event("INVALID_SESSION", json!({"message": e.message, "code": e.code})).to_string().into()))
                 .await;
             let _ = sink.send(Message::Close(None)).await;
             return;

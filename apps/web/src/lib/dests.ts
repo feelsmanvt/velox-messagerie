@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { withoutMasked } from './masked';
 import { displayName, PERMS, refreshServer, S, useStore } from './store';
 
-export type Dest = { id: number; label: string; sub: string; icon: 'user' | 'users' | 'hash' | 'megaphone'; avatar?: any; last: number; e2ee: boolean };
+export type Dest = { id: number; label: string; sub: string; icon: 'user' | 'users' | 'hash' | 'megaphone' | 'notebook'; avatar?: any; last: number; e2ee: boolean };
 
 export function useDests(): Dest[] {
   const [, setTick] = useState(0);
@@ -19,7 +19,8 @@ export function useDests(): Dest[] {
   for (const c of withoutMasked(pcs) as any[]) {
     const others = c.members.filter((m: any) => m.id !== me?.id);
     const more = { last: c.last_message_id ?? 0, e2ee: !!c.e2ee };
-    if (c.kind === 'group') dests.push({ id: c.id, label: c.name || others.map(displayName).join(', ') || 'Groupe', sub: 'Groupe', icon: 'users', ...more });
+    if (c.kind === 'self') dests.push({ id: c.id, label: 'Mon espace', sub: 'Visible par vous seul', icon: 'notebook', ...more });
+    else if (c.kind === 'group') dests.push({ id: c.id, label: c.name || others.map(displayName).join(', ') || 'Groupe', sub: 'Groupe', icon: 'users', ...more });
     else dests.push({ id: c.id, label: displayName(others[0] ?? c.members[0]), sub: 'Message privé', icon: 'user', avatar: others[0], ...more });
   }
   for (const sv of serverList as any[]) {

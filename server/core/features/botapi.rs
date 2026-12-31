@@ -1045,6 +1045,7 @@ async fn reply(State(st): State<AppState>, u: AuthUser, Path(token): Path<String
         poll_id: None,
         checklist_id: None,
         view_once: None,
+        capsule: None,
         sticker_id: None,
         expires_in: None,
         nonce: None,

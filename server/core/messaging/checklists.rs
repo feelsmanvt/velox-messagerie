@@ -101,6 +101,7 @@ async fn create(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>, Js
         poll_id: None,
         checklist_id: Some(cid),
         view_once: None,
+        capsule: None,
         sticker_id: None,
         expires_in: None,
         nonce: None,

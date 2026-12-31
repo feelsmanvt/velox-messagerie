@@ -6,6 +6,8 @@
 // destinataires au moment de l'envoi. Tout est effacé à la déconnexion du compte.
 import { api, clientKind, getToken, mediaUrl } from './api';
 import { savedAccounts } from './accounts';
+import { borrowedUntil } from './borrow';
+import { decoy } from './decoy';
 import { decryptPayload, encryptPayload } from './crypto';
 import { cacheUsers, setS, useStore, type Message } from './store';
 
@@ -18,6 +20,8 @@ const IMG_MAX = 200 * 1024 * 1024;
 
 export type OfflinePrefs = { on: boolean; images: boolean };
 export function offlinePrefs(): OfflinePrefs {
+  // Ordinateur prêté : rien n'est gardé.
+  if (borrowedUntil()) return { on: false, images: false };
   try {
     const v = JSON.parse(localStorage.getItem('velox.offline') ?? '{}');
     return { on: v.on !== false, images: v.images === true };
@@ -84,7 +88,7 @@ async function saveChannel(uid: number, id: number, list: Message[]) {
 /** Aperçu du compte : serveurs, conversations et personnes, pour rouvrir VELOX sans réseau. */
 async function saveState(uid: number) {
   const st = S();
-  if (!st.me || st.me.id !== uid || !Object.keys(st.servers).length && !st.privateChannels.length) return;
+  if (decoy || !st.me || st.me.id !== uid || !Object.keys(st.servers).length && !st.privateChannels.length) return;
   const users = Object.fromEntries(Object.entries(st.users).slice(-1500));
   await run('state', 'readwrite', (s) => {
     s.put({ at: Date.now(), me: st.me, config: st.config, servers: st.servers, serverList: st.serverList, privateChannels: st.privateChannels, users }, uid);
@@ -121,6 +125,7 @@ async function prune(uid: number) {
   if (st.me?.id !== uid || st.offline) return;
   // Serveurs pas encore tous chargés : on ne juge pas de l'accès.
   const ready = st.serverList.length > 0 && st.serverList.every((s) => st.servers[s.id]);
+  if (decoy) return;
   const visible = new Set<number>([...st.privateChannels.map((c) => c.id), ...Object.values(st.servers).flatMap((s) => s.channels.map((c) => c.id))]);
   const mine = all.filter((x) => !ready || visible.has(x.id) || !!st.threadInfo[x.id]).sort((a, b) => b.last - a.last);
   const keep = new Set(mine.slice(0, CHANNELS).map((x) => x.id));
@@ -238,7 +243,7 @@ export async function restore(): Promise<boolean> {
   if (!uid || !offlinePrefs().on) return false;
   const s = await run<any>('state', 'readonly', (x) => x.get(uid)).catch(() => null);
   if (!s?.me) return false;
-  setS({ me: s.me, config: s.config, servers: s.servers, serverList: s.serverList, privateChannels: s.privateChannels, users: s.users, offline: { at: s.at } });
+  setS({ me: s.me, config: s.config, servers: s.servers, serverList: s.serverList, privateChannels: decoy ? [] : s.privateChannels, users: s.users, offline: { at: s.at } });
   return true;
 }
 

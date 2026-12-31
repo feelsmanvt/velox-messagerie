@@ -37,7 +37,7 @@ object Bubbles {
     fun clear(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().apply()
 
     fun allowed(ctx: Context, channelId: Long, serverId: Long): Boolean =
-        serverId == 0L && channelId > 0L && supported(ctx) && !AppLock.locked(ctx) &&
+        serverId == 0L && channelId > 0L && supported(ctx) && !AppLock.locked(ctx) && !AppLock.decoy(ctx) &&
             ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getStringSet("ids", null)?.contains(channelId.toString()) == true
 
     /** Android n'ouvre une bulle que pour une conversation connue de lui : on la déclare, puis on relie la notification. */

@@ -33,6 +33,9 @@ struct ReminderReq {
     remind_at: DateTime<Utc>,
     #[serde(default)]
     note: String,
+    /// Relance : seulement si personne n'a répondu d'ici là (conversation privée, après son propre message).
+    #[serde(default)]
+    unless_reply: bool,
 }
 
 async fn create(State(st): State<AppState>, u: AuthUser, Json(r): Json<ReminderReq>) -> ApiResult<Json<Value>> {
@@ -62,12 +65,18 @@ async fn create(State(st): State<AppState>, u: AuthUser, Json(r): Json<ReminderR
     if let Some(cid) = channel_id {
         let ctx = messaging::channel_ctx(&st, u.id, cid).await?;
         server_id = ctx.server_id;
-    } else if note.is_empty() {
+        if r.unless_reply {
+            let mine: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM messages WHERE id = $1 AND author_id = $2)").bind(r.message_id).bind(u.id).fetch_one(&st.db).await?;
+            if !mine || !matches!(ctx.root_kind.as_str(), "dm" | "group") {
+                return Err(AppError::bad_request("Une relance se pose sur un de vos messages privés"));
+            }
+        }
+    } else if note.is_empty() || r.unless_reply {
         return Err(AppError::bad_request("Rappel vide"));
     }
     let v: Value = sqlx::query_scalar(
-        "INSERT INTO reminders (user_id, message_id, channel_id, server_id, note, preview, remind_at)
-         VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING to_jsonb(reminders)",
+        "INSERT INTO reminders (user_id, message_id, channel_id, server_id, note, preview, remind_at, unless_reply)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING to_jsonb(reminders)",
     )
     .bind(u.id)
     .bind(r.message_id)
@@ -76,13 +85,17 @@ async fn create(State(st): State<AppState>, u: AuthUser, Json(r): Json<ReminderR
     .bind(&note)
     .bind(&preview)
     .bind(r.remind_at)
+    .bind(r.unless_reply)
     .fetch_one(&st.db)
     .await?;
     Ok(Json(v))
 }
 
+/// Quelqu'un d'autre a écrit après le message de la relance (`r` = la relance).
+const ANSWERED: &str = "EXISTS(SELECT 1 FROM messages m WHERE m.channel_id = r.channel_id AND m.id > r.message_id AND m.author_id IS NOT NULL AND m.author_id <> r.user_id)";
+
 async fn list(State(st): State<AppState>, u: AuthUser) -> ApiResult<Json<Value>> {
-    let v: Value = sqlx::query_scalar("SELECT coalesce(jsonb_agg(to_jsonb(r) ORDER BY r.remind_at), '[]') FROM reminders r WHERE user_id = $1")
+    let v: Value = sqlx::query_scalar(&format!("SELECT coalesce(jsonb_agg(to_jsonb(r) ORDER BY r.remind_at), '[]') FROM reminders r WHERE user_id = $1 AND NOT (unless_reply AND {ANSWERED})"))
         .bind(u.id)
         .fetch_one(&st.db)
         .await?;
@@ -96,21 +109,26 @@ async fn remove(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>) ->
 
 /// Envoie les rappels arrivés à échéance (notification persistante + Web Push).
 pub async fn dispatch(st: &AppState) {
-    let due: Vec<(i64, i64, Option<i64>, Option<i64>, Option<i64>, String, String)> = match sqlx::query_as(
-        "DELETE FROM reminders WHERE id IN (SELECT id FROM reminders WHERE remind_at <= now() ORDER BY remind_at LIMIT 100)
-         RETURNING id, user_id, message_id, channel_id, server_id, note, preview",
-    )
+    let due: Vec<(i64, i64, Option<i64>, Option<i64>, Option<i64>, String, String, bool, bool)> = match sqlx::query_as(&format!(
+        "DELETE FROM reminders r WHERE id IN (SELECT id FROM reminders WHERE remind_at <= now() ORDER BY remind_at LIMIT 100)
+         RETURNING id, user_id, message_id, channel_id, server_id, note, preview, unless_reply,
+            unless_reply AND ({ANSWERED} OR NOT EXISTS(SELECT 1 FROM messages x WHERE x.id = r.message_id))"
+    ))
     .fetch_all(&st.db)
     .await
     {
         Ok(r) => r,
         Err(_) => return,
     };
-    for (id, user_id, message_id, channel_id, server_id, note, preview) in due {
+    for (id, user_id, message_id, channel_id, server_id, note, preview, nudge, answered) in due {
+        // Relance : la personne a répondu (ou le message a été supprimé), il n'y a plus rien à rappeler.
+        if answered {
+            continue;
+        }
         crate::notifications::notify(
             st,
             user_id,
-            "reminder",
+            if nudge { "nudge" } else { "reminder" },
             json!({"reminder_id": id, "message_id": message_id, "channel_id": channel_id, "server_id": server_id,
                    "note": note, "preview": preview}),
         )

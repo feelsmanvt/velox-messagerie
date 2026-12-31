@@ -1,3 +1,4 @@
+import { MyFiles } from './MyFiles';
 import { LanguagePicker, startTour } from './Help';
 import { openIdeas } from './Ideas';
 import { canSpeak, localVoices, RATES, setVoice, useSpeech } from '../lib/speech';
@@ -11,6 +12,7 @@ import { OfflineSettings } from './Offline';
 import { PasskeySection } from './Passkeys';
 import { LockTab, ProtectedNote, PwnedNote } from './Security';
 import { lockSupported } from '../lib/lock';
+import { DeviceList } from './Devices';
 import { LANGS } from '../lib/ai';
 import { syncPush } from '../lib/push';
 import { uiConfirm, uiPrompt } from '../lib/dialog';
@@ -66,15 +68,15 @@ function DndSchedule() {
   );
 }
 
-type Tab = 'shortcuts' | 'pc' | 'profile' | 'referral' | 'plus' | 'profiles' | 'account' | 'sessions' | 'privacy' | 'appearance' | 'accessibility' | 'voice' | 'sounds' | 'notifications' | 'achievements' | 'developer' | 'data' | 'update' | 'themes' | 'bots' | 'sites' | 'identity' | 'card' | 'lock';
+type Tab = 'files' | 'shortcuts' | 'pc' | 'profile' | 'referral' | 'plus' | 'profiles' | 'account' | 'sessions' | 'privacy' | 'appearance' | 'accessibility' | 'voice' | 'sounds' | 'notifications' | 'achievements' | 'developer' | 'data' | 'update' | 'themes' | 'bots' | 'sites' | 'identity' | 'card' | 'lock';
 
 const GROUPS: SettingsGroup<Tab>[] = [
   ['Mon compte', [
     { key: 'profile', icon: 'user', label: 'Mon profil', words: 'pseudo nom avatar photo banniere biographie anniversaire couleur' },
     { key: 'account', icon: 'lock', label: 'Compte & sécurité', words: 'mot de passe mail e-mail double authentification cle acces empreinte supprimer' },
-    { key: 'sessions', icon: 'screen', label: 'Appareils & connexions', words: 'session deconnecter' },
+    { key: 'sessions', icon: 'screen', label: 'Appareils & connexions', words: 'session deconnecter qr code scanner ordinateur prete perdu effacer' },
     { key: 'privacy', icon: 'eyeOff', label: 'Confidentialité', words: 'bloquer qui peut message ami' },
-    { key: 'lock', icon: 'fingerprint', label: 'Verrouillage et écran', words: 'code capture empreinte' },
+    { key: 'lock', icon: 'fingerprint', label: 'Verrouillage et écran', words: 'code capture empreinte urgence' },
     { key: 'profiles', icon: 'users', label: 'Profils multiples' },
     { key: 'card', icon: 'idCard', label: 'VELOX Identity', words: 'carte qr code' },
   ]],
@@ -95,6 +97,7 @@ const GROUPS: SettingsGroup<Tab>[] = [
     { key: 'shortcuts', icon: 'keyboard', label: 'Raccourcis clavier', words: 'touche' },
     { key: 'pc', icon: 'screen', label: 'Application PC', words: 'demarrage windows jeu' },
     { key: 'sites', icon: 'link2', label: 'Sites connectés' },
+    { key: 'files', icon: 'hardDrive', label: 'Mes fichiers', words: 'place stockage gros supprimer video photo' },
     { key: 'data', icon: 'download', label: 'Mes données', words: 'exporter stockage hors ligne' },
     { key: 'update', icon: 'retry', label: 'Mises à jour', words: 'version' },
   ]],
@@ -147,6 +150,7 @@ export default function SettingsModal({ tab: initial }: { tab?: Tab }) {
       {tab === 'bots' && <><h3>Mes bots</h3><DevPortal /><BotKits /></>}
       {tab === 'sites' && <ConnectedSites />}
       {tab === 'identity' && <IdentityDev />}
+      {tab === 'files' && <MyFiles />}
       {tab === 'data' && <DataTab />}
       {tab === 'update' && <><h3>Mises à jour</h3><UpdateCheck /></>}
     </SettingsShell>
@@ -665,22 +669,12 @@ function SessionsTab() {
     api('/me/login-history').then(setHistory).catch(() => {});
   };
   useEffect(load, []);
-  const icon = (c: string) => ({ web: <Ic n="globe" />, desktop: <Ic n="screen" />, android: <Ic n="phoneDevice" /> } as Record<string, React.ReactNode>)[c] ?? <Ic n="screen" />;
+  const icon = (c: string) => <Ic n={({ web: 'globe', android: 'phoneDevice' } as const)[c as 'web'] ?? 'screen'} />;
   return (
     <div className="col">
       <ProtectedNote />
-      <h3>Appareils connectés</h3>
-      {sessions.map((s) => (
-        <div key={s.id} className="friend-row">
-          <span className="big-icon">{icon(s.client)}</span>
-          <div className="session-info">
-            <b>{s.device} {s.current && <Badge color="var(--ok)">Cet appareil</Badge>}</b>
-            <small>{s.location} · {s.ip} · actif {new Date(s.last_seen).toLocaleString(loc())}</small>
-          </div>
-          {!s.current && <button onClick={async () => { await api(`/me/sessions/${s.id}`, { method: 'DELETE' }); load(); }}>Déconnecter</button>}
-        </div>
-      ))}
-      {sessions.length > 1 && (
+      <DeviceList sessions={sessions} reload={load} />
+      {sessions.filter((s) => !s.wipe_requested_at).length > 1 && (
         <button className="danger" onClick={async () => {
           const r = await api('/me/sessions/others', { method: 'DELETE' });
           toast(`${r.revoked} session(s) déconnectée(s)`);

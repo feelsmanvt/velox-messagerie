@@ -12,6 +12,8 @@ import { cacheUsers, displayName, getUser, setS, useStore } from './store';
 import { leaveVoice } from './voice';
 import { startActivityReporter } from './activity';
 import { stopPush, syncPush } from './push';
+import { borrowedUntil, endBorrow, leftovers } from './borrow';
+import { decoyErase } from './decoy';
 import { clearOffline, restore, startOffline } from './offline';
 
 type Phase = 'loading' | 'auth' | 'app' | 'unreachable';
@@ -30,13 +32,19 @@ export async function loadConfig() {
 }
 
 export async function boot() {
-  setApiHandlers({ unauthorized: () => { if (useStore.getState().me) void logout(); }, maintenance: (message) => setS({ maintenance: { enabled: true, message } }) });
+  setApiHandlers({ unauthorized: (wipe) => { if (useStore.getState().me) void logout(wipe, wipe); }, maintenance: (message) => setS({ maintenance: { enabled: true, message } }) });
   onAccountPaused((p) => setS({ paused: { reason: p.reason ?? '', until: p.until ?? null, contact: p.contact ?? null } }));
   await loadConfig();
+  // Ordinateur prêté, navigateur fermé sans se déconnecter : ce qui restait part maintenant.
+  if (leftovers() && !getToken()) {
+    await clearLocalKeys().catch(() => {});
+    endBorrow();
+  }
   if (!getToken()) return setPhase('auth');
   try {
     const me = await api('/me');
-    rememberAccount(me, getToken()!);
+    if (!borrowedUntil()) rememberAccount(me, getToken()!);
+    if (decoyErase) await clearOffline(me.id, true);
     cacheUsers([me]);
     const unlocked = await loadLocalKeys(me.id);
     setS({ me, e2eeLocked: !unlocked, offline: null });
@@ -46,7 +54,7 @@ export async function boot() {
     if (!(me.settings as any)?.notifDefaultsV2) void updateSettings({ showPreviews: true, notifDefaultsV2: true } as any);
     const notifications = await api('/me/notifications').catch(() => []);
     setS({ notifications });
-    connectGateway(() => void logout());
+    connectGateway((wipe) => void logout(wipe, wipe));
     startActivityReporter();
     askOnKeyChange();
     if (settings().desktopNotifications && 'Notification' in window && Notification.permission === 'default') {
@@ -55,6 +63,8 @@ export async function boot() {
     void syncPush();
     setPhase('app');
   } catch (e: any) {
+    // Effacement demandé depuis un autre appareil : tout part, puis l'appareil le confirme.
+    if (e?.code === 'wipe') return void (await logout(true, true));
     // Session expirée : on retire ce compte de la liste des comptes enregistrés.
     if (e?.status === 401) forgetAccount({ token: getToken() ?? '' });
     // Serveur injoignable : la session est gardée. VELOX s'ouvre avec ce qui est enregistré sur l'appareil.
@@ -77,7 +87,7 @@ async function bootOffline() {
   setS({ e2eeLocked: !(await loadLocalKeys(me.id)) });
   await startOffline();
   applySettings();
-  connectGateway(() => void logout());
+  connectGateway((wipe) => void logout(wipe, wipe));
   // Le reste du démarrage attend le retour du réseau.
   const back = () => {
     window.removeEventListener('velox:reconnected', back);
@@ -121,19 +131,21 @@ export async function addAccount() {
 
 /** `forget` : compte supprimé, plus rien ne reste sur l'appareil. */
 let leaving: Promise<void> | null = null;
-export function logout(forget = false): Promise<void> {
+/** `wiped` : effacement demandé à distance, à confirmer une fois terminé. */
+export function logout(forget = false, wiped = false): Promise<void> {
   // Deux raisons de sortir en même temps (pause, session coupée) : une seule déconnexion.
-  return (leaving ??= doLogout(forget).finally(() => { leaving = null; }));
+  return (leaving ??= doLogout(forget, wiped).finally(() => { leaving = null; }));
 }
 
-async function doLogout(forget: boolean) {
+async function doLogout(forget: boolean, wiped: boolean) {
+  const borrowed = !!borrowedUntil();
   await stopPush().catch(() => {});
   try {
-    await api('/auth/logout', { method: 'POST' });
+    if (!wiped) await api('/auth/logout', { method: 'POST' });
   } catch {
     /* session déjà invalide */
   }
-  const myId = useStore.getState().me?.id;
+  const myId = useStore.getState().me?.id ?? savedAccounts().find((a) => a.token === getToken())?.id;
   await detachCurrent();
   if (myId) {
     forgetAccount({ id: myId });
@@ -143,7 +155,9 @@ async function doLogout(forget: boolean) {
     await clearOffline(myId, true);
   }
   forgetAccount({ token: getToken() ?? '' });
+  if (wiped) await api('/auth/wiped', { method: 'POST' }).catch(() => {});
   setToken(null);
+  if (borrowed) endBorrow();
   // Plus aucun compte enregistré : on efface toutes les clés de l'appareil.
   const others = savedAccounts();
   if (!others.length) {

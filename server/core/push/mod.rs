@@ -168,6 +168,7 @@ pub fn notification_payload(kind: &str, d: &Value) -> Value {
             "⏰ Rappel".to_string(),
             if !s("note").is_empty() { s("note") } else if !s("preview").is_empty() { s("preview") } else { "Vous aviez demandé un rappel sur ce message".to_string() },
         ),
+        "nudge" => ("Toujours pas de réponse".to_string(), "Vous vouliez relancer cette conversation".to_string()),
         "task_assigned" => ("Nouvelle tâche".to_string(), format!("{} vous a confié « {} »", s("username"), s("title"))),
         "task_due" => ("Tâche à terminer".to_string(), format!("« {} » est à rendre {}", s("title"), if d["today"] == true { "aujourd'hui" } else { "demain" })),
         "warn" => (format!("⚠️ Avertissement : {}", s("server_name")), s("reason")),

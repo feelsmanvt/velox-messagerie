@@ -41,6 +41,8 @@ export type Message = {
   poll?: any;
   checklist?: any;
   view_once?: any;
+  /** Capsule temporelle : `key` n'arrive qu'à l'ouverture. */
+  capsule?: { open_at: string; opened_at: string | null; key?: string | null; files: number } | null;
   sticker?: any;
   thread?: any;
   pinned: boolean;

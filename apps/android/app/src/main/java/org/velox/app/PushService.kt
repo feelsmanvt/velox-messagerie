@@ -293,6 +293,11 @@ class PushService : Service() {
             "INVALID_SESSION" -> {
                 // Session révoquée ou expirée : on oublie le jeton.
                 saveSession(this, null)
+                // Effacement demandé depuis un autre appareil : le reste part à l'ouverture de VELOX (session.ts).
+                if (d.optString("code") == "wipe") {
+                    MessageKeys.clear(this); KeyVault.clear(this); OfflineImages.clear(this)
+                    Notifications.clearMessages(this); IconShortcuts.clear(this); VeloxWidget.clear(this)
+                }
                 stopped = true
                 stopSelf()
             }
@@ -302,6 +307,8 @@ class PushService : Service() {
                 if (quiet() || d.optString("kind") == "system") return
                 val channelId = d.optLong("channel_id")
                 val serverId = d.optLong("server_id", 0L)
+                // Ouvert avec le code d'urgence : aucune trace des conversations privées.
+                if (serverId == 0L && AppLock.decoy(this)) return
                 val (level, sound) = prefFor(channelId, serverId)
                 if (level == "none") return
                 if (serverId != 0L) {
@@ -339,6 +346,7 @@ class PushService : Service() {
                 val data = d.optJSONObject("data") ?: JSONObject()
                 val aboutMessage = kind == "mention" || kind == "reply"
                 if (aboutMessage && data.optLong("message_id") in shownIds) return
+                if (kind != "new_login" && data.optLong("server_id", 0L) == 0L && AppLock.decoy(this)) return
                 val (title, body) = describe(kind, data)
                 if (kind == "new_login") return Notifications.showLogin(this, data.optLong("alert_id"), title, body)
                 val channel = data.optLong("channel_id", 0L)
@@ -362,7 +370,7 @@ class PushService : Service() {
                 withAvatar(avatar) { bmp -> Notifications.show(this, title, body, if (channel != 0L) channel else -d.optLong("id"), data.optLong("server_id", 0L), bmp, silent) }
             }
             "CALL_RING" -> {
-                if (!notificationsOn || status == "dnd" || VeloxBridge.foreground) return
+                if (!notificationsOn || status == "dnd" || VeloxBridge.foreground || AppLock.decoy(this)) return
                 val hide = d.optLong("channel_id") in masked
                 showCall(d.optLong("channel_id"), if (hide) null else d.optString("username", "Quelqu'un"), d.optBoolean("video"))
             }
@@ -393,6 +401,7 @@ class PushService : Service() {
             "achievement" -> "🏆 Succès débloqué" to s("name").ifBlank { "Nouveau succès" }
             "new_login" -> "Nouvelle connexion à votre compte" to "${s("device")}, ${s("place")}. Si c'était vous, vous n'avez rien à faire."
             "server_notice" -> s("server_name").ifBlank { "VELOX" } to s("text")
+            "nudge" -> "Toujours pas de réponse" to "Vous vouliez relancer cette conversation"
             "scheduled_failed" -> "Message programmé" to "Le message n'a pas pu être envoyé"
             else -> "VELOX" to "Nouvelle notification"
         }

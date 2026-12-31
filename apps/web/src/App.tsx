@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Auth, { UnlockKeys } from './components/Auth';
 import { PausedPage } from './components/Security';
+import { BorrowedNotice } from './components/Devices';
 import Shell from './components/Shell';
 import ShareSheet from './components/ShareSheet';
 import UpdatePrompt from './components/UpdatePrompt';
@@ -45,6 +46,7 @@ export default function App() {
       <Welcome />
       <ShareSheet />
       <UpdatePrompt />
+      <BorrowedNotice />
       {e2eeLocked && <UnlockKeys onDone={() => setS({ e2eeLocked: false })} />}
     </>
   );

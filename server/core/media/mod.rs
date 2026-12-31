@@ -145,6 +145,7 @@ async fn upload(State(st): State<AppState>, u: AuthUser, mut mp: Multipart) -> A
             return Err(AppError::internal());
         }
         note_recent(&name, u.id);
+        crate::messaging::files::own(&st, &name, u.id, data.len() as u64).await;
         return Ok(Json(json!({
             "url": format!("/media/{name}"),
             "name": original,

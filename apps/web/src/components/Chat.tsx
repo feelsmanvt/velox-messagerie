@@ -1,3 +1,7 @@
+import { isForeign, readDraft, saveDraft, useDrafts } from '../lib/drafts';
+import { toggleChoose, useChoose } from '../lib/choose';
+import { ChooseBar } from './Choose';
+import { ExpensesView } from './Expenses';
 import { allowPrivate, dictated } from '../lib/ai';
 import { bubbleId, openFull } from '../lib/phone';
 import { FlameBar } from './HarePage';
@@ -37,7 +41,7 @@ import { MaskedBar } from './Masked';
 import { Avatar, Empty, fmtDuration, useNarrow, useOutsideClose } from './ui';
 import { VoicePlayer } from './VoicePlayer';
 import { GalleryPicker, hasGallery } from './GalleryPicker';
-import { loc } from '../lib/i18n';
+import { loc, t } from '../lib/i18n';
 
 export default function ChatView({ channelId, side }: { channelId: number; /** Discussion affichée à droite du salon. */ side?: boolean }) {
   const route = useStore((s) => s.route);
@@ -63,7 +67,7 @@ export default function ChatView({ channelId, side }: { channelId: number; /** D
 
   // État de la flamme pour les conversations privées
   useEffect(() => {
-    if (pc && !S().flames[pc.id]) api(`/channels/${pc.id}/flame`).then((f) => setS({ flames: { ...S().flames, [pc.id]: f } })).catch(() => {});
+    if (pc && pc.kind !== 'self' && !S().flames[pc.id]) api(`/channels/${pc.id}/flame`).then((f) => setS({ flames: { ...S().flames, [pc.id]: f } })).catch(() => {});
   }, [pc?.id]);
 
   useEffect(() => {
@@ -78,8 +82,9 @@ export default function ChatView({ channelId, side }: { channelId: number; /** D
   }, [channelId]);
 
   const me_id = me?.id;
+  const own = pc?.kind === 'self';
   const title = pc
-    ? pc.kind === 'group'
+    ? own ? t('Mon espace') : pc.kind === 'group'
       ? pc.name || pc.members.filter((m: any) => m.id !== me_id).map(displayName).join(', ')
       : displayName(getUser(pc.members.find((m: any) => m.id !== me_id)?.id) ?? pc.members.find((m: any) => m.id !== me_id))
     : isThread
@@ -93,6 +98,8 @@ export default function ChatView({ channelId, side }: { channelId: number; /** D
   const canSend = (!serverId || hasPerm(serverId, PERMS.SEND_MESSAGES, channelId)) && !(serverChannel?.kind === 'announcement' && !hasPerm(serverId, PERMS.MANAGE_MESSAGES, channelId));
   const gallery = !isThread && !!serverChannel?.gallery;
   const [asChat, setAsChat] = useState(false);
+  const [money, setMoney] = useState(false);
+  const choosing = useChoose((s) => s.channel === channelId);
   const rp = useStore((s) => s.rightPanel);
   // Ouvrir un panneau depuis le salon remplace la discussion affichée à droite.
   const togglePanel = (p: any) => setS({ rightPanel: rp === p && !S().threadId ? null : p, threadId: null });
@@ -106,7 +113,7 @@ export default function ChatView({ channelId, side }: { channelId: number; /** D
     <div className="chat">
       <header className="chat-head">
         {isThread && !side && <button className="icon-btn" title="Retour au salon" aria-label="Retour au salon" onClick={() => setS({ threadId: null })}><Ic n="back" /></button>}
-        {isThread ? null : other ? <Avatar user={getUser(other.id) ?? other} size={28} presence /> : <span className="chan-icon big">{pc ? <Ic n="users" /> : serverChannel?.kind === 'announcement' ? <Ic n="megaphone" /> : gallery ? <Ic n="gallery" /> : '#'}</span>}
+        {isThread ? null : other ? <Avatar user={getUser(other.id) ?? other} size={28} presence /> : <span className="chan-icon big">{own ? <Ic n="notebook" /> : pc ? <Ic n="users" /> : serverChannel?.kind === 'announcement' ? <Ic n="megaphone" /> : gallery ? <Ic n="gallery" /> : '#'}</span>}
         <div className="chat-title">
           <b onClick={() => other && openModal('profile', { userId: other.id })}>{title}</b>
           {isThread && <ThreadOrigin id={channelId} />}
@@ -126,7 +133,8 @@ export default function ChatView({ channelId, side }: { channelId: number; /** D
               <Ic n="phone" />
             </button>
           )}
-          {pc && (
+          {pc?.kind === 'group' && pc.e2ee && <button className={`icon-btn ${money ? 'active' : ''}`} title="Dépenses partagées" onClick={() => setMoney(!money)}><Ic n="coins" /></button>}
+          {pc && !own && (
             <>
               <button className="icon-btn" title="Appel vocal" onClick={() => void joinVoice(pc.id)}><Ic n="phone" /></button>
               <button className="icon-btn" title="Appel vidéo" onClick={() => void joinVoice(pc.id, true)}><Ic n="video" /></button>
@@ -141,7 +149,7 @@ export default function ChatView({ channelId, side }: { channelId: number; /** D
           {!narrow && (pc || (serverChannel as any)?.date_jump) && <DateJumpButton channelId={channelId} />}
           <button className={`icon-btn ${rp === 'search' ? 'active' : ''}`} title="Rechercher" onClick={() => togglePanel('search')}><Ic n="search" /></button>
           {serverId && <button className={`icon-btn ${rp === 'events' ? 'active' : ''}`} title="Événements" onClick={() => togglePanel('events')}><Ic n="calendar" /></button>}
-          <button className={`icon-btn ${rp === 'members' ? 'active' : ''}`} title="Membres" onClick={() => togglePanel('members')}><Ic n="users" /></button>
+          {!own && <button className={`icon-btn ${rp === 'members' ? 'active' : ''}`} title="Membres" onClick={() => togglePanel('members')}><Ic n="users" /></button>}
           {pc?.kind === 'group' && <button className="icon-btn" title="Paramètres du groupe" onClick={() => openModal('groupSettings', { channelId: pc.id })}><Ic n="settings" /></button>}
         </div>}
       </header>
@@ -159,7 +167,7 @@ export default function ChatView({ channelId, side }: { channelId: number; /** D
       )}
 
       <OfflineBar channelId={channelId} />
-      {gallery && !asChat ? <GalleryView key={channelId} channelId={channelId} serverId={serverId!} asChat={(id) => { setAsChat(true); if (id) setTimeout(() => window.dispatchEvent(new CustomEvent('velox:jump', { detail: { channelId, messageId: id } })), 80); }} /> : <>
+      {money ? <ExpensesView channelId={channelId} onClose={() => setMoney(false)} /> : gallery && !asChat ? <GalleryView key={channelId} channelId={channelId} serverId={serverId!} asChat={(id) => { setAsChat(true); if (id) setTimeout(() => window.dispatchEvent(new CustomEvent('velox:jump', { detail: { channelId, messageId: id } })), 80); }} /> : <>
       <MessageList channelId={channelId} serverId={serverId} isPrivate={!!pc} contact={pc?.e2ee && other ? other.id : null} onReply={setReplyTo} onEdit={setEditing} />
       <BackToPresent channelId={channelId} />
       </>}
@@ -171,7 +179,7 @@ export default function ChatView({ channelId, side }: { channelId: number; /** D
           {me?.is_owner && <b> Immunité Owner : vous pouvez écrire.</b>}
         </div>
       ) : null}
-      {isThread && threadInfo?.closed_at ? (
+      {money ? null : choosing ? <ChooseBar channelId={channelId} serverId={serverId} /> : isThread && threadInfo?.closed_at ? (
         <div className="locked-bar"><Ic n="lock" /> Discussion fermée : elle reste lisible.</div>
       ) : mustAcceptRules ? (
         <div className="rules-gate">
@@ -183,7 +191,7 @@ export default function ChatView({ channelId, side }: { channelId: number; /** D
       ) : previewing ? (
         <div className="locked-bar preview-lock"><Ic n="lock" /> {canSend ? "Ce rôle peut écrire ici. L'écriture est coupée pendant l'aperçu." : 'Ce rôle ne peut pas écrire ici'}</div>
       ) : canSend && (!locked || me?.is_owner) ? (
-        <Composer channelId={channelId} serverId={serverId} replyTo={replyTo} clearReply={() => setReplyTo(null)} editing={editing} clearEdit={() => setEditing(null)} title={title} galleryRoom={gallery} />
+        <Composer channelId={channelId} serverId={serverId} replyTo={replyTo} clearReply={() => setReplyTo(null)} editing={editing} clearEdit={() => setEditing(null)} title={title} galleryRoom={gallery} onMoney={pc?.e2ee && !own ? () => setMoney(true) : undefined} />
       ) : !locked ? (
         <div className="locked-bar">Vous n'avez pas la permission d'écrire dans ce salon.</div>
       ) : null}
@@ -359,6 +367,7 @@ function MessageList({ channelId, serverId, isPrivate, contact, onReply, onEdit 
   const notes = useTrustNotes(contact);
   const notesBetween = (from: number, to: number) => notes.filter((n) => n.at >= from && n.at < to).map((n) => <div key={'t' + n.at} className="trust-note"><Ic n="shield" /> {n.text}</div>);
 
+  const chosen = useChoose((s) => (s.channel === channelId ? s.ids : null));
   const quarantined = useStore((s) => (s.route.view === 'server' && s.servers[s.route.serverId]?.quarantine ? s.route.serverId : null));
   // Une seule zone de défilement (même pendant le chargement) pour que les observateurs
   // ci-dessus restent branchés ; le contenu est poussé vers le bas quand il est court.
@@ -382,7 +391,12 @@ function MessageList({ channelId, serverId, isPrivate, contact, onReply, onEdit 
           <div key={m.nonce ?? m.id}>
             {notes.length > 0 && prev && notesBetween(+new Date(prev.created_at), +new Date(m.created_at))}
             {newDay && <div className="day-sep"><span>{new Date(m.created_at).toLocaleDateString(loc(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span></div>}
-            <MessageItem m={m} grouped={grouped && !newDay} onReply={onReply} onEdit={onEdit} serverId={serverId} readBy={readBy[m.id]} />
+            {chosen && m.id > 0 && m.kind !== 'system' && !(m as any).ephemeral_id ? (
+              <div className={`choose-row ${chosen.includes(m.id) ? 'on' : ''}`} onClickCapture={(e) => { e.preventDefault(); e.stopPropagation(); toggleChoose(m.id); }} onContextMenuCapture={(e) => { e.preventDefault(); e.stopPropagation(); }} onTouchStartCapture={(e) => e.stopPropagation()} onDoubleClickCapture={(e) => e.stopPropagation()}>
+                <input type="checkbox" readOnly checked={chosen.includes(m.id)} aria-label="Choisir ce message" onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggleChoose(m.id); } }} />
+                <MessageItem m={m} grouped={false} onReply={onReply} onEdit={onEdit} serverId={serverId} />
+              </div>
+            ) : <MessageItem m={m} grouped={grouped && !newDay} onReply={onReply} onEdit={onEdit} serverId={serverId} readBy={readBy[m.id]} />}
           </div>
         );
       })}
@@ -441,8 +455,8 @@ export function BlobImg({ blob }: { blob: Blob }) {
   return url ? <img src={url} alt="" /> : null;
 }
 
-function Composer({ channelId, serverId, replyTo, clearReply, editing, clearEdit, title, galleryRoom }: {
-  channelId: number; serverId: number | null; replyTo: Message | null; clearReply: () => void; editing: Message | null; clearEdit: () => void; title: string; galleryRoom?: boolean;
+function Composer({ channelId, serverId, replyTo, clearReply, editing, clearEdit, title, galleryRoom, onMoney }: {
+  channelId: number; serverId: number | null; replyTo: Message | null; clearReply: () => void; editing: Message | null; clearEdit: () => void; title: string; galleryRoom?: boolean; onMoney?: () => void;
 }) {
   const slow = useStore(() => (findChannel(channelId)?.slowmode as number | undefined) ?? 0);
   const slowExempt = !!serverId && hasPerm(serverId, PERMS.MANAGE_MESSAGES, channelId);
@@ -498,6 +512,7 @@ function Composer({ channelId, serverId, replyTo, clearReply, editing, clearEdit
   const [busy, setBusy] = useState(false);
   const ta = useRef<HTMLTextAreaElement>(null);
   const lastTyping = useRef(0);
+  const touched = useRef(!!text);
   const serverChannels = useStore((s) => (serverId ? s.servers[serverId]?.channels : null)) ?? EMPTY_ARR;
   const members = useStore((s) => (serverId ? s.members[serverId] : s.privateChannels.find((c) => c.id === channelId)?.members)) ?? EMPTY_ARR;
   const [botCommands, setBotCommands] = useState<any[]>([]);
@@ -516,6 +531,37 @@ function Composer({ channelId, serverId, replyTo, clearReply, editing, clearEdit
   useEffect(() => {
     sessionStorage.setItem('draft.' + channelId, text);
   }, [text, channelId]);
+
+  // Brouillon suivi d'un appareil à l'autre. Celui d'un autre appareil n'écrase jamais un texte en cours ici.
+  const remote = useDrafts((s) => s.list[channelId]);
+  const [from, setFrom] = useState<{ device?: string; at?: string } | null>(null);
+  const adopted = useRef('');
+  const typed = useRef(text);
+  typed.current = text;
+  useEffect(() => {
+    // Envoyé ou effacé depuis l'autre appareil : il disparaît ici aussi, s'il n'a pas été modifié.
+    if (!editing && !remote && adopted.current && typed.current === adopted.current) { adopted.current = ''; setText(''); setFrom(null); return; }
+    if (editing || !isForeign(remote)) return;
+    if (typed.current.trim() && typed.current !== adopted.current) return;
+    if (document.activeElement === ta.current && typed.current.trim()) return;
+    let live = true;
+    void readDraft(remote!).then((v) => {
+      if (!live || (typed.current.trim() && typed.current !== adopted.current)) return;
+      adopted.current = v;
+      setText(v);
+      setFrom({ device: remote!.device, at: remote!.updated_at });
+    }).catch(() => {});
+    return () => { live = false; };
+  }, [remote]);
+  useEffect(() => {
+    if (editing || text === adopted.current && text) return;
+    if (from) setFrom(null);
+    // Champ vidé (message envoyé ou effacé) : le brouillon disparaît tout de suite partout.
+    if (!text.trim()) { adopted.current = ''; if (touched.current) void saveDraft(channelId, ''); return; }
+    touched.current = true;
+    const wait = setTimeout(() => void saveDraft(channelId, text), 2000);
+    return () => clearTimeout(wait);
+  }, [text, editing]);
 
   useEffect(() => {
     if (editing) {
@@ -1012,6 +1058,9 @@ function Composer({ channelId, serverId, replyTo, clearReply, editing, clearEdit
           {serverId && <button onClick={() => { setShowMore(false); openModal('players', { channelId, serverId }); }}><Ic n="game" /> Trouver des joueurs</button>}
           {serverId && <button onClick={() => { setShowMore(false); openModal('dates', { channelId }); }}><Ic n="dateSearch" /> Trouver une date</button>}
           <button onClick={() => { setShowMore(false); openModal('schedule', { channelId, text }); setText(''); }}><Ic n="alarm" /> Programmer l'envoi</button>
+          <button onClick={() => { setShowMore(false); openModal('capsule', { channelId, text, files, onSent: () => { setText(''); setFiles([]); } }); }}><Ic n="hourglass" /> Capsule temporelle</button>
+          {serverId && S().threadId !== channelId && slowExempt && <button onClick={() => { setShowMore(false); openModal('repeat', { serverId, channelId, text }); }}><Ic n="sync" /> Répéter un message</button>}
+          {onMoney && <button onClick={() => { setShowMore(false); onMoney(); }}><Ic n="coins" /> Dépenses partagées</button>}
           <div className="ctx-sep" />
           <div className="hint pad">Suppression programmée :</div>
           <div className="expiry-row">
@@ -1100,6 +1149,9 @@ function Composer({ channelId, serverId, replyTo, clearReply, editing, clearEdit
               )}
             </div>
           ))}
+          {files.length === 2 && files.every((f) => f.mime.startsWith('image/') && !f.viewOnce && !f.spoiler) && (
+            <button className={`spoiler-toggle compare-toggle ${files[0].compare ? 'on' : ''}`} aria-pressed={!!files[0].compare} onClick={() => setFiles(files.map((f) => ({ ...f, compare: !files[0].compare })))}><Ic n="columns" /> Comparer avant et après</button>
+          )}
           {files.some((f) => f.viewOnce) && <p className="hint vo-help">Chaque personne pourra ouvrir la photo une seule fois. Elle est effacée du serveur quand tout le monde l’a ouverte, ou après 7 jours. Une capture d’écran reste possible.</p>}
           {busy && <span className="hint">Envoi…</span>}
         </div>
@@ -1130,6 +1182,9 @@ function Composer({ channelId, serverId, replyTo, clearReply, editing, clearEdit
             </button>
           ))}
         </div>
+      )}
+      {from && text && !editing && (
+        <div className="draft-bar"><Ic n={from.device === 'phone' ? 'phoneDevice' : 'screen'} /><span>{from.device === 'phone' ? 'Brouillon commencé sur votre téléphone' : 'Brouillon commencé sur un autre appareil'}{from.at ? `, ${agoShort(from.at)}` : ''}</span><button onClick={() => { touched.current = true; setText(''); }}>Effacer</button></div>
       )}
       <div className="composer" ref={composerRef}>
         {canAttach && (
@@ -1192,6 +1247,13 @@ function Composer({ channelId, serverId, replyTo, clearReply, editing, clearEdit
     </>
   );
 }
+
+/** « il y a 5 min ». */
+const agoShort = (iso: string) => {
+  const s = Math.min(0, (new Date(iso).getTime() - Date.now()) / 1000);
+  const f = new Intl.RelativeTimeFormat(loc(), { numeric: 'auto', style: 'short' });
+  return s > -60 ? f.format(0, 'second') : s > -3600 ? f.format(Math.round(s / 60), 'minute') : s > -86400 ? f.format(Math.round(s / 3600), 'hour') : f.format(Math.round(s / 86400), 'day');
+};
 
 function DictationBar({ start, busy, onEnd }: { start: number; busy: boolean; onEnd: (keep: boolean) => void }) {
   const [now, setNow] = useState(Date.now());

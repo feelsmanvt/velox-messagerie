@@ -1,16 +1,18 @@
 import { Ic } from './Icon';
 import { PasswordInput } from './PasswordInput';
 import { FormEvent, useEffect, useRef, useState } from 'react';
-import { api, ApiError, setToken } from '../lib/api';
-import { dropStaleKeys, setupKeys } from '../lib/crypto';
+import { api, ApiError, clientKind, setToken } from '../lib/api';
+import { borrow } from '../lib/borrow';
+import { adoptKey, dropStaleKeys, setupKeys } from '../lib/crypto';
 import { loginWithPasskey, passkeysSupported } from '../lib/passkey';
 import { useStore } from '../lib/store';
 import { currentLang } from '../lib/i18n';
 import { forgetReferral, pendingReferral } from '../lib/social';
 import { savedAccounts, type SavedAccount } from '../lib/accounts';
 import { switchAccount } from '../lib/session';
+import { QrLogin } from './Devices';
 import { PwnedNote } from './Security';
-import { Avatar } from './ui';
+import { Avatar, Toggle, useNarrow } from './ui';
 import { askAppearance } from './Welcome';
 
 declare global {
@@ -90,8 +92,13 @@ export default function Auth({ onAuthed, onPick }: { onAuthed: () => void; onPic
     api<any>('/config').then((c) => useStore.setState({ config: c })).catch(() => {});
   }, []);
 
+  const [lent, setLent] = useState(false);
+  const lentRef = useRef(false);
+  lentRef.current = lent;
+  const open = async (token: string) => { if (lentRef.current) await borrow(token); else setToken(token); };
+
   const finish = async (res: { token: string; user: any }) => {
-    setToken(res.token);
+    await open(res.token);
     // Nouveau compte : l'application s'ouvre sur le choix de l'apparence.
     if (mode === 'register' || step.method === 'verify') askAppearance();
     try {
@@ -114,13 +121,22 @@ export default function Auth({ onAuthed, onPick }: { onAuthed: () => void; onPic
       pwRef.current = '';
       const res = await loginWithPasskey();
       if (res.mfa_required) { toCodeStep(res); setBusy(false); return; }
-      setToken(res.token);
+      await open(res.token);
       await dropStaleKeys(res.user.id).catch(() => {});
       onAuthed();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erreur inattendue');
       setBusy(false);
     }
+  };
+
+  // QR code accepté sur le téléphone : la clé des messages privés arrive avec la session.
+  const fromPhone = async (res: any, key: ArrayBuffer | null) => {
+    try {
+      await open(res.token);
+      if (!(key && (await adoptKey(res.user.id, key)))) await dropStaleKeys(res.user.id);
+    } catch (e) { console.warn('Clé reçue du téléphone', e); }
+    onAuthed();
   };
 
   useEffect(() => {
@@ -187,10 +203,13 @@ export default function Auth({ onAuthed, onPick }: { onAuthed: () => void; onPic
   const siteKey: string = config?.turnstile_site_key ?? '';
   const pwOk = password.length >= 8 && /\p{L}/u.test(password) && /[^\p{L}]/u.test(password);
 
+  const narrow = useNarrow();
+  const withQr = mode === 'login' && !narrow && clientKind() !== 'android';
+
   return (
     <div className="auth-page">
       <div className="auth-glow" />
-      <form className="auth-card" onSubmit={submit}>
+      <form className={`auth-card ${withQr ? 'with-qr' : ''}`} onSubmit={submit}>
         <div className="brand">
           <img src="/logo.svg" alt="" width={44} height={44} />
           <div>
@@ -274,12 +293,14 @@ export default function Auth({ onAuthed, onPick }: { onAuthed: () => void; onPic
         <button className="primary big" disabled={busy || (mode === 'register' && ((!!siteKey && !captcha) || password !== confirm))}>
           {busy ? 'Patientez…' : mode === 'register' ? 'Créer mon compte' : mode === 'mfa' ? (step.method === 'verify' ? 'Confirmer mon adresse' : 'Vérifier') : 'Se connecter'}
         </button>
+        {mode === 'login' && clientKind() === 'web' && !narrow && <Toggle checked={lent} onChange={setLent} label="Ordinateur prêté" hint="Déconnexion après 1 heure, rien n'est gardé ici." />}
         {mode === 'login' && passkeysSupported() && (
           <>
             <div className="auth-or"><span>ou</span></div>
             <button type="button" className="big passkey-btn" disabled={busy} onClick={() => void passkey()}><Ic n="fingerprint" /> Empreinte, visage ou code de l'appareil</button>
           </>
         )}
+        {withQr && <QrLogin onLogin={(r, k) => void fromPhone(r, k)} />}
       </form>
     </div>
   );

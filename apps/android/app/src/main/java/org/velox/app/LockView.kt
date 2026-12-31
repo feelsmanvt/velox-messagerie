@@ -25,6 +25,11 @@ class LockView(private val activity: MainActivity) : LinearLayout(activity) {
     private var first = ""
     private var busy = false
     private var after: () -> Unit = {}
+    /** Le code choisi est le code d'urgence. */
+    private var second = false
+    /** Le clavier vient d'être ouvert avec le code d'urgence. */
+    var emergency = false
+        private set
     private val main = Handler(Looper.getMainLooper())
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
@@ -71,8 +76,9 @@ class LockView(private val activity: MainActivity) : LinearLayout(activity) {
         setOnClickListener { performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP); act() }
     }
 
-    fun show(m: Mode, then: () -> Unit) {
+    fun show(m: Mode, forEmergency: Boolean = false, then: () -> Unit) {
         mode = m
+        second = forEmergency
         after = then
         typed = ""
         busy = false
@@ -82,12 +88,12 @@ class LockView(private val activity: MainActivity) : LinearLayout(activity) {
         title.text = when (m) {
             Mode.UNLOCK -> "VELOX est verrouillé"
             Mode.VERIFY -> "Votre code actuel"
-            Mode.CREATE -> "Choisissez un code"
+            Mode.CREATE -> if (second) "Choisissez le code d'urgence" else "Choisissez un code"
             Mode.CONFIRM -> "Tapez-le une seconde fois"
         }
         hint.text = when (m) {
             Mode.UNLOCK -> "Entrez votre code"
-            Mode.CREATE -> "6 chiffres, demandés à l'ouverture de VELOX"
+            Mode.CREATE -> if (second) "6 chiffres, différents de votre vrai code" else "6 chiffres, demandés à l'ouverture de VELOX"
             else -> ""
         }
         finger.visibility = if (m == Mode.UNLOCK && AppLock.biometric(context)) VISIBLE else INVISIBLE
@@ -128,11 +134,17 @@ class LockView(private val activity: MainActivity) : LinearLayout(activity) {
         if (typed.length < 6) return
         val code = typed
         when (mode) {
-            Mode.CREATE -> { first = code; show(Mode.CONFIRM, after) }
-            Mode.CONFIRM -> if (code == first) run2({ AppLock.set(context, code) }) { done() }
-            else { show(Mode.CREATE, after); hint.text = "Les deux codes sont différents. Recommencez." }
-            else -> run2({ AppLock.check(context, code) }) { ok ->
-                if (ok) done() else { typed = ""; draw(); performHapticFeedback(HapticFeedbackConstants.LONG_PRESS); hint.text = "Code incorrect"; tick() }
+            Mode.CREATE -> run2({ AppLock.taken(context, code, second) }) { used ->
+                if (used) { show(Mode.CREATE, second, after); hint.text = "Ce code sert déjà. Choisissez-en un autre." }
+                else { first = code; show(Mode.CONFIRM, second, after) }
+            }
+            Mode.CONFIRM -> if (code == first) run2({ AppLock.set(context, code, second || AppLock.decoy(context)) }) { done() }
+            else { show(Mode.CREATE, second, after); hint.text = "Les deux codes sont différents. Recommencez." }
+            else -> run2({ AppLock.check(context, code) }) { r ->
+                // Pour un réglage, seul compte le code qui a ouvert VELOX cette fois.
+                val wanted = if (AppLock.decoy(context)) AppLock.Result.EMERGENCY else AppLock.Result.OPEN
+                emergency = r == AppLock.Result.EMERGENCY
+                if (if (mode == Mode.UNLOCK) r != AppLock.Result.WRONG else r == wanted) done() else { typed = ""; draw(); performHapticFeedback(HapticFeedbackConstants.LONG_PRESS); hint.text = "Code incorrect"; tick() }
             }
         }
     }

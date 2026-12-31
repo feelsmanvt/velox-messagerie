@@ -1,3 +1,6 @@
+import { CAPSULE_OPEN, CapsuleHead, CapsuleNotice } from './Capsules';
+import { Compare } from './Compare';
+import { startChoose } from '../lib/choose';
 import { canPause, canSpeak, pauseSpeaking, speak, stopSpeaking, useSpeech } from '../lib/speech';
 import { projectsOf } from './MessageTask';
 import { SocialCard } from './Social';
@@ -17,8 +20,8 @@ import { appCommands, dismissEphemeral, runAppCommand } from '../lib/botapps';
 import { decryptFileUrl, decryptPayload, EncAttachment, PlainPayload, keyChanged } from '../lib/crypto';
 import { extImg } from '../lib/extimg';
 import { isEmojiOnly, mentionsToText, renderMarkdown } from '../lib/markdown';
-import { readableText, sendMessage } from '../lib/send';
-import { parseForward } from '../lib/forward';
+import { readableText, readPayload, sendMessage } from '../lib/send';
+import { canForward, parseForward } from '../lib/forward';
 import { saveFileAs } from '../lib/download';
 import { CallCard, parseCall } from './CallCard';
 import { settings, useSettings } from '../lib/settings';
@@ -63,13 +66,13 @@ export function useDecrypted(m: Message): { payload: PlainPayload | null; error:
       return;
     }
     let alive = true;
-    decryptPayload(m.content, { author: m.author_id, channel: m.channel_id })
+    (m.kind === 'capsule' ? readPayload(m) : decryptPayload(m.content, { author: m.author_id, channel: m.channel_id }))
       .then((p) => alive && setState({ payload: p, error: null }))
       .catch((e) => alive && setState({ payload: null, error: locked ? 'Clé verrouillée' : e.message || 'Indéchiffrable' }));
     return () => {
       alive = false;
     };
-  }, [m.content, m.encrypted, m.pending, locked]);
+  }, [m.content, m.encrypted, m.pending, locked, m.capsule?.key]);
   return state;
 }
 
@@ -130,6 +133,11 @@ const SHARED: Record<string, [string, string]> = { follow: ['SUIVI', "Annonce d'
 export const isSpoiler = (a: any, secret?: EncAttachment) => !!(secret ? secret.spoiler : a.spoiler) && /^(image|video)\//.test(secret?.mime ?? a.mime ?? '');
 
 function Attachment({ a, secret, kind, sender }: { a: any; secret?: EncAttachment; kind: string; sender?: string }) {
+  if (a.deleted) return <div className="attachment gone"><Ic n="imageOff" /> Fichier supprimé</div>;
+  return <LiveAttachment a={a} secret={secret} kind={kind} sender={sender} />;
+}
+
+function LiveAttachment({ a, secret, kind, sender }: { a: any; secret?: EncAttachment; kind: string; sender?: string }) {
   const url = useAttachmentUrl(a, secret);
   const mime: string = secret?.mime ?? a.mime ?? '';
   const name: string = secret?.name ?? a.name ?? 'fichier';
@@ -184,6 +192,16 @@ function Attachment({ a, secret, kind, sender }: { a: any; secret?: EncAttachmen
       ><Ic n="download" /></button>
     </div>
   );
+}
+
+/** Deux images envoyées avec « Comparer avant et après ». */
+const isPair = (l: any[], sec: EncAttachment[]) => l.length === 2 && l.every((a, i) => { const x: any = a.encrypted ? sec[i] : a; return !a.deleted && !!x?.compare && !x.spoiler && /^image\//.test(x.mime ?? ''); });
+function Pair({ m, secret }: { m: Message; secret: EncAttachment[] }) {
+  const [a, b] = m.attachments;
+  const before = useAttachmentUrl(a, a.encrypted ? secret[0] : undefined), after = useAttachmentUrl(b, b.encrypted ? secret[1] : undefined);
+  if (!before || !after) return <div className="attachment loading"><Ic n="lock" /> Déchiffrement…</div>;
+  const size: any = b.encrypted ? secret[1] : b;
+  return <Compare before={before} after={after} ratio={size.width && size.height ? `${size.width}/${size.height}` : undefined} onOpen={(x) => openModal('image', { url: x ? after : before, name: x ? 'Après' : 'Avant' })} />;
 }
 
 // ------------------------------------------------------------------ Message
@@ -326,7 +344,8 @@ function MessageItem({ m, grouped, onReply, onEdit, serverId, readBy }: Props) {
     { label: 'Répondre', onClick: () => onReply(m) },
     // Sélecteur d'emojis centré à l'écran (sur téléphone, il n'y a plus de réactions rapides dans la barre).
     { label: 'Réagir', onClick: () => setPicker({ x: Math.max(8, Math.round((window.innerWidth - 360) / 2)), y: Math.max(8, Math.round((window.innerHeight - 410) / 2)) }), hidden: m.id < 0 },
-    { label: 'Transférer', onClick: () => openModal('forward', { message: m }), hidden: m.id < 0 || m.kind === 'system' || m.kind === 'flame_photo' || m.kind === 'view_once' || m.kind === 'checklist' || isCard(m.kind) || (m.encrypted && !payload) },
+    { label: 'Transférer', onClick: () => openModal('forward', { message: m }), hidden: !canForward(m) || (m.encrypted && !payload) },
+    { label: 'Choisir plusieurs messages', onClick: () => startChoose(m.channel_id, m.id), hidden: m.id < 0 || m.kind === 'system' || !!(m as any).ephemeral_id },
     { label: 'Voir les réactions', onClick: () => openModal('reactions', { message: m, serverId }), hidden: !m.reactions.length },
     { label: 'Ouvrir une discussion', onClick: () => openModal('createThread', { message: m }), hidden: !!m.thread || m.id < 0 || m.kind === 'system' || !!S().threadInfo[m.channel_id]?.parent },
     { label: 'Créer une tâche', onClick: async () => openModal('messageTask', { message: m, serverId, text: await readableText(m) }), hidden: !serverId || m.id < 0 || m.encrypted || m.kind !== 'default' || !m.content || !projectsOf(S().servers[serverId]).length },
@@ -341,6 +360,7 @@ function MessageItem({ m, grouped, onReply, onEdit, serverId, readBy }: Props) {
       },
     },
     { label: 'Me le rappeler', onClick: () => openModal('reminder', { message: m }), hidden: m.id < 0 || m.kind === 'system' },
+    { label: 'Me relancer sans réponse', onClick: () => openModal('nudge', { message: m }), hidden: m.id < 0 || !mine || !!serverId || !S().privateChannels.some((c) => c.id === m.channel_id && c.kind !== 'self') },
     { label: tr.open ? 'Masquer la traduction' : 'Traduire', onClick: () => void tr.flip(), hidden: !tr.can },
     { label: 'Copier le texte', onClick: async () => copy(await readableText(m)) },
     ...(m.id > 0 && !m.encrypted ? appCommands(serverId, 'message').map((c): MenuItem => ({ label: `Applications › ${c.name} (${c.bot?.username ?? 'bot'})`, onClick: () => void runAppCommand(m.channel_id, c, m.id) })) : []),
@@ -383,7 +403,8 @@ function MessageItem({ m, grouped, onReply, onEdit, serverId, readBy }: Props) {
   // que les autres messages (répondre, réagir, épingler, enregistrer, supprimer…) et réactions affichées.
   if (m.kind === 'system') {
     const call = parseCall(m.content ?? '');
-    const card = call ? null : m.poll ? <PollResult m={m} /> : botComponent(m.content, m.channel_id, m);
+    const opened = CAPSULE_OPEN.exec(m.content ?? '');
+    const card = call ? null : opened ? <CapsuleNotice channelId={m.channel_id} id={Number(opened[1])} /> : m.poll ? <PollResult m={m} /> : botComponent(m.content, m.channel_id, m);
     const onMenu = (e: React.MouseEvent) => {
       if (m.id < 0) return;
       e.preventDefault();
@@ -482,6 +503,7 @@ function MessageItem({ m, grouped, onReply, onEdit, serverId, readBy }: Props) {
               {m.expires_at && <span className="ephemeral" title={'Autodestruction : ' + new Date(m.expires_at).toLocaleString(loc())}><Ic n="clock" /></span>}
             </div>
           )}
+          {m.kind === 'capsule' && m.capsule && !banned && <CapsuleHead m={m} />}
           {m.kind === 'flame_photo' && <div className="flame-tag"><Ic n="flame" /> Photo de flamme du jour</div>}
           {!banned && fwd && <ForwardTag author={fwd.author} channel={fwd.channel} />}
           {banned ? (
@@ -510,7 +532,7 @@ function MessageItem({ m, grouped, onReply, onEdit, serverId, readBy }: Props) {
           {(m as any).ephemeral_id && <small className="eph-note"><Ic n="eye" /> Seul vous pouvez voir ce message · <button className="link-btn" onClick={() => dismissEphemeral(m)}>Ignorer</button></small>}
           {!banned && m.attachments.length > 0 && (
             <div className="attachments">
-              {m.attachments.map((a, i) => (
+              {isPair(m.attachments, secretAtt) ? <Pair m={m} secret={secretAtt} /> : m.attachments.map((a, i) => (
                 <SpoilerImage key={i} hidden={isSpoiler(a, a.encrypted ? secretAtt[i] : undefined)}><Attachment a={a} secret={a.encrypted ? secretAtt[i] : undefined} kind={m.kind} sender={!author && !m.webhook && m.author_id == null ? 'Utilisateur supprimé' : displayName(author)} /></SpoilerImage>
               ))}
             </div>
@@ -555,7 +577,7 @@ function MessageItem({ m, grouped, onReply, onEdit, serverId, readBy }: Props) {
             }}><Ic n="smile" /></button>
             <button data-act="reply" title="Répondre" onClick={() => { setActionsOpen(false); onReply(m); }}><Ic n="reply" /></button>
             {readable && settings().readAloud && <button data-act="speak" title="Lire à voix haute" onClick={() => { setActionsOpen(false); speak(m.id, readable); }}><Ic n="volume" /></button>}
-            {!['flame_photo', 'view_once', 'checklist', 'players', 'dates'].includes(m.kind) && <button title="Transférer" onClick={() => openModal('forward', { message: m })}><Ic n="forward" /></button>}
+            {canForward(m) && <button title="Transférer" onClick={() => openModal('forward', { message: m })}><Ic n="forward" /></button>}
             <button title="Plus" onClick={(e) => { e.stopPropagation(); setActionsOpen(false); setMenu({ x: e.clientX, y: e.clientY }); }}><Ic n="more" /></button>
           </div>
         )}

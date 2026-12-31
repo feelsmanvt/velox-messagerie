@@ -583,7 +583,15 @@ function HomeSidebar() {
   const [dmMenu, setDmMenu] = useState<{ x: number; y: number; c: any } | null>(null);
   const hidden = st.hiddenDms ?? {};
   // Un MP fermé réapparaît dès qu'un nouveau message y arrive (ou s'il est ouvert).
+  const own = pcs.find((c) => c.kind === 'self');
+  const openOwn = async () => {
+    try {
+      const id = own?.id ?? (await api('/channels/self', { method: 'POST' }).then((c: any) => { if (!S().privateChannels.some((x) => x.id === c.id)) setS({ privateChannels: [c, ...S().privateChannels] }); return c.id; }));
+      navigate({ view: 'home', channelId: id });
+    } catch (e: any) { toast(e.message, 'error'); }
+  };
   const list = maskedOpen ? pcs.filter((c) => isMasked(c.id) && label(c).toLowerCase().includes(filter.toLowerCase())) : withoutMasked(pcs).filter((c) => {
+    if (c.kind === 'self') return false; // dans le menu, juste au-dessus
     const h = hidden[c.id];
     const isActive = route.view === 'home' && route.channelId === c.id;
     if (h !== undefined && (c.last_message_id ?? 0) <= h && !isActive && !filter) return false;
@@ -627,6 +635,7 @@ function HomeSidebar() {
       <button className={`side-link ${route.view === 'home' && !route.channelId && !route.pause && !route.page ? 'active' : ''}`} onClick={() => navigate({ view: 'home' })}><Ic n="users" /> Amis</button>
       <button className={`side-link ${route.view === 'home' && route.page === 'quests' ? 'active' : ''}`} onClick={() => navigate({ view: 'home', page: 'quests' })}><Ic n="target" /> Quêtes</button>
       <button className={`side-link ${route.view === 'home' && route.page === 'hare' ? 'active' : ''}`} onClick={() => navigate({ view: 'home', page: 'hare' })}><Ic n="hare" /> Mon lapin</button>
+      <button className={`side-link ${own && route.view === 'home' && route.channelId === own.id ? 'active' : ''}`} data-channel={own?.id} onClick={() => void openOwn()}><Ic n="notebook" /> Mon espace</button>
       <button className="side-link" onClick={() => openModal('bookmarks')}><Ic n="bookmark" /> Messages enregistrés</button>
       <button className="side-link" onClick={() => openModal('flames')}><Ic n="flame" /> Mes flammes</button>
       <button className="side-link" onClick={() => openModal('scheduled')}><Ic n="alarm" /> Messages programmés</button>

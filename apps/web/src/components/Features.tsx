@@ -1,5 +1,6 @@
 // Fonctions de la feuille de route (idees-velox.md) : rappels, recherche globale, statistiques,
 // dossier de modération, notes, boutique, galerie de thèmes, portail des bots, calendrier.
+import { readableText } from '../lib/send';
 import { isConcealed } from '../lib/masked';
 import { openChannel } from '../lib/open';
 import { useEffect, useMemo, useState } from 'react';
@@ -60,6 +61,34 @@ export function ReminderModal({ message }: { message: any }) {
   );
 }
 
+/** Relance : un rappel qui disparaît tout seul si l'autre personne répond avant. */
+export function NudgeModal({ message }: { message: any }) {
+  const [when, setWhen] = useState<'day' | 'three' | 'date'>('day');
+  const [custom, setCustom] = useState(localInput(inMinutes(48 * 60)));
+  const [text, setText] = useState('');
+  useEffect(() => void readableText(message).then(setText), []);
+  const pc = S().privateChannels.find((c) => c.id === message.channel_id);
+  const other = pc?.kind === 'dm' ? pc.members.find((m: any) => m.id !== S().me?.id) : null;
+  const save = async () => {
+    const at = when === 'day' ? tomorrowAt(9) : when === 'three' ? inMinutes(3 * 24 * 60) : new Date(custom);
+    try {
+      await api('/me/reminders', { body: { message_id: message.id, channel_id: message.channel_id, remind_at: at.toISOString(), unless_reply: true } });
+      toast(`Relance prévue le ${at.toLocaleString(loc(), { dateStyle: 'short', timeStyle: 'short' })}`);
+      closeModal();
+    } catch (e: any) { toast(e.message, 'error'); }
+  };
+  return (
+    <Modal title={other ? `Me relancer si ${displayName(other)} ne répond pas` : 'Me relancer si personne ne répond'} footer={<><button onClick={closeModal}>Annuler</button><button className="primary" onClick={() => void save()}>Me relancer</button></>}>
+      <div className="vx-note"><div><small>Votre message</small><b translate="no">{text.slice(0, 200) || '…'}</b></div></div>
+      {([['day', 'Demain à 9 h'], ['three', 'Dans 3 jours'], ['date', 'Choisir une date']] as const).map(([k, l]) => (
+        <label key={k} className={`vx-line radio ${when === k ? 'on' : ''}`}><input type="radio" name="nudge" checked={when === k} onChange={() => setWhen(k)} /><span><b>{l}</b></span></label>
+      ))}
+      {when === 'date' && <input type="datetime-local" aria-label="Date et heure" value={custom} min={localInput(new Date())} onChange={(e) => setCustom(e.target.value)} />}
+      <small className="hint">{other ? `Si ${displayName(other)} répond avant, la relance disparaît toute seule. Personne n'en est prévenu.` : "Si quelqu'un répond avant, la relance disparaît toute seule. Personne n'en est prévenu."}</small>
+    </Modal>
+  );
+}
+
 export function RemindersModal() {
   const [list, setList] = useState<any[] | null>(null);
   const load = () => api('/me/reminders').then((l: any[]) => setList(l.filter((r) => !isConcealed(r.channel_id)))).catch(() => setList([]));
@@ -72,7 +101,7 @@ export function RemindersModal() {
         <div key={r.id} className="friend-row">
           <div className="row-info" onClick={() => r.channel_id && openMessage(r.channel_id, r.server_id, r.message_id)} style={{ cursor: r.channel_id ? 'pointer' : undefined }}>
             <b>{new Date(r.remind_at).toLocaleString(loc(), { dateStyle: 'short', timeStyle: 'short' })}</b>
-            <small>{r.note || r.preview || 'Message'}</small>
+            <small>{r.note || r.preview || (r.unless_reply ? 'Relance si personne ne répond' : 'Message')}</small>
           </div>
           <button className="icon-btn danger" title="Supprimer" onClick={async () => { await api(`/me/reminders/${r.id}`, { method: 'DELETE' }); void load(); }}><Ic n="trash" /></button>
         </div>

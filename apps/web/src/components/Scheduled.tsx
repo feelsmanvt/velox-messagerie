@@ -45,6 +45,7 @@ function place(cid: number): string {
   const c: any = findChannel(cid);
   if (!c) return S().threadInfo[cid]?.name ?? 'conversation';
   if (!c.members) return 'salon ' + (c.name ?? '');
+  if (c.kind === 'self') return 'Mon espace';
   const others = c.members.filter((m: any) => m.id !== S().me?.id);
   if (c.kind === 'group') return 'groupe ' + (c.name || others.map(displayName).join(', '));
   return 'message privé à ' + displayName(others[0] ?? c.members[0]);

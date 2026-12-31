@@ -44,6 +44,7 @@ function notifText(n: any): [ReactNode, string] {
     case 'mention': return [<Ic n="at" />, `${who} vous a mentionné`];
     case 'reply': return [<Ic n="reply" />, `${who} a répondu à votre message`];
     case 'scheduled_failed': return [<Ic n="alert" />, `Message programmé non envoyé : ${d.reason}`];
+    case 'nudge': return [<Ic n="alarm" />, 'Toujours pas de réponse à votre message : c\'est le moment de relancer.'];
     case 'reminder': return [<Ic n="alarm" />, `Rappel : ${d.note || d.preview || 'un message'}`];
     case 'server_notice': return [<Ic n={d.tab === 'allies' ? 'handshake' : 'users'} />, String(d.text ?? '')];
     case 'pause_chat': return [<Ic n="lock" />, String(d.text ?? '')];
@@ -77,6 +78,7 @@ function where(n: any): string {
     const s = S().servers[d.server_id]?.server.name ?? d.server_name ?? 'Serveur';
     return c?.name ? `${s}, salon ${c.name}` : d.channel_id && !c ? `${s}, discussion` : s;
   }
+  if (c?.kind === 'self') return 'Mon espace';
   if (c?.kind === 'group') return c.name || 'Groupe';
   if (d.channel_id) return 'Message privé';
   return 'VELOX';

@@ -215,6 +215,22 @@ export function LockTab() {
             <select value={s.delay} onChange={(e) => lock.delay(Number(e.target.value))}><option value={0}>Tout de suite</option><option value={60}>1 minute</option><option value={300}>5 minutes</option><option value={900}>15 minutes</option><option value={3600}>1 heure</option></select>
           </label>
           <button onClick={lock.change}>Changer le code</button>
+          {s.emergency !== undefined && (
+            <>
+              <h3>Code d'urgence</h3>
+              <p className="hint">Un second code, à donner si quelqu'un vous oblige à ouvrir VELOX.</p>
+              <Toggle checked={s.emergency} onChange={(v) => (v ? lock.emergency() : lock.noEmergency())} label="Utiliser un code d'urgence" hint="Différent de votre vrai code." />
+              {s.emergency && (
+                <>
+                  <button onClick={lock.emergency}>Changer le code d'urgence</button>
+                  <b>Quand ce code est tapé</b>
+                  <label className={`vx-line radio ${s.emergencyErase ? '' : 'on'}`}><input type="radio" name="urgence" checked={!s.emergencyErase} onChange={() => lock.erase(false)} /><span><b>Cacher le privé</b><small>Conversations privées, groupes et amis paraissent vides. Votre vrai code remet tout.</small></span></label>
+                  <label className={`vx-line radio ${s.emergencyErase ? 'on' : ''}`}><input type="radio" name="urgence" checked={!!s.emergencyErase} onChange={() => lock.erase(true)} /><span><b>Cacher et effacer</b><small>Supprime aussi les messages gardés sur ce téléphone.</small></span></label>
+                  <div className="vx-note"><div><b>À savoir</b><small>L'empreinte ouvre toujours le vrai VELOX. Vous pouvez la couper plus haut.</small></div></div>
+                </>
+              )}
+            </>
+          )}
         </>
       )}
       <Toggle checked={s.secure} onChange={lock.secure} label="Écran protégé" hint="Masque VELOX dans les applications récentes et bloque les captures d'écran." />

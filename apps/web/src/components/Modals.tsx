@@ -18,6 +18,7 @@ import { CardLive } from './CardStudio';
 import { RaidKickModal } from './BotCards';
 import { WelcomeModal } from './ServerWelcome';
 import { CardModal, CardScan } from './CardView';
+import { QrScanModal } from './Devices';
 import { joinByCode } from '../lib/join';
 import { ChannelFollows, CounterModal, FollowModal, ProposeModal } from './Allies';
 import { ApplyModal } from './Applications';
@@ -26,12 +27,16 @@ import { sendMessage } from '../lib/send';
 import { BoostModal } from './Boost';
 import { DiscordImportModal } from './DiscordImport';
 import { ModCases, UserNote } from './Features';
-import { GlobalSearch, ReminderModal, RemindersModal, ServerProfileModal, ShopModal } from './Features';
+import { GlobalSearch, NudgeModal, ReminderModal, RemindersModal, ServerProfileModal, ShopModal } from './Features';
 import { Ic } from './Icon';
 import { ProfileEffect } from './ProfileEffects';
 import { decryptPayload } from '../lib/crypto';
 import { useDests, type Dest } from '../lib/dests';
-import { forwardPayload, forwardTo } from '../lib/forward';
+import { canForward, forwardPayload, forwardTo } from '../lib/forward';
+import { stopChoose } from '../lib/choose';
+import { CapsuleModal } from './Capsules';
+import { ExpenseNew } from './Expenses';
+import { RepeatModal } from './Repeats';
 import { uiConfirm } from '../lib/dialog';
 import { ChecklistModal } from './Checklists';
 import { EmojiPicker } from './Pickers';
@@ -100,9 +105,14 @@ export default function ModalHost() {
     case 'reportCase': return <ReportCaseModal key={p.id} serverId={p.serverId} id={p.id} />;
     case 'appeal': return <AppealModal key={p.serverId} serverId={p.serverId} />;
     case 'modFile': return <Modal title={`Dossier de ${displayName(p.user)}`}><ModCases serverId={p.serverId} userId={p.user.id} /></Modal>;
-    case 'forward': return <ForwardModal message={p.message} text={p.text} title={p.title} />;
+    case 'forward': return <ForwardModal message={p.message} messages={p.messages} text={p.text} title={p.title} />;
+    case 'capsule': return <CapsuleModal channelId={p.channelId} text={p.text} files={p.files} onSent={p.onSent} />;
+    case 'expenseNew': return <ExpenseNew channelId={p.channelId} />;
+    case 'repeat': return <RepeatModal serverId={p.serverId} channelId={p.channelId} text={p.text} />;
+    case 'nudge': return <NudgeModal message={p.message} />;
     case 'card': return <CardModal key={p.code} code={p.code} />;
     case 'cardScan': return <CardScan />;
+    case 'qrScan': return <QrScanModal />;
     case 'cardLive': return <CardLive id={p.id} />;
     case 'welcome': return <WelcomeModal serverId={p.serverId} key={p.serverId} />;
     case 'raidKick': return <RaidKickModal alert={p.alert} />;
@@ -186,6 +196,7 @@ function GoTo() {
   const all: Item[] = [
     ...withoutMasked(pcs).map((c: any): Item => {
       const others = (c.members ?? []).filter((m: any) => m.id !== me?.id);
+      if (c.kind === 'self') return { key: 'p' + c.id, icon: 'notebook', name: t('Mon espace'), where: 'Visible par vous seul', go: () => navigate({ view: 'home', channelId: c.id }) };
       const name = c.kind === 'group' ? c.name || others.map(displayName).join(', ') || 'Groupe' : displayName(others[0] ?? c.members?.[0]);
       return { key: 'p' + c.id, icon: c.kind === 'group' ? 'users' : 'at', name, where: c.kind === 'group' ? 'Groupe' : 'Message privé', go: () => navigate({ view: 'home', channelId: c.id }) };
     }),
@@ -844,7 +855,7 @@ function Rules({ serverId }: { serverId: number }) {
 // ------------------------------------------------------------------ Transfert d'un message
 
 /** Transfère un message, ou envoie un texte tout prêt (lien de sa carte de profil). */
-function ForwardModal({ message, text, title }: { message?: Message; text?: string; title?: string }) {
+function ForwardModal({ message, messages, text, title }: { message?: Message; /** Plusieurs messages, dans leur ordre. */ messages?: Message[]; text?: string; title?: string }) {
   const [q, setQ] = useState('');
   const [sent, setSent] = useState<Record<number, 'busy' | 'done'>>({});
   const dests = useDests();
@@ -857,10 +868,27 @@ function ForwardModal({ message, text, title }: { message?: Message; text?: stri
   }, []);
   const t = q.trim().toLowerCase();
   const list = t ? dests.filter((d) => (d.label + ' ' + d.sub).toLowerCase().includes(t)) : dests;
+  // Déjà arrivés dans chaque conversation : un nouvel essai reprend là où l'envoi s'est arrêté.
+  const passed = useRef<Record<number, number>>({});
+  const many = useRef((messages ?? []).filter(canForward));
+  const sendMany = async (id: number) => {
+    const list = many.current;
+    if (!list.length) throw new Error('Ces messages ne peuvent pas être transférés');
+    for (let i = passed.current[id] ?? 0; i < list.length; i++) {
+      // Un message par seconde au-delà de cinq : le serveur refuse les envois trop rapides.
+      if (i && list.length > 5) await new Promise((r) => setTimeout(r, 1000));
+      await forwardTo(list[i], id, await forwardPayload(list[i]));
+      passed.current[id] = i + 1;
+    }
+    stopChoose();
+    const left = messages!.length - list.length;
+    if (left) toast(left > 1 ? `${left} messages ne peuvent pas être transférés` : '1 message ne peut pas être transféré');
+  };
   const send = async (d: Dest) => {
     setSent((x) => ({ ...x, [d.id]: 'busy' }));
     try {
-      if (!message) await sendMessage(d.id, { text: text ?? '' });
+      if (messages) await sendMany(d.id);
+      else if (!message) await sendMessage(d.id, { text: text ?? '' });
       else {
         const p = await prepared.current;
         if (!p) throw new Error('Message illisible');
