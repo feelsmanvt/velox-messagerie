@@ -807,12 +807,6 @@ body.privacy-mode .msg:hover .msg-content, body.privacy-mode .msg:hover .attachm
   .settings-badge + .settings-go { margin-left: 0; }
   .settings-body { padding: 18px 16px 32px; }
   /* Membres d'un serveur : les rôles passent sous le nom. */
-  .settings-body .admin-split { align-items: stretch; }
-  .settings-body .admin-split > * { min-width: 0; }
-  .settings-body .member-table .friend-row { flex-wrap: wrap; }
-  .settings-body .member-table .row-info { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-  .settings-body .member-table .member-roles { flex: 1 0 100%; max-width: 100%; min-width: 0; padding-left: 42px; display: flex; flex-wrap: wrap; justify-content: flex-start; }
-  .settings-body .member-table .member-roles > * { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
   /* Historique des connexions : une fiche par ligne, le tableau ne tenait pas. */
   .login-table, .login-table tbody { display: block; }
   .login-table thead { display: none; }
@@ -4514,3 +4508,18 @@ label.staff-right { cursor: pointer; }
 .staff-table thead th > span:last-child:not(.sr-only) { display: block; margin-top: 4px; }
 .staff-table td small { color: var(--muted); white-space: nowrap; }
 .staff-table .off { opacity: .3; }
+
+/* Liste des membres (réglages d'un serveur) : la fenêtre est étroite dès la tablette et le téléphone tourné. */
+@media (max-width: 1100px) {
+  .settings-body .admin-split { flex-direction: column; align-items: stretch; }
+  .settings-body .admin-detail { width: auto; position: static; }
+  .settings-body .admin-detail h4 { overflow-wrap: anywhere; }
+  .settings-body .admin-detail > .row { flex-wrap: wrap; }
+  .settings-body .admin-split > * { min-width: 0; }
+  .settings-body .member-table .friend-row { flex-wrap: wrap; }
+  .settings-body .member-table .row-info { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .settings-body .member-table .member-roles { flex: 1 0 100%; max-width: 100%; min-width: 0; padding-left: 42px; display: flex; flex-wrap: wrap; justify-content: flex-start; }
+  .settings-body .member-table .member-roles > * { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .settings-body .member-table .row-info small { white-space: normal; }
+}
+.toggle-row > span { min-width: 0; overflow-wrap: anywhere; }
