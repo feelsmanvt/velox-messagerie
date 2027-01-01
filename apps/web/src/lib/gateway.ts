@@ -395,6 +395,10 @@ function handle(t: string, d: any) {
       setS({ paused: { reason: d.reason ?? '', until: d.until ?? null, contact: d.contact ?? null } });
       onLogout?.();
       break;
+    case 'STAFF_RIGHTS':
+      if (st.me) setS({ me: { ...st.me, staff_rights: d.rights } as any });
+      void loadPauseChats();
+      break;
     case 'PAUSE_CHAT':
       void loadPauseChats();
       window.dispatchEvent(new CustomEvent('velox:pause-chat', { detail: d.id }));

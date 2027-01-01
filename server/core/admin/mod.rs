@@ -14,7 +14,7 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 
 use crate::{
-    auth::AuthUser,
+    auth::{staff, AuthUser},
     database,
     error::{ApiResult, AppError},
     notifications::event,
@@ -33,6 +33,7 @@ pub fn routes() -> Router<AppState> {
         .route("/admin/users/{id}/staff", put(set_staff))
         .route("/admin/supporters", get(list_supporters).post(add_supporter))
         .route("/admin/staff", get(list_staff).post(give_staff))
+        .route("/admin/staff/rights", get(staff_table))
         .route("/admin/supporters/{id}", delete(remove_supporter))
         .route("/admin/servers", get(list_servers))
         .route("/admin/performance", get(performance))
@@ -116,7 +117,7 @@ async fn user_detail(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64
     owner(&u)?;
     let sql = format!(
         "SELECT {PUBLIC_USER_SQL} || jsonb_build_object('email', u.email, 'messages_sent', u.messages_sent, 'totp_enabled', u.totp_enabled,
-            'banned_until', u.banned_until, 'ban_reason', u.ban_reason, 'staff_role', u.staff_role,
+            'banned_until', u.banned_until, 'ban_reason', u.ban_reason, 'staff_role', u.staff_role, 'staff_rights', u.staff_rights,
             'servers', (SELECT count(*) FROM server_members WHERE user_id = u.id),
             'active_sessions', (SELECT count(*) FROM sessions WHERE user_id = u.id AND NOT revoked),
             'reports_against', (SELECT count(*) FROM reports WHERE target_type = 'user' AND target_id = u.id),
@@ -433,6 +434,9 @@ async fn security_events(State(st): State<AppState>, u: AuthUser) -> ApiResult<J
 struct StaffReq {
     /// Grade affiché à côté du nom (« Support », « Modérateur »…) ; vide ou absent = aucun.
     role: Option<String>,
+    /// Droits cochés, seulement pour un nom libre : les modèles ont des droits fixes.
+    #[serde(default)]
+    rights: Vec<String>,
 }
 
 async fn set_staff(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>, Json(r): Json<StaffReq>) -> ApiResult<Json<Value>> {
@@ -441,12 +445,22 @@ async fn set_staff(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>,
     if role.as_ref().is_some_and(|x| x.chars().count() > 24 || x.contains(['<', '>'])) {
         return Err(AppError::bad_request("Grade invalide (24 caractères maximum)"));
     }
-    let r = sqlx::query("UPDATE users SET staff_role = $2 WHERE id = $1").bind(id).bind(&role).execute(&st.db).await?;
+    if r.rights.iter().any(|x| !staff::RIGHTS.contains(&x.as_str())) {
+        return Err(AppError::bad_request("Droit inconnu"));
+    }
+    let role = role.map(|x| staff::preset(&x).map_or(x, |p| p.0.to_string()));
+    let ticked: Vec<String> = match &role {
+        Some(x) if staff::preset(x).is_none() => staff::RIGHTS.iter().filter(|k| r.rights.iter().any(|t| t == *k)).map(|k| k.to_string()).collect(),
+        _ => vec![],
+    };
+    let r = sqlx::query("UPDATE users SET staff_role = $2, staff_rights = $3 WHERE id = $1").bind(id).bind(&role).bind(&ticked).execute(&st.db).await?;
     if r.rows_affected() == 0 {
         return Err(AppError::not_found("Utilisateur introuvable"));
     }
     crate::users::broadcast_user_update(&st, id).await;
-    crate::security::log_event(&st.db, "admin_staff_role", Some(id), "", json!({"role": role}));
+    crate::security::log_event(&st.db, "admin_staff_role", Some(id), "", json!({"role": role, "rights": ticked}));
+    // Ses menus changent tout de suite ; seul son propre compte reçoit la liste de ses droits.
+    st.hub.send_user(id, &event("STAFF_RIGHTS", json!({ "rights": staff::rights(&st, id).await? })));
     Ok(Json(json!({ "ok": true, "role": role })))
 }
 
@@ -464,19 +478,27 @@ pub async fn find_user(st: &AppState, term: &str) -> ApiResult<i64> {
 struct GiveStaffReq {
     user: String,
     role: Option<String>,
+    #[serde(default)]
+    rights: Vec<String>,
 }
 
 async fn give_staff(State(st): State<AppState>, u: AuthUser, Json(r): Json<GiveStaffReq>) -> ApiResult<Json<Value>> {
     owner(&u)?;
     let id = find_user(&st, &r.user).await?;
-    set_staff(State(st), u, Path(id), Json(StaffReq { role: r.role })).await
+    set_staff(State(st), u, Path(id), Json(StaffReq { role: r.role, rights: r.rights })).await
+}
+
+/// Modèles de grades et droits à cocher.
+async fn staff_table(u: AuthUser) -> ApiResult<Json<Value>> {
+    owner(&u)?;
+    Ok(Json(staff::table()))
 }
 
 async fn list_staff(State(st): State<AppState>, u: AuthUser) -> ApiResult<Json<Value>> {
     owner(&u)?;
     let v: Value = sqlx::query_scalar(
         "SELECT coalesce(jsonb_agg(jsonb_build_object('id', id, 'username', username, 'display_name', display_name,
-            'avatar_url', avatar_url, 'staff', staff_role) ORDER BY staff_role, username), '[]')
+            'avatar_url', avatar_url, 'staff', staff_role, 'ticked', staff_rights) ORDER BY staff_role, username), '[]')
          FROM users WHERE staff_role IS NOT NULL",
     )
     .fetch_one(&st.db)

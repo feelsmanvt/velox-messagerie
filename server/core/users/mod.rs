@@ -403,6 +403,7 @@ pub async fn load_me(st: &AppState, id: i64) -> ApiResult<Value> {
     v["email_news"] = json!(news);
     v["login_protected"] = json!(protected);
     v["masked_code"] = json!(masked);
+    v["staff_rights"] = json!(crate::auth::staff::rights(st, id).await?);
     v["xp_progress"] = json!({
         "current_level_xp": xp_for_level(level),
         "next_level_xp": xp_for_level(level + 1),

@@ -6,18 +6,19 @@ import { Tour } from './Help';
 import { goToMessages } from '../lib/keynav';
 import { askAutostart } from './Shortcuts';
 import { closeMasked, isConcealed, isMasked, maskedCode, openMasked, unmaskChannel, withoutMasked } from '../lib/masked';
-import { isTeam, takeOpenPassword } from './Security';
+import { takeOpenPassword } from './Security';
+import { can } from '../lib/staff';
 import { PreviewBar } from './RolePreview';
 import { SeasonBadge } from './SeasonModal';
 import { canSeason } from './Modals';
 import { roleView, startPreview, stopPreview, usePreview } from '../lib/preview';
-import { onTeam, PauseChatView, PauseEntries } from './PauseChats';
+import { PauseChatView, PauseEntries } from './PauseChats';
 import { activityName, askStop } from './Activities';
 import { useAct } from '../lib/callActivity';
 import { takePendingCard } from '../lib/card';
 import { joinBySlug, takePendingServer } from '../lib/join';
 import { createPortal } from 'react-dom';
-import { Ic } from './Icon';
+import { Ic, type IconName } from './Icon';
 import { uiConfirm, uiPrompt } from '../lib/dialog';
 import { dissolveFolder, folderOf, folders, itemKey, moveInFolder, moveInRail, putInFolder, renameFolder, resolveLayout, takeOutOfFolder, type ServerFolder } from '../lib/serverLayout';
 import { savedAccounts } from '../lib/accounts';
@@ -257,7 +258,7 @@ export default function Shell() {
       <ChatView channelId={threadId ?? route.channelId} key={threadId ?? route.channelId} />
     </div>
   );
-  else if (route.view === 'home' && route.pause && onTeam()) main = <PauseChatView id={route.pause} key={route.pause} />;
+  else if (route.view === 'home' && route.pause && can('pause_chat')) main = <PauseChatView id={route.pause} key={route.pause} />;
   else if (route.view === 'home' && route.page === 'quests') main = <QuestsPage />;
   else if (route.view === 'home' && route.page === 'hare') main = <HarePage />;
   else if (route.view === 'home') main = <FriendsHome />;
@@ -990,8 +991,14 @@ function UserBar() {
           <button onClick={() => { setOpen(false); openModal('customStatus'); }}><Ic n="smile" /> Statut personnalisé…</button>
           <button onClick={() => { setOpen(false); openModal('activity'); }}><Ic n="game" /> Activité…</button>
           <button onClick={() => { setOpen(false); openModal('profile', { userId: me.id }); }}><Ic n="user" /> Mon profil</button>
-          {isTeam() && <button onClick={() => { setOpen(false); openModal('pauseAdmin'); }}><Ic n="shield" /> Comptes en pause (équipe)</button>}
-          {isTeam() && <button onClick={() => { setOpen(false); openModal('helpTeam'); }}><Ic n="bulb" /> Idées et bugs (équipe)</button>}
+          {!me.is_owner && ([
+            [can('pause') || can('unpause'), 'pauseAdmin', 'shield', 'Comptes en pause'],
+            [can('pause_chat'), 'pauseChats', 'message', 'Réponses aux pauses'],
+            [can('ideas'), 'helpTeam', 'bulb', 'Idées', { tab: 'ideas' }],
+            [can('bugs'), 'helpTeam', 'bug', 'Bugs signalés', { tab: 'open' }],
+            [can('translations'), 'helpTeam', 'translate', 'Traductions', { tab: 'translations' }],
+            [can('automations'), 'helpTeam', 'bot', 'Automatisations', { tab: 'templates' }],
+          ] as [boolean, string, IconName, string, object?][]).filter(([on]) => on).map(([, modal, icon, label, props]) => <button key={label} onClick={() => { setOpen(false); openModal(modal, props); }}><Ic n={icon} /> {label}</button>)}
           {settings().devMode && <button onClick={() => { setOpen(false); copy(String(me.id)); }}><Ic n="copy" /> Copier mon identifiant</button>}
           <button onClick={() => { setOpen(false); openExternal(HELP_URL); }}><Ic n="help" /> Centre d'aide</button>
           <button onClick={() => { setOpen(false); openIdeas(); }}><Ic n="bulb" /> Boîte à idées</button>

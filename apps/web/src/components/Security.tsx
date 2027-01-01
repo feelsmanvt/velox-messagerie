@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
 import { lock, lockState } from '../lib/lock';
 import { uiConfirm } from '../lib/dialog';
+import { can } from '../lib/staff';
 import { usePwned } from '../lib/pwned';
 import { openModal, S, setS, toast, useStore } from '../lib/store';
 import { Ic } from './Icon';
@@ -176,12 +177,13 @@ export function PauseAdmin({ user: fixed }: { user?: any }) {
   const shown = fixed ? list?.filter((u) => u.id === fixed.id) : list;
   return (
     <div className="col pause-admin">
-      {!fixed && !pick && <><input type="search" placeholder="Pseudo ou identifiant du compte" value={q} onChange={(e) => setQ(e.target.value)} />{found.filter((u) => !u.paused).map((u) => row(u, <button onClick={() => setPick(u)}>Mettre en pause</button>))}</>}
-      {pick && !shown?.some((u) => u.id === pick.id) && (
+      {!fixed && !pick && can('pause') && <><input type="search" placeholder="Pseudo ou identifiant du compte" value={q} onChange={(e) => setQ(e.target.value)} />{found.filter((u) => !u.paused).map((u) => row(u, <button onClick={() => setPick(u)}>Mettre en pause</button>))}</>}
+      {pick && can('pause') && !shown?.some((u) => u.id === pick.id) && (
         <div className="card col">
           <b>Mettre en pause le compte de {pick.display_name || pick.username}</b>
           <label>Raison (visible par la personne)<textarea rows={2} maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} /></label>
-          <div className="row wrap" role="group" aria-label="Durée">{DAYS.map(([d, l]) => <button key={l} aria-pressed={days === d} className={days === d ? 'primary' : ''} onClick={() => setDays(d)}>{l}</button>)}</div>
+          <div className="row wrap" role="group" aria-label="Durée">{DAYS.filter(([d]) => d !== null || can('pause_any')).map(([d, l]) => <button key={l} aria-pressed={days === d} className={days === d ? 'primary' : ''} onClick={() => setDays(d)}>{l}</button>)}</div>
+          {!can('pause_any') && <small className="hint">Votre grade permet une pause de 30 jours au plus. Pour une pause plus longue, demandez à un Administrateur.</small>}
           <small className="hint">Tous ses appareils sont déconnectés et la connexion est refusée. Ses données, ses amis et ses serveurs sont gardés. L'action est écrite dans le journal.</small>
           <div className="row">{!fixed && <button onClick={() => setPick(null)}>Annuler</button>}<button className="danger" disabled={!reason.trim()} onClick={() => void run()}>Mettre en pause</button></div>
         </div>
@@ -189,7 +191,8 @@ export function PauseAdmin({ user: fixed }: { user?: any }) {
       {!fixed && <h4>Comptes en pause</h4>}
       {!list && <Spinner />}
       {!fixed && list && !list.length && <Empty icon={<Ic n="lock" />} title="Aucun compte en pause" />}
-      {shown?.map((u) => row(u, <button onClick={() => void stop(u)}>Remettre en service</button>))}
+      {shown?.map((u) => row(u, !can('unpause') ? null : can('pause_any') || u.by?.id === S().me?.id ? <button onClick={() => void stop(u)}>Remettre en service</button>
+        : <small className="hint pause-other">{u.by ? `Pause de ${u.by.display_name || u.by.username}` : "Pause d'un autre membre"}</small>))}
     </div>
   );
 }
@@ -239,4 +242,3 @@ export function LockTab() {
   );
 }
 
-export const isTeam = () => !!(S().me as any)?.staff && !S().me?.is_owner;

@@ -210,7 +210,7 @@ async fn reply(State(st): State<AppState>, u: AuthUser, Path(rid): Path<i64>, Js
 }
 
 async fn remove(State(st): State<AppState>, u: AuthUser, Path(rid): Path<i64>) -> ApiResult<Json<Value>> {
-    crate::auth::team(&st, &u).await?;
+    crate::auth::staff::require(&st, &u, "reviews").await?;
     let (sid, author, name) = find(&st, rid).await?;
     sqlx::query("UPDATE server_reviews SET removed_at = now() WHERE id = $1").bind(rid).execute(&st.db).await?;
     crate::security::log_event(&st.db, "review_removed", Some(u.id), "", json!({"review": rid, "server_id": sid, "author": author}));

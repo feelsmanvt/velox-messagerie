@@ -18,7 +18,7 @@ use serde_json::{json, Value};
 use uuid::Uuid;
 
 use crate::{
-    auth::{team, AuthUser},
+    auth::{staff, AuthUser},
     error::{ApiResult, AppError},
     notifications,
     social::clean,
@@ -108,7 +108,7 @@ async fn mine(State(st): State<AppState>, u: AuthUser) -> ApiResult<Json<Value>>
     .fetch_one(&st.db)
     .await?;
     let mut v = v;
-    v["team"] = json!(team(&st, &u).await.is_ok());
+    v["team"] = json!(staff::can(&st, &u, "idea_comments").await);
     v["owner"] = json!(u.is_owner());
     Ok(Json(v))
 }
@@ -168,7 +168,7 @@ async fn comment(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>, J
 
 /// Son propre commentaire, ou n'importe lequel pour l'équipe Zouplin.
 async fn remove_comment(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>) -> ApiResult<Json<Value>> {
-    let staff = team(&st, &u).await.is_ok();
+    let staff = staff::can(&st, &u, "idea_comments").await;
     let n = sqlx::query("DELETE FROM idea_comments WHERE id = $1 AND (author_id = $2 OR $3)").bind(id).bind(u.id).bind(staff).execute(&st.db).await?.rows_affected();
     if n == 0 {
         return Err(AppError::not_found("Commentaire introuvable"));
@@ -177,7 +177,7 @@ async fn remove_comment(State(st): State<AppState>, u: AuthUser, Path(id): Path<
 }
 
 async fn review_list(State(st): State<AppState>, u: AuthUser) -> ApiResult<Json<Value>> {
-    team(&st, &u).await?;
+    staff::require(&st, &u, "ideas").await?;
     let v: Value = sqlx::query_scalar(&format!("SELECT coalesce(jsonb_agg({IDEA_SQL} ORDER BY i.id), '[]') FROM ideas i WHERE i.state = 'pending'")).fetch_one(&st.db).await?;
     Ok(Json(v))
 }
@@ -190,7 +190,7 @@ struct Review {
 }
 
 async fn review(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>, Json(r): Json<Review>) -> ApiResult<Json<Value>> {
-    team(&st, &u).await?;
+    staff::require(&st, &u, "ideas").await?;
     let to = if r.accept { "open" } else { "refused" };
     // Une seule décision, même si deux personnes répondent en même temps.
     let row: Option<(Option<i64>, String)> = sqlx::query_as("UPDATE ideas SET state = $2, reason = $3 WHERE id = $1 AND state = 'pending' RETURNING author_id, title")
@@ -239,7 +239,7 @@ async fn tell(st: &AppState, by: i64, author: Option<i64>, id: i64, title: &str,
 
 /// L'auteur tant que l'idée attend ; l'équipe Zouplin à tout moment.
 async fn remove(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>) -> ApiResult<Json<Value>> {
-    let staff = team(&st, &u).await.is_ok();
+    let staff = staff::can(&st, &u, "ideas").await;
     let n = sqlx::query("DELETE FROM ideas WHERE id = $1 AND ($3 OR (author_id = $2 AND state IN ('pending', 'refused')))").bind(id).bind(u.id).bind(staff).execute(&st.db).await?.rows_affected();
     if n == 0 {
         return Err(AppError::not_found("Idée introuvable"));
@@ -321,7 +321,7 @@ struct BugQ {
 }
 
 async fn bugs(State(st): State<AppState>, u: AuthUser, Query(q): Query<BugQ>) -> ApiResult<Json<Value>> {
-    team(&st, &u).await?;
+    staff::require(&st, &u, "bugs").await?;
     let v: Value = sqlx::query_scalar(&format!(
         "SELECT coalesce(jsonb_agg(x.j ORDER BY x.id DESC), '[]') FROM (SELECT b.id, jsonb_build_object('id', b.id, 'what', b.what, 'how', b.how, 'device', b.device, 'image', b.file IS NOT NULL,
             'status', b.status, 'created_at', b.created_at, 'user', (SELECT {MINI_USER_SQL} FROM users u WHERE u.id = b.user_id)) AS j
@@ -339,7 +339,7 @@ struct BugReq {
 }
 
 async fn set_bug(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>, Json(r): Json<BugReq>) -> ApiResult<Json<Value>> {
-    team(&st, &u).await?;
+    staff::require(&st, &u, "bugs").await?;
     if !["open", "closed"].contains(&r.status.as_str()) {
         return Err(AppError::bad_request("État inconnu"));
     }
@@ -357,7 +357,7 @@ async fn set_bug(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>, J
 }
 
 async fn remove_bug(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>) -> ApiResult<Json<Value>> {
-    team(&st, &u).await?;
+    staff::require(&st, &u, "bugs").await?;
     let file: Option<Option<Uuid>> = sqlx::query_scalar("DELETE FROM bug_reports WHERE id = $1 RETURNING file").bind(id).fetch_optional(&st.db).await?;
     if let Some(f) = file.ok_or_else(|| AppError::not_found("Signalement introuvable"))? {
         let _ = tokio::fs::remove_file(path(&st, f)).await;
@@ -366,7 +366,7 @@ async fn remove_bug(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>
 }
 
 async fn bug_image(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>) -> ApiResult<Response> {
-    team(&st, &u).await?;
+    staff::require(&st, &u, "bugs").await?;
     let gone = || AppError::not_found("Capture introuvable");
     let (file, mime): (Uuid, String) = sqlx::query_as("SELECT file, mime FROM bug_reports WHERE id = $1 AND file IS NOT NULL").bind(id).fetch_optional(&st.db).await?.ok_or_else(gone)?;
     let data = tokio::fs::read(path(&st, file)).await.map_err(|_| gone())?;

@@ -3,9 +3,9 @@
 
 pub mod devices;
 mod guard;
-pub(crate) use guard::team;
 pub mod passkeys;
 pub mod pause_chat;
+pub mod staff;
 
 use std::{net::SocketAddr, time::Instant};
 

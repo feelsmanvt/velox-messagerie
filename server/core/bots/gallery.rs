@@ -12,7 +12,7 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 
 use crate::{
-    auth::{team, AuthUser},
+    auth::{staff, AuthUser},
     error::{ApiResult, AppError},
     notifications,
     servers::{self, perm},
@@ -115,7 +115,7 @@ pub(super) async fn installed(st: &AppState, server_id: i64, template: i64) {
 }
 
 async fn remove(State(st): State<AppState>, u: AuthUser, Path(tid): Path<i64>) -> ApiResult<Json<Value>> {
-    let staff = team(&st, &u).await.is_ok();
+    let staff = staff::can(&st, &u, "automations").await;
     let n = sqlx::query("DELETE FROM automation_templates WHERE id = $1 AND (author_id = $2 OR $3)").bind(tid).bind(u.id).bind(staff).execute(&st.db).await?.rows_affected();
     if n == 0 {
         return Err(AppError::not_found("Modèle introuvable"));
@@ -124,7 +124,7 @@ async fn remove(State(st): State<AppState>, u: AuthUser, Path(tid): Path<i64>) -
 }
 
 async fn review_list(State(st): State<AppState>, u: AuthUser) -> ApiResult<Json<Value>> {
-    team(&st, &u).await?;
+    staff::require(&st, &u, "automations").await?;
     let v: Value = sqlx::query_scalar(&format!("SELECT coalesce(jsonb_agg({TEMPLATE_SQL} ORDER BY t.id), '[]') FROM automation_templates t WHERE t.state = 'pending'")).bind(u.id).fetch_one(&st.db).await?;
     Ok(Json(v))
 }
@@ -137,7 +137,7 @@ struct Review {
 }
 
 async fn review(State(st): State<AppState>, u: AuthUser, Path(tid): Path<i64>, Json(r): Json<Review>) -> ApiResult<Json<Value>> {
-    team(&st, &u).await?;
+    staff::require(&st, &u, "automations").await?;
     let reason = clean(&r.reason, 300);
     let (author, name): (Option<i64>, String) = sqlx::query_as("UPDATE automation_templates SET state = $2, reason = $3 WHERE id = $1 AND state = 'pending' RETURNING author_id, name")
         .bind(tid)

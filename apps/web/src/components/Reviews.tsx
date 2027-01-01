@@ -4,7 +4,7 @@ import { api } from '../lib/api';
 import { uiConfirm } from '../lib/dialog';
 import { closeModal, displayName, openModal, toast, useStore } from '../lib/store';
 import { Ic } from './Icon';
-import { onTeam } from './PauseChats';
+import { can } from '../lib/staff';
 import { Avatar, Modal, Spinner } from './ui';
 import { loc, t } from '../lib/i18n';
 
@@ -98,7 +98,7 @@ export function ReviewList({ path, manage, reload = 0, onSummary }: { path: stri
             <div className="row">
               <button onClick={() => setEdit({ id: r.id, text: r.reply ?? '' })}><Ic n="reply" /> {r.reply ? 'Modifier la réponse' : 'Répondre'}</button>
               <button onClick={() => openModal('report', { targetType: 'review', targetId: r.id })}><Ic n="flag" /> Signaler</button>
-              {onTeam() && <button className="danger" disabled={busy} onClick={async () => { if (await uiConfirm('Retirer cet avis ? Son auteur est prévenu et ne pourra pas en publier un autre sur ce serveur.')) void run(api(`/reviews/${r.id}`, { method: 'DELETE' }), 'Avis retiré'); }}>Retirer (équipe Zouplin)</button>}
+              {can('reviews') && <button className="danger" disabled={busy} onClick={async () => { if (await uiConfirm('Retirer cet avis ? Son auteur est prévenu et ne pourra pas en publier un autre sur ce serveur.')) void run(api(`/reviews/${r.id}`, { method: 'DELETE' }), 'Avis retiré'); }}>Retirer (équipe Zouplin)</button>}
             </div>
           )}
         </article>

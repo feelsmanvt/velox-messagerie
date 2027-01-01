@@ -37,6 +37,7 @@ import { DiscordImportModal } from './DiscordImport';
 import { ModCases, UserNote } from './Features';
 import { GlobalSearch, NudgeModal, ReminderModal, RemindersModal, ServerProfileModal, ShopModal } from './Features';
 import { Ic } from './Icon';
+import { PauseChatsModal } from './PauseChats';
 import { ProfileEffect } from './ProfileEffects';
 import { decryptPayload } from '../lib/crypto';
 import { useDests, type Dest } from '../lib/dests';
@@ -152,7 +153,8 @@ export default function ModalHost() {
     case 'label': return <LabelModal key={p.userId} userId={p.userId} />;
     case 'bug': return <BugModal {...p} />;
     case 'keys': return <KeysModal />;
-    case 'helpTeam': return <Modal title="Idées et bugs" wide><HelpTeam /></Modal>;
+    case 'helpTeam': return <Modal title="Espace de l'équipe" wide><HelpTeam start={p.tab} /></Modal>;
+    case 'pauseChats': return <Modal title="Réponses aux pauses"><PauseChatsModal /></Modal>;
     case 'autostart': return <AutostartAsk />;
     case 'economy': return <EconomyShop serverId={p.serverId} />;
     case 'github': return <GithubModal serverId={p.serverId} state={p.state} />;

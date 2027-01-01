@@ -821,7 +821,7 @@ body.privacy-mode .msg:hover .msg-content, body.privacy-mode .msg:hover .attachm
   .login-table td:first-child { flex: 1 0 60%; color: var(--text); font-weight: 600; }
   .modal.wide { height: calc(100vh - 32px); }
   .admin { flex-direction: column; }
-  .admin-nav { width: 100%; flex-direction: row; overflow-x: auto; }
+  .admin-nav { width: 100%; flex-direction: row; overflow-x: auto; padding-left: 52px; }
   .admin-nav h3, .admin-nav p { display: none; }
   .admin-nav button { flex-shrink: 0; }
   .admin-body { padding: 14px; }
@@ -4490,3 +4490,27 @@ body.shapes .presence-dot.offline, body.shapes .presence-dot.invisible { backgro
 .sp-rank .sp-tile-foot { align-items: center; margin-top: auto; }
 .sp-rank .sp-tile-foot .grow { display: inline-flex; align-items: center; gap: 6px; }
 .msg.system .msg-head time { flex-basis: auto; padding-left: 0; }
+
+/* ------------------------------------------------------------------ Grades de l'équipe (Administration) */
+.staff-pick { display: flex; flex-wrap: wrap; gap: 6px; }
+.staff-pick button { display: inline-flex; align-items: center; gap: 6px; }
+.staff-pick button[aria-pressed='true'] { border-color: var(--vx-staff-on, var(--accent)); background: var(--active); }
+.staff-right { display: flex; flex-direction: row; align-items: center; gap: 10px; min-height: 40px; padding: 6px 0; border-top: 1px solid var(--border); color: var(--text); font-size: .94em; }
+label.staff-right { cursor: pointer; }
+.staff-right:first-child { border-top: 0; }
+.staff-right > span:not(.sr-only) { flex: 1; min-width: 0; }
+.staff-right small { color: var(--muted); font-size: .88em; text-align: right; }
+.staff-right.off { color: var(--vx-staff-off, color-mix(in srgb, var(--muted) 75%, transparent)); }
+.friend-row.static { cursor: default; }
+.friend-row.static:hover { background: none; }
+.staff-member .session-info b { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.staff-member .session-info small { white-space: normal; }
+.pause-other { max-width: 45%; text-align: right; }
+.staff-table { overflow-x: auto; flex-shrink: 0; }
+.staff-table table { width: 100%; min-width: 620px; border-collapse: collapse; font-size: .9em; }
+.staff-table th, .staff-table td { padding: 9px 8px; border-top: 1px solid var(--border); text-align: center; font-weight: 400; }
+.staff-table th[scope='row'] { text-align: left; }
+.staff-table thead th { border-top: 0; font-weight: 600; }
+.staff-table thead th > span:last-child:not(.sr-only) { display: block; margin-top: 4px; }
+.staff-table td small { color: var(--muted); white-space: nowrap; }
+.staff-table .off { opacity: .3; }

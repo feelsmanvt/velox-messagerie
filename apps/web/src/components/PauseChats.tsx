@@ -3,15 +3,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../lib/api';
 import { uiConfirm } from '../lib/dialog';
-import { displayName, navigate, openModal, S, setS, toast, useStore } from '../lib/store';
+import { can } from '../lib/staff';
+import { closeModal, displayName, navigate, openModal, S, setS, toast, useStore } from '../lib/store';
 import { Ic } from './Icon';
-import { Avatar, fmtTime, Spinner } from './ui';
+import { Avatar, Empty, fmtTime, Spinner } from './ui';
 
 type Msg = { id: number; team: boolean; content: string; at: string; author: any };
 
-export const onTeam = () => !!(S().me as any)?.staff || !!S().me?.is_owner;
 export async function loadPauseChats() {
-  if (!onTeam()) return;
+  if (!can('pause_chat')) return setS({ pauseChats: [] });
   await api('/pause-chats').then((l) => setS({ pauseChats: l })).catch(() => {});
 }
 
@@ -106,14 +106,14 @@ export function PauseChatView({ id }: { id: number }) {
       </header>
       <div className="pause-why">
         <span><b>Raison de la pause</b> {d.reason || (d.paused ? 'aucune indiquée' : 'le compte est de nouveau en service')}</span>
-        {d.paused && <button className="small" onClick={() => openModal('pauseAdmin', { user: d.user })}>Gérer la pause</button>}
+        {d.paused && (can('pause') || can('unpause')) && <button className="small" onClick={() => openModal('pauseAdmin', { user: d.user })}>Gérer la pause</button>}
       </div>
       <Thread list={d.messages} mine={(m) => m.author?.id === me?.id} empty="Aucun message" />
       {d.closed ? <p className="pause-state"><Ic n="check" /> Discussion terminée <button className="small" onClick={() => navigate({ view: 'home' })}>Revenir aux messages</button></p>
         : mineNow ? <Writer placeholder={`Répondre à ${name}`} onSend={(content) => act('messages', { content }).then(() => {})} />
         : d.taken_by ? <p className="pause-state"><Ic n="lock" /> Pris en charge par {displayName(d.taken_by)}</p>
         : <p className="pause-state"><span>Personne ne s'en occupe pour le moment.</span><button className="primary" onClick={() => run('take')}><Ic n="check" /> Prendre en charge</button></p>}
-      <small className="hint pause-note">Cette discussion n'est pas chiffrée de bout en bout : toute l'équipe Zouplin peut la lire.</small>
+      <small className="hint pause-note">Cette discussion n'est pas chiffrée de bout en bout : l'équipe qui répond aux comptes en pause peut la lire.</small>
     </div>
   );
 }
@@ -123,7 +123,7 @@ export function PauseEntries() {
   const list = useStore((s) => s.pauseChats);
   const route = useStore((s) => s.route);
   const me = useStore((s) => s.me);
-  if (!onTeam()) return null;
+  if (!can('pause_chat')) return null;
   return <>{list.map((c: any) => (
     <button key={c.id} data-pause={c.id} className={`dm-item ${route.view === 'home' && route.pause === c.id ? 'active' : ''} ${c.waiting ? 'unread' : ''}`} onClick={() => navigate({ view: 'home', pause: c.id })}>
       <Avatar user={c.user} size={32} />
@@ -131,4 +131,10 @@ export function PauseEntries() {
       {c.waiting && (!c.taken_by || c.taken_by.id === me?.id) && <span className="unread-dot" />}
     </button>
   ))}</>;
+}
+
+/** Équipe : les discussions en cours, ouvertes depuis le menu du profil. */
+export function PauseChatsModal() {
+  const list = useStore((s) => s.pauseChats);
+  return <div className="col" onClick={(e) => (e.target as HTMLElement).closest('[data-pause]') && closeModal()}>{list.length ? <PauseEntries /> : <Empty icon={<Ic n="check" />} title="Aucune discussion en attente" />}</div>;
 }

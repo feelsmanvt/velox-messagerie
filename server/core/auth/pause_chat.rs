@@ -12,7 +12,7 @@ use chrono::Utc;
 use serde::Deserialize;
 use serde_json::{json, Value};
 
-use super::{guard, AuthUser, OWNER_ID};
+use super::{guard, staff, AuthUser};
 use crate::{
     error::{ApiResult, AppError},
     notifications::{event, notify},
@@ -69,7 +69,7 @@ fn clean(text: &str) -> ApiResult<String> {
 }
 
 async fn team_ids(st: &AppState) -> ApiResult<Vec<i64>> {
-    Ok(sqlx::query_scalar("SELECT id FROM users WHERE (staff_role IS NOT NULL OR id = $1) AND NOT is_bot").bind(OWNER_ID).fetch_all(&st.db).await?)
+    staff::holders(st, "pause_chat").await
 }
 
 /// `by` : auteur du changement ; `text` : la personne vient d'écrire.
@@ -152,7 +152,7 @@ async fn mine_send(State(st): State<AppState>, Json(r): Json<Mine>) -> ApiResult
 // ------------------------------------------------------------------ L'équipe
 
 async fn list(State(st): State<AppState>, u: AuthUser) -> ApiResult<Json<Value>> {
-    guard::team(&st, &u).await?;
+    staff::require(&st, &u, "pause_chat").await?;
     let v: Value = sqlx::query_scalar(&format!(
         "SELECT coalesce(jsonb_agg(jsonb_build_object('id', c.id, 'last_at', c.last_at,
             'user', (SELECT {MINI_USER_SQL} FROM users u WHERE u.id = c.user_id),
@@ -185,12 +185,12 @@ async fn view(st: &AppState, id: i64) -> ApiResult<Json<Value>> {
 }
 
 async fn open(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>) -> ApiResult<Json<Value>> {
-    guard::team(&st, &u).await?;
+    staff::require(&st, &u, "pause_chat").await?;
     view(&st, id).await
 }
 
 async fn take(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>) -> ApiResult<Json<Value>> {
-    guard::team(&st, &u).await?;
+    staff::require(&st, &u, "pause_chat").await?;
     let r = sqlx::query("UPDATE pause_chats SET taken_by = $2 WHERE id = $1 AND closed_at IS NULL AND taken_by IS NULL").bind(id).bind(u.id).execute(&st.db).await?;
     if r.rows_affected() == 0 {
         return Err(AppError::conflict("Quelqu'un d'autre a déjà pris cette discussion en charge"));
@@ -201,7 +201,7 @@ async fn take(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>) -> A
 
 /// Rendre ou terminer : la personne qui l'a prise en charge, ou l'Owner.
 async fn end(st: &AppState, u: &AuthUser, id: i64, set: &str) -> ApiResult<Json<Value>> {
-    guard::team(st, u).await?;
+    staff::require(st, u, "pause_chat").await?;
     let r = sqlx::query(&format!("UPDATE pause_chats SET {set} WHERE id = $1 AND closed_at IS NULL AND (taken_by = $2 OR $3)")).bind(id).bind(u.id).bind(u.is_owner()).execute(&st.db).await?;
     if r.rows_affected() == 0 {
         return Err(AppError::forbidden("Prenez d'abord cette discussion en charge"));
@@ -224,7 +224,7 @@ struct Reply {
 }
 
 async fn reply(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>, Json(r): Json<Reply>) -> ApiResult<Json<Value>> {
-    guard::team(&st, &u).await?;
+    staff::require(&st, &u, "pause_chat").await?;
     let text = clean(&r.content)?;
     // Une seule requête : seule la personne qui a la discussion en charge à cet instant peut répondre.
     let n = sqlx::query(

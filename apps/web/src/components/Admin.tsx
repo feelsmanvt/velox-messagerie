@@ -12,6 +12,7 @@ import MailBroadcast from './MailBroadcast';
 import { AdminGifts } from './Features';
 import AdminIdentity from './AdminIdentity';
 import { PauseAdmin } from './Security';
+import { StaffAdmin, StaffEditor } from './Staff';
 import { loc } from '../lib/i18n';
 
 type Tab = 'help' | 'overview' | 'users' | 'pause' | 'staff' | 'supporters' | 'servers' | 'performance' | 'reports' | 'maintenance' | 'announcements' | 'versions' | 'mail' | 'security' | 'shop' | 'identity';
@@ -236,7 +237,7 @@ function UserDetail({ id, onChange, onDeleted }: { id: number; onChange: () => v
         </>
       )}
       <h4>Grade de l'équipe</h4>
-      <StaffPicker value={u.staff_role ?? ''} onSave={(role) => act(() => api(`/admin/users/${id}/staff`, { method: 'PUT', body: { role } }), role ? `Grade « ${role} » donné` : 'Grade retiré')} />
+      <StaffEditor role={u.staff_role ?? ''} ticked={u.staff_rights ?? []} onSave={(role, rights) => act(() => api(`/admin/users/${id}/staff`, { method: 'PUT', body: { role, rights } }), role ? `Grade « ${role} » donné` : 'Grade retiré')} />
       <h4>Badge Soutien</h4>
       <p className="hint">Pour une personne qui a donné au projet. Aucun avantage.</p>
       {u.supporter
@@ -244,67 +245,6 @@ function UserDetail({ id, onChange, onDeleted }: { id: number; onChange: () => v
         : <button onClick={() => act(() => api('/admin/supporters', { body: { user: String(id) } }), 'Badge Soutien donné')}>Donner le badge</button>}
       <button onClick={() => openModal('profile', { userId: id })}>Voir le profil public</button>
     </div>
-  );
-}
-
-/** Choix d'un grade : modèles (Support, Modérateur…) ou nom libre. */
-function StaffPicker({ value, onSave }: { value: string; onSave: (role: string) => void }) {
-  const preset = STAFF_PRESETS.includes(value) ? value : value ? '__autre' : '';
-  const [sel, setSel] = useState(preset);
-  const [custom, setCustom] = useState(preset === '__autre' ? value : '');
-  useEffect(() => {
-    const p = STAFF_PRESETS.includes(value) ? value : value ? '__autre' : '';
-    setSel(p);
-    setCustom(p === '__autre' ? value : '');
-  }, [value]);
-  const role = sel === '__autre' ? custom.trim() : sel;
-  return (
-    <div className="col">
-      <div className="row wrap">
-        <select value={sel} onChange={(e) => setSel(e.target.value)}>
-          <option value="">Aucun grade</option>
-          {STAFF_PRESETS.map((p) => <option key={p} value={p}>{p}</option>)}
-          <option value="__autre">Autre…</option>
-        </select>
-        {sel === '__autre' && <input placeholder="Nom du grade" maxLength={24} value={custom} onChange={(e) => setCustom(e.target.value)} />}
-        <button className="primary" disabled={role === value || (sel === '__autre' && !role)} onClick={() => onSave(role)}>Enregistrer</button>
-      </div>
-      {role && <small className="hint">Aperçu : <StaffBadge role={role} /></small>}
-    </div>
-  );
-}
-
-function StaffAdmin() {
-  const [list, reload] = useLoad<any[]>('/admin/staff');
-  const [who, setWho] = useState('');
-  const give = async (user: string, role: string) => {
-    try {
-      await api('/admin/staff', { body: { user, role } });
-      toast(role ? `Grade « ${role} » donné` : 'Grade retiré');
-      setWho('');
-      reload();
-    } catch (e: any) {
-      toast(e.message, 'error');
-    }
-  };
-  return (
-    <>
-      <h2>Grades de l'équipe</h2>
-      <p className="hint">Le grade s'affiche à côté du nom (profil, messages, liste des membres), avec son icône. Pour l'ôter, choisissez « Aucun grade ».</p>
-      <div className="card col">
-        <input placeholder="Identifiant ou @pseudo (ex. 12 ou @testeur)" value={who} onChange={(e) => setWho(e.target.value)} />
-        {who.trim() && <StaffPicker value="" onSave={(role) => void give(who, role)} />}
-      </div>
-      <h4>Membres de l'équipe ({list?.length ?? 0})</h4>
-      {list?.length === 0 && <p className="hint">Personne n'a encore de grade.</p>}
-      {list?.map((x) => (
-        <div key={x.id} className="friend-row">
-          <Avatar user={x} size={32} />
-          <div className="session-info"><b>{x.display_name || x.username} <StaffBadge role={x.staff} /></b><small>@{x.username} · #{x.id}</small></div>
-          <button onClick={() => void give(String(x.id), '')}>Retirer</button>
-        </div>
-      ))}
-    </>
   );
 }
 

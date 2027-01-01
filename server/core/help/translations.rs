@@ -14,7 +14,7 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 
 use crate::{
-    auth::{team, AuthUser},
+    auth::{staff, AuthUser},
     error::{ApiResult, AppError},
     notifications,
     social::clean,
@@ -139,7 +139,7 @@ struct ReviewQ {
 }
 
 async fn review_list(State(st): State<AppState>, u: AuthUser, Query(q): Query<ReviewQ>) -> ApiResult<Json<Value>> {
-    team(&st, &u).await?;
+    staff::require(&st, &u, "translations").await?;
     let state = if ["accepted", "refused"].contains(&q.state.as_str()) { q.state.as_str() } else { "pending" };
     let v: Value = sqlx::query_scalar(&format!(
         "SELECT jsonb_build_object('pending', (SELECT count(*) FROM translations WHERE state = 'pending'), 'list', (SELECT coalesce(jsonb_agg(x.j), '[]') FROM (
@@ -161,7 +161,7 @@ struct Review {
 
 /// Accepter, refuser, ou retirer plus tard une phrase déjà acceptée.
 async fn review(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>, Json(r): Json<Review>) -> ApiResult<Json<Value>> {
-    team(&st, &u).await?;
+    staff::require(&st, &u, "translations").await?;
     let mut tx = st.db.begin().await?;
     let to = if r.accept { "accepted" } else { "refused" };
     let row: Option<(Option<i64>, String, String, String)> = sqlx::query_as("SELECT author_id, lang, source, proposal FROM translations WHERE id = $1 AND state <> $2 FOR UPDATE").bind(id).bind(to).fetch_optional(&mut *tx).await?;

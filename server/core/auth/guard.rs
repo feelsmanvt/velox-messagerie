@@ -18,7 +18,7 @@ use std::{
 };
 use uuid::Uuid;
 
-use super::{check_own_password, create_session, hash_password, verify_password, AuthUser};
+use super::{check_own_password, create_session, hash_password, staff, verify_password, AuthUser};
 use crate::{
     error::{ApiResult, AppError},
     notifications::{event, notify},
@@ -246,21 +246,12 @@ pub(super) async fn check_paused(st: &AppState, user_id: i64) -> ApiResult<()> {
     }
 }
 
-/// Owner, ou membre de l'équipe Zouplin (grade d'équipe).
-pub(crate) async fn team(st: &AppState, u: &AuthUser) -> ApiResult<()> {
-    if u.is_owner() {
-        return Ok(());
-    }
-    let ok: bool = sqlx::query_scalar("SELECT staff_role IS NOT NULL FROM users WHERE id = $1").bind(u.id).fetch_one(&st.db).await?;
-    if ok {
-        return Ok(());
-    }
-    Err(AppError::forbidden("Réservé à l'équipe Zouplin"))
-}
+const OTHER_PAUSE: &str = "Une autre personne de l'équipe a décidé cette pause : demandez-lui, ou à un Administrateur";
 
 const PAUSE_SQL: &str = "jsonb_build_object('id', u.id, 'username', u.username, 'display_name', u.display_name, 'avatar_url', u.avatar_url, 'staff', u.staff_role,
     'paused', coalesce(u.paused_until > now(), false), 'until', CASE WHEN u.paused_until > now() AND u.paused_until <> 'infinity' THEN u.paused_until END,
-    'reason', CASE WHEN u.paused_until > now() THEN u.pause_reason END)";
+    'reason', CASE WHEN u.paused_until > now() THEN u.pause_reason END,
+    'by', (SELECT jsonb_build_object('id', b.id, 'username', b.username, 'display_name', b.display_name) FROM users b WHERE b.id = u.paused_by AND u.paused_until > now()))";
 
 #[derive(Deserialize)]
 struct SearchQ {
@@ -270,7 +261,7 @@ struct SearchQ {
 
 /// Recherche réduite pour l'équipe : ni adresse e-mail, ni historique de connexion.
 async fn pause_search(State(st): State<AppState>, u: AuthUser, axum::extract::Query(q): axum::extract::Query<SearchQ>) -> ApiResult<Json<Value>> {
-    team(&st, &u).await?;
+    staff::require(&st, &u, "pause").await?;
     let term = q.q.trim().trim_start_matches(['@', '#']).to_lowercase().replace(['%', '_', '\\'], "");
     if term.is_empty() {
         return Ok(Json(json!([])));
@@ -285,7 +276,10 @@ async fn pause_search(State(st): State<AppState>, u: AuthUser, axum::extract::Qu
 }
 
 async fn pause_list(State(st): State<AppState>, u: AuthUser) -> ApiResult<Json<Value>> {
-    team(&st, &u).await?;
+    let mine = staff::rights(&st, u.id).await?;
+    if !mine.contains(&"pause") && !mine.contains(&"unpause") {
+        return Err(AppError::forbidden("Votre grade ne permet pas cette action"));
+    }
     let v: Value = sqlx::query_scalar(&format!("SELECT coalesce(jsonb_agg({PAUSE_SQL} ORDER BY u.paused_until), '[]') FROM users u WHERE u.paused_until > now()")).fetch_one(&st.db).await?;
     Ok(Json(v))
 }
@@ -297,8 +291,12 @@ struct PauseReq {
     days: Option<i32>,
 }
 
-async fn pause_target(st: &AppState, u: &AuthUser, id: i64) -> ApiResult<()> {
-    team(st, u).await?;
+/// Renvoie vrai si la personne peut agir sur toutes les pauses, faux si elle est limitée aux siennes.
+async fn pause_target(st: &AppState, u: &AuthUser, id: i64, right: &str) -> ApiResult<bool> {
+    let mine = staff::rights(st, u.id).await?;
+    if !mine.contains(&right) {
+        return Err(AppError::forbidden("Votre grade ne permet pas cette action"));
+    }
     let (staff, bot): (bool, bool) = sqlx::query_as("SELECT staff_role IS NOT NULL, is_bot FROM users WHERE id = $1")
         .bind(id)
         .fetch_optional(&st.db)
@@ -307,11 +305,11 @@ async fn pause_target(st: &AppState, u: &AuthUser, id: i64) -> ApiResult<()> {
     if id == super::OWNER_ID || bot || (staff && !u.is_owner()) {
         return Err(AppError::forbidden("Ce compte ne peut pas être mis en pause"));
     }
-    Ok(())
+    Ok(mine.contains(&staff::PAUSE_ANY))
 }
 
 async fn pause(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>, Json(r): Json<PauseReq>) -> ApiResult<Json<Value>> {
-    pause_target(&st, &u, id).await?;
+    let any = pause_target(&st, &u, id, "pause").await?;
     let reason = r.reason.trim().to_string();
     if reason.is_empty() || reason.chars().count() > 300 {
         return Err(AppError::bad_request("Écrivez une raison (300 caractères maximum) : la personne la verra"));
@@ -319,15 +317,22 @@ async fn pause(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>, Jso
     if r.days.is_some_and(|d| !(1..=365).contains(&d)) {
         return Err(AppError::bad_request("Durée invalide (1 à 365 jours)"));
     }
-    let until: DateTime<Utc> = sqlx::query_scalar(
-        "UPDATE users SET pause_reason = $2, paused_until = CASE WHEN $3::int IS NULL THEN 'infinity'::timestamptz ELSE now() + make_interval(days => $3) END
-         WHERE id = $1 RETURNING LEAST(paused_until, '9999-01-01'::timestamptz)",
+    if !any && r.days.is_none_or(|d| d > staff::PAUSE_DAYS) {
+        return Err(AppError::forbidden("Votre grade permet une pause de 30 jours au plus"));
+    }
+    // Condition dans la requête : une pause posée entre-temps par quelqu'un d'autre n'est pas raccourcie.
+    let until: Option<DateTime<Utc>> = sqlx::query_scalar(
+        "UPDATE users SET pause_reason = $2, paused_by = $4, paused_until = CASE WHEN $3::int IS NULL THEN 'infinity'::timestamptz ELSE now() + make_interval(days => $3) END
+         WHERE id = $1 AND ($5 OR paused_until IS NULL OR paused_until <= now() OR paused_by = $4) RETURNING LEAST(paused_until, '9999-01-01'::timestamptz)",
     )
     .bind(id)
     .bind(&reason)
     .bind(r.days)
-    .fetch_one(&st.db)
+    .bind(u.id)
+    .bind(any)
+    .fetch_optional(&st.db)
     .await?;
+    let until = until.ok_or_else(|| AppError::forbidden(OTHER_PAUSE))?;
     sqlx::query("UPDATE sessions SET revoked = TRUE WHERE user_id = $1").bind(id).execute(&st.db).await?;
     let end = r.days.map(|_| until);
     // Les appareils ouverts affichent la page de pause avant d'être coupés.
@@ -342,8 +347,11 @@ async fn pause(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>, Jso
 }
 
 async fn unpause(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>) -> ApiResult<Json<Value>> {
-    pause_target(&st, &u, id).await?;
-    sqlx::query("UPDATE users SET paused_until = NULL, pause_reason = NULL WHERE id = $1").bind(id).execute(&st.db).await?;
+    let any = pause_target(&st, &u, id, "unpause").await?;
+    let n = sqlx::query("UPDATE users SET paused_until = NULL, pause_reason = NULL, paused_by = NULL WHERE id = $1 AND ($3 OR paused_by = $2)").bind(id).bind(u.id).bind(any).execute(&st.db).await?;
+    if n.rows_affected() == 0 {
+        return Err(AppError::forbidden(OTHER_PAUSE));
+    }
     super::pause_chat::finish(&st, id).await?;
     security::log_event(&st.db, "admin_unpause", Some(id), "", json!({ "by": u.id }));
     Ok(Json(json!({ "ok": true })))
