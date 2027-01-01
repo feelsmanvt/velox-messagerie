@@ -1,6 +1,6 @@
 [package]
 name = "velox-desktop"
-version = "0.1.47"
+version = "0.1.48"
 description = "Zouplin — application Windows"
 edition = "2021"
 publish = false

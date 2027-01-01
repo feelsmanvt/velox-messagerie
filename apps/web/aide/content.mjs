@@ -1265,7 +1265,7 @@ ${note('Sur Android, les réglages s’appliquent aussi application fermée à p
     keywords: ['pc', 'windows', 'application', 'installer', 'desktop', 'télécharger', 'exe'],
     related: ['application-android', 'mises-a-jour'],
     body: `
-<div class="dl"><a class="btn" href="https://chat.velox-panel.org/media/download/VELOX_0.1.47_x64-setup.exe">{{i:download}} Télécharger pour Windows (0.1.47)</a></div>
+<div class="dl"><a class="btn" href="https://chat.velox-panel.org/media/download/Zouplin_0.1.48_x64-setup.exe">{{i:download}} Télécharger pour Windows (0.1.48)</a></div>
 ${steps(
   'Téléchargez l’installateur ci-dessus (ou depuis <b>Paramètres → Mises à jour</b> dans Zouplin).',
   'Lancez le fichier <code>.exe</code> et suivez l’installation. Si Windows SmartScreen affiche un avertissement, cliquez sur <b>Informations complémentaires</b> puis <b>Exécuter quand même</b>.',
@@ -1282,7 +1282,7 @@ ${steps(
     keywords: ['android', 'mobile', 'téléphone', 'apk', 'installer', 'smartphone', 'gestes', 'balayer', 'verrouiller', 'code', 'empreinte', 'capture d’écran'],
     related: ['application-pc', 'mises-a-jour', 'notifications-sons'],
     body: `
-<div class="dl"><a class="btn" href="https://chat.velox-panel.org/media/download/velox-0.1.16-android.apk">{{i:download}} Télécharger pour Android (0.1.16)</a></div>
+<div class="dl"><a class="btn" href="https://chat.velox-panel.org/media/download/velox-0.1.17-android.apk">{{i:download}} Télécharger pour Android (0.1.17)</a></div>
 ${steps(
   'Sur votre téléphone, téléchargez l’APK ci-dessus.',
   'Ouvrez le fichier. Si Android le demande, autorisez votre navigateur à <b>installer des applications inconnues</b>, puis revenez en arrière et touchez <b>Installer</b>.',
@@ -1623,7 +1623,7 @@ ${steps(
     keywords: ['linux', 'ubuntu', 'debian', 'appimage', 'deb', 'application'],
     related: ['application-pc', 'mises-a-jour'],
     body: `
-<div class="dl"><a class="btn" href="https://chat.velox-panel.org/media/download/VELOX_0.1.47_amd64.deb">{{i:download}} Télécharger le .deb (0.1.47)</a> <a class="btn" href="https://chat.velox-panel.org/media/download/VELOX_0.1.47_amd64.AppImage">{{i:download}} Télécharger l’AppImage (0.1.47)</a></div>
+<div class="dl"><a class="btn" href="https://chat.velox-panel.org/media/download/Zouplin_0.1.48_amd64.deb">{{i:download}} Télécharger le .deb (0.1.48)</a> <a class="btn" href="https://chat.velox-panel.org/media/download/Zouplin_0.1.48_amd64.AppImage">{{i:download}} Télécharger l’AppImage (0.1.48)</a></div>
 ${steps(
   'Téléchargez le paquet <code>.deb</code> (Debian, Ubuntu, Mint) ou l’<code>AppImage</code> (toutes les distributions) depuis <b>Paramètres → Mises à jour</b> ou cette page.',
   'Paquet .deb : <code>sudo apt install ./*_amd64.deb</code>. AppImage : rendez le fichier exécutable (<code>chmod +x</code>) puis lancez-le.',
