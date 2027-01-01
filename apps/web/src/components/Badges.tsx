@@ -16,16 +16,20 @@ export function AchievementBadge({ code, size, title }: { code: string; size?: n
   return <Medal art={code} size={size} title={title} />;
 }
 
-/** Badges donnés par le projet, en plus du grade d'équipe : champ de la personne, dessin, nom, raison. */
-export const THANKS = [
+/** Badges donnés par le projet, du plus important au moins important : champ de la personne, dessin, nom, raison. */
+const THANKS = [
   ['supporter', 'soutien', 'Soutien', 'A donné au projet'],
   ['tester', 'testeur', 'Testeur', 'A essayé Zouplin dès ses débuts'],
 ] as const;
 
-export function ThanksBadges({ user }: { user: any }) {
-  return THANKS.filter(([k]) => user[k]).map(([k, art, name, why]) => (
-    <span key={k} className="staff-badge" title={`${name} : ${why}`}><Medal art={art} size={16} />{name}</span>
-  ));
+/** Le plus important de ces badges que la personne possède. */
+export const topThanks = (user: any) => THANKS.find(([k]) => user?.[k]);
+
+export function ThanksBadge({ user }: { user: any }) {
+  const found = topThanks(user);
+  if (!found) return null;
+  const [, art, name, why] = found;
+  return <span className="staff-badge" title={`${name} : ${why}`}><Medal art={art} size={16} />{name}</span>;
 }
 
 const STAFF = ['support', 'moderateur', 'administrateur', 'developpeur', 'partenaire'];

@@ -4,7 +4,7 @@ import { forwardRef } from 'react';
 import { cardMedia, cardShape, cardVars, type CardData, type Qr } from '../lib/card';
 import { extImg } from '../lib/extimg';
 import { fillCss, NAME_FONTS, nameStyle } from '../lib/profileStyle';
-import { AchievementBadge, Medal, staffArt, THANKS } from './Badges';
+import { AchievementBadge, Medal, staffArt, topThanks } from './Badges';
 import { Ic } from './Icon';
 import { loc } from '../lib/i18n';
 
@@ -47,11 +47,13 @@ export const ProfileIdCard = forwardRef<HTMLDivElement, { card: CardData; qr: Qr
     </div>
   );
   const b = c.badges;
+  // Un seul grade, comme à côté du pseudo.
+  const thanks = topThanks(b);
   const badges = (
     <div className="idc-badges">
-      {b?.is_owner && <span className="idc-badge"><Medal art="owner" />Fondateur</span>}
-      {b?.staff && <span className="idc-badge"><Medal art={staffArt(b.staff)} />Équipe</span>}
-      {THANKS.map(([k, art, name]) => b?.[k] && <span key={k} className="idc-badge"><Medal art={art} />{name}</span>)}
+      {b?.is_owner ? <span className="idc-badge"><Medal art="owner" />Fondateur</span>
+        : b?.staff ? <span className="idc-badge"><Medal art={staffArt(b.staff)} />Équipe</span>
+          : thanks && <span className="idc-badge"><Medal art={thanks[1]} />{thanks[2]}</span>}
       {c.level != null && shape !== 'horizontal' && shape !== 'collection' && <span className="idc-badge">Niveau {c.level}</span>}
     </div>
   );
