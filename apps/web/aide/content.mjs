@@ -1673,7 +1673,8 @@ ${steps(
   'Donnez-lui un nom et choisissez quand la fermer si personne n’écrit : <b>1 heure</b>, <b>1 jour</b>, <b>3 jours</b>, <b>1 semaine</b> ou <b>Jamais</b>.',
   'Cliquez sur <b>Ouvrir la discussion</b>. Elle s’affiche à droite du salon sur grand écran, à sa place sur téléphone.',
 )}
-<p>Le nombre de réponses apparaît sous le message d’origine, et {{i:messages-square}} en haut du salon liste les discussions. Une discussion fermée reste lisible ; <b>Rouvrir la discussion</b> permet d’y écrire de nouveau.</p>
+<p>Le nombre de réponses apparaît sous le message d’origine, et {{i:messages-square}} en haut du salon liste les discussions.</p>
+<p>Dans une discussion, touchez son nom ou {{i:clock}} en haut : vous voyez son nom entier, vous changez la durée ou vous la fermez. Une discussion fermée reste lisible ; <b>Rouvrir la discussion</b>, au même endroit, permet d’y écrire de nouveau.</p>
 ${note('En message privé, les réponses sont chiffrées, mais pas le nom de la discussion : n’y mettez rien de privé.', true)}`,
   },
   {

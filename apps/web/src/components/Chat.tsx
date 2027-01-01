@@ -30,7 +30,7 @@ import {
   displayName, findChannel, getUser, hasPerm, loadMembers, loadMessages, loadNewer, refreshLatestMessages, Message, openModal, patchMessage, PERMS,
   S, setS, toast, useStore, EMPTY_ARR } from '../lib/store';
 import { joinVoice, useVoice } from '../lib/voice';
-import { ThreadBar, ThreadFoot, ThreadOrigin } from './Discussion';
+import { ThreadButton, ThreadOrigin } from './Discussion';
 import MessageItem from './Message';
 import { DateJumpButton } from './DateJump';
 import { ImageEditor } from './ImageEditor';
@@ -118,7 +118,7 @@ export default function ChatView({ channelId, side }: { channelId: number; /** D
         {isThread && !side && <button className="icon-btn" title="Retour au salon" aria-label="Retour au salon" onClick={() => setS({ threadId: null })}><Ic n="back" /></button>}
         {isThread ? null : other ? <Avatar user={getUser(other.id) ?? other} size={28} presence /> : <span className="chan-icon big">{own ? <Ic n="notebook" /> : pc ? <Ic n="users" /> : serverChannel?.kind === 'announcement' ? <Ic n="megaphone" /> : gallery ? <Ic n="gallery" /> : '#'}</span>}
         <div className="chat-title">
-          <b onClick={() => other && openModal('profile', { userId: other.id })}>{title}</b>
+          <b onClick={() => (isThread ? openModal('threadOptions', { id: channelId }) : other && openModal('profile', { userId: other.id }))}>{title}</b>
           {isThread && <ThreadOrigin id={channelId} />}
           {!isThread && serverChannel?.kind === 'announcement' && <FollowButton serverId={serverId!} channel={serverChannel} />}
           {serverChannel?.topic && <small translate="no">{serverChannel.topic}</small>}
@@ -127,6 +127,7 @@ export default function ChatView({ channelId, side }: { channelId: number; /** D
         {isThread ? (
           <div className="chat-tools">
             {translateButton}
+            <ThreadButton id={channelId} />
             {side && <button className="icon-btn" title="Masquer la discussion" aria-label="Masquer la discussion" onClick={() => setS({ threadId: null })}><Ic n="x" /></button>}
           </div>
         ) : <div className="chat-tools">
@@ -156,7 +157,6 @@ export default function ChatView({ channelId, side }: { channelId: number; /** D
           {pc?.kind === 'group' && <button className="icon-btn" title="Paramètres du groupe" onClick={() => openModal('groupSettings', { channelId: pc.id })}><Ic n="settings" /></button>}
         </div>}
       </header>
-      {isThread && <ThreadBar id={channelId} />}
       {pc && <MaskedBar channelId={channelId} />}
       {pc && <FlameBar channelId={channelId} />}
       {/* On peut figurer dans l'appel côté serveur sans y être connecté (appli quittée puis rouverte) : seul inThisCall compte. */}
@@ -198,7 +198,6 @@ export default function ChatView({ channelId, side }: { channelId: number; /** D
       ) : !locked ? (
         <div className="locked-bar">Vous n'avez pas la permission d'écrire dans ce salon.</div>
       ) : null}
-      {isThread && <ThreadFoot id={channelId} />}
     </div>
   );
 }

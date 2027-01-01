@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
 import { readableText } from '../lib/send';
-import { closeModal, displayName, findChannel, hasPerm, Message, PERMS, S, setS, toast, useStore } from '../lib/store';
+import { closeModal, displayName, findChannel, hasPerm, Message, openModal, PERMS, S, setS, toast, useStore } from '../lib/store';
 import { Ic } from './Icon';
 import { Modal } from './ui';
 
@@ -65,27 +65,31 @@ async function patch(id: number, body: object) {
   }
 }
 
-/** État de la discussion et choix de la durée, sous son en-tête. */
-export function ThreadBar({ id }: { id: number }) {
-  const t = useStore((s) => s.threadInfo[id]);
-  const me = useStore((s) => s.me?.id);
-  if (!t) return null;
+/** Petit bouton de l'en-tête : tout le reste (durée, fermeture) s'ouvre dans une fenêtre. */
+export function ThreadButton({ id }: { id: number }) {
+  const closed = useStore((s) => !!s.threadInfo[id]?.closed_at);
   return (
-    <div className="disc-bar">
-      <div className="disc-state"><Ic n={t.closed_at ? 'lock' : 'clock'} /> {threadState(t)}</div>
-      {canManage(t, me) && !t.closed_at && <Durations value={t.auto_close_hours ?? 0} onPick={(h) => void patch(id, { auto_close_hours: h })} />}
-    </div>
+    <button className={`icon-btn ${closed ? 'active' : ''}`} title="Réglages de la discussion" aria-label="Réglages de la discussion" onClick={() => openModal('threadOptions', { id })}>
+      <Ic n={closed ? 'lock' : 'clock'} />
+    </button>
   );
 }
 
-export function ThreadFoot({ id }: { id: number }) {
+/** Réglages d'une discussion : nom entier, état, durée, fermer ou rouvrir. */
+export function ThreadOptions({ id }: { id: number }) {
   const t = useStore((s) => s.threadInfo[id]);
   const me = useStore((s) => s.me?.id);
-  if (!canManage(t, me)) return null;
+  if (!t) return null;
+  const manage = canManage(t, me);
   return (
-    <div className="disc-foot">
-      <button onClick={() => void patch(id, { closed: !t.closed_at })}>{t.closed_at ? 'Rouvrir la discussion' : 'Fermer maintenant'}</button>
-    </div>
+    <Modal title="Discussion" footer={manage && <button className={t.closed_at ? 'primary' : ''} onClick={() => { closeModal(); void patch(id, { closed: !t.closed_at }); }}>{t.closed_at ? 'Rouvrir la discussion' : 'Fermer maintenant'}</button>}>
+      <b className="disc-name" translate="no">{t.name}</b>
+      <div className="disc-state"><Ic n={t.closed_at ? 'lock' : 'clock'} /> {threadState(t)}</div>
+      {manage && !t.closed_at && <>
+        <label>Fermer après, sans nouveau message</label>
+        <Durations value={t.auto_close_hours ?? 0} onPick={(h) => void patch(id, { auto_close_hours: h })} />
+      </>}
+    </Modal>
   );
 }
 
@@ -103,9 +107,8 @@ export function ThreadLink({ m, serverId }: { m: Message; serverId: number | nul
   const t: any = m.thread;
   const n = t.message_count;
   return (
-    <button className={`thread-link ${t.closed_at ? 'closed' : ''}`} title={t.name} onClick={() => openThread(t, m.channel_id, serverId, m.encrypted)}>
-      <Ic n="comment" /> <b>{n ? `${n} réponse${n > 1 ? 's' : ''}` : 'Répondre'}</b>
-      <span>{t.closed_at || t.auto_close_hours ? threadState(t) : t.name}</span>
+    <button className={`thread-link ${t.closed_at ? 'closed' : ''}`} title={`${t.name}\n${threadState(t)}`} onClick={() => openThread(t, m.channel_id, serverId, m.encrypted)}>
+      <Ic n={t.closed_at ? 'lock' : 'comment'} /> <b>{n ? `${n} réponse${n > 1 ? 's' : ''}` : 'Répondre'}</b>
     </button>
   );
 }

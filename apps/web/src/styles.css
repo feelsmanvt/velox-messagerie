@@ -336,8 +336,12 @@ label > .pw-field { font-size: 1.13em; }
 .reply-preview::before { content: ''; position: absolute; left: 6px; top: 50%; width: 14px; height: 10px; border-left: 2px solid var(--bg3); border-top: 2px solid var(--bg3); border-top-left-radius: 6px; }
 .reply-preview span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: 500px; }
 .reply-preview:hover { color: var(--text); }
-.thread-link { display: inline-flex; gap: 8px; align-items: center; margin-top: 8px; min-height: 40px; max-width: 100%; font-size: 0.93em; background: var(--vx-thread-link-bg, var(--bg3)); padding: 6px 14px; }
-.thread-link span { color: var(--muted); font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.thread-link { display: flex; width: max-content; gap: 5px; align-items: center; margin-top: 4px; min-height: 0; max-width: 100%; font-size: 0.8em; color: var(--muted); background: var(--vx-thread-link-bg, transparent); padding: 3px 9px; position: relative; }
+.thread-link b { font-weight: 500; }
+.thread-link .ico { width: 13px; height: 13px; }
+.thread-link:hover { color: var(--text); }
+/* Zone de toucher plus haute que le bouton visible. */
+.thread-link::after { content: ''; position: absolute; inset: -4px 0; }
 .read-by { font-size: 0.72em; color: var(--muted); text-align: right; padding: 0 16px; }
 .reactions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
 .reaction { padding: 2px 8px; border-radius: var(--vx-radius-m, 8px); background: var(--bg2); border: 1px solid transparent; font-size: 0.88em; gap: 5px; }
@@ -2649,23 +2653,21 @@ input.note-desc:focus { outline: none; color: var(--text); }
 .thread-panel .chat-title { flex-direction: column; align-items: flex-start; gap: 0; }
 .thread-panel .chat-title b { font-size: 1.15em; max-width: 340px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .thread-panel .chat-title small { border: 0; padding: 0; }
-.disc-bar { flex-shrink: 0; display: flex; flex-direction: column; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+.disc-name { font-size: 1.1em; overflow-wrap: anywhere; }
 .disc-state { display: flex; align-items: center; gap: 8px; font-size: 0.93em; }
 .disc-durations { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .disc-durations button { min-height: 40px; padding: 0 2px; font-size: 0.87em; justify-content: center; background: var(--bg); }
 .disc-durations button.on { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
-.disc-foot { flex-shrink: 0; padding: 0 16px 12px; }
-.disc-foot button { width: 100%; min-height: 40px; justify-content: center; }
 .msg.jumped { background: var(--active); }
 
 @media (max-width: 720px) {
-  .inbox-filters button, .inbox-all, .inbox-actions button, .sched-actions button, .disc-durations button, .disc-foot button, .vp-text, .vp-phrase, .thread-link { min-height: 44px; }
+  .inbox-filters button, .inbox-all, .inbox-actions button, .sched-actions button, .disc-durations button, .vp-text, .vp-phrase { min-height: 44px; }
   .inbox-row { flex-wrap: wrap; gap: 10px; }
   .inbox-main { flex-basis: calc(100% - 80px); }
   .inbox-actions { width: 100%; padding-left: 68px; }
   .inbox-filters { flex-wrap: nowrap; overflow-x: auto; flex-basis: 100%; }
   .inbox-filters button { flex-shrink: 0; }
-  .disc-bar { padding: 8px 12px; gap: 8px; }
+  .disc-durations { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* Zouplin Connect : page d'accord, sites connectés, espace développeur */
@@ -3780,7 +3782,7 @@ body:not(.compact) .msg:not(.system) > .msg-row > .msg-body > .msg-content:not(.
 /* ------------------------------------------------------------------ Amis : stories, listes, quêtes, cartes */
 .hare { display: inline-block; flex: none; line-height: 0; }
 .hare svg { display: block; }
-.stories { display: flex; gap: 14px; overflow-x: auto; padding: 8px 2px 14px; }
+.stories { display: flex; gap: 14px; overflow-x: auto; padding: 16px 4px 14px; }
 .story-ring { background: none; border: 0; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 74px; flex: none; }
 .story-ring:hover { background: none; }
 .story-ring > .avatar { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--border); }
@@ -3789,7 +3791,8 @@ body:not(.compact) .msg:not(.system) > .msg-row > .msg-body > .msg-content:not(.
 .story-ring.fresh small { color: var(--text); }
 .stories .story-ring { padding-top: 5px; }
 .story-me { position: relative; flex: none; }
-.story-add { position: absolute; right: 4px; top: 43px; width: 24px; height: 24px; min-height: 0; padding: 0; border-radius: 50%; background: var(--accent); color: var(--accent-fg); border: 2px solid var(--bg); justify-content: center; }
+/* Au-dessus des décorations d'avatar. */
+.story-add { position: absolute; z-index: 5; right: 4px; top: 43px; width: 24px; height: 24px; min-height: 0; padding: 0; border-radius: 50%; background: var(--accent); color: var(--accent-fg); border: 2px solid var(--bg); justify-content: center; }
 .story-add .ico { width: 14px; height: 14px; }
 .friend-lists { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 2px 0 8px; }
 .friend-lists > .vx-chips { flex: 1; }

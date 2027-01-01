@@ -61,7 +61,7 @@ import { openExternal } from '../lib/external';
 import { renderMarkdown } from '../lib/markdown';
 import { buildBody, readableText } from '../lib/send';
 import { PollModal } from './Polls';
-import { CreateThread } from './Discussion';
+import { CreateThread, ThreadOptions } from './Discussion';
 import { Inbox } from './Inbox';
 import { Scheduled, ScheduleModal } from './Scheduled';
 import { TranslateModal } from './Translate';
@@ -143,6 +143,7 @@ export default function ModalHost() {
     case 'activity': return <ActivityModal />;
     case 'notifications': return <Inbox />;
     case 'createThread': return <CreateThread message={p.message} />;
+    case 'threadOptions': return <ThreadOptions id={p.id} />;
     case 'checklist': return <ChecklistModal channelId={p.channelId} />;
     case 'viewOnce': return <ViewOnceViewer url={p.url} author={p.author} at={p.at} />;
     case 'poll': return <PollModal channelId={p.channelId} />;
