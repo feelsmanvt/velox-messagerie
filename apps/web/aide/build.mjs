@@ -72,7 +72,7 @@ ${body}
 <footer class="foot">
   <div class="wrap foot-in">
     <span>Zouplin — messagerie libre, rapide et confidentielle.</span>
-    <nav><a href="/aide/">Accueil de l'aide</a><a href="/aide/annonces.html">Notes de version</a><a href="/docs/css.html">Guide CSS</a><a href="/uptime/">État des services</a><a href="/">Ouvrir Zouplin</a></nav>
+    <nav><a href="/aide/">Accueil de l'aide</a><a href="/aide/annonces.html">Notes de version</a><a href="/docs/css.html">Guide CSS</a><a href="/uptime/">État des services</a><a href="/legal/confidentialite.html">Confidentialité</a><a href="/legal/conditions.html">Conditions</a><a href="/legal/mentions.html">Mentions légales</a><a href="/">Ouvrir Zouplin</a></nav>
   </div>
 </footer>
 <script src="/aide/assets/search-index.js"></script>
@@ -232,7 +232,7 @@ function searchIndex() {
 // ------------------------------------------------------------------ Écriture
 // Vérifie que chaque image citée existe et que chaque lien interne mène à une page connue.
 async function check() {
-  const known = new Set(['/aide/', '/aide/annonces.html', '/aide/recherche.html', '/docs/css.html', '/docs/ia.html', '/docs/webhooks.html', '/docs/bots.html', '/download/', '/uptime/', '/server', '/idees', '/']);
+  const known = new Set(['/aide/', '/aide/annonces.html', '/aide/recherche.html', '/docs/css.html', '/docs/ia.html', '/docs/webhooks.html', '/docs/bots.html', '/download/', '/uptime/', '/legal/confidentialite.html', '/legal/conditions.html', '/legal/regles.html', '/legal/mentions.html', '/server', '/idees', '/']);
   for (const c of CATEGORIES) known.add(catUrl(c));
   for (const a of ARTICLES) known.add(artUrl(a));
   const slugs = new Set();

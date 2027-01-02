@@ -2432,6 +2432,158 @@
    "w": 1280,
    "x": 1360,
    "y": 2680
+  },
+  "McRelier.dc.html": {
+   "h": 800,
+   "page": "n8",
+   "title": "1. Relier un serveur",
+   "w": 1280,
+   "x": 0,
+   "y": 0
+  },
+  "McReglages.dc.html": {
+   "h": 800,
+   "page": "n8",
+   "title": "2. Droits, chat et alertes",
+   "w": 1280,
+   "x": 1360,
+   "y": 0
+  },
+  "McHebergeur.dc.html": {
+   "h": 800,
+   "page": "n8",
+   "title": "3. Démarrage à distance",
+   "w": 1280,
+   "x": 2720,
+   "y": 0
+  },
+  "McCompte.dc.html": {
+   "h": 800,
+   "page": "n8",
+   "title": "4. Relier son compte",
+   "w": 1280,
+   "x": 4080,
+   "y": 0
+  },
+  "McInfos.dc.html": {
+   "h": 800,
+   "page": "n8",
+   "title": "5. Infos",
+   "w": 1280,
+   "x": 0,
+   "y": 1340
+  },
+  "McHorsLigne.dc.html": {
+   "h": 800,
+   "page": "n8",
+   "title": "6. Serveur éteint",
+   "w": 1280,
+   "x": 1360,
+   "y": 1340
+  },
+  "McJoueurs.dc.html": {
+   "h": 800,
+   "page": "n8",
+   "title": "7. Joueurs",
+   "w": 1280,
+   "x": 2720,
+   "y": 1340
+  },
+  "McInventaire.dc.html": {
+   "h": 800,
+   "page": "n8",
+   "title": "8. Inventaire",
+   "w": 1280,
+   "x": 4080,
+   "y": 1340
+  },
+  "McCarte.dc.html": {
+   "h": 800,
+   "page": "n8",
+   "title": "9. Carte en direct",
+   "w": 1280,
+   "x": 5440,
+   "y": 1340
+  },
+  "McChat.dc.html": {
+   "h": 800,
+   "page": "n8",
+   "title": "10. Chat relié",
+   "w": 1280,
+   "x": 0,
+   "y": 2680
+  },
+  "McStats.dc.html": {
+   "h": 800,
+   "page": "n8",
+   "title": "11. Statistiques",
+   "w": 1280,
+   "x": 1360,
+   "y": 2680
+  },
+  "McConsole.dc.html": {
+   "h": 800,
+   "page": "n8",
+   "title": "12. Console",
+   "w": 1280,
+   "x": 2720,
+   "y": 2680
+  },
+  "TelMinecraft.dc.html": {
+   "h": 844,
+   "page": "n8",
+   "title": "13. Joueurs sur téléphone",
+   "w": 390,
+   "x": 4080,
+   "y": 2680
+  },
+  "TelMcCarte.dc.html": {
+   "h": 844,
+   "page": "n8",
+   "title": "14. Carte sur téléphone",
+   "w": 390,
+   "x": 4550,
+   "y": 2680
+  },
+  "ProfilBordure.dc.html": {
+   "h": 800,
+   "page": "n9",
+   "title": "1. Choisir une bordure",
+   "w": 1280,
+   "x": 0,
+   "y": 0
+  },
+  "ProfilPorte.dc.html": {
+   "h": 800,
+   "page": "n9",
+   "title": "2. Les quatre bordures portées",
+   "w": 1280,
+   "x": 1360,
+   "y": 0
+  },
+  "TelBordure.dc.html": {
+   "h": 844,
+   "page": "n9",
+   "title": "3. Sur téléphone",
+   "w": 390,
+   "x": 2720,
+   "y": 0
+  },
+  "InscriptionAge.dc.html": {
+   "h": 800,
+   "page": "n9",
+   "title": "4. Âge et conditions",
+   "w": 1280,
+   "x": 0,
+   "y": 1340
+  },
+  "PageLegale.dc.html": {
+   "h": 800,
+   "page": "n9",
+   "title": "5. Politique de confidentialité",
+   "w": 1280,
+   "x": 1360,
+   "y": 1340
   }
  },
  "createdOnFiles": {
@@ -3153,6 +3305,51 @@
    "w": 240,
    "x": 0,
    "y": 2420
+  },
+  "t86": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "n8",
+   "text": "86\\. Relier et régler",
+   "w": 240,
+   "x": 0,
+   "y": -260
+  },
+  "t87": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "n8",
+   "text": "87\\. Le panneau",
+   "w": 240,
+   "x": 0,
+   "y": 1080
+  },
+  "t88": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "n8",
+   "text": "88\\. Chat, statistiques et console",
+   "w": 240,
+   "x": 0,
+   "y": 2420
+  },
+  "t89": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "n9",
+   "text": "89\\. Bordures de carte de profil",
+   "w": 240,
+   "x": 0,
+   "y": -260
+  },
+  "t90": {
+   "kind": "title1",
+   "maxW": 5360,
+   "page": "n9",
+   "text": "90\\. Inscription et textes légaux",
+   "w": 240,
+   "x": 0,
+   "y": 1080
   }
  },
  "order": [
@@ -3453,9 +3650,36 @@
   "ServeurBooster.dc.html",
   "AccueilServeursBoosts.dc.html",
   "SoutenirZouplin.dc.html",
-  "GradeTesteur.dc.html"
+  "GradeTesteur.dc.html",
+  "McRelier.dc.html",
+  "McReglages.dc.html",
+  "McHebergeur.dc.html",
+  "McCompte.dc.html",
+  "McInfos.dc.html",
+  "McHorsLigne.dc.html",
+  "McJoueurs.dc.html",
+  "McInventaire.dc.html",
+  "McCarte.dc.html",
+  "McChat.dc.html",
+  "McStats.dc.html",
+  "McConsole.dc.html",
+  "TelMinecraft.dc.html",
+  "TelMcCarte.dc.html",
+  "ProfilBordure.dc.html",
+  "ProfilPorte.dc.html",
+  "TelBordure.dc.html",
+  "InscriptionAge.dc.html",
+  "PageLegale.dc.html"
  ],
  "pages": [
+  {
+   "id": "n8",
+   "name": "Fait · Panneau Minecraft"
+  },
+  {
+   "id": "n9",
+   "name": "Fait · Bordures, âge et textes"
+  },
   {
    "id": "n7",
    "name": "Fait · Fin de Zouplin+, quêtes et boosts"

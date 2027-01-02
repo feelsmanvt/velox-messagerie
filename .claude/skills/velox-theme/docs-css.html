@@ -185,6 +185,13 @@
     <tr><td><code>--vx-exam-bg</code>, <code>--vx-exam-today</code></td><td>Planning d'examen : fond, jour actuel</td><td><code>--bg2</code>, <code>--accent</code></td></tr>
     <tr><td><code>--vx-flash</code>, <code>--vx-flash-size</code></td><td>Signal visuel : couleur, épaisseur du cadre</td><td>selon le signal, <code>10px</code></td></tr>
     <tr><td><code>--vx-tr-bg</code>, <code>--vx-tr-old</code>, <code>--vx-tr-new</code></td><td>Améliorer une traduction : fond, ancien texte, nouveau texte</td><td><code>--bg3</code>, <code>--muted</code>, <code>--ok</code></td></tr>
+    <tr><td><code>--vx-mc-card-bg</code>, <code>--vx-mc-card-border</code>, <code>--vx-mc-radius</code></td><td>Panneau Minecraft : fond, contour et arrondi des cartes et des lignes</td><td><code>--bg2</code>, <code>--border</code>, <code>8px</code></td></tr>
+    <tr><td><code>--vx-mc-online</code></td><td>Panneau Minecraft : point « en ligne »</td><td><code>--ok</code></td></tr>
+    <tr><td><code>--vx-mc-bar</code>, <code>--vx-mc-line</code></td><td>Panneau Minecraft : barres des graphiques, courbes</td><td><code>--text</code>, <code>--text</code></td></tr>
+    <tr><td><code>--vx-mc-head-radius</code></td><td>Tête d'un personnage Minecraft : arrondi</td><td><code>4px</code></td></tr>
+    <tr><td><code>--vx-mc-map-bg</code>, <code>--vx-mc-log-bg</code>, <code>--vx-mc-slot-bg</code></td><td>Fond de la carte du monde, de la console, d'une case d'inventaire</td><td><code>--bg3</code>, <code>--bg2</code>, <code>--bg3</code></td></tr>
+    <tr><td><code>--vx-mc-event</code></td><td>Chat relié : texte des arrivées, morts et succès</td><td><code>--muted</code></td></tr>
+    <tr><td><code>--vx-border-opacity</code></td><td>Bordure de carte de profil : opacité (<code>0</code> = cachée)</td><td><code>1</code></td></tr>
     <tr><td><code>--vx-idea-bg</code>, <code>--vx-idea-radius</code></td><td>Boîte à idées : fond, arrondi d'une carte</td><td><code>--bg2</code>, <code>12px</code></td></tr>
     <tr><td><code>--vx-radius-lg</code></td><td>Arrondi de quelques grandes cartes</td><td><code>10px</code></td></tr>
     <tr><td><code>--vx-pwned-bg</code></td><td>Encadré « Ce mot de passe a déjà été volé »</td><td><code>--bg2</code></td></tr>
@@ -368,6 +375,8 @@
     <tr><td><code>.idea</code>, <code>.idea-vote</code>, <code>.roadmap</code>, <code>.road-item</code></td><td>Boîte à idées et feuille de route</td></tr>
     <tr><td><code>.hare</code>, <code>.flame-bar</code>, <code>.story-ring</code></td><td>Lapin, barre de la flamme, anneau d'une story</td></tr>
     <tr><td><code>.players-card</code>, <code>.dates-card</code></td><td>Cartes « Trouver des joueurs » et « Trouver une date »</td></tr>
+    <tr><td><code>.mc</code>, <code>.mc-card</code>, <code>.mc-tile</code>, <code>.mc-row</code>, <code>.mc-map</code>, <code>.mc-log</code>, <code>.mc-slot</code></td><td>Panneau Minecraft : la page, une carte, un chiffre, une personne, la carte du monde, la console, une case d'inventaire. Dans un salon relié, <code>.msg.mc-event</code> = arrivée, mort ou succès</td></tr>
+    <tr><td><code>.card-border</code>, <code>.card-border-givre</code>, <code>-racines</code>, <code>-courant</code>, <code>-recif</code></td><td>Bordure autour d'une carte de profil. Ce sont des images : réglez leur opacité, pas leurs couleurs</td></tr>
     <tr><td><code>.bot-panel</code>, <code>.raid-card</code>, <code>.honor-card</code></td><td>Cartes des bots : toutes, alerte anti-raid, tableau d'honneur. Suivent <code>--vx-card-bg</code> et <code>--vx-card-radius</code></td></tr>
     <tr><td><code>.srv-welcome</code>, <code>.srv-welcome-answer</code>, <code>.srv-welcome-steps</code></td><td>Accueil guidé : la question, une réponse (<code>.on</code> = choisie), la progression</td></tr>
     <tr><td><code>.passkey-row</code>, <code>.info-box</code></td><td>Clés d'accès : une clé, encadré d'explication</td></tr>

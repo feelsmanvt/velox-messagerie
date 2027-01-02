@@ -7,7 +7,7 @@ Elle est publique : toute personne qui a le lien peut la voir. N'y mettre ni sec
 ## Comment l'utiliser
 
 1. Une nouvelle fonctionnalité s'ajoute sur cette planche, dans une nouvelle rangée. On ne crée pas d'autre planche.
-   Les 29 pages du menu sont rangées en trois groupes : « À valider » (maquettes à relire, aucune en ce moment), « Fait » (nouveautés déjà codées, par sujet) et « Application » (copies des écrans existants). Une page « À valider » passe dans « Fait » quand elle est codée. Rester sous une quinzaine d’écrans par page : au-delà, la vue d’ensemble affiche des hachures.
+   Les 31 pages du menu sont rangées en trois groupes : « À valider » (maquettes à relire), « Fait » (nouveautés déjà codées, par sujet) et « Application » (copies des écrans existants). Une page « À valider » passe dans « Fait » quand elle est codée. Rester sous une quinzaine d’écrans par page : au-delà, la vue d’ensemble affiche des hachures.
 2. On dessine d'abord, on recueille les avis, puis on code.
 3. Un écran qui existe déjà se copie depuis la vraie application (structure et CSS réels, 1280 × 800 sur PC, 390 × 844 sur téléphone), avec un serveur de test et des personnes inventées. On ne le redessine pas à la main.
 4. Quand le code s'écarte du dessin, on met l'écran à jour.
@@ -17,6 +17,8 @@ Elle est publique : toute personne qui a le lien peut la voir. N'y mettre ni sec
 
 | Page | Rangées | Écrans |
 |---|---|---|
+| Fait · Panneau Minecraft | 86 à 88 | 14 |
+| Fait · Bordures, âge et textes | 89 à 90 | 5 |
 | Fait · Fin de Zouplin+, quêtes et boosts | 83 à 85 | 6 |
 | Fait · QR code, appareils, code d’urgence | 65 à 67 | 6 |
 | Fait · Messages, capsules et dépenses | 68 à 70 | 11 |
@@ -54,6 +56,35 @@ Elle est publique : toute personne qui a le lien peut la voir. N'y mettre ni sec
 Rien pour le moment.
 
 ### Fait
+
+#### Panneau Minecraft
+
+| Rangée | Écran | Fichier | État |
+|---|---|---|---|
+| 86. Relier et régler | 1. Relier un serveur | `design/McRelier.dc.html` | codé |
+| 86. Relier et régler | 2. Droits, chat et alertes | `design/McReglages.dc.html` | codé |
+| 86. Relier et régler | 3. Démarrage à distance | `design/McHebergeur.dc.html` | codé |
+| 86. Relier et régler | 4. Relier son compte | `design/McCompte.dc.html` | codé |
+| 87. Le panneau | 5. Infos | `design/McInfos.dc.html` | codé |
+| 87. Le panneau | 6. Serveur éteint | `design/McHorsLigne.dc.html` | codé |
+| 87. Le panneau | 7. Joueurs | `design/McJoueurs.dc.html` | codé |
+| 87. Le panneau | 8. Inventaire | `design/McInventaire.dc.html` | codé |
+| 87. Le panneau | 9. Carte en direct | `design/McCarte.dc.html` | codé |
+| 88. Chat, statistiques et console | 10. Chat relié | `design/McChat.dc.html` | codé |
+| 88. Chat, statistiques et console | 11. Statistiques | `design/McStats.dc.html` | codé |
+| 88. Chat, statistiques et console | 12. Console | `design/McConsole.dc.html` | codé |
+| 88. Chat, statistiques et console | 13. Joueurs sur téléphone | `design/TelMinecraft.dc.html` | codé |
+| 88. Chat, statistiques et console | 14. Carte sur téléphone | `design/TelMcCarte.dc.html` | codé |
+
+#### Bordures, âge et textes
+
+| Rangée | Écran | Fichier | État |
+|---|---|---|---|
+| 89. Bordures de carte de profil | 1. Choisir une bordure | `design/ProfilBordure.dc.html` | codé |
+| 89. Bordures de carte de profil | 2. Les quatre bordures portées | `design/ProfilPorte.dc.html` | codé |
+| 89. Bordures de carte de profil | 3. Sur téléphone | `design/TelBordure.dc.html` | codé |
+| 90. Inscription et textes légaux | 4. Âge et conditions | `design/InscriptionAge.dc.html` | codé |
+| 90. Inscription et textes légaux | 5. Politique de confidentialité | `design/PageLegale.dc.html` | codé |
 
 #### Fin de Zouplin+, quêtes et boosts
 

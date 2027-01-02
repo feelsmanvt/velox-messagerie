@@ -40,6 +40,7 @@ ${steps(
   'Ouvrez <a href="/">chat.velox-panel.org</a> (ou l’application PC / Android) et choisissez l’onglet <b>Inscription</b>.',
   'Choisissez un <b>pseudo</b> : 3 à 32 caractères, lettres et chiffres uniquement (pas d’espace, d’accent ni de caractère spécial). C’est votre @, unique sur Zouplin.',
   'Indiquez une <b>adresse e-mail</b> et un <b>mot de passe</b> (8 caractères minimum, avec des lettres et des chiffres ou symboles), puis confirmez-le.',
+  'Cochez <b>J’ai 15 ans ou plus</b>, puis acceptez les <a href="/legal/conditions.html">conditions d’utilisation</a> après avoir lu la <a href="/legal/confidentialite.html">politique de confidentialité</a>.',
   'Validez la vérification anti-robot si elle s’affiche, puis cliquez sur <b>Créer mon compte</b>.',
 )}
 <p>Un <b>code à 6 chiffres</b> vous est envoyé par e-mail pour confirmer votre adresse : saisissez-le pour activer le compte. Il expire dans 15 minutes ; pensez à regarder dans les spams. Au même moment, votre appareil crée votre <b>clé de chiffrement</b>, protégée par votre mot de passe. Elle sert à chiffrer vos messages privés de bout en bout.</p>
@@ -105,7 +106,7 @@ ${steps(
   {
     slug: 'profil-et-statut', cat: 'premiers-pas', title: 'Personnaliser son profil et son statut',
     summary: 'Nom affiché, biographie, avatar, bannière, couleur d’accent, statut et activité.',
-    keywords: ['profil', 'avatar', 'bannière', 'biographie', 'statut', 'activité', 'ne pas déranger', 'invisible', 'pseudo'],
+    keywords: ['profil', 'avatar', 'bannière', 'bordure', 'contour', 'biographie', 'statut', 'activité', 'ne pas déranger', 'invisible', 'pseudo'],
     related: ['profils-multiples', 'amis', 'apparence'],
     body: `
 <h2>Modifier son profil</h2>
@@ -118,6 +119,7 @@ ${steps(
 )}
 ${fig('parametres-profil', 'Paramètres → Mon profil, avec l’aperçu de la carte de profil.')}
 <p>Un <b>cadre d’avatar</b> décore votre photo, un <b>effet de profil</b> anime votre carte. Les cadres et effets illustrés (lapin de givre, dragon de jade, méduse de minuit, départ des montgolfières…) sont ouverts à tout le monde. À l’ouverture du profil, un effet illustré joue une arrivée de quelques secondes, puis une boucle calme. Pour ne voir que des images fixes, activez <b>Paramètres → Accessibilité → Réduire les animations</b>.</p>
+<p>Une <b>bordure de carte</b> entoure toute votre carte de profil : givre et cristaux, racines et mousse, courant électrique ou récif de minuit. Elle est gratuite, se porte avec un cadre et un effet, et ne cache pas le texte. Elle se choisit dans <b>Mon profil</b>, sous l’effet.</p>
 <h2>Changer de statut</h2>
 <p>Cliquez sur votre avatar en bas à gauche et choisissez <b>En ligne</b>, <b>Absent</b>, <b>Ne pas déranger</b> ou <b>Invisible</b>. Le même menu propose :</p>
 <ul>
@@ -750,6 +752,66 @@ ${note('L’adresse est secrète : toute personne qui l’a peut écrire dans ce
 </ul>`,
   },
   {
+    slug: 'panneau-minecraft', cat: 'bots', title: 'Panneau Minecraft : votre serveur dans Zouplin',
+    summary: 'Joueurs, carte, chat relié, statistiques, alertes et console, pour un serveur Minecraft hébergé n’importe où.',
+    keywords: ['minecraft', 'paper', 'spigot', 'purpur', 'plugin', 'panneau', 'serveur', 'joueurs', 'carte', 'console', 'liste blanche', 'pterodactyl', 'pelican', 'hébergeur'],
+    related: ['compte-minecraft', 'bots-presentation', 'journal-audit'],
+    body: `
+<p>Il faut un serveur <b>Paper</b>, <b>Spigot</b> ou <b>Purpur</b> en version 1.17 ou plus récente, qui tourne avec Java 17 ou plus récent. Les serveurs à mods (Fabric, NeoForge) et Bedrock ne sont pas encore pris en charge.</p>
+<h2>Relier votre serveur</h2>
+${steps(
+  'Paramètres du serveur Zouplin → <b>Bots</b> → <b>Panneau Minecraft</b> → <b>Relier un serveur</b>. Il faut la permission <b>Gérer le serveur</b>.',
+  'Téléchargez le plugin <code>zouplin.jar</code> et déposez-le dans le dossier <code>plugins</code> de votre serveur Minecraft, puis redémarrez-le.',
+  'Dans la console du serveur Minecraft, tapez la commande affichée par Zouplin : <code>zouplin lier</code> suivi du code. Il sert une seule fois et expire après 10 minutes.',
+  'La fenêtre affiche <b>Serveur relié</b>, et un salon <b>minecraft</b> apparaît dans votre liste.',
+)}
+${note('Votre serveur appelle Zouplin : vous n’ouvrez aucun port et vous ne donnez aucun mot de passe.')}
+<h2>Ce que montre le panneau</h2>
+<ul>
+  <li><b>Infos</b> : en ligne ou éteint, personnes en jeu, fluidité (TPS), mémoire, monde.</li>
+  <li><b>Joueurs</b> : qui joue, qui est déjà venu, les bannissements et la liste blanche.</li>
+  <li><b>Carte</b> : le monde vu du dessus, dessiné là où des personnes jouent.</li>
+  <li><b>Statistiques</b> : sur 7 ou 30 jours, et le temps de jeu de chacun.</li>
+  <li><b>Console</b> : les dernières lignes et l’envoi de commandes. Les adresses IP sont masquées.</li>
+</ul>
+<h2>Qui peut faire quoi</h2>
+<p>Trois droits se règlent dans <b>Réglages du panneau</b> :</p>
+<ul>
+  <li><b>Voir le panneau</b> : tout le monde au départ.</li>
+  <li><b>Gérer les joueurs</b> (expulser, bannir, liste blanche, inventaire en lecture seule) : l’administration au départ, puis le rôle de votre choix.</li>
+  <li><b>Utiliser la console</b> : la personne propriétaire au départ. Ce droit donne tous les pouvoirs sur le serveur Minecraft.</li>
+</ul>
+<p>Chaque action est notée dans le <a href="/aide/a/journal-audit.html">journal d’audit</a>. Pour interdire complètement la console, mettez <code>console: false</code> dans <code>plugins/Zouplin/config.yml</code>.</p>
+<h2>Relier le chat</h2>
+<p>Choisissez un salon dans les réglages : les messages du jeu y arrivent, et ceux du salon s’affichent dans le jeu. Cochez les arrivées, les morts et les succès à envoyer. Le filtre de mots de votre serveur s’applique aussi aux messages du jeu, qui ne peuvent mentionner personne.</p>
+<h2>Être prévenu</h2>
+<p>Choisissez un salon d’alertes : Zouplin y écrit quand le serveur s’arrête, revient ou ralentit, ou quand un nombre de personnes est atteint.</p>
+<h2>Rallumer un serveur éteint</h2>
+<p>C’est facultatif, et réservé à la personne propriétaire. Si votre hébergeur utilise le panneau <b>Pterodactyl</b> ou <b>Pelican</b>, ajoutez une clé API dans <b>Démarrage à distance</b>. Elle est chiffrée et n’est plus jamais affichée.</p>
+<h2>Arrêter d’utiliser le panneau</h2>
+<p><b>Couper le lien</b> supprime le salon, la carte, les statistiques et les comptes reliés. Votre monde Minecraft ne change pas. Dans la console Minecraft, <code>zouplin couper</code> fait oublier le lien au plugin : coupez-le aussi dans Zouplin pour retirer le panneau.</p>`,
+  },
+  {
+    slug: 'compte-minecraft', cat: 'premiers-pas', title: 'Relier son compte Minecraft',
+    summary: 'Votre nom Zouplin dans le chat relié, le rôle « Joueur », et votre place sur la carte.',
+    keywords: ['minecraft', 'compte', 'pseudo', 'relier', 'joueur', 'carte', 'cacher', 'position'],
+    related: ['panneau-minecraft', 'profil-et-statut'],
+    body: `
+<p>Cela marche sur les serveurs Minecraft reliés à un serveur Zouplin dont vous êtes membre.</p>
+${steps(
+  'Dans le jeu, tapez <code>/zouplin compte</code> : un code s’affiche.',
+  'Dans Zouplin, ouvrez le salon du panneau Minecraft, puis {{i:user}} <b>Mon compte Minecraft</b>.',
+  'Recopiez le code et choisissez <b>Relier</b>. Vous recevez le rôle <b>Joueur</b>.',
+)}
+<h2>Vos choix</h2>
+<ul>
+  <li><b>Afficher ce pseudo sur mon profil</b> : éteint au départ.</li>
+  <li><b>Écrire sous mon nom Zouplin</b> : vos messages du jeu portent votre nom dans le salon.</li>
+  <li><b>Me cacher de la carte</b> : votre position n’est montrée à personne. Sans compte Zouplin, tapez <code>/zouplin cacher</code> dans le jeu.</li>
+</ul>
+<p>Une personne qui joue apparaît dans le panneau même sans compte relié. La <a href="/legal/confidentialite.html#minecraft">politique de confidentialité</a> explique ce qui est gardé.</p>`,
+  },
+  {
     slug: 'fils-automatiques', cat: 'bots', title: 'Fils automatiques',
     summary: 'Chaque message des salons choisis ouvre son propre fil, pour garder les discussions rangées.',
     keywords: ['fil', 'fils', 'thread', 'automatique', 'galerie', 'suggestions'],
@@ -1172,7 +1234,9 @@ ${note('Vos messages privés restent chiffrés sur l’appareil. Tout est effac�
 <h2>Exporter ses données</h2>
 <p><b>Paramètres → Mes données</b> → <b>Exporter mes données</b> télécharge un fichier JSON : profil, paramètres, relations, serveurs, historique de connexion et messages publics. Les messages chiffrés sont exportés sous leur forme chiffrée.</p>
 <h2>Supprimer son compte</h2>
-<p>Dans la même page, <b>Supprimer mon compte</b> (mot de passe demandé) efface votre compte, vos sessions et vos données personnelles. Vos messages dans les serveurs sont anonymisés. Cette action est définitive.</p>`,
+<p>Dans la même page, <b>Supprimer mon compte</b> (mot de passe demandé) efface votre compte, vos sessions et vos données personnelles. Vos messages dans les serveurs sont anonymisés. Cette action est définitive.</p>
+<h2>Textes légaux</h2>
+<p><b>Paramètres → Textes légaux</b> ouvre la <a href="/legal/confidentialite.html">politique de confidentialité</a>, les <a href="/legal/conditions.html">conditions d’utilisation</a>, les <a href="/legal/regles.html">règles de la communauté</a> et les <a href="/legal/mentions.html">mentions légales</a>. L’historique de connexion et les adresses IP sont effacés après 12 mois.</p>`,
   },
 
   // ================================================================== Personnalisation
@@ -2258,6 +2322,18 @@ ${note('Cette adresse est personnelle. Si vous l’avez partagée par erreur, ch
 
 // ================================================================== Annonces / notes de version (du plus récent au plus ancien)
 export const ANNONCES = [
+  {
+    id: '2027-01-02-minecraft-bordures', date: '2 janvier 2027', tag: 'Web', title: 'Panneau Minecraft, bordures de carte et règles claires',
+    summary: 'Votre serveur Minecraft dans Zouplin, quatre bordures animées pour votre profil et des textes légaux faciles à lire.',
+    body: `<ul>
+  <li><b>Panneau Minecraft</b> : <a href="/aide/a/panneau-minecraft.html">reliez un serveur Paper, Spigot ou Purpur</a> hébergé n’importe où. Joueurs, carte, chat relié, statistiques, alertes et console.</li>
+  <li><b>Compte Minecraft</b> : <a href="/aide/a/compte-minecraft.html">reliez votre pseudo</a> pour écrire sous votre nom et recevoir le rôle « Joueur ».</li>
+  <li><b>Bordures de carte</b> : <a href="/aide/a/profil-et-statut.html">givre, racines, courant et récif</a> entourent votre profil. Elles sont gratuites pour tout le monde.</li>
+  <li><b>Textes légaux</b> : <a href="/legal/confidentialite.html">confidentialité</a>, <a href="/legal/conditions.html">conditions</a>, <a href="/legal/regles.html">règles</a> et <a href="/legal/mentions.html">mentions légales</a>. Il faut avoir 15 ans ou plus pour s’inscrire.</li>
+  <li><b>Signalements</b> : la personne qui signale reçoit maintenant une réponse de l’équipe.</li>
+  <li><b>Vie privée</b> : l’historique de connexion et les adresses IP sont effacés après 12 mois.</li>
+</ul>`,
+  },
   {
     id: '2026-12-31-tout-pour-tous', date: '31 décembre 2026', tag: 'Web, PC et Android', title: 'Zouplin+ disparaît, ses avantages sont pour tout le monde',
     summary: 'Fichiers de 500 Mo, partage en 4K et profil par serveur pour tous, des effets de profil à gagner avec les quêtes et un nouveau badge.',
