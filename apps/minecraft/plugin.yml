@@ -1,0 +1,16 @@
+name: Zouplin
+version: 1.0.0
+main: org.zouplin.minecraft.ZouplinPlugin
+api-version: '1.17'
+load: POSTWORLD
+author: feelsman
+website: https://chat.velox-panel.org
+description: Relie ce serveur Minecraft à un serveur Zouplin.
+commands:
+  zouplin:
+    description: Relier le serveur ou son compte à Zouplin
+    usage: /zouplin compte | cacher | lier CODE | etat | couper
+permissions:
+  zouplin.admin:
+    description: Relier et couper le lien avec Zouplin
+    default: op

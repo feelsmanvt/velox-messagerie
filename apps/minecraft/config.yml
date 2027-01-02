@@ -1,0 +1,15 @@
+# Plugin Zouplin : https://chat.velox-panel.org/aide/
+
+# Adresse de Zouplin. Ne la changez que si vous hébergez votre propre Zouplin.
+adresse: https://chat.velox-panel.org
+
+# Console depuis Zouplin. Mettez « false » pour l'interdire, même à la personne propriétaire du serveur Zouplin.
+console: true
+
+# Carte vue du dessus. « false » : rien n'est dessiné ni envoyé.
+carte: true
+# Mondes à ne jamais montrer, par exemple [monde_secret]
+mondes-caches: []
+
+# Position des joueurs sur la carte. Chaque personne peut aussi se cacher avec /zouplin cacher
+positions: true
