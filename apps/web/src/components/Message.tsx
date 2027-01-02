@@ -1,10 +1,11 @@
+import { McHead } from './Minecraft';
 import { CAPSULE_OPEN, CapsuleHead, CapsuleNotice } from './Capsules';
 import { Compare } from './Compare';
 import { startChoose } from '../lib/choose';
 import { canPause, canSpeak, pauseSpeaking, speak, stopSpeaking, useSpeech } from '../lib/speech';
 import { projectsOf } from './MessageTask';
 import { SocialCard } from './Social';
-import { Ic } from './Icon';
+import { Ic, type IconName } from './Icon';
 import { uiConfirm } from '../lib/dialog';
 import React, { memo, useEffect, useRef, useState } from 'react';
 import { MemberMenu } from './MemberRoles';
@@ -39,7 +40,7 @@ import { Poll, PollResult } from './Polls';
 import { TranslationBox, useTranslation } from './Translate';
 import { VoicePlayer } from './VoicePlayer';
 import { Avatar, Boundary, ContextMenu, copy, fmtBytes, fmtDuration, fmtTime, MenuItem, useSeen, UserBadges, RoleIcon } from './ui';
-import { loc } from '../lib/i18n';
+import { f, loc } from '../lib/i18n';
 
 const QUICK_REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🔥', '', '👀'];
 
@@ -146,6 +147,8 @@ function WebhookAvatar({ w }: { w: any }) {
     </span>
   );
 }
+/** Événements du jeu relié : une ligne discrète au lieu d'un message. */
+const MC_EVENT: Record<string, IconName> = { join: 'login', leave: 'logout', death: 'skull', advancement: 'trophy', alert: 'pickaxe' };
 const SHARED: Record<string, [string, string]> = { follow: ['SUIVI', "Annonce d'un salon suivi"], ally: ['ALLIÉ', "Annonce d'un serveur allié"], ally_own: ['VOUS', 'Annonce de votre serveur'] };
 
 export const isSpoiler = (a: any, secret?: EncAttachment) => !!(secret ? secret.spoiler : a.spoiler) && /^(image|video)\//.test(secret?.mime ?? a.mime ?? '');
@@ -479,6 +482,15 @@ function MessageItem({ m, grouped, onReply, onEdit, serverId, readBy }: Props) {
     );
   }
 
+  const mc = m.webhook?.source === 'minecraft' ? m.webhook.mc : undefined;
+  const game = mc && MC_EVENT[mc.kind];
+  if (mc && game) return (
+    <div className="msg mc-event" id={'msg-' + m.id} onContextMenu={(e) => { if (m.id < 0) return; e.preventDefault(); setMenu({ x: e.clientX, y: e.clientY }); }}>
+      <Ic n={game} /><span>{mc.kind !== 'alert' && <><b className="no-i18n">{m.webhook!.name}</b>{' '}</>}<span className={mc.kind === 'death' ? 'no-i18n' : undefined}>{text}</span></span><time title={new Date(m.created_at).toLocaleString(loc())}>{fmtTime(m.created_at)}</time>
+      {menu && <ContextMenu x={menu.x} y={menu.y} items={items} onClose={() => setMenu(null)} />}
+    </div>
+  );
+
   return (
     <div
       ref={rootRef}
@@ -509,7 +521,7 @@ function MessageItem({ m, grouped, onReply, onEdit, serverId, readBy }: Props) {
             <time className="hover-time">{new Date(m.created_at).toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' })}</time>
           ) : (
             <button className="avatar-btn" onClick={() => author && !m.webhook && openModal('profile', { userId: author.id, serverId })} onContextMenu={m.webhook ? undefined : authorMenu}>
-              {m.webhook && !m.webhook.avatar_url ? <WebhookAvatar w={m.webhook} /> : <Avatar user={author} size={40} />}
+              {m.webhook?.source === 'minecraft' && m.webhook.mc?.uuid ? <McHead mc={m.webhook.id} uuid={m.webhook.mc.uuid} size={40} /> : m.webhook && !m.webhook.avatar_url ? <WebhookAvatar w={m.webhook} /> : <Avatar user={author} size={40} />}
             </button>
           )}
         </div>
@@ -519,7 +531,7 @@ function MessageItem({ m, grouped, onReply, onEdit, serverId, readBy }: Props) {
               <button className="msg-author" style={m.webhook ? undefined : nameStyle(author, topRole?.color, topRole?.gradient)} onClick={() => author && !m.webhook && openModal('profile', { userId: author.id, serverId })} onContextMenu={m.webhook ? undefined : authorMenu}>
                 {!author && !m.webhook && m.author_id == null ? 'Utilisateur supprimé' : displayName(author)}
               </button>
-              {m.webhook && SHARED[m.webhook.source ?? ''] ? <span className="webhook-tag shared-tag" title={SHARED[m.webhook.source!][1]}>{SHARED[m.webhook.source!][0]}</span> : m.webhook && <span className="webhook-tag" title={m.webhook.github ? 'Bot des dépôts de ce serveur' : m.webhook.source === 'rss' ? 'Flux RSS' : m.webhook.source === 'github' ? 'Webhook GitHub' : AUTO.includes(m.webhook.source ?? '') ? 'Message envoyé tout seul par ce serveur' : 'Webhook'}>{m.webhook.github ? 'BOT' : m.webhook.source === 'rss' ? 'RSS' : AUTO.includes(m.webhook.source ?? '') ? 'AUTOMATIQUE' : 'WEBHOOK'}</span>}
+              {m.webhook?.source === 'minecraft' ? <span className="webhook-tag" title={f('Écrit dans le jeu par {0}', m.webhook.mc?.player ?? '')}>MINECRAFT</span> : m.webhook && SHARED[m.webhook.source ?? ''] ? <span className="webhook-tag shared-tag" title={SHARED[m.webhook.source!][1]}>{SHARED[m.webhook.source!][0]}</span> : m.webhook && <span className="webhook-tag" title={m.webhook.github ? 'Bot des dépôts de ce serveur' : m.webhook.source === 'rss' ? 'Flux RSS' : m.webhook.source === 'github' ? 'Webhook GitHub' : AUTO.includes(m.webhook.source ?? '') ? 'Message envoyé tout seul par ce serveur' : 'Webhook'}>{m.webhook.github ? 'BOT' : m.webhook.source === 'rss' ? 'RSS' : AUTO.includes(m.webhook.source ?? '') ? 'AUTOMATIQUE' : 'WEBHOOK'}</span>}
               {!m.webhook && (author as any)?.bot && <span className={`bot-tag ${(author as any).bot_verified ? 'verified' : ''}`} title={(author as any).bot_verified ? 'Bot vérifié par l’équipe Zouplin' : 'Bot créé par un développeur'}>{(author as any).bot_verified && <Ic n="check" />}BOT</span>}
               {!m.webhook && !topRole?.badge && <RoleIcon role={topRole} className={roleIconClass(topRole)} />}
               {!m.webhook && roleNames && topRole?.color && <span className="vx-tag role-name no-i18n">{topRole.name}</span>}

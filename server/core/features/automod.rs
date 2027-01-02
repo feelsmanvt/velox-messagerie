@@ -124,6 +124,13 @@ fn violation(cfg: &Value, content: &str) -> Option<String> {
     rules(cfg, content).into_iter().find_map(|r| r.why).map(str::to_string)
 }
 
+/// Texte venu d'ailleurs (chat Minecraft) : vrai si le filtre du serveur l'aurait bloqué dans ce salon.
+pub async fn blocked(st: &AppState, sid: i64, channel: i64, content: &str) -> bool {
+    let Some(cfg) = crate::bots::config(st, sid, "automod").await else { return false };
+    let exempt = cfg["exempt_channels"].as_array().into_iter().flatten().any(|x| x.as_i64() == Some(channel));
+    !exempt && violation(&cfg, content).is_some()
+}
+
 #[derive(Deserialize)]
 struct Try {
     text: String,

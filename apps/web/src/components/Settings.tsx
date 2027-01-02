@@ -23,7 +23,9 @@ import { uiConfirm, uiPrompt } from '../lib/dialog';
 import { UpdateCheck } from './UpdatePrompt';
 import { Ic, type IconName } from './Icon';
 import { ProfileEffect, RewardPicker } from './ProfileEffects';
+import { Bordered, BorderPicker } from './CardBorder';
 import { HELP_URL, openExternal } from '../lib/external';
+import { legalUrl } from './Legal';
 import { TimezoneSelect } from './TimezoneSelect';
 import { openProcessedMic, type Mic } from '../lib/noise';
 import { reloadMic } from '../lib/voice';
@@ -118,6 +120,7 @@ const GROUPS: SettingsGroup<Tab>[] = [
     { icon: 'compass', label: 'Refaire la visite guidée', run: () => startTour() },
     { icon: 'bulb', label: 'Boîte à idées', run: () => openIdeas() },
     { icon: 'bug', label: 'Signaler un bug', run: () => openModal('bug') },
+    { icon: 'scale', label: 'Textes légaux', words: 'confidentialite conditions regles mentions donnees cgu', run: () => openExternal(legalUrl('confidentialite')) },
     { icon: 'logout', label: 'Déconnexion', danger: true, run: async () => { if (await uiConfirm('Se déconnecter ?')) void logout(); } },
   ]],
 ];
@@ -254,6 +257,7 @@ function ProfileTab() {
     accent_color: me.accent_color ?? '#262626',
     frame: me.frame ?? 'none',
     profile_effect: me.profile_effect ?? 'none',
+    card_border: me.card_border ?? 'none',
     timezone: me.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
   });
   const [style, setStyle] = useState<ProfileStyle>(() => ({ ...styleOf(me) }));
@@ -304,10 +308,17 @@ function ProfileTab() {
               <span className="field-label">Effet de profil</span>
               <RewardPicker kind="effect" list={rewards.effects} me={me} value={d.profile_effect} onChange={(v) => setD({ ...d, profile_effect: v })} />
             </div>
+            {rewards.borders && (
+              <div className="field">
+                <span className="field-label">Bordure de carte</span>
+                <BorderPicker list={rewards.borders} value={d.card_border} onChange={(v) => setD({ ...d, card_border: v })} />
+              </div>
+            )}
           </>
         )}
         <button className="primary" onClick={() => void save()}>Enregistrer</button>
       </div>
+      <Bordered code={preview.card_border}>
       <div className={`profile-mini effect-${preview.profile_effect}`} style={profileCardStyle(preview)}>
         <ProfileEffect code={preview.profile_effect} color={preview.accent_color} />
         <div className="pm-banner" style={bannerStyle(preview, mediaUrl)} />
@@ -317,6 +328,7 @@ function ProfileTab() {
         <div className="pm-level">Niveau {me.level} · {me.title}</div>
         <small className="hint">Aperçu</small>
       </div>
+      </Bordered>
     </div>
   );
 }

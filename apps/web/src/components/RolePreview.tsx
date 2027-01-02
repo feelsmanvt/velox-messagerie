@@ -44,7 +44,7 @@ export function PreviewPanel({ serverId, channelId }: { serverId: number; channe
             <><Can ok={has(PERMS.CONNECT)}>Se connecter</Can><Can ok={has(PERMS.SPEAK)}>Parler</Can><Can ok={has(PERMS.VIDEO)}>Caméra et écran</Can></>
           ) : ch.kind === 'note' ? (
             <><Can ok={has(PERMS.EDIT_NOTES)}>Modifier la note</Can><Can ok={has(PERMS.COMMENT_NOTES)}>Commenter</Can></>
-          ) : ch.kind === 'project' ? (
+          ) : ch.kind === 'minecraft' ? null : ch.kind === 'project' ? (
             <><Can ok={has(PERMS.CREATE_TASKS)}>Créer des tâches</Can><Can ok={has(PERMS.EDIT_TASKS)}>Modifier les tâches</Can></>
           ) : (
             <>

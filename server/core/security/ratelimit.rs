@@ -48,7 +48,7 @@ impl Class {
     fn of(path: &str, method: &axum::http::Method) -> Class {
         if path.starts_with("/api/auth/") {
             Class::Auth
-        } else if path == "/api/ws" {
+        } else if path == "/api/ws" || path == "/api/minecraft/ws" {
             Class::Ws
         } else if path == "/api/media" && method == axum::http::Method::POST {
             Class::Upload

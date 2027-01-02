@@ -133,7 +133,7 @@ pub async fn safe_client(raw: &str) -> Result<(reqwest::Client, url::Url), Strin
     Ok((client, u))
 }
 
-async fn read_limited(mut res: reqwest::Response, max: usize) -> Result<Vec<u8>, String> {
+pub(crate) async fn read_limited(mut res: reqwest::Response, max: usize) -> Result<Vec<u8>, String> {
     let mut out = Vec::new();
     while let Some(chunk) = res.chunk().await.map_err(|_| "Lecture de la réponse impossible".to_string())? {
         out.extend_from_slice(&chunk);

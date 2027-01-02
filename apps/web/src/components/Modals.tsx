@@ -1,3 +1,5 @@
+import { McAccount, McHost, McInventory, McLink, McSettings, McWhitelist } from './Minecraft';
+import { CardBorder, hasBorder } from './CardBorder';
 import { BackgroundModal, HandoffModal, VoiceOptionsModal } from './Floor';
 import { BugModal, KeysModal } from './Help';
 import { HelpTeam } from './Ideas';
@@ -158,6 +160,12 @@ export default function ModalHost() {
     case 'autostart': return <AutostartAsk />;
     case 'economy': return <EconomyShop serverId={p.serverId} />;
     case 'github': return <GithubModal serverId={p.serverId} state={p.state} />;
+    case 'mcLink': return <McLink serverId={p.serverId} />;
+    case 'mcSettings': return <McSettings serverId={p.serverId} />;
+    case 'mcHost': return <McHost serverId={p.serverId} />;
+    case 'mcAccount': return <McAccount serverId={p.serverId} />;
+    case 'mcWhitelist': return <McWhitelist serverId={p.serverId} />;
+    case 'mcInventory': return <McInventory serverId={p.serverId} mc={p.mc} player={p.player} />;
     case 'hookLog': return <HookLog {...p} />;
     case 'sheetHistory': return <SheetHistory {...p} />;
     case 'translateFix': return <TranslateFix />;
@@ -228,7 +236,7 @@ function GoTo() {
     }),
     ...Object.values(servers).flatMap((sp) => sp.channels
       .filter((c) => c.kind !== 'category' && c.kind !== 'counter')
-      .map((c): Item => ({ key: 'c' + c.id, icon: c.kind === 'voice' || c.kind === 'stage' ? 'volume' : c.kind === 'announcement' ? 'megaphone' : c.kind === 'note' ? 'fileText' : c.kind === 'project' ? 'kanban' : c.gallery ? 'gallery' : 'hash', name: c.name, where: sp.server.name, go: () => navigate({ view: 'server', serverId: sp.server.id, channelId: c.id }) }))),
+      .map((c): Item => ({ key: 'c' + c.id, icon: c.kind === 'voice' || c.kind === 'stage' ? 'volume' : c.kind === 'announcement' ? 'megaphone' : c.kind === 'note' ? 'fileText' : c.kind === 'project' ? 'kanban' : c.kind === 'minecraft' ? 'pickaxe' : c.gallery ? 'gallery' : 'hash', name: c.name, where: sp.server.name, go: () => navigate({ view: 'server', serverId: sp.server.id, channelId: c.id }) }))),
   ];
   const words = fold(q).split(/\s+/).filter(Boolean);
   const items = (words.length ? all.filter((i) => { const h = fold(i.name + ' ' + i.where); return words.every((w) => h.includes(w)); }) : all).slice(0, 40);
@@ -302,7 +310,7 @@ function Profile({ userId, serverId: sid }: { userId: number; serverId?: number 
   };
   const a = u.activity;
   return (
-    <Modal>
+    <Modal border={hasBorder(u.card_border) ? <CardBorder code={u.card_border} /> : undefined}>
       <div className={`profile-card effect-${u.profile_effect ?? 'none'}`} style={profileCardStyle(u)}>
         <ProfileEffect code={u.profile_effect} color={u.accent_color} />
         <div className="pm-banner big" style={bannerStyle(u, mediaUrl)} />
@@ -344,6 +352,7 @@ function Profile({ userId, serverId: sid }: { userId: number; serverId?: number 
           </>
         )}
         {u.bio && <div className="msg-content" dangerouslySetInnerHTML={{ __html: renderMarkdown(u.bio) }} />}
+        {u.minecraft?.length > 0 && <small className="pm-mc"><Ic n="pickaxe" /> <span>Minecraft :</span> <b translate="no">{u.minecraft.join(', ')}</b></small>}
         {u.mutual_servers?.length > 0 && (
           <>
             <h4>Serveurs en commun</h4>
@@ -680,7 +689,7 @@ function EditChannel({ serverId, channel, categoryId, kind }: { serverId: number
         <button className="primary" disabled={!d.name.trim()} onClick={() => void save()}>{channel ? 'Enregistrer' : 'Créer'}</button>
         {channel && (
           <button className="danger" onClick={async () => {
-            if (!(await uiConfirm(`Supprimer #${channel.name} et ${channel.kind === 'project' ? 'toutes ses tâches' : channel.kind === 'sheet' ? 'tout le tableau' : channel.kind === 'cards' ? 'tous ses paquets' : channel.kind === 'note' ? 'son contenu' : 'tous ses messages'} ?`))) return;
+            if (!(await uiConfirm(`Supprimer #${channel.name} et ${channel.kind === 'project' ? 'toutes ses tâches' : channel.kind === 'sheet' ? 'tout le tableau' : channel.kind === 'cards' ? 'tous ses paquets' : channel.kind === 'note' ? 'son contenu' : channel.kind === 'minecraft' ? 'le panneau (le lien avec le serveur Minecraft est gardé)' : 'tous ses messages'} ?`))) return;
             await api(`/servers/${serverId}/channels/${channel.id}`, { method: 'DELETE' }).catch((e) => toast(e.message, 'error'));
             await refreshServer(serverId);
             closeModal();

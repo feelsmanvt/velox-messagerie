@@ -18,6 +18,7 @@ mod identity;
 mod mail;
 mod media;
 mod messaging;
+mod minecraft;
 mod notifications;
 mod push;
 mod security;
@@ -113,7 +114,8 @@ async fn main() -> anyhow::Result<()> {
         .merge(mail::routes())
         .merge(identity::routes())
         .merge(cards::routes())
-        .merge(uptime::routes());
+        .merge(uptime::routes())
+        .merge(minecraft::routes());
 
     // Fichiers envoyés : jamais interprétés comme du HTML/JS.
     let media_service = Router::new()
@@ -267,6 +269,8 @@ fn spawn_background_tasks(st: AppState) {
             features::slow_tick(&st).await;
             social::tick(&st).await;
             help::cleanup(&st).await;
+            security::purge_connections(&st).await;
+            minecraft::tick(&st).await;
             st.login_guard.cleanup();
             st.rate_limiter.cleanup();
             st.actions.cleanup();

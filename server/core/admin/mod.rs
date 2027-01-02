@@ -334,7 +334,20 @@ async fn update_report(State(st): State<AppState>, u: AuthUser, Path(id): Path<i
     if !matches!(r.status.as_str(), "open" | "reviewing" | "resolved" | "rejected") {
         return Err(AppError::bad_request("Statut invalide"));
     }
+    let old: Option<(String, Option<i64>)> = sqlx::query_as("SELECT status, reporter_id FROM reports WHERE id = $1 AND velox").bind(id).fetch_optional(&st.db).await?;
+    let (before, reporter) = old.ok_or_else(|| AppError::not_found("Signalement introuvable"))?;
     sqlx::query("UPDATE reports SET status = $2, handled_by = $3 WHERE id = $1 AND velox").bind(id).bind(&r.status).bind(u.id).execute(&st.db).await?;
+    // La personne qui a signalé reçoit la décision, une seule fois (règles de la communauté).
+    let closed = |s: &str| matches!(s, "resolved" | "rejected");
+    if let Some(uid) = reporter.filter(|_| closed(&r.status) && !closed(&before)) {
+        let text = if r.status == "resolved" {
+            "L'équipe Zouplin a traité votre signalement et a agi. Merci."
+        } else {
+            "L'équipe Zouplin a examiné votre signalement : ce contenu ne va pas contre les règles. Pour demander une nouvelle lecture, écrivez à l'adresse de contact des règles de la communauté."
+        };
+        let official: Option<i64> = sqlx::query_scalar("SELECT id FROM servers WHERE is_official LIMIT 1").fetch_optional(&st.db).await?;
+        crate::notifications::notify(&st, uid, "server_notice", json!({ "server_id": official, "server_name": "Zouplin", "text": text })).await;
+    }
     Ok(Json(json!({ "ok": true })))
 }
 

@@ -42,7 +42,7 @@ function catOf(action: string): Cat {
   if (action.startsWith('auto_role') || action.startsWith('role') || action === 'autorole_apply') return 'roles';
   if (action.startsWith('channel') || action.startsWith('category')) return 'salons';
   if (action.startsWith('message') || action === 'reaction_remove' || action === 'ticket_close') return 'messages';
-  if (/^(bot_|github_|automation_|economy_|giveaway|webhook|hook_|feed_|role_menu)/.test(action)) return 'bots';
+  if (/^(bot_|github_|mc_|automation_|economy_|giveaway|webhook|hook_|feed_|role_menu)/.test(action)) return 'bots';
   return 'serveur';
 }
 
@@ -225,6 +225,18 @@ export function AuditLog({ serverId }: { serverId: number }) {
       case 'showcase_restored': return { text: <>a remis le serveur dans la vitrine</>, chips };
       case 'channel_season': return { text: d.removed ? <>a retiré les dates d'ouverture de {ctx.chan(t)}</> : <>a réglé les dates d'ouverture de {ctx.chan(t)}</>, chips };
       case 'role_menu_create': return { text: <>a publié un menu de rôles dans {ctx.chan(d.channel_id)}</>, chips };
+    }
+    if (e.action.startsWith('mc_')) {
+      const verb: Record<string, string> = {
+        mc_link: 'a relié un serveur Minecraft', mc_unlink: 'a coupé le lien avec le serveur Minecraft', mc_settings: 'a modifié le panneau Minecraft', mc_host: "a enregistré la clé de l'hébergeur Minecraft", mc_host_remove: "a retiré la clé de l'hébergeur Minecraft",
+        mc_inventory: "a regardé l'inventaire Minecraft de", mc_kick: 'a expulsé du serveur Minecraft', mc_ban: 'a banni du serveur Minecraft', mc_unban: 'a levé le bannissement Minecraft de', mc_message: 'a écrit dans le jeu à',
+        mc_whitelist_add: 'a ajouté à la liste blanche', mc_whitelist_remove: 'a retiré de la liste blanche', mc_whitelist_on: 'a activé la liste blanche', mc_whitelist_off: 'a désactivé la liste blanche', mc_command: 'a envoyé une commande au serveur Minecraft',
+        mc_power: ({ start: 'a démarré le serveur Minecraft', stop: 'a arrêté le serveur Minecraft', restart: 'a redémarré le serveur Minecraft' } as any)[d.action],
+      };
+      if (d.text) chips.push(<span key="r" className="au-chip no-i18n">{d.text}</span>);
+      if (d.command) chips.push(<code key="c" className="au-chip no-i18n">{d.command}</code>);
+      if (d.software) chips.push(<span key="s" className="au-chip no-i18n">{d.software}</span>);
+      return { text: <><span>{verb[e.action] ?? e.action}</span> {d.name && <b translate="no">{d.name}</b>}</>, chips };
     }
     if (e.action.startsWith('github_')) {
       const verb: Record<string, string> = { github_add: 'a relié le dépôt GitHub', github_update: 'a modifié les nouvelles du dépôt GitHub', github_remove: 'a retiré le dépôt GitHub', github_token: "a changé l'adresse du dépôt GitHub" };

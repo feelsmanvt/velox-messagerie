@@ -387,7 +387,7 @@ function MessageList({ channelId, serverId, isPrivate, contact, onReply, onEdit 
       )}
       {messages?.map((m, i) => {
         const prev = messages[i - 1];
-        const grouped = !!prev && prev.author_id === m.author_id && prev.webhook?.name === m.webhook?.name && prev.kind !== 'system' && m.kind !== 'system' && !m.reply_to && new Date(m.created_at).getTime() - new Date(prev.created_at).getTime() < 5 * 60_000;
+        const grouped = !!prev && prev.author_id === m.author_id && prev.webhook?.mc?.uuid === m.webhook?.mc?.uuid && (!prev.webhook?.mc || prev.webhook.mc.kind === 'chat') && prev.webhook?.name === m.webhook?.name && prev.kind !== 'system' && m.kind !== 'system' && !m.reply_to && new Date(m.created_at).getTime() - new Date(prev.created_at).getTime() < 5 * 60_000;
         const newDay = !prev || new Date(prev.created_at).toDateString() !== new Date(m.created_at).toDateString();
         return (
           <div key={m.nonce ?? m.id}>

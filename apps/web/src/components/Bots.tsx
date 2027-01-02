@@ -1,4 +1,5 @@
 // Bots intégrés : configuration (onglet « Bots » des paramètres du serveur), carte de giveaway,
+import { MinecraftCard } from './Minecraft';
 import { DisputeCard } from './Tournaments';
 import { RepliesSettings } from './Automations';
 import { uiConfirm } from '../lib/dialog';
@@ -285,6 +286,7 @@ export function BotsTab({ serverId }: { serverId: number }) {
       <CountersCard serverId={serverId} state={bots.counters ?? { enabled: false, config: {} }} onSave={(next) => save('counters', next)} />
       <CountingCard serverId={serverId} state={bots.counting ?? { enabled: false, config: {} }} channels={boostChannels} onSave={(next) => save('counting', next)} />
       <GithubSettings serverId={serverId} state={bots.github ?? { enabled: false, config: {} }} onSave={(next) => void save('github', next)} />
+      <MinecraftCard serverId={serverId} />
       <ServerApps serverId={serverId} />
     </div>
   );

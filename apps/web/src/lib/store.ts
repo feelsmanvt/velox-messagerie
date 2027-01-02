@@ -13,6 +13,7 @@ export type User = {
   accent_color?: string | null;
   frame?: string;
   profile_effect?: string;
+  card_border?: string;
   style?: { name?: { colors: string[]; angle?: number }; bg?: { colors: string[]; angle?: number }; font?: string; glow?: boolean };
   custom_status_text?: string | null;
   custom_status_emoji?: string | null;
@@ -50,7 +51,7 @@ export type Message = {
   expires_at?: string | null;
   created_at: string;
   reactions: { emoji: string; count: number; me: boolean }[];
-  webhook?: { id: number; name: string; avatar_url?: string | null; source?: string; server_id?: number; also?: string[]; github?: any } | null;
+  webhook?: { id: number; name: string; avatar_url?: string | null; source?: string; server_id?: number; also?: string[]; github?: any; /** Jeu relié : sorte de ligne, joueur. */ mc?: { kind: string; uuid?: string; player?: string } } | null;
   bookmarked?: boolean;
   nonce?: string | null;
   pending?: boolean;
@@ -61,8 +62,8 @@ export type Message = {
 export type Channel = { id: number; kind: string; name: string; topic?: string; server_id?: number | null; category_id?: number | null; position?: number; [k: string]: any };
 export type ServerFlame = { count: number; best: number; today: string; lit_today: boolean; posters_today: number; threshold: number; shields_left: number; shields_per_month: number };
 export type ServerPayload = { server: any; categories: any[]; channels: Channel[]; roles: any[]; emojis: any[]; me: any; permissions: number; read_states: Record<string, number>; flame?: ServerFlame | null; applications?: { forms: { id: number; title: string }[]; review: boolean; pending: number } | null; quarantine?: { channel_id: number | null; reason: string; since: string; actor: any } | null; calm?: { mode: 'slow' | 'read' | 'closed'; except: number[]; message: string; by: number | null; until: string } | null; trophies?: { against: string; until: string }[]; duel?: boolean };
-/** Salons sans messages : une note, un projet, un tableur ou des cartes. */
-export const NO_CHAT = ['note', 'project', 'sheet', 'cards'];
+/** Salons sans messages : une note, un projet, un tableur, des cartes ou un panneau Minecraft. */
+export const NO_CHAT = ['note', 'project', 'sheet', 'cards', 'minecraft'];
 
 export type Route =
   | { view: 'home'; channelId?: number; /** Équipe : discussion avec un compte en pause. */ pause?: number; /** Page de l'accueil autre que « Amis ». */ page?: 'quests' | 'hare' }

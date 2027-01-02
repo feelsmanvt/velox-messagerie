@@ -314,7 +314,7 @@ pub async fn server_write_guard(st: &AppState, sid: i64, user_id: i64) -> ApiRes
 pub async fn announce_channel(st: &AppState, sid: i64, cid: Option<i64>, user_id: i64) -> Option<i64> {
     let cid = cid?;
     let ctx = channel_ctx(st, user_id, cid).await.ok()?;
-    (ctx.server_id == Some(sid) && ctx.can(perm::SEND_MESSAGES) && !matches!(ctx.kind.as_str(), "voice" | "stage" | "note" | "project" | "sheet" | "cards" | "counter")).then_some(cid)
+    (ctx.server_id == Some(sid) && ctx.can(perm::SEND_MESSAGES) && !matches!(ctx.kind.as_str(), "voice" | "stage" | "note" | "project" | "sheet" | "cards" | "counter" | "minecraft")).then_some(cid)
 }
 
 /// Exclusion temporaire en cours sur ce serveur (le créateur du serveur n'est jamais exclu).
@@ -454,7 +454,7 @@ pub async fn create_message(st: &AppState, user: &AuthUser, ctx: &ChannelCtx, mu
     if ctx.kind == "note" {
         return Err(AppError::bad_request("Salon de notes : utilisez l'éditeur de la note"));
     }
-    if ctx.kind == "sheet" || ctx.kind == "cards" {
+    if matches!(ctx.kind.as_str(), "sheet" | "cards" | "minecraft") {
         return Err(AppError::bad_request("Ce salon ne reçoit pas de messages"));
     }
     if ctx.kind == "project" {
@@ -757,6 +757,9 @@ pub async fn create_message(st: &AppState, user: &AuthUser, ctx: &ChannelCtx, mu
         tokio::spawn(async move {
             users::award_message_xp(&st2, uid).await;
             if let Some(sid) = sid {
+                if !in_thread {
+                    crate::minecraft::relay(&st2, sid, cid, uid, &text).await;
+                }
                 crate::bots::counting::after(&st2, sid, cid, uid, &text).await;
                 crate::community::on_server_message(&st2, sid, uid).await;
                 crate::bots::on_message(&st2, sid, cid, uid).await;

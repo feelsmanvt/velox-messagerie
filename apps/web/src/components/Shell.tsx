@@ -1,3 +1,4 @@
+import { MinecraftView } from './Minecraft';
 import { openIdeas } from './Ideas';
 import { f } from '../lib/i18n';
 import { stopCalm } from './ModTools';
@@ -249,6 +250,7 @@ export default function Shell() {
       : ch?.kind === 'note' ? <NotesView serverId={route.serverId} channelId={ch.id} key={ch.id} />
       : ch?.kind === 'sheet' ? <SheetView serverId={route.serverId} channelId={ch.id} key={ch.id} />
       : ch?.kind === 'cards' ? <DecksView serverId={route.serverId} channelId={ch.id} key={ch.id} />
+      : ch?.kind === 'minecraft' ? <MinecraftView serverId={route.serverId} channelId={ch.id} key={ch.id} />
       : ch?.kind === 'project' ? <ProjectView serverId={route.serverId} channelId={ch.id} key={ch.id} />
       : <ChatView channelId={threadId ?? route.channelId} key={threadId ?? route.channelId} />;
   } else if (route.view === 'server' && servers[route.serverId]?.me?.onboarding === 'required' && servers[route.serverId].channels.length === 0) main = <WelcomeGate serverId={route.serverId} />;
@@ -787,7 +789,7 @@ function ServerSidebar({ serverId }: { serverId: number }) {
             });
           }}
         >
-          <span className="chan-icon">{c.kind === 'note' ? <Ic n="fileText" /> : c.kind === 'project' ? <Ic n="kanban" /> : c.kind === 'sheet' ? <Ic n="table" /> : c.kind === 'cards' ? <Ic n="layers" /> : c.kind === 'stage' ? <Ic n="stage" /> : c.temp_creator ? <Ic n="plus" /> : c.kind === 'voice' ? <Ic n="volume" /> : c.kind === 'announcement' ? <Ic n="megaphone" /> : c.gallery ? <Ic n="gallery" /> : <Ic n="hash" />}</span>
+          <span className="chan-icon">{c.kind === 'note' ? <Ic n="fileText" /> : c.kind === 'minecraft' ? <Ic n="pickaxe" /> : c.kind === 'project' ? <Ic n="kanban" /> : c.kind === 'sheet' ? <Ic n="table" /> : c.kind === 'cards' ? <Ic n="layers" /> : c.kind === 'stage' ? <Ic n="stage" /> : c.temp_creator ? <Ic n="plus" /> : c.kind === 'voice' ? <Ic n="volume" /> : c.kind === 'announcement' ? <Ic n="megaphone" /> : c.gallery ? <Ic n="gallery" /> : <Ic n="hash" />}</span>
           {c.emoji && <span className="chan-emoji"><StatusEmoji value={c.emoji} /></span>}
           <span className="chan-name">{c.name}</span>
           {c.season_closed && <SeasonBadge at={c.season_opens} short />}

@@ -101,6 +101,22 @@ pub const EFFECTS: &[(&str, &str, i32)] = &[
     ("bulles", "Bulles", -1),
 ];
 
+/// Bordures de carte de profil (images dans apps/web/src/bordures) : libres pour tous.
+pub const BORDERS: &[(&str, &str)] = &[
+    ("none", "Aucune"),
+    ("givre", "Givre et cristaux"),
+    ("racines", "Racines et mousse"),
+    ("courant", "Courant électrique"),
+    ("recif", "Récif de minuit"),
+];
+
+fn check_border(b: &Option<String>) -> ApiResult<()> {
+    match b {
+        Some(b) if !BORDERS.iter().any(|x| x.0 == b) => Err(AppError::bad_request("Bordure inconnue")),
+        _ => Ok(()),
+    }
+}
+
 /// Profils multiples par compte.
 pub const PROFILES_MAX: i64 = 10;
 pub const TITLES: &[(i32, &str)] =
@@ -163,6 +179,7 @@ async fn rewards_catalog() -> Json<Value> {
     Json(json!({
         "frames": map(FRAMES),
         "effects": map(EFFECTS),
+        "borders": BORDERS.iter().map(|(c, n)| json!({"code": c, "name": n})).collect::<Vec<_>>(),
         "titles": TITLES.iter().map(|(l, t)| json!({"level": l, "title": t})).collect::<Vec<_>>(),
     }))
 }
@@ -326,7 +343,7 @@ pub const PUBLIC_USER_SQL: &str = "jsonb_build_object(
     'avatar_url', u.avatar_url, 'banner_url', u.banner_url, 'bio', u.bio,
     'accent_color', u.accent_color,
     'frame', u.frame,
-    'profile_effect', u.profile_effect,
+    'profile_effect', u.profile_effect, 'card_border', u.card_border,
     'style', u.profile_style, 'supporter', u.supporter_since IS NOT NULL, 'tester', u.tester, 'staff', u.staff_role,
     'custom_status_text', CASE WHEN u.custom_status_expires_at IS NULL OR u.custom_status_expires_at > now() THEN u.custom_status_text END,
     'custom_status_emoji', CASE WHEN u.custom_status_expires_at IS NULL OR u.custom_status_expires_at > now() THEN u.custom_status_emoji END,
@@ -426,6 +443,7 @@ struct UpdateMe {
     accent_color: Option<String>,
     frame: Option<String>,
     profile_effect: Option<String>,
+    card_border: Option<String>,
     timezone: Option<String>,
     activity_visible: Option<bool>,
     style: Option<Value>,
@@ -490,6 +508,7 @@ async fn update_me(State(st): State<AppState>, u: AuthUser, Json(r): Json<Update
     crate::media::check_own(&r.avatar_url, avatar.as_deref())?;
     crate::media::check_own(&r.banner_url, banner.as_deref())?;
     check_profile_text(&r.display_name, &r.bio, &r.accent_color)?;
+    check_border(&r.card_border)?;
     if let Some(tz) = &r.timezone {
         tz.parse::<chrono_tz::Tz>().map_err(|_| AppError::bad_request("Fuseau horaire inconnu"))?;
     }
@@ -520,7 +539,8 @@ async fn update_me(State(st): State<AppState>, u: AuthUser, Json(r): Json<Update
             timezone = COALESCE($9, timezone),
             activity_visible = COALESCE($10, activity_visible),
             activity = CASE WHEN $10 IS FALSE THEN NULL ELSE activity END,
-            profile_style = COALESCE($11 || CASE WHEN profile_style ? 'badge' THEN jsonb_build_object('badge', profile_style->'badge') ELSE '{}'::jsonb END, profile_style)
+            profile_style = COALESCE($11 || CASE WHEN profile_style ? 'badge' THEN jsonb_build_object('badge', profile_style->'badge') ELSE '{}'::jsonb END, profile_style),
+            card_border = COALESCE($12, card_border)
          WHERE id = $1",
     )
     .bind(u.id)
@@ -534,6 +554,7 @@ async fn update_me(State(st): State<AppState>, u: AuthUser, Json(r): Json<Update
     .bind(r.timezone)
     .bind(r.activity_visible)
     .bind(style)
+    .bind(r.card_border)
     .execute(&st.db)
     .await?;
     if let Some(b) = &r.badge {
@@ -552,7 +573,7 @@ async fn update_me(State(st): State<AppState>, u: AuthUser, Json(r): Json<Update
     // synchronise le profil visuel actif
     sqlx::query(
         "UPDATE user_profiles p SET display_name = u.display_name, avatar_url = u.avatar_url, banner_url = u.banner_url,
-            bio = u.bio, accent_color = u.accent_color, frame = u.frame, profile_effect = u.profile_effect, profile_style = u.profile_style
+            bio = u.bio, accent_color = u.accent_color, frame = u.frame, profile_effect = u.profile_effect, card_border = u.card_border, profile_style = u.profile_style
          FROM users u WHERE u.id = $1 AND p.user_id = u.id AND p.active",
     )
     .bind(u.id)
@@ -875,6 +896,7 @@ async fn get_user(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>) 
     .fetch_all(&st.db)
     .await?;
     v["mutual_servers"] = json!(mutual);
+    v["minecraft"] = json!(crate::minecraft::shown_names(&st, id).await);
     Ok(Json(v))
 }
 
@@ -917,6 +939,7 @@ struct ProfileReq {
     accent_color: Option<String>,
     frame: Option<String>,
     profile_effect: Option<String>,
+    card_border: Option<String>,
 }
 
 async fn create_profile(State(st): State<AppState>, u: AuthUser, Json(r): Json<ProfileReq>) -> ApiResult<Json<Value>> {
@@ -945,6 +968,7 @@ async fn update_profile(State(st): State<AppState>, u: AuthUser, Path(id): Path<
     crate::media::check_own(&r.avatar_url, avatar.as_deref())?;
     crate::media::check_own(&r.banner_url, banner.as_deref())?;
     check_profile_text(&r.display_name, &r.bio, &r.accent_color)?;
+    check_border(&r.card_border)?;
     let level = level_of(&st, u.id).await?;
     let (own_f, own_e) = (crate::features::shop::owned(&st, u.id, "frame").await, crate::features::shop::owned(&st, u.id, "effect").await);
     if r.frame.as_ref().is_some_and(|f| !reward_allowed(FRAMES, f, level, u.is_owner(), &own_f))
@@ -955,7 +979,7 @@ async fn update_profile(State(st): State<AppState>, u: AuthUser, Path(id): Path<
     let v: Option<Value> = sqlx::query_scalar(
         "UPDATE user_profiles SET name = COALESCE($3, name), display_name = COALESCE($4, display_name),
             avatar_url = COALESCE($5, avatar_url), banner_url = COALESCE($6, banner_url), bio = COALESCE($7, bio),
-            accent_color = COALESCE($8, accent_color), frame = COALESCE($9, frame), profile_effect = COALESCE($10, profile_effect)
+            accent_color = COALESCE($8, accent_color), frame = COALESCE($9, frame), profile_effect = COALESCE($10, profile_effect), card_border = COALESCE($11, card_border)
          WHERE id = $1 AND user_id = $2 RETURNING to_jsonb(user_profiles)",
     )
     .bind(id)
@@ -968,6 +992,7 @@ async fn update_profile(State(st): State<AppState>, u: AuthUser, Path(id): Path<
     .bind(r.accent_color)
     .bind(r.frame)
     .bind(r.profile_effect)
+    .bind(r.card_border)
     .fetch_optional(&st.db)
     .await?;
     let v = v.ok_or_else(|| AppError::not_found("Profil introuvable"))?;
@@ -981,7 +1006,7 @@ async fn update_profile(State(st): State<AppState>, u: AuthUser, Path(id): Path<
 async fn apply_profile(st: &AppState, user_id: i64, profile_id: i64) -> ApiResult<()> {
     sqlx::query(
         "UPDATE users u SET display_name = p.display_name, avatar_url = p.avatar_url, banner_url = p.banner_url,
-            bio = p.bio, accent_color = p.accent_color, frame = p.frame, profile_effect = p.profile_effect,
+            bio = p.bio, accent_color = p.accent_color, frame = p.frame, profile_effect = p.profile_effect, card_border = p.card_border,
             profile_style = p.profile_style
          FROM user_profiles p WHERE p.id = $2 AND p.user_id = $1 AND u.id = $1",
     )

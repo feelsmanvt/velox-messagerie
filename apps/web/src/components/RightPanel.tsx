@@ -1,3 +1,4 @@
+import { Bordered } from './CardBorder';
 import { Ic, type IconName } from './Icon';
 import { ProfileEffect } from './ProfileEffects';
 import { uiConfirm } from '../lib/dialog';
@@ -151,6 +152,7 @@ function ProfileMini({ userId }: { userId?: number }) {
   }, [userId]);
   if (!user) return null;
   return (
+    <Bordered code={user.card_border}>
     <div className={`profile-mini effect-${user.profile_effect ?? 'none'}`} style={profileCardStyle(user)}>
       <ProfileEffect code={user.profile_effect} color={user.accent_color} once={String(user.id)} />
       <div className="pm-banner" style={bannerStyle(user, mediaUrl)} />
@@ -162,6 +164,7 @@ function ProfileMini({ userId }: { userId?: number }) {
       <small className="hint">Membre depuis le {fmtDate(user.created_at)}</small>
       <button onClick={() => openModal('profile', { userId: user.id })}>Voir le profil complet</button>
     </div>
+    </Bordered>
   );
 }
 

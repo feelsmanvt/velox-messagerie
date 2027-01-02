@@ -281,7 +281,15 @@ struct RegisterReq {
     /// Lien de parrainage `/parrain/<code>`.
     #[serde(default)]
     referral: String,
+    /// « J'ai 15 ans ou plus » et conditions acceptées : les deux cases sont obligatoires.
+    #[serde(default)]
+    age_ok: bool,
+    #[serde(default)]
+    terms_ok: bool,
 }
+
+/// Version des textes légaux acceptés (date de la page `/legal/conditions.html`).
+const TERMS_VERSION: &str = "2027-01-02";
 
 async fn register(
     State(st): State<AppState>,
@@ -303,6 +311,12 @@ async fn register(
         return Err(AppError::bad_request("Adresse e-mail invalide"));
     }
     validate_password(&r.password, &r.password_confirm)?;
+    // Une ancienne version de l'application n'envoie pas ces cases : le message dit quoi faire.
+    if !r.age_ok || !r.terms_ok {
+        return Err(AppError::bad_request(
+            "Confirmez que vous avez 15 ans ou plus et acceptez les conditions. Si ces cases ne s'affichent pas, mettez l'application à jour ou inscrivez-vous sur le site.",
+        ));
+    }
 
     let reg_key = format!("register:{ip}");
     if let Some(s) = st.login_guard.locked(&reg_key) {
@@ -364,6 +378,7 @@ async fn register(
                 .await?;
         id
     };
+    sqlx::query("UPDATE users SET terms_at = now(), terms_version = $2 WHERE id = $1").bind(user_id).bind(TERMS_VERSION).execute(&st.db).await?;
     st.login_guard.fail(&reg_key); // 5 inscriptions max / 15 min / IP
 
     // Profil visuel par défaut

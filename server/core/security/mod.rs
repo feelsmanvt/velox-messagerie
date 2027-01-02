@@ -43,6 +43,19 @@ pub fn routes() -> Router<AppState> {
 
 // ------------------------------------------------------------------ IP client
 
+/// Données de connexion gardées 12 mois (politique de confidentialité), puis effacées. Une session encore utilisée reste.
+pub async fn purge_connections(st: &AppState) {
+    for q in [
+        "DELETE FROM login_history WHERE created_at < now() - interval '12 months'",
+        "DELETE FROM security_events WHERE created_at < now() - interval '12 months'",
+        "DELETE FROM sessions WHERE last_seen < now() - interval '12 months'",
+    ] {
+        if let Err(e) = sqlx::query(q).execute(&st.db).await {
+            tracing::warn!("effacement des anciennes connexions : {e}");
+        }
+    }
+}
+
 pub fn client_ip(st: &AppState, headers: &HeaderMap, addr: Option<SocketAddr>) -> String {
     // Les en-têtes ne sont crus que s'ils viennent d'un proxy local (cloudflared, Caddy…) :
     // un client qui joindrait le serveur directement ne peut pas choisir son adresse.
@@ -238,6 +251,8 @@ const ACTION_LIMITS: &[(&str, &[(usize, u64)], &str)] = &[
     ("reaction", &[(30, 10), (400, 3600)], "réactions"),
     ("report", &[(5, 60), (30, 3600)], "signalements"),
     ("webhook_admin", &[(20, 60), (120, 3600)], "modifications d'intégrations"),
+    ("mc_command", &[(20, 10), (600, 3600)], "commandes Minecraft"),
+    ("mc_code", &[(6, 60), (20, 3600)], "essais de code Minecraft"),
     ("boost_place", &[(10, 60), (60, 3600)], "déplacements de boosts"),
     ("discord_check", &[(20, 60), (120, 3600)], "vérifications de serveurs Discord"),
     ("discord_import", &[(3, 600), (10, 86400)], "imports de serveurs Discord"),

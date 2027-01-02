@@ -14,6 +14,7 @@ import { QrLogin } from './Devices';
 import { PwnedNote } from './Security';
 import { Avatar, Toggle, useNarrow } from './ui';
 import { askAppearance } from './Welcome';
+import { LegalLink, LegalLinks } from './Legal';
 
 declare global {
   interface Window {
@@ -65,6 +66,8 @@ function wantsSignup(): boolean {
 /** `onPick` : choix d'un compte enregistré sans ouvrir la messagerie (page « Se connecter avec Zouplin »). */
 export default function Auth({ onAuthed, onPick }: { onAuthed: () => void; onPick?: (a: SavedAccount) => void }) {
   const config = useStore((s) => s.config);
+  const [ageOk, setAgeOk] = useState(false);
+  const [termsOk, setTermsOk] = useState(false);
   const [mode, setMode] = useState<'login' | 'register' | 'mfa'>(wantsSignup() || pendingReferral() ? 'register' : 'login');
   // Lien de parrainage : le nom de la personne qui invite s'affiche au-dessus du formulaire.
   const [referral] = useState(pendingReferral);
@@ -175,7 +178,7 @@ export default function Auth({ onAuthed, onPick }: { onAuthed: () => void; onPic
     try {
       if (mode === 'register') {
         pwRef.current = password;
-        const res = await api('/auth/register', { body: { username, email, password, password_confirm: confirm, captcha_token: captcha, referral: referral || undefined } });
+        const res = await api('/auth/register', { body: { username, email, password, password_confirm: confirm, captcha_token: captcha, referral: referral || undefined, age_ok: ageOk, terms_ok: termsOk } });
         forgetReferral();
         if (res.email_verify_required) toCodeStep(res);
         else await finish(res);
@@ -256,6 +259,8 @@ export default function Auth({ onAuthed, onPick }: { onAuthed: () => void; onPic
             <label>Confirmation du mot de passe<PasswordInput value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="new-password" required /></label>
             {confirm && confirm !== password && <div className="field-error">Les mots de passe ne correspondent pas</div>}
             {siteKey ? <Turnstile siteKey={siteKey} onToken={setCaptcha} /> : <div className="hint">Captcha désactivé (développement)</div>}
+            <label className="check-line"><input type="checkbox" checked={ageOk} onChange={(e) => setAgeOk(e.target.checked)} required /><span>J'ai 15 ans ou plus.</span></label>
+            <label className="check-line"><input type="checkbox" checked={termsOk} onChange={(e) => setTermsOk(e.target.checked)} required /><span>J'accepte les <LegalLink page="conditions">conditions d'utilisation</LegalLink> et j'ai lu la <LegalLink page="confidentialite">politique de confidentialité</LegalLink>.</span></label>
             <p className="hint">
               {config?.features?.email
                 ? 'Un code à 6 chiffres vous sera envoyé par e-mail pour confirmer votre adresse. '
@@ -290,7 +295,7 @@ export default function Auth({ onAuthed, onPick }: { onAuthed: () => void; onPic
         )}
 
         {error && <div className="form-error">{error}</div>}
-        <button className="primary big" disabled={busy || (mode === 'register' && ((!!siteKey && !captcha) || password !== confirm))}>
+        <button className="primary big" disabled={busy || (mode === 'register' && ((!!siteKey && !captcha) || password !== confirm || !ageOk || !termsOk))}>
           {busy ? 'Patientez…' : mode === 'register' ? 'Créer mon compte' : mode === 'mfa' ? (step.method === 'verify' ? 'Confirmer mon adresse' : 'Vérifier') : 'Se connecter'}
         </button>
         {mode === 'login' && clientKind() === 'web' && !narrow && <Toggle checked={lent} onChange={setLent} label="Ordinateur prêté" hint="Déconnexion après 1 heure, rien n'est gardé ici." />}
@@ -301,6 +306,7 @@ export default function Auth({ onAuthed, onPick }: { onAuthed: () => void; onPic
           </>
         )}
         {withQr && <QrLogin onLogin={(r, k) => void fromPhone(r, k)} />}
+        {mode !== 'mfa' && <LegalLinks />}
       </form>
     </div>
   );
