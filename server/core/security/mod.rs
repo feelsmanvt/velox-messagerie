@@ -565,7 +565,7 @@ async fn create_report(State(st): State<AppState>, u: AuthUser, Json(r): Json<Re
     .fetch_one(&st.db)
     .await?;
     if velox {
-        st.hub.send_user(1, &json!({"t": "ADMIN_REPORT", "d": {"id": id}}));
+        crate::admin::alert_report(&st, id).await;
     }
     // Dossier figé (profil + derniers messages), et cas dans la file du serveur.
     crate::bots::attach_report(&st, id, u.id, &r.target_type, r.target_id, sid, r.reason.trim(), to_server, velox).await;

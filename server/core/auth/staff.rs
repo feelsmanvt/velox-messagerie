@@ -10,14 +10,14 @@ use crate::{
 };
 
 /// Droits que l'Owner peut cocher pour un nom de grade libre.
-pub const RIGHTS: [&str; 9] = ["pause", "unpause", "pause_chat", "reviews", "idea_comments", "ideas", "bugs", "translations", "automations"];
+pub const RIGHTS: [&str; 10] = ["pause", "unpause", "pause_chat", "reports", "reviews", "idea_comments", "ideas", "bugs", "translations", "automations"];
 /// Pause sans limite de durée et sur les pauses des autres : Owner et Administrateur, jamais à cocher.
 pub const PAUSE_ANY: &str = "pause_any";
 /// Durée maximum d'une pause sans `PAUSE_ANY`.
 pub const PAUSE_DAYS: i32 = 30;
 
 const PRESETS: [(&str, &[&str]); 5] = [
-    ("Administrateur", &["pause", "unpause", "pause_chat", "reviews", "idea_comments", "ideas", "bugs", "translations", "automations", PAUSE_ANY]),
+    ("Administrateur", &["pause", "unpause", "pause_chat", "reports", "reviews", "idea_comments", "ideas", "bugs", "translations", "automations", PAUSE_ANY]),
     ("Modérateur", &["pause", "unpause", "pause_chat", "reviews", "idea_comments"]),
     ("Support", &["pause_chat", "idea_comments", "ideas", "bugs"]),
     ("Développeur", &["ideas", "bugs", "translations", "automations"]),
@@ -87,6 +87,9 @@ mod tests {
         assert!(rights_of(Some("Partenaire"), &all).is_empty());
         assert_eq!(rights_of(Some("moderateur"), &all), rights_of(Some("Modérateur"), &[]));
         assert!(!rights_of(Some("Modérateur"), &[]).contains(&PAUSE_ANY));
+        // Les signalements : Administrateur seulement, ou un nom libre coché.
+        assert!(rights_of(Some("Administrateur"), &[]).contains(&"reports"));
+        assert!(!rights_of(Some("Modérateur"), &all).contains(&"reports"));
         // Un nom libre n'a rien au départ, et jamais la pause sans limite.
         assert!(rights_of(Some("Graphiste"), &[]).is_empty());
         assert_eq!(rights_of(Some("Graphiste"), &all), RIGHTS.to_vec());

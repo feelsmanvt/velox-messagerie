@@ -305,10 +305,33 @@ struct ReportsQ {
     status: Option<String>,
 }
 
+/// Vrai si le signalement `r` vise la personne `$2` : son compte, son message, son serveur, son avis ou son site.
+macro_rules! concerns {
+    () => {
+        "coalesce(r.target_user_id = $2 OR (r.target_type = 'user' AND r.target_id = $2)
+            OR (r.target_type = 'message' AND EXISTS(SELECT 1 FROM messages WHERE id = r.target_id AND author_id = $2))
+            OR (r.target_type = 'server' AND EXISTS(SELECT 1 FROM servers WHERE id = r.target_id AND owner_id = $2))
+            OR (r.target_type = 'review' AND EXISTS(SELECT 1 FROM server_reviews WHERE id = r.target_id AND user_id = $2))
+            OR (r.target_type = 'app' AND EXISTS(SELECT 1 FROM identity_apps WHERE id = r.target_id AND owner_id = $2)), FALSE)"
+    };
+}
+
+/// Prévient l'équipe d'un nouveau signalement, sauf la personne visée.
+pub async fn alert_report(st: &AppState, id: i64) {
+    for uid in staff::holders(st, "reports").await.unwrap_or_default() {
+        let hidden: bool = uid != crate::auth::OWNER_ID
+            && sqlx::query_scalar(concat!("SELECT ", concerns!(), " FROM reports r WHERE r.id = $1")).bind(id).bind(uid).fetch_one(&st.db).await.unwrap_or(true);
+        if !hidden {
+            st.hub.send_user(uid, &event("ADMIN_REPORT", json!({ "id": id })));
+        }
+    }
+}
+
+/// L'Owner voit tout. Un grade ne voit ni qui a signalé, ni la copie des messages, ni ce qui le vise.
 async fn list_reports(State(st): State<AppState>, u: AuthUser, Query(q): Query<ReportsQ>) -> ApiResult<Json<Value>> {
-    owner(&u)?;
-    let v: Value = sqlx::query_scalar(
-        "SELECT coalesce(jsonb_agg(to_jsonb(r) || jsonb_build_object('reporter', (SELECT username FROM users WHERE id = r.reporter_id),
+    staff::require(&st, &u, "reports").await?;
+    let mut v: Value = sqlx::query_scalar(concat!(
+        "SELECT coalesce(jsonb_agg((to_jsonb(r) - 'snapshot') || jsonb_build_object('reporter', (SELECT username FROM users WHERE id = r.reporter_id),
             'target_label', CASE r.target_type
                 WHEN 'user' THEN (SELECT username FROM users WHERE id = r.target_id)
                 WHEN 'server' THEN (SELECT name FROM servers WHERE id = r.target_id)
@@ -316,11 +339,19 @@ async fn list_reports(State(st): State<AppState>, u: AuthUser, Query(q): Query<R
                                       FROM server_reviews v JOIN users u ON u.id = v.user_id JOIN servers s ON s.id = v.server_id WHERE v.id = r.target_id)
                 WHEN 'app' THEN (SELECT 'Site ' || name || ' (' || website || ')' FROM identity_apps WHERE id = r.target_id)
                 ELSE 'Message #' || r.target_id END) ORDER BY r.id DESC), '[]')
-         FROM reports r WHERE r.velox AND ($1::text IS NULL OR r.status = $1)",
-    )
+         FROM reports r WHERE r.velox AND ($1::text IS NULL OR r.status = $1) AND NOT ",
+        concerns!()
+    ))
     .bind(q.status)
+    .bind((!u.is_owner()).then_some(u.id))
     .fetch_one(&st.db)
     .await?;
+    if !u.is_owner() {
+        for r in v.as_array_mut().into_iter().flatten().filter_map(Value::as_object_mut) {
+            r.remove("reporter");
+            r.remove("reporter_id");
+        }
+    }
     Ok(Json(v))
 }
 
@@ -330,11 +361,15 @@ struct ReportUpdate {
 }
 
 async fn update_report(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>, Json(r): Json<ReportUpdate>) -> ApiResult<Json<Value>> {
-    owner(&u)?;
+    staff::require(&st, &u, "reports").await?;
     if !matches!(r.status.as_str(), "open" | "reviewing" | "resolved" | "rejected") {
         return Err(AppError::bad_request("Statut invalide"));
     }
-    let old: Option<(String, Option<i64>)> = sqlx::query_as("SELECT status, reporter_id FROM reports WHERE id = $1 AND velox").bind(id).fetch_optional(&st.db).await?;
+    let old: Option<(String, Option<i64>)> = sqlx::query_as(concat!("SELECT r.status, r.reporter_id FROM reports r WHERE r.id = $1 AND r.velox AND NOT ", concerns!()))
+        .bind(id)
+        .bind((!u.is_owner()).then_some(u.id))
+        .fetch_optional(&st.db)
+        .await?;
     let (before, reporter) = old.ok_or_else(|| AppError::not_found("Signalement introuvable"))?;
     sqlx::query("UPDATE reports SET status = $2, handled_by = $3 WHERE id = $1 AND velox").bind(id).bind(&r.status).bind(u.id).execute(&st.db).await?;
     // La personne qui a signalé reçoit la décision, une seule fois (règles de la communauté).

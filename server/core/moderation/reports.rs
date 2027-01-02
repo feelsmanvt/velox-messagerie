@@ -264,7 +264,7 @@ async fn act(State(st): State<AppState>, u: AuthUser, Path((id, gid)): Path<(i64
                 return Err(AppError::conflict("L'équipe Zouplin a déjà ce signalement"));
             }
             sqlx::query("WITH g AS (UPDATE report_groups SET velox = TRUE WHERE id = $1) UPDATE reports SET velox = TRUE, status = 'open' WHERE group_id = $1").bind(gid).execute(&st.db).await?;
-            st.hub.send_user(crate::auth::OWNER_ID, &event("ADMIN_REPORT", json!({ "id": c["report_id"] })));
+            crate::admin::alert_report(&st, c["report_id"].as_i64().unwrap_or(0)).await;
             log = Some(("action", "a transmis le cas à l'équipe Zouplin".into()));
         }
         "close" => {

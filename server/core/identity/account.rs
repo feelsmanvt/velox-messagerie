@@ -304,7 +304,7 @@ pub async fn report(State(st): State<AppState>, u: AuthUser, Path(id): Path<i64>
     .fetch_optional(&st.db)
     .await?;
     let rid = rid.ok_or_else(|| AppError::not_found("Site introuvable"))?;
-    st.hub.send_user(OWNER_ID, &json!({"t": "ADMIN_REPORT", "d": {"id": rid}}));
+    crate::admin::alert_report(&st, rid).await;
     Ok(Json(json!({"id": rid})))
 }
 

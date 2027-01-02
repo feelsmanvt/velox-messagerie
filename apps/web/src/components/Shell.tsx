@@ -8,7 +8,7 @@ import { goToMessages } from '../lib/keynav';
 import { askAutostart } from './Shortcuts';
 import { closeMasked, isConcealed, isMasked, maskedCode, openMasked, unmaskChannel, withoutMasked } from '../lib/masked';
 import { takeOpenPassword } from './Security';
-import { can } from '../lib/staff';
+import { can, seesAdmin } from '../lib/staff';
 import { PreviewBar } from './RolePreview';
 import { SeasonBadge } from './SeasonModal';
 import { canSeason } from './Modals';
@@ -241,7 +241,7 @@ export default function Shell() {
   let main;
   if (previewHides) main = <div className="center-msg">Ce rôle ne voit pas ce salon.</div>;
   else if (route.view === 'discover') main = <Discover />;
-  else if (route.view === 'admin' && me?.is_owner) main = <AdminDashboard />;
+  else if (route.view === 'admin' && me && seesAdmin()) main = <AdminDashboard />;
   else if (route.view === 'server' && route.page === 'tournament' && route.pageId) main = <TournamentPage id={route.pageId} key={route.pageId} />;
   else if (route.view === 'server' && route.page === 'duel') main = <DuelPage serverId={route.serverId} key={route.serverId} />;
   else if (route.view === 'server' && route.channelId) {
@@ -496,8 +496,8 @@ function ServerRail() {
       })}
         <button className="rail-btn add" title="Créer un serveur" onClick={() => openModal('createServer')}><Ic n="plus" /></button>
         <button className={`rail-btn explore ${route.view === 'discover' ? 'active' : ''}`} title="Découvrir des serveurs" onClick={() => navigate({ view: 'discover' })}><Ic n="compass" /></button>
-        {me?.is_owner && (
-          <button className={`rail-btn owner-btn ${route.view === 'admin' ? 'active' : ''}`} title="Panneau d'administration (Owner)" onClick={() => navigate({ view: 'admin' })}><Ic n="crown" /></button>
+        {me && seesAdmin() && (
+          <button className={`rail-btn owner-btn ${route.view === 'admin' ? 'active' : ''}`} title="Administration" onClick={() => navigate({ view: 'admin' })}><Ic n="crown" /></button>
         )}
       </div>
       <button className="rail-btn rail-go" title="Aller à un salon ou une conversation (Ctrl K)" onClick={() => openModal('goto')}>
@@ -996,6 +996,7 @@ function UserBar() {
           {!me.is_owner && ([
             [can('pause') || can('unpause'), 'pauseAdmin', 'shield', 'Comptes en pause'],
             [can('pause_chat'), 'pauseChats', 'message', 'Réponses aux pauses'],
+            [can('reports'), 'reports', 'flag', 'Signalements'],
             [can('ideas'), 'helpTeam', 'bulb', 'Idées', { tab: 'ideas' }],
             [can('bugs'), 'helpTeam', 'bug', 'Bugs signalés', { tab: 'open' }],
             [can('translations'), 'helpTeam', 'translate', 'Traductions', { tab: 'translations' }],

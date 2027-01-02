@@ -13,6 +13,7 @@ const LABELS: Record<Exclude<Right, 'pause_any'>, [IconName, string, string]> = 
   pause: ['ban', 'Mettre un compte en pause', 'Pauses'],
   unpause: ['retry', 'Remettre un compte en service', 'Remises en service'],
   pause_chat: ['message', 'Répondre aux comptes en pause', 'Réponses'],
+  reports: ['flag', 'Traiter les signalements', 'Signalements'],
   reviews: ['star', 'Retirer un avis sur un serveur', 'Avis'],
   idea_comments: ['comment', 'Supprimer un commentaire sur une idée', 'Commentaires'],
   ideas: ['bulb', 'Accepter ou refuser une idée', 'Idées'],
@@ -95,7 +96,7 @@ function Compare({ onBack }: { onBack: () => void }) {
           })}</tr>
         ))}</tbody>
       </table></div>
-      <p className="hint">Bannir, supprimer un compte, donner un grade et toute la page Administration restent réservés à l'Owner. Personne dans l'équipe ne peut mettre en pause un autre membre de l'équipe.</p>
+      <p className="hint">Bannir, supprimer un compte, donner un grade et les autres pages de l'Administration restent réservés à l'Owner. Personne dans l'équipe ne peut mettre en pause un autre membre de l'équipe.</p>
     </>
   );
 }

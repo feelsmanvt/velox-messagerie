@@ -1,3 +1,4 @@
+import { Reports } from './Admin';
 import { McAccount, McHost, McInventory, McLink, McSettings, McWhitelist } from './Minecraft';
 import { CardBorder, hasBorder } from './CardBorder';
 import { BackgroundModal, HandoffModal, VoiceOptionsModal } from './Floor';
@@ -156,6 +157,7 @@ export default function ModalHost() {
     case 'bug': return <BugModal {...p} />;
     case 'keys': return <KeysModal />;
     case 'helpTeam': return <Modal title="Espace de l'équipe" wide><HelpTeam start={p.tab} /></Modal>;
+    case 'reports': return <Modal title="Signalements" wide><Reports /></Modal>;
     case 'pauseChats': return <Modal title="Réponses aux pauses"><PauseChatsModal /></Modal>;
     case 'autostart': return <AutostartAsk />;
     case 'economy': return <EconomyShop serverId={p.serverId} />;

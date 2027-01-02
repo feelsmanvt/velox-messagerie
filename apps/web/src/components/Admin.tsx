@@ -13,14 +13,17 @@ import { AdminGifts } from './Features';
 import AdminIdentity from './AdminIdentity';
 import { PauseAdmin } from './Security';
 import { StaffAdmin, StaffEditor } from './Staff';
+import { PauseChatsModal } from './PauseChats';
+import { can } from '../lib/staff';
 import { loc } from '../lib/i18n';
 
-type Tab = 'help' | 'overview' | 'users' | 'pause' | 'staff' | 'supporters' | 'servers' | 'performance' | 'reports' | 'maintenance' | 'announcements' | 'versions' | 'mail' | 'security' | 'shop' | 'identity';
+type Tab = 'help' | 'overview' | 'users' | 'pause' | 'replies' | 'staff' | 'supporters' | 'servers' | 'performance' | 'reports' | 'maintenance' | 'announcements' | 'versions' | 'mail' | 'security' | 'shop' | 'identity';
 
 const TABS: [Tab, string][] = [
   ['overview', 'Vue d\'ensemble'],
   ['users', 'Utilisateurs'],
   ['pause', 'Comptes en pause'],
+  ['replies', 'Réponses aux pauses'],
   ['staff', 'Grades'],
   ['supporters', 'Soutien'],
   ['shop', 'Boutique et cadeaux'],
@@ -36,20 +39,33 @@ const TABS: [Tab, string][] = [
   ['security', 'Sécurité'],
 ];
 
+/** Pages ouvertes à un grade, selon ses droits. Toutes les autres restent à l'Owner. */
+const OPEN: Partial<Record<Tab, () => boolean>> = {
+  pause: () => can('pause') || can('unpause'),
+  replies: () => can('pause_chat'),
+  reports: () => can('reports'),
+  help: () => can('ideas') || can('bugs') || can('translations') || can('automations'),
+};
+
 export default function AdminDashboard() {
-  const [tab, setTab] = useState<Tab>('overview');
+  const owner = !!useStore((s) => s.me)?.is_owner;
+  const [picked, setTab] = useState<Tab>('overview');
   const identityOn = !!useStore((s) => s.config)?.features?.identity;
+  const tabs = TABS.filter(([k]) => (owner ? k !== 'identity' || identityOn : OPEN[k]?.()));
+  // Un droit retiré pendant la visite ferme aussitôt sa page.
+  const tab = tabs.some(([k]) => k === picked) ? picked : tabs[0]?.[0];
   return (
     <div className="admin">
       <aside className="admin-nav">
         <h3><Ic n="crown" /> Administration</h3>
-        {TABS.filter(([k]) => k !== 'identity' || identityOn).map(([k, l]) => <button key={k} className={tab === k ? 'active' : ''} onClick={() => setTab(k)}>{l}</button>)}
-        <p className="hint">Accès réservé à l'Owner. Les conversations privées restent chiffrées et inaccessibles.</p>
+        {tabs.map(([k, l]) => <button key={k} className={tab === k ? 'active' : ''} onClick={() => setTab(k)}>{l}</button>)}
+        <p className="hint">{owner ? "Accès réservé à l'Owner. Les conversations privées restent chiffrées et inaccessibles." : 'Vous voyez seulement les pages ouvertes à votre grade.'}</p>
       </aside>
       <section className="admin-body">
         {tab === 'overview' && <Overview />}
         {tab === 'users' && <Users />}
         {tab === 'pause' && <PauseAdmin />}
+        {tab === 'replies' && <><h2>Réponses aux pauses</h2><PauseChatsModal /></>}
         {tab === 'staff' && <StaffAdmin />}
         {tab === 'supporters' && <SupportersAdmin />}
         {tab === 'shop' && <AdminGifts />}
@@ -350,7 +366,8 @@ function Performance() {
   );
 }
 
-function Reports() {
+export function Reports() {
+  const owner = !!useStore((s) => s.me)?.is_owner;
   const [status, setStatus] = useState('open');
   const [list, reload] = useLoad<any[]>(`/admin/reports${status ? `?status=${status}` : ''}`, [status]);
   useEffect(() => {
@@ -376,13 +393,13 @@ function Reports() {
           <div className="row">
             <Badge>{r.target_type}</Badge> <b>{r.target_label ?? r.target_id}</b>
             <span className="grow" />
-            <small>par {r.reporter ?? 'compte supprimé'} · {new Date(r.created_at).toLocaleString(loc())}</small>
+            <small>{owner && <>par {r.reporter ?? 'compte supprimé'} · </>}{new Date(r.created_at).toLocaleString(loc())}</small>
           </div>
           <p><b>{r.reason}</b>{r.details && ` — ${r.details}`}</p>
           <div className="row">
             <small>Statut : {r.status}</small>
             <span className="grow" />
-            {r.target_type === 'review' && r.target_label && r.status !== 'resolved' && <button className="danger" onClick={async () => { if (!(await uiConfirm('Retirer cet avis ? Son auteur est prévenu.'))) return; await api(`/reviews/${r.target_id}`, { method: 'DELETE' }).catch((e) => toast(e.message, 'error')); await set(r.id, 'resolved'); }}>Retirer l'avis</button>}
+            {r.target_type === 'review' && can('reviews') && r.target_label && r.status !== 'resolved' && <button className="danger" onClick={async () => { if (!(await uiConfirm('Retirer cet avis ? Son auteur est prévenu.'))) return; await api(`/reviews/${r.target_id}`, { method: 'DELETE' }).catch((e) => toast(e.message, 'error')); await set(r.id, 'resolved'); }}>Retirer l'avis</button>}
             {r.status !== 'reviewing' && <button onClick={() => void set(r.id, 'reviewing')}>Prendre en charge</button>}
             {r.status !== 'resolved' && <button className="primary" onClick={() => void set(r.id, 'resolved')}>Résolu</button>}
             {r.status !== 'rejected' && <button onClick={() => void set(r.id, 'rejected')}>Rejeter</button>}
